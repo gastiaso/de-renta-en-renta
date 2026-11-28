@@ -4,6 +4,11 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Corregido (28-nov-2026, auditoría de la calidad del dato: la ficha de las viviendas turísticas y los hogares en alquiler en el municipio)
+
+- Encargo del autor: «hay muchísimos municipios sin datos, necesito que audites esto». La auditoría (municipio a municipio, contra los ficheros de la fuente) no encuentra ninguna cifra del último año que la fuente publique y el atlas pierda: en el mapa por defecto (sueldo necesario, 2024) salen sin cifra 5.576 de 8.131 municipios, donde vive el 6,0 % de la población, porque el SERPAVI no publica la mediana con menos de 10 contratos y 3.672 municipios no tienen ninguno declarado; el IPVA solo publica los de más de 10.000 habitantes, el valor tasado 306 municipios de más de 25.000 y el ADRH guarda en secreto los más pequeños.
+- **Corregido:** en el nivel de municipio, la ficha de las viviendas turísticas (19) y de los hogares en alquiler (18) decía que «la fuente no publica esta cifra para municipio, y no se calcula sumando secciones: no sería aritméticamente válido». Es falso en los dos: el INE publica las viviendas turísticas por municipio y los dos son cocientes de recuentos. Ahora dice que el atlas no da esa cifra por municipio y que se ve por sección censal, por provincia y por comunidad (`MAPAS_POR_SECCION`, `interfaz.ficha.sin_dato_nivel_nota_seccion`). Prueba en `pruebas/web/municipal.test.mjs`.
+
 ### Corregido (28-nov-2026, revisión independiente de los cambios del 23-nov)
 
 Revisión de `9e2a10d..e66010d`: tres hallazgos de gravedad media y seis bajos, ninguno alto; ninguna cifra publicada cambia. Se aplican los arreglos claros:

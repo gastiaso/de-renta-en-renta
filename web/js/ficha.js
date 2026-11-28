@@ -416,7 +416,11 @@ function bloqueValor({ t, modo, mapaId, mapaDef, ficha, supuestos, anio, valor, 
     if (ficha === 'llave') bloque.append(crear('p', 'nota ficha-aviso-lectura', t('indicadores.esfuerzo_residentes.lectura')));
   }
   if (sinNivel) {
-    bloque.append(crear('p', 'nota', t('interfaz.ficha.sin_dato_nivel_nota', { nivel: sinNivel })));
+    // Las viviendas turísticas y los hogares en alquiler (cocientes de recuentos) no son cifras que la
+    // fuente niegue al municipio ni que no se puedan sumar: el atlas las da por sección, provincia y
+    // comunidad (auditoría de la calidad del dato, 28-nov-2026), y la nota lo dice así
+    const clave = MAPAS_POR_SECCION.includes(mapaId) ? 'interfaz.ficha.sin_dato_nivel_nota_seccion' : 'interfaz.ficha.sin_dato_nivel_nota';
+    bloque.append(crear('p', 'nota', t(clave, { nivel: sinNivel })));
     for (const nota of notas) bloque.append(crear('p', 'nota', nota));
     if (modo === 'necesario' && REGLA_DE_MAPA[mapaId]) bloque.append(enlaceRegla(t, REGLA_DE_MAPA[mapaId], 'interfaz.ficha.zonas.regla_tope'));   // tarea 64
     if (ejemplo) bloque.append(crear('p', 'etiqueta-ejemplo', t('avisos.ejemplo')));
@@ -567,6 +571,11 @@ export function fichaDeclaraciones(contenedor, { t, declaraciones, fecha }) {
 // de la portada lleva a la variación del alquiler; la regla, desde su ficha). Las anclas existen en
 // inventario/reglas.csv (compuerta reglas_enlaces, REGLAS_ANCLAS_WEB en R/reglas.R).
 export const REGLA_DE_MAPA = { var_alquiler: 'zonas-tensionadas' };
+
+// Mapas que el atlas da por sección, provincia y comunidad, pero no por municipio, sin que la fuente lo
+// impida (auditoría de la calidad del dato, 28-nov-2026): en el municipio, su ficha no dice que «la fuente
+// no publica esta cifra», sino dónde verla (interfaz.ficha.sin_dato_nivel_nota_seccion).
+export const MAPAS_POR_SECCION = ['viviendas_turisticas', 'hogares_alquiler'];
 
 // Párrafo con el enlace a un resumen de reglas.html, en el idioma de la página.
 export function enlaceRegla(t, ancla, clave) {

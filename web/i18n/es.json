@@ -363,6 +363,7 @@
       "vacia_comparar": "Elige una sección en el mapa: se comparará con su {nivel}.",
       "sin_dato_nivel": "Sin dato en este nivel",
       "sin_dato_nivel_nota": "La fuente no publica esta cifra para {nivel}, y no se calcula sumando secciones: no sería aritméticamente válido (regla 1 del método).",
+      "sin_dato_nivel_nota_seccion": "El atlas no da esta cifra por {nivel}: se ve por sección censal (acerca el mapa), por provincia y por comunidad.",
       "sin_ingreso_nivel": "La ficha {ficha} tiene un ingreso por provincia: no hay uno solo para toda la comunidad.",
       "paga_14": "En 14 pagas: {euros} € por paga",
       "dos_sueldos": "Entre dos sueldos iguales: {euros} € cada uno",

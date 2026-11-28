@@ -95,3 +95,16 @@ test('exportación del pipeline: mapas sin sección, categorías y capa de porta
   assert.deepEqual(Object.entries(m.indicadores).filter(([, d]) => d.fuente === 'portales').map(([k]) => k), []);
   assert.deepEqual(Object.entries(m.mapas).filter(([, d]) => d.indicador === 'precio_oferta').map(([k]) => k), []);
 });
+
+test('viviendas turísticas y hogares en alquiler: en el municipio, la ficha no culpa a la fuente (28-nov-2026)', () => {
+  // El INE publica las viviendas turísticas por municipio y los dos son cocientes de recuentos (se podrían
+  // sumar): la nota genérica («la fuente no publica… no sería aritméticamente válido») era falsa en ellos
+  const ficha = readFileSync(join(raiz, 'web', 'js', 'ficha.js'), 'utf8');
+  assert.match(ficha, /MAPAS_POR_SECCION = \['viviendas_turisticas', 'hogares_alquiler'\]/);
+  assert.match(ficha, /MAPAS_POR_SECCION\.includes\(mapaId\) \? 'interfaz\.ficha\.sin_dato_nivel_nota_seccion'/);
+  for (const idioma of ['es', 'en']) {
+    const nota = leerJson('web', 'i18n', `${idioma}.json`).interfaz.ficha.sin_dato_nivel_nota_seccion;
+    assert.ok(nota && nota.includes('{nivel}'), idioma);
+    assert.doesNotMatch(nota, /no publica|does not publish|aritm|arithmetic/i, idioma);
+  }
+});
