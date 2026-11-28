@@ -15,6 +15,7 @@ import { fechaLarga, lineaTransparencia } from './transparencia.js';
 import { cargarHistorias, textoEn } from './historias.js';
 import { LINEA_POR_DEFECTO, lineaDelAnio, resumenResidual } from './residual.js';
 import { textoLineaResidual } from './ficha.js';
+import { crearAyudaCasillas } from './ayuda_casillas.js';   // ayuda de las casillas (28-nov-2026)
 
 const $ = (id) => document.getElementById(id);
 const estado = { idioma: leerEstado(globalThis.location?.search ?? '').idioma ?? 'es' };
@@ -26,6 +27,7 @@ let portada = null;    // datos/portada.json (o null)
 let perfiles = null;
 let version = null;    // descargas/version.json (o null)
 let historias = null;  // datos/historias.json (o null)
+let ayudaCasillas = null;   // la ayuda de las casillas (ayuda_casillas.js)
 
 // --- Utilidades ----------------------------------------------------------------------------
 
@@ -417,6 +419,7 @@ function pintar() {
   pintarCartas();
   pintarNotaDado();
   pintarPie();
+  ayudaCasillas?.cerrar();   // la abierta, en el idioma de antes
 }
 
 async function cambiarIdioma(idioma) {
@@ -482,6 +485,8 @@ async function iniciar() {
   t = await cargarIdioma(estado.idioma);
   pintar();
   for (const b of document.querySelectorAll('[data-idioma]')) b.addEventListener('click', () => cambiarIdioma(b.dataset.idioma));
+  // La ayuda de las casillas no espera a los datos: sus textos van en el HTML (28-nov-2026)
+  ayudaCasillas = crearAyudaCasillas({ tablero: document.querySelector('.casillas'), ayuda: $('casilla-ayuda'), idioma: () => t?.idioma ?? estado.idioma });
   prepararSueldo();
   try {
     m = await cargarManifiesto();

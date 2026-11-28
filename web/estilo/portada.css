@@ -321,6 +321,29 @@ a.ficha-enlace:hover { background: var(--color-crema); }
 .carta-proximamente .carta-texto { color: var(--color-tenue); }
 .carta-pronto { margin: 0; font: italic 400 0.85rem var(--fuente-carta); }
 
+/* Ayuda de las casillas (28-nov-2026; js/ayuda_casillas.js): una carta, por fuera del tablero, con la
+   banda de la familia de la casilla arriba (rayada en las inactivas) y su texto como título */
+.casilla-ayuda {
+  position: absolute;
+  z-index: 20;
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 16px));
+  margin: 0;
+  overflow: hidden;
+  pointer-events: auto;
+}
+.casilla-ayuda[hidden] { display: none; }
+.casilla-ayuda[data-familia="ingresos"] { --banda: var(--ficha-tartera); }
+.casilla-ayuda[data-familia="alquiler"] { --banda: var(--color-rojo); }
+.casilla-ayuda[data-familia="compra"] { --banda: var(--ficha-transistor); }
+.casilla-ayuda[data-familia="barrio"] { --banda: var(--color-mesa); }
+.casilla-ayuda[data-familia="especial"] { --banda: var(--color-beige); }
+.casilla-ayuda[data-familia="inicio"] { --banda: var(--color-rojo); }
+.casilla-ayuda-banda { height: 10px; margin: -10px -14px 8px; background: var(--banda); border-bottom: 1px solid var(--color-tinta); }
+.casilla-ayuda-inactiva .casilla-ayuda-banda { background: repeating-linear-gradient(45deg, var(--banda) 0 3px, var(--color-placa) 3px 6px); }
+.casilla-ayuda .carta-titulo { line-height: 1.1; }
+.casilla-ayuda .carta-texto { margin: 0; font-size: 0.95rem; line-height: 1.35; }
+
 /* Pie, con el dicho (tarea 34: baja del centro del tablero; Yellowtail, a 22 px o más) */
 .portada-pie { padding: 10px 16px 14px; border-top: var(--borde); color: var(--color-tenue); font-size: 0.85rem; }
 .portada-pie p { margin: 2px 0; }
