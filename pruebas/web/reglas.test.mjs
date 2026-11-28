@@ -120,10 +120,12 @@ test('textos de la página en los dos idiomas', () => {
     const t = traductor(idioma);
     for (const clave of claves) assert.ok(t(clave).length > 0, `${clave} (${idioma})`);
   }
-  // Con todo en revisión, la entradilla no promete los enlaces al BOE (23-nov-2026)
-  assert.match(traductor('es')('reglas.entradilla_revision'), /solo se publican sus títulos/);
-  assert.doesNotMatch(traductor('es')('reglas.entradilla_revision'), /Cada resumen enlaza/);
-  assert.match(traductor('en')('reglas.entradilla_revision'), /only their titles are published/);
+  // Con todo en revisión, la entradilla no promete el resumen (23-nov-2026) y dice lo que sí sale: el
+  // título, las normas y artículos citados y la fecha del texto (revisión del 28-nov-2026)
+  assert.match(traductor('es')('reglas.entradilla_revision'), /solo se publican el título, las normas y artículos/);
+  assert.doesNotMatch(traductor('es')('reglas.entradilla_revision'), /Cada resumen enlaza|solo se publican sus títulos/);
+  assert.match(traductor('en')('reglas.entradilla_revision'), /only the title of each summary is published, with the rules and articles/);
+  assert.doesNotMatch(traductor('en')('reglas.entradilla_revision'), /only their titles are published/);
   // Nombre y subtítulo decididos (13-nov-2026)
   assert.equal(traductor('es')('nav.reglas'), 'Reglas del juego');
   assert.equal(traductor('es')('reglas.antetitulo'), 'Normativa vigente');

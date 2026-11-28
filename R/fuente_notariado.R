@@ -468,7 +468,7 @@ comprobar_penotariado <- function(pen, territorios, hoy = Sys.Date(), esperados 
 #   notariado_cien_meses: por año completo, la suma de los meses de España menos el año;
 #   notariado_cien_espana: España en 2025 frente a CIEN_REFERENCIA_ESPANA, desviación en % (±1);
 #   notariado_cien_provincias_nd: por año, comunidades con alguna provincia «ND» (alerta), fuera
-#     de la suma de provincias;
+#     de la suma de provincias, o con alguna provincia sin cuantía que pese, fuera de la cuantía;
 #   notariado_cien_cuantia: por año, la mayor desviación (%) de la cuantía media de una comunidad
 #     frente a la media de sus provincias ponderada por las hipotecas con cuantía (bloqueo: sostiene
 #     la cuantía de Andalucía sin Ceuta y Melilla, que el atlas calcula así);
@@ -487,6 +487,15 @@ comprobar_notariado_cien <- function(cien, referencia = CIEN_REFERENCIA_ESPANA) 
   # Comunidades con alguna provincia «ND» en el año: fuera de la suma de provincias, que no puede
   # cuadrar, y contadas en notariado_cien_provincias_nd, de alerta (decision del autor, 23-nov-2026)
   con_nd <- function(y) unique(pr$comunidad_cien[pr$anio == y & pr$n_nd %in% TRUE])
+  # Comunidades con alguna provincia sin cuantía que pese (sin el número de hipotecas con cuantía, o
+  # con ese número y sin la cuantía: un «ND» en las dos variables): su media ponderada no puede dar la
+  # de la comunidad, que sí las cuenta. Fuera de notariado_cien_cuantia, de bloqueo, y en la misma
+  # alerta (revisión del 28-nov-2026: si no, un «ND» en las dos variables paraba el pipeline). La
+  # armonización ya deja esas cuantías en secreto (armonizar_notariado_cien()).
+  sin_cuantia <- function(y) {
+    p <- pr[pr$anio == y, ]
+    unique(p$comunidad_cien[is.na(p$n_cuantia) | (is.na(p$cuantia) & !(p$n_cuantia %in% 0))])
+  }
   suma_prov <- vapply(anios, function(y) {
     p <- pr[pr$anio == y & !(pr$n_nd %in% TRUE), ]
     s <- tapply(p$n, p$comunidad_cien, sum)
@@ -500,6 +509,9 @@ comprobar_notariado_cien <- function(cien, referencia = CIEN_REFERENCIA_ESPANA) 
     p <- pr[pr$anio == y & !is.na(pr$cuantia) & !is.na(pr$n_cuantia), ]
     pond <- tapply(p$cuantia * p$n_cuantia, p$comunidad_cien, sum) / tapply(p$n_cuantia, p$comunidad_cien, sum)
     c_y <- cc[cc$anio == y & !is.na(cc$cuantia), ]
+    fuera <- c_y$comunidad_cien %in% sin_cuantia(y)
+    if (length(fuera) && all(fuera)) return(0)   # todas fuera: lo cuenta notariado_cien_provincias_nd
+    c_y <- c_y[!fuera, ]
     d <- 100 * abs(pond[c_y$comunidad_cien] / c_y$cuantia - 1)
     if (all(is.na(d))) NA_real_ else max(d, na.rm = TRUE)
   }, 0)
@@ -510,8 +522,9 @@ comprobar_notariado_cien <- function(cien, referencia = CIEN_REFERENCIA_ESPANA) 
          sum(duplicated(cien[c("nivel", "periodicidad", "nombre_cien", "anio", "mes")]))),
     fila("notariado_cien_suma_ccaa", "hipotecas: comunidades menos España", suma_ccaa, anio = anios),
     fila("notariado_cien_suma_provincias", "comunidades cuya suma de provincias no cuadra", suma_prov, anio = anios),
-    fila("notariado_cien_provincias_nd", "comunidades con alguna provincia sin dato (fuera de la suma de provincias)",
-         vapply(anios, function(y) length(con_nd(y)), 0), anio = anios),
+    fila("notariado_cien_provincias_nd",
+         "comunidades con alguna provincia sin dato (fuera de la suma de provincias o de la cuantía ponderada)",
+         vapply(anios, function(y) length(union(con_nd(y), sin_cuantia(y))), 0), anio = anios),
     if (length(completos)) fila("notariado_cien_meses", "hipotecas: meses de España menos el año", meses, anio = completos),
     # Desviacion (%) frente a la cifra anotada, con ±1 (decision del autor, 23-nov-2026): el CIEN revisa
     # sus ultimos meses, y la compuerta sigue viendo una unidad, un filtro o una serie equivocados

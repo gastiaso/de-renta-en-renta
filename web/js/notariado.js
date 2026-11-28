@@ -31,10 +31,12 @@ export function periodoFoto(t, def, clave = 'interfaz.ficha.periodo_foto') {
   return fecha ? t(clave, { fecha }) : null;
 }
 
-// Estado «secreto» de una serie del Notariado: no es el secreto de la fuente, es el umbral de compraventas
-// informadas del atlas (lectura del sitio, 23-nov-2026). Para las demás series, null.
+// Estado «secreto» de una serie del Portal Estadístico: no es el secreto de la fuente, es el umbral de
+// compraventas informadas del atlas (lectura del sitio, 23-nov-2026). Solo las de penotariado, las que
+// llevan ese umbral en el manifiesto: en el CIEN (28 y 29), «secreto» es su «ND», el secreto de la
+// fuente, y sale como en las demás series (revisión del 28-nov-2026). Para las demás series, null.
 export function textoSecretoNotariado(t, def) {
-  return esNotariado(def) ? t('interfaz.ficha.secreto_notariado', { minimo: t.numero(def.minimo_informadas ?? 20) }) : null;
+  return def?.fuente === 'notariado' ? t('interfaz.ficha.secreto_notariado', { minimo: t.numero(def.minimo_informadas ?? 20) }) : null;
 }
 
 // Aviso al pedir el CSV de una serie que no se descarga: el del Notariado (licencia) o el de los

@@ -46,8 +46,9 @@
 #   - reglas_sin_borrador (tarea 64; decisión del autor, 13-nov-2026): ningún resumen de «Reglas del
 #     juego» en borrador (sin la revisión jurídica del autor) lleva texto en el datos/reglas.json del
 #     .tar.gz. Al empaquetar, ese fichero se sustituye un momento por su versión publicable
-#     (reglas_para_publicar(), R/reglas.R: los borradores quedan con su título y `en_revision`, sin
-#     texto ni normas) y después se restaura el de la web local, que los enseña marcados.
+#     (reglas_para_publicar(), R/reglas.R: los borradores quedan con su título, sus normas y artículos
+#     citados, la fecha del texto y `en_revision`, sin texto; 23-nov-2026) y después se restaura el de
+#     la web local, que los enseña marcados.
 
 LIMITES_PUBLICACION <- c(
   release_fichero = 2 * 1024^3,    # «Each file included in a release must be under 2 GiB»

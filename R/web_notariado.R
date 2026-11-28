@@ -75,6 +75,7 @@ notariado_apagar_web <- function(dir_web = "web") {
 #     es el de la capa (longitud distinta del índice: todos);
 #   series de la capa sin fichero, y filas sin hueco en el índice de su nivel;
 #   manifiesto: capa encendida, con la licencia; cada serie, de una fuente del Notariado;
+#   ficheros de valores sin la licencia dentro (decisión del autor, 23-nov-2026; revisión del 28-nov);
 #   ficheros de la carpeta que el manifiesto no cita (restos de otra exportación);
 #   manifiesto general: series del Notariado en web/datos/manifiesto.json (deben ir aparte).
 notariado_comprobar_web <- function(larga, indicadores, jerarquia, territorios, dir_web = "web") {
@@ -119,6 +120,12 @@ notariado_comprobar_web <- function(larga, indicadores, jerarquia, territorios, 
                                       length(setdiff(unique(paste(series$clave, series$nivel, series$periodo)), en_manifiesto)))
   fuera <- vapply(names(indices), function(n) sum(!series$geo_id[series$nivel == n] %in% indices[[n]]), numeric(1))
   filas[[length(filas) + 1L]] <- fila("filas sin hueco en el indice de su nivel", sum(fuera))
+  # La licencia dentro de cada fichero de valores (los que faltan ya cuentan arriba, en sus valores)
+  valores <- file.path(dir, setdiff(citados, "manifiesto.json"))
+  sin_licencia <- vapply(valores, function(f) {
+    file.exists(f) && !identical(tryCatch(jsonlite::fromJSON(f)$licencia, error = function(e) NULL), LICENCIA_NOTARIADO)
+  }, TRUE)
+  filas[[length(filas) + 1L]] <- fila("ficheros de valores sin la licencia", sum(sin_licencia))
   presentes <- list.files(dir, recursive = TRUE)
   filas[[length(filas) + 1L]] <- fila("ficheros de la carpeta que el manifiesto no cita", length(setdiff(presentes, citados)))
   general <- file.path(dir_web, "datos", "manifiesto.json")

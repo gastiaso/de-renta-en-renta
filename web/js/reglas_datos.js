@@ -5,8 +5,8 @@
 //
 // Borradores (decisión del autor, 13-nov-2026): la revisión jurídica la hace el autor; hasta entonces
 // un resumen lleva `borrador: true`. En local, la página lo enseña con su marca; en el release,
-// empaquetar_publicacion() deja de él solo el título y `en_revision: true` (R/publicar.R), y la página
-// dice que está en revisión. Nada en borrador sale en el sitio.
+// empaquetar_publicacion() deja de él el título, las normas citadas, la fecha del texto y
+// `en_revision: true`, sin texto (R/publicar.R; 23-nov-2026), y la página dice que está en revisión. Nada en borrador sale en el sitio.
 //
 // Textos: cada párrafo es una cadena; «[texto](destino)» es un enlace al BOE o a una página del atlas
 // (los demás destinos se quedan en texto).

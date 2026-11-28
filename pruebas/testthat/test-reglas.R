@@ -265,7 +265,7 @@ test_that("datos/reglas.json: ida y vuelta, borradores marcados y versión publi
   j2$reglas[[1]]$que_dice$es[[1]] <- "Otra cosa."
   reglas_escribir_json(j2, ruta)
   expect_equal(detalle(reglas_comprobar_web(reglas_inventadas(), normas_inventadas(), ruta), "web_reglas", "textos distintos"), 1)
-  # Versión publicable: el borrador, solo con su título y en revisión
+  # Versión publicable: el borrador, sin texto: su título, sus normas citadas, la fecha del texto y en revisión
   p <- reglas_para_publicar(j)
   expect_equal(reglas_borradores_con_texto(j), 1)
   expect_equal(reglas_borradores_con_texto(p), 0)

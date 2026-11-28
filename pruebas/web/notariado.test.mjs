@@ -171,6 +171,8 @@ test('lectura del sitio (23-nov-2026): la foto rotulada como 12 meses, el umbral
   assert.equal(notariado.textoSecretoNotariado(t.es, def), 'Sin precio: menos de 20 compraventas informadas');
   assert.equal(notariado.textoSecretoNotariado(t.en, def), 'No price: fewer than 20 reported sales');
   assert.equal(notariado.textoSecretoNotariado(t.es, { fuente: 'serpavi' }), null);   // el resto, «secreto estadístico»
+  // El «ND» del CIEN es el secreto de la fuente, no el umbral de las compraventas (revisión del 28-nov-2026)
+  assert.equal(notariado.textoSecretoNotariado(t.es, { fuente: 'notariado_cien' }), null);
   // Cableado: la ficha y la leyenda reciben el rótulo; la ficha, el texto del umbral; sin evolución con un periodo
   const principal = readFileSync(join(raiz, 'web', 'js', 'principal.js'), 'utf8');
   assert.match(principal, /periodoTexto: v\.modo === 'necesario' && !v\.fuera \? periodoFoto\(t, m\.indicadores\[v\.seriesColor\[0\]\], 'interfaz\.leyenda\.periodo_foto'\) : null,/);

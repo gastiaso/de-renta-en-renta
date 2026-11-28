@@ -4,6 +4,17 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Corregido (28-nov-2026, revisión independiente de los cambios del 23-nov)
+
+Revisión de `9e2a10d..e66010d`: tres hallazgos de gravedad media y seis bajos, ninguno alto; ninguna cifra publicada cambia. Se aplican los arreglos claros:
+
+- **Un «ND» del CIEN también en la cuantía** ya no para la compuerta de la cuantía (`notariado_cien_cuantia`): las comunidades con alguna provincia sin cuantía que pese salen de ella y se cuentan en `notariado_cien_provincias_nd`, sin contar dos veces una comunidad; una provincia sin hipotecas no saca a la suya. Hoy no hay ningún «ND» y las compuertas del CIEN dan lo mismo.
+- **La compuerta de la capa del Notariado** (`web_notariado`) cuenta los ficheros de valores sin su licencia.
+- **El «ND» del CIEN** sale en la web como secreto de la fuente, no con el texto del umbral de las compraventas, que es del Portal Estadístico.
+- **Resúmenes en revisión de «Reglas del juego»:** la entradilla, la nota metodológica (las dos lenguas), la especificación y el inventario decían que de ellos «solo se publican los títulos»; desde el 23-nov salen también las normas y los artículos citados, y ahora lo dicen.
+- **Aplazado:** que una foto del Notariado que falla a medias no cuente como consultada (`ultima_consulta.txt` solo con la foto entera). El arreglo rehace la descarga, con cinco peticiones a ArcGIS: va con la próxima foto, hacia el 21-dic-2026, como el arreglo de la foto a medias del 23-nov.
+- Pruebas: `test-notariado.R`, `test-reglas.R` y las web de la capa y de «Reglas del juego».
+
 ### Cambiado (28-nov-2026, decisiones del autor: la ficha sobre el mapa, «Mapa» y «Tu sueldo», «Modo historia», el ancho de dos páginas y la ayuda de las casillas)
 
 - **«Mapa» y «Tu sueldo», dos modos del mapa** («no borres la pestaña de "Tu sueldo". Que la ficha lateral aparezca solo en esa y no en la de mapa. La de mapa es para explorar, solo coloreado por los indicadores que vas marcando, no por el sueldo»). En «Mapa», el mapa va a todo el ancho y se colorea solo por el indicador de la barra, con los supuestos de la tabla larga; en «Tu sueldo», la columna lateral con el sueldo, las fichas de perfil y «¿te llega?», como hasta ahora; en un recorrido guiado, la columna lleva solo su panel, y los pasos con ficha de perfil siguen en «¿te llega?». La dirección no lleva clave nueva: «Tu sueldo» es `#tu-sueldo`, cualquier clave del sueldo (`ficha`, `superficie`, `umbral`, `gastos`, `regla`, `linea`) o un sueldo compartido, de modo que los enlaces ya compartidos y las casillas de la portada siguen llevando al mismo sitio. Al pasar a «Mapa», lo del sueldo se aparta y vuelve al regresar a «Tu sueldo» (`web/js/modos.js`).

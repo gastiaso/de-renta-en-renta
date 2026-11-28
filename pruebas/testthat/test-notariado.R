@@ -352,6 +352,30 @@ test_that("CIEN: compuerta de sumas, meses, referencia y cuantía ponderada", {
   expect_equal(r$calculado[r$id == "notariado_cien_provincias_nd"], c(0, 0))
 })
 
+test_that("CIEN: una provincia «ND» en el número y en la cuantía no para la compuerta de la cuantía (revisión del 28-nov-2026)", {
+  cons <- consultas_cien_n()
+  k <- which(vapply(cons$provincia_anual, function(f) f$PROVINCIADESC == "Almería" && f$ANO == "2024", TRUE))
+  expect_length(k, 1)
+  cons$provincia_anual[[k]]$VARIABLES <- list(list(ID = "12", VALOR = "ND"), list(ID = "7", VALOR = "ND"))
+  dir <- withr::local_tempdir()
+  nd <- leer_notariado_cien(descargar_notariado_cien(dir = dir, pedir = servicio_cien_n(cons)), territorios_cien_n)
+  valor <- function(x, id) {
+    r <- comprobar_notariado_cien(x, referencia = c("2024" = 1000))
+    r$calculado[r$id == id]
+  }
+  expect_equal(valor(nd, "notariado_cien_cuantia"), c(0, 0))            # Andalucía fuera; Madrid, la suya
+  expect_equal(valor(nd, "notariado_cien_provincias_nd"), c(1, 0))      # contada una vez
+  expect_equal(valor(nd, "notariado_cien_suma_provincias"), c(0, 0))
+  # La compuerta sigue viendo la cuantía de las demás comunidades
+  mal <- nd
+  mal$cuantia[mal$nivel == "provincia" & mal$nombre_cien == "Madrid" & mal$anio == 2024] <- 160000
+  expect_gt(valor(mal, "notariado_cien_cuantia")[1], 5)
+  # Y la cuantía de Andalucía, sin las de Almería, sale en secreto
+  larga <- armonizar_notariado_cien(nd, ter_n, version = "2026-11-19")
+  x <- larga[larga$indicador == "cuantia_hipoteca_vivienda" & larga$nivel == "ccaa" & larga$geo_id == "01", ]
+  expect_equal(x$estado, "secreto")
+})
+
 test_that("CIEN: tabla con años completos, Andalucía sin Ceuta y Melilla y Ceuta y Melilla sin dato", {
   cien <- cien_n()
   larga <- armonizar_notariado_cien(cien, ter_n, version = "2026-11-19")
@@ -440,7 +464,8 @@ test_that("la capa sale en web/datos/notariado/, con su licencia y su compuerta,
   writeLines('{"v":[1],"e":"0"}', file.path(dir, "datos", "notariado", "nacional", "precio_escriturado_m2", "2026.json"))
   writeLines("{}", file.path(dir, "datos", "notariado", "sobrante.json"))
   x <- notariado_comprobar_web(larga, ind_g, jer_n, ter_n, dir_web = dir)
-  expect_equal(sum(x$calculado), 2)
+  expect_equal(sum(x$calculado), 3)   # el fichero mal escrito, además, sin la licencia (revisión del 28-nov-2026)
+  expect_equal(x$calculado[x$detalle == "ficheros de valores sin la licencia"], 1)
 
   notariado_apagar_web(dir)
   expect_equal(list.files(file.path(dir, "datos", "notariado"), recursive = TRUE), "manifiesto.json")
@@ -590,6 +615,11 @@ test_that("web_notariado salta sin la licencia, apagada, con series ajenas, sin 
   jsonlite::write_json(list(indicadores = list(precio_escriturado_m2 = list(fuente = "notariado"))),
                        file.path(dir, "datos", "manifiesto.json"), auto_unbox = TRUE)
   expect_equal(comprobar()[["series del Notariado en el manifiesto general"]], 1)
+  # Un fichero de valores sin la licencia dentro (revisión del 28-nov-2026: la compuerta no lo veía)
+  expect_equal(comprobar()[["ficheros de valores sin la licencia"]], 0)
+  f <- file.path(dir, "datos", "notariado", "municipio", "precio_escriturado_m2", "2026.json")
+  writeLines(sub('^\\{"licencia":"[^"]*",', "{", readLines(f, encoding = "UTF-8", warn = FALSE)), f, useBytes = TRUE)
+  expect_equal(comprobar()[["ficheros de valores sin la licencia"]], 1)
 })
 
 test_that("CIEN: una página web con estado 200 no pisa la consulta anterior, y sin anterior se detiene", {
