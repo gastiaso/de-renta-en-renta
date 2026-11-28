@@ -16,6 +16,26 @@ body {
 
 :focus-visible { outline: 3px solid var(--color-rojo); outline-offset: 2px; }
 
+/* Accesibilidad (28-nov-2026): «Saltar al contenido», el primer elemento de cada página; fuera de la
+   vista hasta que recibe el foco. El destino (<main id="contenido" tabindex="-1">) no lleva anillo: no
+   es un control, y el foco sigue desde él. */
+.saltar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 10px 16px;
+  border: 2px solid var(--color-crema);
+  border-radius: var(--radio-control);
+  background: var(--color-tinta);
+  color: var(--color-crema);
+  font: 600 1rem var(--fuente-tablero);
+  text-decoration: underline;
+  transform: translateY(calc(-100% - 16px));
+}
+.saltar:focus { transform: none; }
+#contenido:focus { outline: none; }
+
 .oculto {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
@@ -217,7 +237,19 @@ body {
   background: var(--color-mar);
 }
 .mapa { position: absolute; inset: 0; }
-.mapa canvas:focus-visible { outline-offset: -3px; }   /* por dentro: el marco recorta lo que sobresale */
+/* Foco en el mapa (también en el de Europa de «Sobrecarga», .sc-mapa): por dentro (el marco recorta lo
+   que sobresale; en «Sobrecarga» no se veía nada) y doble, rojo y placa, para que se vea sobre
+   cualquier tramo de la rampa, también los rojos y oscuros (28-nov-2026; antes, solo el rojo encima
+   del mapa) */
+:is(.mapa, .sc-mapa) canvas:focus-visible { outline: none; }
+:is(.mapa, .sc-mapa):has(canvas:focus-visible)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 3px var(--color-rojo), inset 0 0 0 6px var(--color-placa);
+}
 /* Con el foco en el mapa (teclado), una cruz marca el centro: Intro elige el territorio que hay debajo */
 .mapa:has(canvas:focus-visible)::after {
   content: "";

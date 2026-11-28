@@ -34,6 +34,8 @@
   <script type="module" src="js/sobrecarga.js"></script>
 </head>
 <body>
+  <!-- Accesibilidad (28-nov-2026): primer elemento de la página, se ve al recibir el foco -->
+  <a class="saltar" href="#contenido" data-i18n="interfaz.saltar">Saltar al contenido</a>
   <div class="tablero tablero-largo">
     <header class="cabecera">
       <div class="marca">
@@ -56,7 +58,7 @@
       </div>
     </header>
 
-    <main class="sobrecarga">
+    <main id="contenido" class="sobrecarga" tabindex="-1">
       <section class="sc-intro">
         <div class="sc-intro-texto">
           <p class="sc-antetitulo" data-i18n="sobrecarga.antetitulo">España y Europa</p>

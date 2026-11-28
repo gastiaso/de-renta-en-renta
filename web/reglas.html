@@ -29,6 +29,8 @@
   <script type="module" src="js/reglas.js"></script>
 </head>
 <body>
+  <!-- Accesibilidad (28-nov-2026): primer elemento de la página, se ve al recibir el foco -->
+  <a class="saltar" href="#contenido" data-i18n="interfaz.saltar">Saltar al contenido</a>
   <div class="tablero tablero-largo">
     <header class="cabecera">
       <div class="marca">
@@ -51,7 +53,7 @@
       </div>
     </header>
 
-    <main class="reglas">
+    <main id="contenido" class="reglas" tabindex="-1">
       <section class="rg-intro">
         <div class="rg-intro-texto">
           <p class="rg-antetitulo" data-i18n="reglas.antetitulo">Normativa vigente</p>

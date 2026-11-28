@@ -29,6 +29,8 @@
   <script type="module" src="js/historico.js"></script>
 </head>
 <body>
+  <!-- Accesibilidad (28-nov-2026): primer elemento de la página, se ve al recibir el foco -->
+  <a class="saltar" href="#contenido" data-i18n="interfaz.saltar">Saltar al contenido</a>
   <div class="tablero tablero-largo">
     <header class="cabecera">
       <div class="marca">
@@ -51,7 +53,7 @@
       </div>
     </header>
 
-    <main class="historico">
+    <main id="contenido" class="historico" tabindex="-1">
       <section class="hi-intro">
         <div class="hi-intro-texto">
           <p class="hi-antetitulo" data-i18n="historico.antetitulo">España, desde 1987</p>
@@ -80,7 +82,7 @@
           <p class="hi-lectura"></p>
           <ol class="hi-fechas"></ol>
           <p class="nota hi-fuente"></p>
-          <details class="hi-plegable"><summary data-i18n="historico.tabla"></summary><div class="hi-tabla-marco"></div></details>
+          <details class="hi-plegable"><summary data-i18n="historico.tabla"></summary><div class="hi-tabla-marco" tabindex="0" role="region" aria-labelledby="hist-renta-titulo"></div></details>
         </section>
 
         <section id="hist-esfuerzo" class="tarjeta hi-bloque" data-bloque="hist-esfuerzo" aria-labelledby="hist-esfuerzo-titulo">
@@ -90,7 +92,7 @@
           <p class="hi-lectura"></p>
           <ol class="hi-fechas"></ol>
           <p class="nota hi-fuente"></p>
-          <details class="hi-plegable"><summary data-i18n="historico.tabla"></summary><div class="hi-tabla-marco"></div></details>
+          <details class="hi-plegable"><summary data-i18n="historico.tabla"></summary><div class="hi-tabla-marco" tabindex="0" role="region" aria-labelledby="hist-esfuerzo-titulo"></div></details>
         </section>
 
         <section id="hist-tipos" class="tarjeta hi-bloque" data-bloque="hist-tipos" aria-labelledby="hist-tipos-titulo">
@@ -100,7 +102,7 @@
           <p class="hi-lectura"></p>
           <ol class="hi-fechas"></ol>
           <p class="nota hi-fuente"></p>
-          <details class="hi-plegable"><summary data-i18n="historico.tabla"></summary><div class="hi-tabla-marco"></div></details>
+          <details class="hi-plegable"><summary data-i18n="historico.tabla"></summary><div class="hi-tabla-marco" tabindex="0" role="region" aria-labelledby="hist-tipos-titulo"></div></details>
         </section>
 
         <section id="hist-tasado" class="tarjeta hi-bloque" data-bloque="hist-tasado" aria-labelledby="hist-tasado-titulo">
@@ -120,7 +122,7 @@
           <p class="hi-lectura"></p>
           <ol class="hi-fechas"></ol>
           <p class="nota hi-fuente"></p>
-          <details class="hi-plegable"><summary data-i18n="historico.tabla"></summary><div class="hi-tabla-marco"></div></details>
+          <details class="hi-plegable"><summary data-i18n="historico.tabla"></summary><div class="hi-tabla-marco" tabindex="0" role="region" aria-labelledby="hist-tasado-titulo"></div></details>
         </section>
 
         <section id="hist-sueldo" class="tarjeta hi-bloque" data-bloque="hist-sueldo" aria-labelledby="hist-sueldo-titulo">
@@ -135,7 +137,7 @@
           <p class="hi-lectura"></p>
           <ol class="hi-fechas"></ol>
           <p class="nota hi-fuente"></p>
-          <details class="hi-plegable"><summary data-i18n="historico.tabla"></summary><div class="hi-tabla-marco"></div></details>
+          <details class="hi-plegable"><summary data-i18n="historico.tabla"></summary><div class="hi-tabla-marco" tabindex="0" role="region" aria-labelledby="hist-sueldo-titulo"></div></details>
         </section>
 
         <!-- La vivienda como problema: barómetros del CIS (datos/cis_vivienda.json, que puede faltar) -->
@@ -147,7 +149,7 @@
           <p class="hi-aviso" data-i18n="historico.cis_aviso"></p>
           <p class="nota hi-fuente"></p>
           <p class="nota hi-mas"><span data-i18n="historico.cis_mas"></span> <a href="https://gastiaso.github.io/historias/vivienda/" hreflang="es" data-i18n="historico.cis_mas_historia"></a> · <a href="https://gastiaso.github.io/barometros/#vivienda" hreflang="es" data-i18n="historico.cis_mas_barometros"></a></p>
-          <details class="hi-plegable"><summary data-i18n="historico.tabla"></summary><div class="hi-tabla-marco"></div></details>
+          <details class="hi-plegable"><summary data-i18n="historico.tabla"></summary><div class="hi-tabla-marco" tabindex="0" role="region" aria-labelledby="hist-cis-titulo"></div></details>
           <!-- Tarea 63: por comunidad autónoma (datos/cis_vivienda_ccaa.json, que puede faltar; js/cis_ccaa.js) -->
           <div id="hi-cis-ccaa" class="hi-cis-ccaa" role="region" aria-labelledby="hi-cis-ccaa-titulo" hidden>
             <h3 id="hi-cis-ccaa-titulo" class="hi-h3" data-i18n="historico.cis_ccaa.titulo"></h3>
@@ -162,7 +164,7 @@
                 <button type="button" data-cis-pregunta="personal" aria-pressed="false" data-i18n="historico.cis_personal"></button>
               </div>
             </div>
-            <div class="hi-tabla-marco hi-cis-ccaa-marco"></div>
+            <div class="hi-tabla-marco hi-cis-ccaa-marco" tabindex="0" role="region" aria-labelledby="hi-cis-ccaa-titulo"></div>
             <ul class="nota hi-cis-ccaa-notas"></ul>
             <p class="nota hi-cis-ccaa-fuente"></p>
             <p class="nota"><a id="hi-cis-ccaa-csv" href="datos/cis_vivienda_ccaa.csv" download data-i18n="historico.cis_ccaa.csv"></a></p>

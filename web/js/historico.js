@@ -109,6 +109,11 @@ async function iniciar() {
     });
   }
   pintarTodo();
+  // Accesibilidad (28-nov-2026): en los bloques con selector (comunidad, euros), la lectura se anuncia
+  // cuando cambia; región viva solo desde ahora, para que no se lean todas al cargar la página
+  for (const b of H.BLOQUES.filter((x) => x.euros || x.territorial)) {
+    document.querySelector(`[data-bloque="${b.id}"] .hi-lectura`)?.setAttribute('aria-live', 'polite');
+  }
   const cambio = (id) => Math.abs(document.querySelector(`[data-bloque="${id}"] .hi-grafico`).clientWidth - (anchos.get(id) ?? 0)) > 24;
   new ResizeObserver(() => {
     for (const b of H.BLOQUES) if (cambio(b.id)) pintarGrafico(b);

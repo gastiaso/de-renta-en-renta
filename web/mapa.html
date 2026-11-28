@@ -71,6 +71,8 @@
   <script type="module" src="js/principal.js"></script>
 </head>
 <body>
+  <!-- Accesibilidad (28-nov-2026): primer elemento de la página, se ve al recibir el foco -->
+  <a class="saltar" href="#contenido" data-i18n="interfaz.saltar">Saltar al contenido</a>
   <div class="tablero">
     <header class="cabecera">
       <div class="marca">
@@ -102,7 +104,7 @@
 
     <!-- data-modo: «mapa», «sueldo» o «historia» (js/modos.js; 28-nov-2026): la columna lateral, solo en
          «Tu sueldo» y en el modo historia (este, sin la tarjeta del sueldo) -->
-    <main class="explorador" data-modo="mapa">
+    <main id="contenido" class="explorador" tabindex="-1" data-modo="mapa">
       <div class="mapa-columna">
         <!-- Tarea 50: en pantallas estrechas, la tipología y las descargas se pliegan tras el botón
              «Más opciones» (movil.js); en escritorio, el botón no se ve y la barra no cambia. -->

@@ -498,6 +498,7 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
       };
       poner('.maplibregl-ctrl-zoom-in', t('interfaz.mapa.acercar'));
       poner('.maplibregl-ctrl-zoom-out', t('interfaz.mapa.alejar'));
+      poner('.maplibregl-ctrl-attrib-button', t('interfaz.mapa.atribucion'));   // 28-nov-2026: también al cambiar de idioma
       mapa.getCanvas().setAttribute('aria-label', t('interfaz.mapa.lienzo'));   // MapLibre lo deja en «Map»
     },
   };

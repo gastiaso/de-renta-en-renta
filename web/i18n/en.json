@@ -38,6 +38,7 @@
   "interfaz": {
     "idioma": "Language",
     "navegacion": "Site sections",
+    "saltar": "Skip to main content",
     "ejemplo_nota": "Made-up values to test the site: not data.",
     "error_carga": "The map data could not be loaded.",
     "mapa": {

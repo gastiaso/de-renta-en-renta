@@ -38,6 +38,7 @@
   "interfaz": {
     "idioma": "Idioma",
     "navegacion": "Secciones de la web",
+    "saltar": "Saltar al contenido",
     "ejemplo_nota": "Valores inventados para probar la web: no son datos.",
     "error_carga": "No se han podido cargar los datos del mapa.",
     "mapa": {

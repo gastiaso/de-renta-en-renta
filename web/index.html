@@ -32,6 +32,8 @@
   <script type="module" src="js/portada.js"></script>
 </head>
 <body>
+  <!-- Accesibilidad (28-nov-2026): primer elemento de la página, se ve al recibir el foco -->
+  <a class="saltar" href="#contenido" data-i18n="interfaz.saltar">Saltar al contenido</a>
   <div class="tablero tablero-largo">
     <header class="cabecera cabecera-portada">
       <nav class="navegacion" data-i18n-aria="interfaz.navegacion">
@@ -50,7 +52,7 @@
       </div>
     </header>
 
-    <main class="portada">
+    <main id="contenido" class="portada" tabindex="-1">
       <!-- Una sola columna centrada (decisión del autor, 12-nov-2026): el tablero, y debajo, con su
            ancho, «¿Para quién?», «Modo historia» y «Cartas del atlas». Centro del tablero: identidad,
            gancho, pregunta, «Tu sueldo», buscador y dado, encima del hueco de las casillas; en el

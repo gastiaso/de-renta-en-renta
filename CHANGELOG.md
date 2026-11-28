@@ -12,6 +12,14 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 - **«Reglas del juego» y la Máquina del tiempo**, en una columna centrada del ancho de «Método» y «Datos» (76ch con letra de 1,05rem; 582 px), con los gráficos a ese ancho y las tablas anchas desplazables en su marco; antes ocupaban todo el ancho (hasta 1.841 px de texto a 1920 px). Sus tarjetas llevan relleno: el título tocaba el borde.
 - **Ayuda de las casillas de la portada:** al pasar el ratón por una casilla o enfocar su enlace, una carta con la banda de su familia, su nombre y a dónde lleva (`data-ayuda-es`, `data-ayuda-en`), siempre por fuera del tablero (encima de la fila de arriba, a la derecha de la columna derecha…; si no cabe en la ventana, al costado más cercano) y nunca encima de él. Se cierra con Escape; en pantallas táctiles no sale y el toque sigue el enlace (`web/js/ayuda_casillas.js`).
 
+### Accesibilidad (28-nov-2026, revisión de la web)
+
+- «Saltar al contenido» («Skip to main content») como primer elemento de cada página con menú y de la plantilla de «Método» y «Datos».
+- Foco visible en los mapas: doble anillo interior, rojo y placa, que se ve sobre cualquier tramo de la rampa; en el mapa de Europa de «Sobrecarga» no se veía.
+- Máquina del tiempo: las tablas que se desplazan se pueden enfocar con el teclado y tienen nombre; la lectura de los bloques con selector se anuncia al cambiar.
+- El botón de las fuentes del mapa cambia de idioma con la página.
+- Comprobado sin cambios: nombres de los controles, títulos, idioma de la página, reflujo a 320 px y al 200 %, «reducir movimiento» y contraste de textos, marcas y foco. Pruebas en `pruebas/web/accesibilidad.test.mjs`, `ficha_flotante.test.mjs`, `modos.test.mjs`, `ayuda_casillas.test.mjs` y `anchos.test.mjs`.
+
 ### Cambiado (28-nov-2026, decisión del autor: el año de la encuesta en «Sobrecarga», con un deslizador)
 
 - «Que sea un slider en lugar de cajas»: los dos selectores «Encuesta» de `sobrecarga.html` (el del mapa, de 2021 a 2025 en la sobrecarga, y el de los desgloses, de 2016 a 2025) son un `<input type="range">` por posiciones (los años de una medida pueden no ir seguidos), con el año elegido al lado y las marcas de los años debajo, alineadas con el pulgar; elige al moverlo, con el ratón o con las flechas, sin perder el foco (se crea una vez y se actualiza en su sitio). Con un desglose elegido, el del mapa se queda en el año de los desgloses y desactivado, como antes los botones. En pantallas de 480 px o menos y con más de seis años, una marca de cada dos, contando desde el último (`web/js/sobrecarga.js`, `deslizador()`; `web/estilo/sobrecarga.css`).

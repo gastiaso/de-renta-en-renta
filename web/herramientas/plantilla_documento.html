@@ -27,6 +27,7 @@ $-- datos_<idioma>.yaml en la página «Datos» y de web/i18n/<idioma>.json. Est
   <link rel="stylesheet" href="estilo/documento.css">
 </head>
 <body>
+  <a class="saltar" href="#contenido">$texto_saltar$</a>
   <div class="tablero documento$if(actual_datos)$ documento-datos$endif$">
     <header class="cabecera">
       <div class="marca">
@@ -56,7 +57,7 @@ $endif$
         <a href="$pagina_en$" lang="en" hreflang="en"$if(en)$ aria-current="page"$endif$>EN</a>
       </div>
     </header>
-    <main class="documento-cuerpo">
+    <main id="contenido" class="documento-cuerpo" tabindex="-1">
 $if(toc)$
       <details class="documento-indice">
         <summary>$texto_indice$</summary>
