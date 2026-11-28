@@ -111,7 +111,7 @@ Sources cited by the indicator inventory; `calculo_propio` marks derived figures
 | `gv_emal` | Rental Market Statistics (deposits) |
 | `ine_ipva` | Rental Housing Price Index (IPVA) |
 | `notariado` | Notaries’ Statistical Portal: home sales (price-map layer) |
-| `notariado_cien` | Notaries’ CIEN: «Full statistics» (home-purchase mortgages) |
+| `notariado_cien` | Notaries’ CIEN: “Full statistics” (home-purchase mortgages) |
 | `registradores` | Land Registry Real Estate Statistics: residential property sales by province (Spanish Land Registrars' Association; database under the ODbL) |
 | `mivau_valor_tasado` | Appraised value of open-market housing |
 | `portales` | Asking-price reports (Idealista and Fotocasa press rooms) |
@@ -184,7 +184,7 @@ The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Sources:** `ine_adrh`
 - **Version:** v0.1
 - **Definition:** Average disposable income of residents: total income net of taxes and contributions of all households in the tract, divided by its population.
-- **Calculation:** Published by INE (ADRH) from tax records. Years published on another tract map are carried to the 2021 tracts as a population-weighted mean; where a tract has to be split, the status becomes «estimated».
+- **Calculation:** Published by INE (ADRH) from tax records. Years published on another tract map are carried to the 2021 tracts as a population-weighted mean; where a tract has to be split, the status becomes “estimated”.
 - **Reading:** Income for year t with population on 1 January of t + 1. Excludes imputed rent of owner-occupied housing. Published about 22 months after the reference year.
 
 ### `renta_hogar`
@@ -197,7 +197,7 @@ The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Version:** v0.1
 - **Definition:** Average disposable income of households in the tract.
 - **Calculation:** Published by INE (ADRH). On other tract maps, mean weighted by the number of households (population divided by average household size), with the same status rules as indicator 1.
-- **Reading:** This is household income, often with several earners, not a wage. It is the denominator of median rent over the area's average household income (14) and the income of the «neighbourhood household» token.
+- **Reading:** This is household income, often with several earners, not a wage. It is the denominator of median rent over the area's average household income (14) and the income of the “neighbourhood household” token.
 
 ### `renta_uc_mediana`
 
@@ -220,7 +220,7 @@ The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Sources:** `ine_adrh`
 - **Version:** v0.2
 - **Definition:** Share of the gross income of the tract's residents that comes from wages.
-- **Calculation:** Published by INE (ADRH, income by source: wages, pensions, unemployment benefits, other benefits and other income, adding up to 100). Years published on another tract map are carried to the 2021 tracts as a mean weighted by each tract's gross income (average gross income per person × population); where a tract has to be split, the status becomes «estimated». Municipalities, provinces, regions and Spain use the published figure.
+- **Calculation:** Published by INE (ADRH, income by source: wages, pensions, unemployment benefits, other benefits and other income, adding up to 100). Years published on another tract map are carried to the 2021 tracts as a mean weighted by each tract's gross income (average gross income per person × population); where a tract has to be split, the status becomes “estimated”. Municipalities, provinces, regions and Spain use the published figure.
 - **Reading:** Links neighbourhood income to wages: a low share means income depends more on pensions, benefits or other income. No data for Álava until 2019, Gipuzkoa in 2015 or most of Navarre until 2020.
 
 ### `bajo_60_mediana`
@@ -232,7 +232,7 @@ The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Sources:** `ine_adrh`
 - **Version:** v0.2
 - **Definition:** Population with income per consumption unit below 60% of the Spanish median (until 2022, the median of the common tax territory, without the Basque Country and Navarre).
-- **Calculation:** Published by INE (ADRH, relative thresholds, both sexes). Years published on another tract map are carried to the 2021 tracts as a population-weighted mean, since the threshold is the same across Spain each year; where a tract has to be split, the status becomes «estimated». Municipalities, provinces, regions and Spain use the published figure.
+- **Calculation:** Published by INE (ADRH, relative thresholds, both sexes). Years published on another tract map are carried to the 2021 tracts as a population-weighted mean, since the threshold is the same across Spain each year; where a tract has to be split, the status becomes “estimated”. Municipalities, provinces, regions and Spain use the published figure.
 - **Reading:** National threshold, not regional: the same income counts the same everywhere, although living costs differ. Break in 2023: the threshold moves from the median of the common tax territory to that of all of Spain. No data for Álava until 2019, Gipuzkoa in 2015 or Navarre until 2020.
 
 ### `gini`
@@ -257,7 +257,7 @@ The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Version:** v0.2
 - **Definition:** Average gross annual wage of employees with tax residence in the province, overall and aged 26 to 35.
 - **Calculation:** Published by the Spanish Tax Agency (AEAT, Labour market and pensions in tax sources, table by province, age and sex): wages / employees, overall and for the 26 to 35 age band; regions and Spain, with their published figure. The Basque Country and Navarre are not covered (foral tax residence) and have no data.
-- **Reading:** Actual pay over the year: it includes people who worked only a few months. It is a mean, not a median; the «young adult, 26 to 35» token converts it to a median with the median-to-mean ratio of the estimated average wage in its region, adjusted with the ECV to pay received over the year (including people who worked only a few months), and then to monthly net pay spread over 12, with the employee's social security contribution and the average AEAT withholding by region and income band (plan §3.1, method B).
+- **Reading:** Actual pay over the year: it includes people who worked only a few months. It is a mean, not a median; the “young adult, 26 to 35” token converts it to a median with the median-to-mean ratio of the estimated average wage in its region, adjusted with the ECV to pay received over the year (including people who worked only a few months), and then to monthly net pay spread over 12, with the employee's social security contribution and the average AEAT withholding by region and income band (plan §3.1, method B).
 
 ### `alquiler_mes`
 
@@ -377,7 +377,7 @@ The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Version:** v0.3
 - **Definition:** Share of the average net income of the area's households taken by the first-year payment of a mortgage on the standard home: the average floor area of home sales in Spain.
 - **Calculation:** First-year annual payment of a French-amortisation loan for 80% of the appraised value of the standard home, at the Bank of Spain's rate on new home-purchase loans (average of the year's twelve months) and the average term of new mortgages (average of twelve quarters), divided by the average net household income from the ADRH (INE) for the same year and area, × 100. The standard home and the term are those of the Banco de España's theoretical burden: the average floor area of home sales in Spain according to Registradores (three-year average) and the average term of its new mortgages. The income is the one published at each level; where INE does not publish it, no value for the province and the region (Navarre until 2020, Álava and the Basque Country until 2019, Gipuzkoa in 2015) and, for Spain until 2020, the household-weighted mean of the municipalities, estimated.
-- **Reading:** A theoretical calculation: it assumes the remaining 20% and purchase costs are available. It uses the assumptions of the Banco de España's «theoretical first-year burden» shown in the Time machine (standard home, loan, rate and term), but not its income or its price: the Banco divides by the disposable income of the median household, which is not published by area, while here it is the average net income of all households in the area, which is higher, with the appraised value. That is why this figure comes out below the Banco's.
+- **Reading:** A theoretical calculation: it assumes the remaining 20% and purchase costs are available. It uses the assumptions of the Banco de España's “theoretical first-year burden” shown in the Time machine (standard home, loan, rate and term), but not its income or its price: the Banco divides by the disposable income of the median household, which is not published by area, while here it is the average net income of all households in the area, which is higher, with the appraised value. That is why this figure comes out below the Banco's.
 
 ### `hogares_alquiler`
 
@@ -508,7 +508,7 @@ The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Sources:** `notariado_cien`
 - **Version:** Website only
 - **Definition:** Number of real-estate mortgages signed before a notary in the year whose purpose is buying a home.
-- **Calculation:** Annual figure published by the General Council of Notaries' CIEN («Full statistics»: act 1203, real-estate mortgage, home-purchase subcategory), for Spain, regions and provinces, since 2007; only years with all twelve months published. Andalusia is the sum of its eight provinces, because CIEN includes Ceuta and Melilla in it, which come together as one province and are left without data.
+- **Calculation:** Annual figure published by the General Council of Notaries' CIEN (“Full statistics”: act 1203, real-estate mortgage, home-purchase subcategory), for Spain, regions and provinces, since 2007; only years with all twelve months published. Andalusia is the sum of its eight provinces, because CIEN includes Ceuta and Melilla in it, which come together as one province and are left without data.
 - **Reading:** It is the signing (authorisation) date, not the registration date: it does not match INE's Mortgage Statistics, which counts registered mortgages for all purposes. © Consejo General del Notariado, non-commercial use only: shown on the map and in the profile, not downloadable.
 
 ### `cuantia_hipoteca_vivienda`
@@ -533,8 +533,8 @@ The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Version:** v0.1
 - **Auxiliary of:** [`alquiler_mes`](#alquiler_mes), [`alquiler_m2`](#alquiler_m2), [`esfuerzo_residentes`](#esfuerzo_residentes), [`peso_alquiler_ingreso`](#peso_alquiler_ingreso), [`sueldo_necesario`](#sueldo_necesario)
 - **Definition:** Number of current main-residence tenancies from which SERPAVI computes the area's median rent, by building type (apartment and single-family).
-- **Calculation:** Count published by the Housing Ministry (SERPAVI). With fewer than 10 tenancies the median is not published; 0 means there are no registered rental contracts, which is not the same as «no data».
-- **Reading:** Shows how many tenancies support the median: with fewer than 30, the tract profile flags «few contracts». It accompanies 8, 9, 14, 15 and 21 and has no map of its own.
+- **Calculation:** Count published by the Housing Ministry (SERPAVI). With fewer than 10 tenancies the median is not published; 0 means there are no registered rental contracts, which is not the same as “no data”.
+- **Reading:** Shows how many tenancies support the median: with fewer than 30, the tract profile flags “few contracts”. It accompanies 8, 9, 14, 15 and 21 and has no map of its own.
 
 ### `margen_alquiler_mes`
 
@@ -560,7 +560,7 @@ The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Auxiliary of:** [`alquiler_m2`](#alquiler_m2), [`peso_alquiler_ingreso`](#peso_alquiler_ingreso)
 - **Definition:** Approximate 95% margin (1.96 standard errors) of the median rent per square metre (9), as a percentage of the median, by building type.
 - **Calculation:** 1.821 × (P75 − P25) / (P50 × √n), using the SERPAVI rent-per-m² quartiles and tenancies (n): 1.96 times the approximate standard error of the median, 0.929 × (P75 − P25) / (P50 × √n); only where the median is published (10 or more tenancies).
-- **Reading:** It also applies to 15 and to the theoretical minimum of 21 (50 m² or the floor area chosen on the website), which are rent per m² in another unit: the profile warns when «Can you make rent?» sits on the edge between two bands.
+- **Reading:** It also applies to 15 and to the theoretical minimum of 21 (50 m² or the floor area chosen on the website), which are rent per m² in another unit: the profile warns when “Can you make rent?” sits on the edge between two bands.
 
 ### `linea_imv`
 

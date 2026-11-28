@@ -4,6 +4,17 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Cambiado (28-nov-2026, lo que esperaba a la próxima pasada: cortes del 16 y comillas inglesas)
+
+Lo que las decisiones del 23-nov-2026 dejaron «con la próxima pasada completa» (`docs/backlog.md`).
+
+- **L13, cortes del 16 (`anios_salario_compra`) con 2025** (`inventario/cortes_web_niveles.csv`), con el método de cada juego, que reproduce exactamente los cortes anteriores con los datos hasta 2024 (septiles redondeados a 0,5):
+  - provincia y comunidad (`anclado_septiles`, septiles de 2025): 3,5;4;4,5;5;6;7 (antes, 6,5 el último). Con ellos, el tramo más lleno de 2025 baja del 29 % al 24 % de las comunidades; en las provincias se queda en el 19 % (`reparto`). La nota de la leyenda dice ahora «Tramos fijados con los datos de 2025»;
+  - municipio (`recalibrado`, cuantiles de 2015 a 2025): 3,5;4;5;5,5;6;7,5 (antes, 4,5 el tercero). En 2025, el tramo más lleno sigue en el 24 %, como con los cortes anteriores; en 2015 sube del 28 % al 30 %. **Por revisar:** con el redondeo a 0,25 (3,5;4,25;4,75;5,25;6,25;7,5) el reparto de 2015 sería más parejo; se ha aplicado la regla tal cual.
+- **Comillas inglesas** (“ ”) en lugar de «» en las 11 cadenas inglesas del inventario que aún las llevaban: 10 de `inventario/indicadores.csv` (cálculo o lectura de los indicadores 1, 2, 4, 5, 7, 17 y 28, y de los auxiliares `contratos_alquiler` y `margen_alquiler_m2`) y el nombre inglés del CIEN en `fuentes.csv`. El diccionario de datos en inglés (`docs/data_dictionary.md`) se regenera con ellas.
+- La pasada (`tar_make()`, 30 minutos, 44 objetivos) termina sin errores y con las alertas conocidas. Ninguna cifra cambia; cambian los colores del mapa del 16 en los niveles de provincia, comunidad y municipio.
+- **CIS de noviembre, aún sin renovar:** el avance del estudio 3587 salió el 23-nov-2026, pero su página da 404 en la dirección habitual y en las variantes probadas (probablemente por la veda de encuestas antes de las generales del 29-nov). `cis_estudios` la vuelve a pedir en cada `tar_make()`.
+
 ### Cambiado (23-nov-2026, decisiones del autor: Notariado, portada, «Reglas del juego» e inglés)
 
 Lo que el autor decidió el 23-nov-2026 sobre la revisión independiente desde la v1.2.0 y la lectura del sitio (`docs/backlog.md`, «Decisiones del 23-nov-2026»).

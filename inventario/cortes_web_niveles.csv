@@ -25,8 +25,8 @@ var_alquiler,provincia_ccaa,anclado_septiles,2015,2024,2.5;3;3.25;3.5;3.75;4,100
 valor_tasado_m2,municipio,anclado_septiles,2015,2025,1000;1400;1600;2100;2500;2900,39,18,municipio 2015: 39-35-13-8-4-0-0 / municipio 2025: 12-18-12-18-13-13-14
 valor_tasado_m2,provincia_ccaa,anclado_septiles,2015,2025,1100;1300;1500;1700;1900;2400,46,27,provincia 2015: 46-27-12-2-2-10-2 / provincia 2025: 27-10-17-12-12-12-12 / ccaa 2015: 21-32-21-5-5-11-5 / ccaa 2025: 11-11-5-16-21-16-21
 precio_compra_m2,provincia_ccaa,anclado_septiles,2015,2025,950;1200;1400;1650;1950;2550,35,26,provincia 2015: 29-35-12-10-6-8-2 / provincia 2025: 13-15-15-12-13-15-15 / ccaa 2015: 11-26-21-16-11-16-0 / ccaa 2025: 5-5-16-11-16-21-26
-anios_salario_compra,municipio,recalibrado,2015,2024,3.5;4;4.5;5.5;6;7.5,28,20,municipio 2015: 12-11-15-28-8-18-7 / municipio 2024: 15-10-10-20-12-15-18
-anios_salario_compra,provincia_ccaa,anclado_septiles,2015,2024,3.5;4;4.5;5;6;6.5,41,24,provincia 2015: 0-6-12-25-25-12-19 / provincia 2024: 21-15-21-8-15-8-12 / ccaa 2015: 0-0-6-12-41-18-24 / ccaa 2024: 0-18-18-12-18-12-24
+anios_salario_compra,municipio,recalibrado,2015,2025,3.5;4;5;5.5;6;7.5,30,24,municipio 2015: 12-11-30-13-8-18-7 / municipio 2025: 12-7-17-10-9-24-21
+anios_salario_compra,provincia_ccaa,anclado_septiles,2015,2025,3.5;4;4.5;5;6;7,41,24,provincia 2015: 0-6-12-25-25-27-4 / provincia 2025: 15-19-12-12-17-12-12 / ccaa 2015: 0-0-6-12-41-35-6 / ccaa 2025: 0-18-12-18-6-24-24
 esfuerzo_hipotecario,municipio,recalibrado,2015,2024,12.5;14.5;16;18;21;25,24,22,municipio 2015: 4-16-11-20-24-12-13 / municipio 2024: 13-8-12-12-15-18-22
 esfuerzo_hipotecario,provincia_ccaa,recalibrado,2015,2024,13.5;15;16.5;18;20;23,35,25,provincia 2015: 2-2-12-22-20-22-18 / provincia 2024: 25-15-8-13-15-12-12 / ccaa 2015: 0-0-0-24-24-18-35 / ccaa 2024: 5-16-11-16-21-11-21
 hogares_alquiler,seccion,recalibrado,2021,2021,7;10;12;15;19;24,16,16,seccion 2021: 14-16-11-15-16-13-15
