@@ -56,7 +56,7 @@ Tablero vigente (decisión del autor, 12-nov-2026; `inventario/casillas_portada.
 |---|---|---|---|---|
 | 1 (esquina, inicio) | Cobra la nómina (Collect your wages) | especial | `mapa.html#tu-sueldo` | sí |
 | 2 | Firma el contrato (Sign the lease) | alquiler | `mapa.html?mapa=sueldo_necesario` | sí |
-| 3 | Fianza: un mes (Deposit: one month) | alquiler | `metodo.html#…` (el alquiler sale de las fianzas del SERPAVI) | sí |
+| 3 | Fianza: un mes (Deposit: one month) | alquiler | `reglas.html#fianza-garantias` (decisión del autor, 28-nov-2026; antes, `metodo.html#…`, con el motivo equivocado de que el alquiler sale de las fianzas: el SERPAVI sale de los contratos declarados en el IRPF) | sí |
 | 4 | Paga el alquiler (Pay the rent) | alquiler | mapa del alquiler mensual | sí |
 | 5 | Pisos turísticos en el portal (Tourist flats in the building) | barrio | mapa de viviendas turísticas (19) | sí |
 | 6 | Zona tensionada (Stressed housing market area) | barrio | mapa del 20 con una vista de municipios (`mapa.html?mapa=zona_tensionada&vista=5.20/40.20000/-3.70000`) | sí |

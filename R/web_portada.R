@@ -37,9 +37,15 @@ MARCAS_CASILLAS <- c(inicio = "<!-- casillas:inicio (escribir_casillas_portada()
 FICHERO_PORTADA_WEB <- "portada.json"   # bajo <dir_web>/datos/
 
 leer_casillas_portada <- function(ruta = RUTA_CASILLAS_PORTADA) {
-  readr::read_csv(ruta, col_types = readr::cols(orden = "i", activa = "l", .default = "c"), na = character()) |>
-    mutate(across(c(destino, destino_en), function(x) dplyr::coalesce(x, "")))
+  x <- readr::read_csv(ruta, col_types = readr::cols(orden = "i", activa = "l", .default = "c"), na = character())
+  # Ayuda de cada casilla (decision del autor, 28-nov-2026: un tooltip que dice adonde lleva):
+  # ayuda_es y ayuda_en; sin las columnas, vacias (la compuerta portada_casillas lo cuenta)
+  for (col in c("ayuda_es", "ayuda_en")) if (!col %in% names(x)) x[[col]] <- ""
+  mutate(x, across(c(destino, destino_en, ayuda_es, ayuda_en), function(v) dplyr::coalesce(v, "")))
 }
+
+# Ayuda de una casilla inactiva sin texto propio (la del Notariado con la capa apagada)
+AYUDA_PRONTO <- c(es = "Próximamente.", en = "Coming soon.")
 
 # Casillas que llevan a una capa solo web, el Notariado (decision del autor, 23-nov-2026): con la capa
 # apagada (NOTARIADO=FALSE o una sola provincia), vuelven a «próximamente»: inactivas y sin destino.
@@ -50,6 +56,9 @@ casillas_segun_capas <- function(casillas, notariado = TRUE) {
   casillas$activa[apagar] <- FALSE
   casillas$destino[apagar] <- ""
   casillas$destino_en[apagar] <- ""
+  # su ayuda describe un mapa que no esta: va la de proximamente (AYUDA_PRONTO)
+  casillas$ayuda_es[apagar] <- ""
+  casillas$ayuda_en[apagar] <- ""
   casillas
 }
 
@@ -98,8 +107,13 @@ escapar_html <- function(x) {
 # familia (la banda de color, web/estilo/portada.css; las esquinas, casilla-especial, sin banda, y la
 # de inicio, ademas, casilla-inicio), sus textos en los dos idiomas (i18n.js los
 # cambia con data-texto-es y data-texto-en) y, si esta activa, el enlace a su destino en cada
-# idioma (data-href-es y data-href-en); si no, el aviso «proximamente», sin enlace.
+# idioma (data-href-es y data-href-en); si no, el aviso «proximamente», sin enlace. Desde el
+# 28-nov-2026 (decision del autor), tambien su ayuda en los dos idiomas (data-ayuda-es y
+# data-ayuda-en), que la portada ensena en un tooltip con formato de carta (web/js/portada.js); una
+# inactiva sin ayuda propia lleva AYUDA_PRONTO, y ninguna lleva ya el title de «proximamente».
 html_casillas_portada <- function(casillas, sangria = "          ") {
+  if (!"ayuda_es" %in% names(casillas)) casillas$ayuda_es <- ""
+  if (!"ayuda_en" %in% names(casillas)) casillas$ayuda_en <- ""
   casillas <- casillas[order(casillas$orden), ]
   li <- vapply(seq_len(nrow(casillas)), function(k) {
     cs <- casillas[k, ]
@@ -114,9 +128,11 @@ html_casillas_portada <- function(casillas, sangria = "          ") {
     } else {
       paste0(texto, " <span class=\"casilla-pronto\" data-i18n=\"portada.proximamente\">pr\u00f3ximamente</span>")
     }
-    titulo <- if (cs$activa) "" else " title=\"pr\u00f3ximamente\" data-i18n-title=\"portada.proximamente\""
+    ayuda <- function(texto, idioma) if (!cs$activa && !nzchar(trimws(texto))) AYUDA_PRONTO[[idioma]] else texto
+    atributos <- sprintf(" data-ayuda-es=\"%s\" data-ayuda-en=\"%s\"",
+                         escapar_html(ayuda(cs$ayuda_es, "es")), escapar_html(ayuda(cs$ayuda_en, "en")))
     sprintf("%s<li class=\"%s\" data-casilla=\"%s\"%s>%s</li>", sangria, paste(clases, collapse = " "),
-            escapar_html(cs$id), titulo, cuerpo)
+            escapar_html(cs$id), atributos, cuerpo)
   }, "")
   li
 }
@@ -222,6 +238,10 @@ comprobar_casillas_portada <- function(casillas, mapas = NULL, anclas = NULL, cl
     nzchar(p$ancla) && !is.null(anclas[[p$pagina]]) && !p$ancla %in% anclas[[p$pagina]]
   }, TRUE))
   ancla_sin_ingles <- sum(activa & grepl("^(metodo|datos)\\.html#", casillas$destino) & !nzchar(casillas$destino_en))
+  # Ayuda del tooltip (28-nov-2026): toda casilla activa la lleva en los dos idiomas
+  ayuda_es <- if ("ayuda_es" %in% names(casillas)) casillas$ayuda_es else rep("", nrow(casillas))
+  ayuda_en <- if ("ayuda_en" %in% names(casillas)) casillas$ayuda_en else rep("", nrow(casillas))
+  sin_ayuda <- sum(activa & (!nzchar(trimws(dplyr::coalesce(ayuda_es, ""))) | !nzchar(trimws(dplyr::coalesce(ayuda_en, "")))))
   tibble::tibble(
     id = "portada_casillas",
     detalle = c("casillas (24: 4 esquinas y 5 por lado)", "orden de 1 a 24 sin huecos", "ids repetidos",
@@ -229,15 +249,15 @@ comprobar_casillas_portada <- function(casillas, mapas = NULL, anclas = NULL, cl
                 "textos vac\u00edos", "activas sin destino", "inactivas con destino",
                 "destinos fuera de las p\u00e1ginas del sitio", "mapas que no est\u00e1n en el manifiesto",
                 "claves del mapa que no son de estado.js", "anclas que no est\u00e1n en su p\u00e1gina",
-                "anclas de M\u00e9todo o Datos sin destino en ingl\u00e9s"),
+                "anclas de M\u00e9todo o Datos sin destino en ingl\u00e9s", "activas sin ayuda en los dos idiomas"),
     calculado = c(nrow(casillas), sum(sort(casillas$orden) != seq_len(nrow(casillas))), sum(duplicated(casillas$id)),
                   sum(!casillas$familia %in% c(FAMILIAS_PORTADA, FAMILIA_ESPECIAL)),
                   sum((casillas$familia == FAMILIA_ESPECIAL) != (casillas$orden %in% ESQUINAS_PORTADA)),
                   sum(!nzchar(trimws(casillas$texto_es)) | !nzchar(trimws(casillas$texto_en)) | !nzchar(casillas$id)),
                   sum(activa & !con_destino), sum(!activa & (con_destino | nzchar(casillas$destino_en))),
                   sum(!vapply(partes, function(p) p$pagina %in% paginas_conocidas, TRUE)), mapa_mal, clave_mal,
-                  ancla_mal, ancla_sin_ingles),
-    referencia = c(24, rep(0, 12))
+                  ancla_mal, ancla_sin_ingles, sin_ayuda),
+    referencia = c(24, rep(0, 13))
   )
 }
 

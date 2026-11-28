@@ -47,6 +47,25 @@ test_that("las casillas del CSV cumplen las reglas de la especificación", {
   prohibidas <- "dos meses|agencia|salida|la banca|suerte|caja de comunidad|sube el ipc"
   expect_false(any(grepl(prohibidas, cs$texto_es, ignore.case = TRUE)))
   expect_true("Fianza: un mes" %in% cs$texto_es)
+  # La fianza lleva a su regla (decisión del autor, 28-nov-2026), no a la nota metodológica
+  expect_equal(cs$destino[cs$id == "fianza"], "reglas.html#fianza-garantias")
+})
+
+test_that("cada casilla lleva su ayuda en los dos idiomas, y las inactivas la de «próximamente» (28-nov-2026)", {
+  cs <- leer_casillas_portada(raiz_portada("inventario", "casillas_portada.csv"))
+  expect_true(all(nzchar(cs$ayuda_es[cs$activa])) && all(nzchar(cs$ayuda_en[cs$activa])))
+  li <- html_casillas_portada(cs)
+  expect_true(all(grepl(" data-ayuda-es=\"[^\"]+\" data-ayuda-en=\"[^\"]+\"", li)))
+  expect_false(any(grepl(" title=", li, fixed = TRUE)))          # el tooltip sustituye al title
+  expect_match(li[3], "Reglas del juego", fixed = TRUE)          # la casilla 3, la fianza (li va por orden)
+  # Con la capa del Notariado apagada, su casilla dice «Próximamente.», no el mapa que no está
+  apagada <- casillas_segun_capas(cs, notariado = FALSE)
+  li_n <- html_casillas_portada(apagada)[cs$orden[cs$id == "notaria"]]
+  expect_match(li_n, "data-ayuda-es=\"Próximamente.\" data-ayuda-en=\"Coming soon.\"")
+  # Sin las columnas (un CSV antiguo), la compuerta cuenta las activas sin ayuda
+  viejo <- cs[setdiff(names(cs), c("ayuda_es", "ayuda_en"))]
+  r <- comprobar_casillas_portada(viejo)
+  expect_equal(r$calculado[r$detalle == "activas sin ayuda en los dos idiomas"], sum(cs$activa))
 })
 
 test_that("la compuerta de las casillas detecta destinos mal puestos", {
@@ -56,6 +75,8 @@ test_that("la compuerta de las casillas detecta destinos mal puestos", {
   mal$destino[mal$id == "paga_alquiler"] <- "mapa.html?mapa=no_existe"
   mal$destino[mal$id == "mudanza"] <- "mapa.html?clave_rara=1"
   mal$destino[mal$id == "fianza"] <- "metodo.html#no-existe"
+  mal$destino_en[mal$id == "fianza"] <- "method.html#no-existe"
+  mal$ayuda_en[mal$id == "mudanza"] <- ""                         # activa sin ayuda en inglés
   mal$id[2] <- mal$id[1]
   mal$familia[mal$orden == 7] <- "barrio"                          # esquina sin la familia especial
   mapas <- c("sueldo_necesario", "alquiler_mes", "viviendas_turisticas", "hogares_alquiler", "zona_tensionada",
@@ -64,12 +85,13 @@ test_that("la compuerta de las casillas detecta destinos mal puestos", {
   anclas <- list(metodo.html = "71-alquiler-indicadores-8-y-9", method.html = "71-rent-indicators-8-and-9")
   claves <- claves_estado_web(raiz_portada("web", "js", "estado.js"))
   expect_true(all(comprobar_casillas_portada(cs, mapas = mapas, anclas = anclas, claves_estado = claves)$calculado ==
-                    c(24, rep(0, 12))))
+                    c(24, rep(0, 13))))
   r <- comprobar_casillas_portada(mal, mapas = mapas, anclas = anclas, claves_estado = claves)
   fallos <- r$detalle[r$calculado != r$referencia]
   expect_setequal(fallos, c("ids repetidos", "inactivas con destino", "mapas que no están en el manifiesto",
                             "claves del mapa que no son de estado.js", "anclas que no están en su página",
-                            "esquinas sin la familia especial o especiales fuera de las esquinas"))
+                            "esquinas sin la familia especial o especiales fuera de las esquinas",
+                            "activas sin ayuda en los dos idiomas"))
 })
 
 test_that("el destino en inglés lleva el idioma o la página inglesa", {
@@ -93,7 +115,7 @@ test_that("la casilla del Notariado, activa solo con su capa encendida (23-nov-2
   expect_equal(apagada$destino[apagada$id == "notaria"], "")
   expect_identical(apagada[apagada$id != "notaria", ], cs[cs$id != "notaria", ])
   # Apagada, la compuerta sigue limpia: sin destino ni mapa que comprobar
-  expect_equal(comprobar_casillas_portada(apagada)$calculado, c(24, rep(0, 12)))
+  expect_equal(comprobar_casillas_portada(apagada)$calculado, c(24, rep(0, 13)))
 })
 
 test_that("las casillas se escriben en el HTML entre sus marcas, sin enlace las inactivas", {

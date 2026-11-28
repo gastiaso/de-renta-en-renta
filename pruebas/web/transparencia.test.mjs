@@ -212,13 +212,14 @@ test('portada: las cartas de «entrar» salen «próximamente», sin cifras ni e
 });
 
 test('portada: «Zona tensionada» y «Tope de alquileres», activas y con su mapa; «Ley de Vivienda», a «Reglas del juego»', () => {
+  // Las ocho primeras columnas (hasta `activa`, la [7]) no llevan comas; las de ayuda, detrás, sí (28-nov-2026)
   const csv = leerTexto('inventario', 'casillas_portada.csv').trim().split('\n').slice(1).map((l) => l.split(','));
   const fila = (id) => csv.find((f) => f[1] === id);
-  assert.equal(fila('zona_tensionada').at(-1), 'TRUE');
+  assert.equal(fila('zona_tensionada')[7], 'TRUE');
   assert.match(fila('zona_tensionada')[5], /^mapa\.html\?mapa=zona_tensionada&vista=/);
   // 12-nov-2026: la Ley de Vivienda quedaba sin enlace («próximamente») hasta que existiera la pestaña
   // «Reglas del juego»; «Tasación» sale del tablero. 13-nov-2026 (tarea 64): la casilla 7, a la página
-  assert.equal(fila('ley_vivienda').at(-1), 'TRUE');
+  assert.equal(fila('ley_vivienda')[7], 'TRUE');
   assert.equal(fila('ley_vivienda')[5], 'reglas.html');
   assert.equal(fila('tope_alquileres')[5], 'mapa.html?mapa=var_alquiler');
   assert.equal(fila('tasacion'), undefined);
@@ -227,7 +228,7 @@ test('portada: «Zona tensionada» y «Tope de alquileres», activas y con su ma
     const m = JSON.parse(readFileSync(ruta, 'utf8'));
     if (!m.ejemplo) for (const id of ['zona_tensionada', 'var_alquiler']) assert.ok(m.mapas[id], id);
     // Sin el mapa de la variación del alquiler, el tope sale inactivo
-    assert.equal(fila('tope_alquileres').at(-1), m.ejemplo || m.mapas.var_alquiler ? 'TRUE' : 'FALSE');
+    assert.equal(fila('tope_alquileres')[7], m.ejemplo || m.mapas.var_alquiler ? 'TRUE' : 'FALSE');
   }
 });
 

@@ -173,18 +173,19 @@ test('portada y ficha del 20: llevan a anclas que existen en el inventario', () 
   assert.equal(reglas.length, 7);
   const casillas = leerCsv(leerTexto('inventario', 'casillas_portada.csv'));
   const aReglas = casillas.filter((c) => c.activa === 'TRUE' && c.destino.startsWith('reglas.html'));
-  // Decisión del autor (13-nov-2026): la 7, la 10, la 17 y la 22, a sus anclas; la 3 y la 8, sin cambios
-  assert.deepEqual(aReglas.map((c) => Number(c.orden)).sort((a, b) => a - b), [7, 10, 17, 22]);
+  // Decisión del autor (13-nov-2026): la 7, la 10, la 17 y la 22, a sus anclas; la 8, sin cambios. Y la 3,
+  // «Fianza: un mes», a la suya desde el 28-nov-2026 (antes, a la nota metodológica)
+  assert.deepEqual(aReglas.map((c) => Number(c.orden)).sort((a, b) => a - b), [3, 7, 10, 17, 22]);
   for (const c of aReglas) {
     const marca = c.destino.split('#')[1];
     if (marca) assert.ok(anclas.has(marca), `${c.id}: #${marca}`);
   }
   const porId = Object.fromEntries(casillas.map((c) => [c.id, c]));
-  assert.ok(porId.fianza.destino.startsWith('metodo.html'));
+  assert.equal(porId.fianza.destino, 'reglas.html#fianza-garantias');
   assert.ok(porId.tope_alquileres.destino.startsWith('mapa.html?mapa=var_alquiler'));
   // La portada ya escrita (escribir_casillas_portada()) lleva los mismos enlaces, también en inglés
   const index = leerTexto('web', 'index.html');
-  assert.match(index, /data-casilla="ley_vivienda"><a href="reglas\.html" data-href-es="reglas\.html" data-href-en="reglas\.html\?idioma=en"/);
+  assert.match(index, /data-casilla="ley_vivienda"[^>]*><a href="reglas\.html" data-href-es="reglas\.html" data-href-en="reglas\.html\?idioma=en"/);
   assert.match(index, /data-href-en="reglas\.html\?idioma=en#fianza-garantias"/);
   // Ficha del indicador 20 y de la variación del alquiler (destino de la casilla 8): a la regla
   const ficha = leerTexto('web', 'js', 'ficha.js');

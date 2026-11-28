@@ -1,25 +1,25 @@
-orden,id,texto_es,texto_en,familia,destino,destino_en,activa
-1,cobra_nomina,Cobra la nómina,Collect your wages,especial,mapa.html#tu-sueldo,,TRUE
-2,firma_contrato,Firma el contrato,Sign the lease,alquiler,mapa.html?mapa=sueldo_necesario,,TRUE
-3,fianza,Fianza: un mes,Deposit: one month,alquiler,metodo.html#71-alquiler-indicadores-8-y-9,method.html#71-rent-indicators-8-and-9,TRUE
-4,paga_alquiler,Paga el alquiler,Pay the rent,alquiler,mapa.html?mapa=alquiler_mes,,TRUE
-5,pisos_turisticos,Pisos turísticos en el portal,Tourist flats in the building,barrio,mapa.html?mapa=viviendas_turisticas,,TRUE
-6,zona_tensionada,Zona tensionada,Stressed housing market area,barrio,mapa.html?mapa=zona_tensionada&vista=5.20/40.20000/-3.70000,,TRUE
-7,ley_vivienda,Ley de Vivienda,Housing Act,especial,reglas.html,,TRUE
-8,tope_alquileres,Tope de alquileres,Rent cap,alquiler,mapa.html?mapa=var_alquiler,,TRUE
-9,renueva_contrato,Renueva el contrato,Renew the lease,alquiler,mapa.html?ficha=llave,,TRUE
-10,actualizacion_renta,Actualización de la renta,Rent review,alquiler,reglas.html#actualizacion-renta,,TRUE
-11,vecinos_alquiler,Vecinos de alquiler,Neighbours who rent,barrio,mapa.html?mapa=hogares_alquiler,,TRUE
-12,compartir_piso,Compartir piso,Share a flat,ingresos,mapa.html?superficie=70#tu-sueldo,,TRUE
-13,casa_padres,Vuelve a casa de tus padres,Move back in with your parents,especial,sobrecarga.html#sc-acceso-titulo,,TRUE
-14,mudanza,Mudanza,Moving house,alquiler,mapa.html?comparar=municipio,,TRUE
-15,cobra_smi,Sube el salario mínimo,The minimum wage goes up,ingresos,mapa.html?ficha=tartera,,TRUE
-16,ahorra_entrada,Ahorra la entrada,Save for the down payment,compra,mapa.html?mapa=anios_salario_compra,,TRUE
-17,aval_padres,Aval de tus padres,Parents as guarantors,compra,reglas.html#fianza-garantias,,TRUE
-18,hipoteca_variable,Hipoteca variable,Variable-rate mortgage,compra,mapa.html?mapa=esfuerzo_hipotecario,,TRUE
-19,parque_publico,Parque público,Public housing,especial,,,FALSE
-20,sube_euribor,Sube el euríbor,The Euribor goes up,compra,historico.html#hist-tipos,,TRUE
-21,notaria,Notaría,Notary,compra,mapa.html?mapa=precio_escriturado_m2,,TRUE
-22,derramas,Comunidad y derramas,Service charges and levies,barrio,reglas.html#gastos-contrato,,TRUE
-23,herencia,Herencia,Inheritance,compra,,,FALSE
-24,cobra_pension,Suben las pensiones,Pensions go up,ingresos,mapa.html?ficha=transistor,,TRUE
+orden,id,texto_es,texto_en,familia,destino,destino_en,activa,ayuda_es,ayuda_en
+1,cobra_nomina,Cobra la nómina,Collect your wages,especial,mapa.html#tu-sueldo,,TRUE,"Abre «Tu sueldo»: con el sueldo neto que se escriba, el mapa colorea cuánto de él se iría en el alquiler, sección a sección.","Opens “Your pay”: with the net pay you enter, the map shows how much of it rent would take, tract by tract."
+2,firma_contrato,Firma el contrato,Sign the lease,alquiler,mapa.html?mapa=sueldo_necesario,,TRUE,Mapa del sueldo neto mensual necesario para que el alquiler mediano de cada sección no pase del 30 % del sueldo.,Map of the net monthly pay needed for the median rent of each tract to stay under 30% of pay.
+3,fianza,Fianza: un mes,Deposit: one month,alquiler,reglas.html#fianza-garantias,,TRUE,"«Reglas del juego»: la fianza que se deposita al alquilar una vivienda, una mensualidad de renta, con las normas y los artículos del BOE.","“Rules of the game”: the deposit paid when renting a home, one month’s rent, with the laws and BOE articles."
+4,paga_alquiler,Paga el alquiler,Pay the rent,alquiler,mapa.html?mapa=alquiler_mes,,TRUE,"Mapa del alquiler mensual mediano de los contratos de vivienda habitual, por sección censal (SERPAVI).","Map of the median monthly rent of main-residence leases, by census tract (SERPAVI)."
+5,pisos_turisticos,Pisos turísticos en el portal,Tourist flats in the building,barrio,mapa.html?mapa=viviendas_turisticas,,TRUE,Mapa de las viviendas de uso turístico sobre el total de viviendas de cada sección (INE).,Map of tourist dwellings as a share of all dwellings in each tract (INE).
+6,zona_tensionada,Zona tensionada,Stressed housing market area,barrio,mapa.html?mapa=zona_tensionada&vista=5.20/40.20000/-3.70000,,TRUE,Mapa de los municipios y ámbitos declarados zona de mercado residencial tensionado (Ley 12/2023).,"Map of the municipalities and areas declared stressed housing market areas (Housing Act, Law 12/2023)."
+7,ley_vivienda,Ley de Vivienda,Housing Act,especial,reglas.html,,TRUE,"«Reglas del juego»: la normativa de vivienda vigente en siete temas, con las normas y los artículos del BOE en que se apoya.","“Rules of the game”: current housing law in seven topics, with the laws and articles of the BOE it rests on."
+8,tope_alquileres,Tope de alquileres,Rent cap,alquiler,mapa.html?mapa=var_alquiler,,TRUE,"Mapa de la variación anual del alquiler (índice de precios de vivienda en alquiler del INE), de las comunidades a los municipios de más de 10.000 habitantes.","Map of the annual change in rents (INE rental price index), from regions down to municipalities of over 10,000 inhabitants."
+9,renueva_contrato,Renueva el contrato,Renew the lease,alquiler,mapa.html?ficha=llave,,TRUE,Abre «Tu sueldo» con la ficha «Hogar del barrio»: cuánto del ingreso de los hogares de cada sección se iría en su alquiler mediano.,Opens “Your pay” with the “Neighbourhood household” token: how much of the income of each tract’s households its median rent would take.
+10,actualizacion_renta,Actualización de la renta,Rent review,alquiler,reglas.html#actualizacion-renta,,TRUE,"«Reglas del juego»: la actualización anual de la renta de los contratos, con las normas y los artículos del BOE que la regulan.","“Rules of the game”: the annual rent review in leases, with the laws and BOE articles that govern it."
+11,vecinos_alquiler,Vecinos de alquiler,Neighbours who rent,barrio,mapa.html?mapa=hogares_alquiler,,TRUE,Mapa de los hogares que viven de alquiler sobre el total de hogares de cada sección (Censo 2021).,Map of renting households as a share of all households in each tract (2021 Census).
+12,compartir_piso,Compartir piso,Share a flat,ingresos,mapa.html?superficie=70#tu-sueldo,,TRUE,"Abre «Tu sueldo» con un piso de 70 m², en lugar de los 50 m² de partida.",Opens “Your pay” with a 70 m² flat instead of the default 50 m².
+13,casa_padres,Vuelve a casa de tus padres,Move back in with your parents,especial,sobrecarga.html#sc-acceso-titulo,,TRUE,"«Sobrecarga», «Quien no consigue entrar»: quienes han buscado vivienda en los últimos 12 meses sin llegar a cambiarse, por comunidad, edad, tenencia y sexo (ECV, INE).","“Overburden”, “Those who cannot get in”: people who looked for a home in the last 12 months without moving, by region, age, tenure and sex (SILC, INE)."
+14,mudanza,Mudanza,Moving house,alquiler,mapa.html?comparar=municipio,,TRUE,"El mapa con el comparador: al elegir una sección, sus cifras junto a las de su municipio.",The map with the comparison on: pick a tract to see its figures next to those of its municipality.
+15,cobra_smi,Sube el salario mínimo,The minimum wage goes up,ingresos,mapa.html?ficha=tartera,,TRUE,"Abre «Tu sueldo» con la ficha «Salario mínimo»: cuánto del salario mínimo neto se iría en el alquiler, sección a sección.","Opens “Your pay” with the “Minimum wage” token: how much of the net minimum wage rent would take, tract by tract."
+16,ahorra_entrada,Ahorra la entrada,Save for the down payment,compra,mapa.html?mapa=anios_salario_compra,,TRUE,"Mapa de los años de salario bruto que costaría comprar una vivienda tipo, en los municipios de más de 25.000 habitantes, las provincias y las comunidades.","Map of the years of gross wages it would take to buy a typical home, in municipalities of over 25,000 inhabitants, provinces and regions."
+17,aval_padres,Aval de tus padres,Parents as guarantors,compra,reglas.html#fianza-garantias,,TRUE,"«Reglas del juego»: las garantías adicionales a la fianza que se pueden pactar en un alquiler, con las normas y los artículos del BOE.","“Rules of the game”: the guarantees on top of the deposit that can be agreed in a lease, with the laws and BOE articles."
+18,hipoteca_variable,Hipoteca variable,Variable-rate mortgage,compra,mapa.html?mapa=esfuerzo_hipotecario,,TRUE,Mapa de la parte de la renta neta media de los hogares que se iría en la cuota del primer año de una hipoteca sobre la vivienda tipo.,Map of the share of average net household income that the first-year payment of a mortgage on a typical home would take.
+19,parque_publico,Parque público,Public housing,especial,,,FALSE,Próximamente: el atlas aún no tiene datos de vivienda pública.,Coming soon: the atlas has no public housing data yet.
+20,sube_euribor,Sube el euríbor,The Euribor goes up,compra,historico.html#hist-tipos,,TRUE,Máquina del tiempo: los tipos de interés de los préstamos para vivienda desde 1989 (Banco de España).,Time machine: interest rates on housing loans since 1989 (Banco de España).
+21,notaria,Notaría,Notary,compra,mapa.html?mapa=precio_escriturado_m2,,TRUE,Mapa del precio medio por metro cuadrado de las compraventas de vivienda escrituradas ante notario en los últimos 12 meses (Notariado).,Map of the average price per square metre of home sales notarised in the last 12 months (Notaries).
+22,derramas,Comunidad y derramas,Service charges and levies,barrio,reglas.html#gastos-contrato,,TRUE,"«Reglas del juego»: quién paga los gastos del contrato y del inmueble, con las normas y los artículos del BOE.","“Rules of the game”: who pays lease and property costs, with the laws and BOE articles."
+23,herencia,Herencia,Inheritance,compra,,,FALSE,Próximamente: el atlas aún no tiene datos de herencias.,Coming soon: the atlas has no inheritance data yet.
+24,cobra_pension,Suben las pensiones,Pensions go up,ingresos,mapa.html?ficha=transistor,,TRUE,"Abre «Tu sueldo» con la ficha «Pensionista»: cuánto de la pensión media de jubilación neta de su provincia se iría en el alquiler, sección a sección.","Opens “Your pay” with the “Pensioner” token: how much of the province’s average net retirement pension rent would take, tract by tract."

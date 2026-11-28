@@ -18,6 +18,24 @@ const modulo = (ruta) => import(pathToFileURL(join(raiz, ruta)).href);
 const leerTexto = (...ruta) => readFileSync(join(raiz, ...ruta), 'utf8');
 const leerJson = (...ruta) => JSON.parse(leerTexto(...ruta));
 
+// Filas de inventario/casillas_portada.csv como objetos, con un CSV mínimo (comillas dobles): desde el
+// 28-nov-2026 lleva columnas de ayuda con comas detrás de `activa`, y ya no vale partir por comas.
+function filasCasillas() {
+  const texto = leerTexto('inventario', 'casillas_portada.csv');
+  const filas = [];
+  let fila = [], campo = '', comillas = false;
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (comillas) {
+      if (c === '"' && texto[i + 1] === '"') { campo += '"'; i++; } else if (c === '"') comillas = false; else campo += c;
+    } else if (c === '"') comillas = true;
+    else if (c === ',') { fila.push(campo); campo = ''; } else if (c === '\n') { fila.push(campo.replace(/\r$/, '')); filas.push(fila); fila = []; campo = ''; } else campo += c;
+  }
+  if (campo || fila.length) { fila.push(campo); filas.push(fila); }
+  const [cabecera, ...resto] = filas;
+  return resto.filter((f) => f.length > 1).map((f) => Object.fromEntries(cabecera.map((c, k) => [c, f[k] ?? ''])));
+}
+
 const { CLAVES, leerEstado, consulta, leerTerritorio, territorioATexto, fragmentoSueldo } = await modulo('web/js/estado.js');
 const portada = await modulo('web/js/portada.js');
 const { codigoComparado, nivelesSuperiores } = await modulo('web/js/comparador.js');
@@ -83,8 +101,9 @@ test('redirección: el script va en el <head> de la portada antes que los estilo
 test('casillas: 24, en el HTML como lista ordenada, activas con enlace e inactivas sin él', () => {
   const cs = casillasHtml();
   assert.equal(cs.length, 24);
-  const csv = leerTexto('inventario', 'casillas_portada.csv').trim().split('\n').slice(1);
-  const activas = new Set(csv.filter((l) => l.endsWith(',TRUE')).map((l) => l.split(',')[1]));
+  const filas = filasCasillas();
+  assert.equal(filas.length, 24);
+  const activas = new Set(filas.filter((f) => f.activa === 'TRUE').map((f) => f.id));
   for (const c of cs) {
     assert.equal(c.href !== null, activas.has(c.id), `${c.id}: enlace solo si está activa`);
     assert.equal(c.clases.includes('casilla-inactiva'), !activas.has(c.id), c.id);

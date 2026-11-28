@@ -4,6 +4,12 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Cambiado (28-nov-2026, decisiones del autor: ayuda de las casillas de la portada y la fianza a su regla)
+
+- **Ayuda de cada casilla:** «cuando paso el cursor por encima de una casilla, quiero un tooltip que te explique a dónde te lleva». `inventario/casillas_portada.csv` lleva dos columnas nuevas, `ayuda_es` y `ayuda_en` (una o dos frases: qué hay en el destino y de qué fuente), y `html_casillas_portada()` las escribe en cada `<li>` como `data-ayuda-es` y `data-ayuda-en`. Las inactivas sin texto propio (la del Notariado con la capa apagada) llevan «Próximamente.», y ninguna lleva ya el `title` de «próximamente». La compuerta `portada_casillas` cuenta también las activas sin ayuda en los dos idiomas. El tooltip (siempre por fuera del tablero, con el formato de las «Cartas del atlas») va aparte, con la parte de JavaScript y CSS de la portada.
+- **«Fianza: un mes» lleva a «Reglas del juego»** (`reglas.html#fianza-garantias`), no a la nota metodológica (§7.1). La especificación de la portada daba como motivo que el alquiler sale de las fianzas, y la propia nota dice lo contrario: el SERPAVI sale de los contratos declarados en el IRPF. La fila `casilla_fianza` de `reglas_literales.csv` (el art. 36.1 de la LAU) ya la sostenía.
+- Pruebas: `test-portada.R` (atributos, sin `title`, la compuerta sin columnas de ayuda, la del Notariado apagada) y las web de la portada, la transparencia y «Reglas del juego», que leían el CSV partiendo por comas.
+
 ### Cambiado (28-nov-2026, lo que esperaba a la próxima pasada: cortes del 16 y comillas inglesas)
 
 Lo que las decisiones del 23-nov-2026 dejaron «con la próxima pasada completa» (`docs/backlog.md`).
