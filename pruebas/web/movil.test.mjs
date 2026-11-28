@@ -4,9 +4,11 @@
 //     respetando «reducir movimiento»; el botón que pliega la barra (aria-expanded y su texto);
 //   - mapa.html: qué se pliega (la tipología y las descargas; nunca el mapa ni el año) y que el
 //     botón señala lo que pliega;
-//   - sitio.css: por debajo del corte de movil.js, el menú se parte en líneas (sin overflow-x), la
-//     ficha va antes que «Tu sueldo» y el botón solo se ve ahí;
+//   - sitio.css y mapa.html: por debajo del corte de movil.js, el menú se parte en líneas (sin
+//     overflow-x), la ficha va justo debajo del mapa y antes que «Tu sueldo» (también con una
+//     historia abierta) y el botón solo se ve ahí;
 //   - principal.js: los tres clics del mapa (sección, territorio, suelo sin sección) bajan a la ficha.
+// En escritorio la ficha flota sobre el mapa (28-nov-2026): ficha_flotante.test.mjs.
 // La prueba en un navegador de verdad (375 × 812, tocar el mapa y ver la ficha) está en
 // comprobar_web_navegador() (R/web_navegador.R, navegador_movil).
 // Se ejecutan desde la raíz del proyecto, sin paquetes:
@@ -65,31 +67,19 @@ test('ficha: a 375 px baja hasta ella (suave, o sin animación con «reducir mov
   assert.doesNotThrow(() => movil.mostrarFicha(null, v));
 });
 
-test('ficha en escritorio: la columna lateral baja hasta ella si no se ve; la página, no (23-nov-2026)', () => {
-  // Zamora a 1366 × 768: la columna empieza a 150 px y se ven 581; la ficha, a 1.422 px
-  const columna = (scrollTop = 0) => ({
-    scrollTop, desplazado: null,
-    getBoundingClientRect: () => ({ top: 150, height: 581 }),
-    scrollTo(o) { this.desplazado = o; },
-  });
-  const enColumna = (top, lateral) => ({ ...ficha(top), closest: (s) => (s === '.lateral' ? lateral : null) });
-  assert.equal(movil.destinoLateral({ top: 1422 }, { top: 150 }, 0), 1264);
-  assert.equal(movil.destinoLateral({ top: 100 }, { top: 150 }, 30), 0);
+test('ficha en escritorio: ni la página ni ninguna columna se desplazan (flota sobre el mapa, 28-nov-2026)', () => {
+  // Hasta el 28-nov-2026 bajaba la columna lateral hasta la ficha (destinoLateral): ya no está ahí
+  assert.equal(movil.destinoLateral, undefined);
+  const columna = { desplazado: null, scrollTo(o) { this.desplazado = o; } };
   const v = ventana({ ancho: 1366, alto: 768 });
-  const c = columna();
-  movil.mostrarFicha(enColumna(1422, c), v);
-  assert.deepEqual(c.desplazado, { top: 1264, behavior: 'smooth' });
-  assert.equal(v.desplazado, null);                       // la página no se mueve
-  const r = columna(200);
-  movil.mostrarFicha(enColumna(1422, r), ventana({ ancho: 1366, alto: 768, reducir: true }));
-  assert.deepEqual(r.desplazado, { top: 1464, behavior: 'auto' });
-  const visible = columna();
-  movil.mostrarFicha(enColumna(300, visible), v);          // ya a la vista, arriba de la columna
-  assert.equal(visible.desplazado, null);
-  // El buscador también la enseña al elegir (principal.js)
+  movil.mostrarFicha({ ...ficha(1422), closest: () => columna }, v);
+  assert.equal(columna.desplazado, null);
+  assert.equal(v.desplazado, null);
+  // El buscador también la enseña al elegir (principal.js): verFicha() baja en el móvil y enfoca en escritorio
   const principal = readFileSync(join(process.cwd(), 'web', 'js', 'principal.js'), 'utf8');
   const buscador = principal.slice(principal.indexOf('function prepararBuscador'), principal.indexOf('function pintarPie'));
-  assert.equal((buscador.match(/mostrarFicha\(el\.ficha\)/g) ?? []).length, 3);
+  assert.equal((buscador.match(/verFicha\(\)/g) ?? []).length, 3);
+  assert.match(principal.split('function verFicha(')[1].split('\n}\n')[0], /mostrarFicha\(el\.ficha\);/);
 });
 
 test('historias: los botones del paso, fijos al pie también en escritorio (23-nov-2026)', () => {
@@ -136,7 +126,7 @@ test('mapa.html: se pliegan la tipología y las descargas, nunca el mapa ni el a
   }
 });
 
-test('sitio.css: en pantallas estrechas, menú en líneas, ficha antes que «Tu sueldo» y botón a la vista', () => {
+test('sitio.css: en pantallas estrechas, menú en líneas, ficha bajo el mapa y antes que «Tu sueldo» y botón a la vista', () => {
   const css = leerTexto('web', 'estilo', 'sitio.css');
   const corte = `@media (max-width: ${movil.ANCHO_MOVIL}px)`;
   assert.ok(css.includes(corte), 'el corte de movil.js es el de la hoja');
@@ -144,7 +134,17 @@ test('sitio.css: en pantallas estrechas, menú en líneas, ficha antes que «Tu 
   const regla = (sel) => new RegExp(`(^|\\n)\\s*${sel.replace(/[.#[\]()]/g, '\\$&')} \\{([^}]*)\\}`).exec(bloque)?.[2] ?? '';
   assert.match(regla('.navegacion'), /flex-wrap: wrap/);
   assert.doesNotMatch(regla('.navegacion'), /overflow-x|nowrap/);
-  assert.match(regla('#ficha'), /order: -1/);
+  // La ficha, en la columna del mapa, justo tras él (y antes del pie); «Tu sueldo», en la lateral,
+  // después (28-nov-2026). Con una historia abierta las columnas se deshacen y la ficha va tras el
+  // paso (-2) con -1.
+  const html = leerTexto('web', 'mapa.html');
+  const columnaMapa = html.split('class="mapa-columna"')[1].split('class="lateral"')[0];
+  assert.ok(columnaMapa.indexOf('id="ficha"') > columnaMapa.indexOf('</section>'), 'la ficha, tras el mapa');
+  assert.ok(columnaMapa.indexOf('id="ficha"') < columnaMapa.indexOf('id="mapa-pie"'), 'y antes del pie');
+  assert.match(regla('.mapa-columna'), /display: flex; flex-direction: column;/);
+  assert.match(regla('.mapa-columna > .ficha'), /position: static;/);
+  assert.match(regla('body.con-historia #ficha'), /order: -1/);
+  assert.match(regla('.historia'), /order: -2/);
   assert.match(regla('.barra-plegar'), /display: inline-flex/);
   assert.match(regla('.barra-vista[data-plegada="true"] .barra-plegable'), /display: none/);
   // Fuera del bloque, el botón no se ve: en escritorio la barra no cambia
@@ -154,9 +154,10 @@ test('sitio.css: en pantallas estrechas, menú en líneas, ficha antes que «Tu 
 test('principal.js: los tres clics del mapa bajan hasta la ficha', () => {
   const js = leerTexto('web', 'js', 'principal.js');
   const cuerpo = (nombre) => js.split(nombre)[1].split('\n}\n')[0];
-  assert.match(cuerpo('const alPulsarTerritorio = '), /mostrarFicha\(el\.ficha\)/);
-  assert.equal((cuerpo('function alPulsar(codigo)').match(/mostrarFicha\(el\.ficha\)/g) ?? []).length, 2);
-  assert.match(cuerpo('function alPulsarSinSeccion('), /mostrarFicha\(el\.ficha\)/);
+  assert.match(cuerpo('const alPulsarTerritorio = '), /verFicha\(punto\)/);
+  assert.equal((cuerpo('function alPulsar(codigo, punto)').match(/verFicha\(punto\)/g) ?? []).length, 2);
+  assert.match(cuerpo('function alPulsarSinSeccion('), /verFicha\(punto\)/);
+  assert.match(cuerpo('function verFicha('), /mostrarFicha\(el\.ficha\)/);
 });
 
 // Decisión del autor (12-nov-2026): en pantallas estrechas el mapa pide dos dedos para moverse

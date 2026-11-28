@@ -13,7 +13,7 @@
     "datos": "Datos",
     "metodo": "Método",
     "historico": "Máquina del tiempo",
-    "historias": "Historias",
+    "historias": "Modo historia",
     "reglas": "Reglas del juego"
   },
   "fichas": {
@@ -489,7 +489,7 @@
       "transistor": "Media de una persona: pensión media de jubilación neta en su provincia (no se publica la mediana por provincia).",
       "peon": "Cifra propia: los ingresos netos escritos, con 12 o 14 pagas y un segundo ingreso."
     },
-    "historias_titulo": "Historias",
+    "historias_titulo": "Modo historia",
     "cartas_titulo": "Cartas del atlas",
     "cartas": {
       "fuente": "Fuente: {fuentes} · {anio}",

@@ -160,7 +160,8 @@ test('el mapa: una carga superada no pinta, un fallo se dice sobre el mapa y se 
   assert.match(leerTexto('web', 'mapa.html'), /<p id="aviso-error" class="aviso-escala aviso-error" role="alert" hidden>/);
   // Intro elige el territorio del centro; la ficha ya no es región viva entera
   assert.match(leerTexto('web', 'js', 'mapa.js'), /if \(e\.key !== 'Enter' \|\| e\.altKey \|\| e\.ctrlKey \|\| e\.metaKey\) return;/);
-  assert.match(leerTexto('web', 'mapa.html'), /<aside id="ficha" class="tarjeta ficha"><\/aside>\s*<p id="ficha-anuncio" class="oculto" role="status"><\/p>/);
+  // (28-nov-2026: panel flotante, con foco, nombre y estado; ficha_flotante.test.mjs)
+  assert.match(leerTexto('web', 'mapa.html'), /<aside id="ficha" class="tarjeta ficha" tabindex="-1" aria-labelledby="ficha-titulo" data-estado="vacia"><\/aside>\s*<p id="ficha-anuncio" class="oculto" role="status"><\/p>/);
   // Los textos nuevos, en los dos idiomas
   for (const idioma of ['es', 'en']) {
     const dic = JSON.parse(leerTexto('web', 'i18n', `${idioma}.json`));

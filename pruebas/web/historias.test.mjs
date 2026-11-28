@@ -1,7 +1,7 @@
 // Recorridos guiados por el mapa (backlog, tarea 49): lógica sin DOM de web/js/historias.js sobre
 // la muestra inventada de pruebas/datos/historias_muestra.json (la forma del contrato con R), las
-// claves `historia` y `paso` de estado.js, los textos de la interfaz y la entrada «Historias» del
-// menú de todas las páginas. Con la exportación del pipeline (web/datos/historias.json), también el
+// claves `historia` y `paso` de estado.js, los textos de la interfaz y la entrada «Modo historia»
+// (hasta el 28-nov-2026, «Historias») del menú de todas las páginas. Con la exportación del pipeline (web/datos/historias.json), también el
 // fichero real frente al contrato y el manifiesto. Se ejecutan desde la raíz del proyecto, sin paquetes:
 //   node --test pruebas/web/historias.test.mjs
 
@@ -175,8 +175,15 @@ test('textos de la interfaz del recorrido en los dos idiomas', () => {
     'interfaz.historia.salir_largo']) {
     for (const idioma of ['es', 'en']) assert.equal(typeof en(i18n[idioma], clave), 'string', `${clave} (${idioma})`);
   }
-  assert.equal(i18n.es.nav.historias, 'Historias');
-  assert.equal(i18n.en.nav.historias, 'Stories');
+  // «Modo historia» desde el 28-nov-2026 (decisión del autor), en el menú y en el bloque de la portada
+  assert.equal(i18n.es.nav.historias, 'Modo historia');
+  assert.equal(i18n.en.nav.historias, 'Story mode');
+  assert.equal(i18n.es.portada.historias_titulo, 'Modo historia');
+  assert.equal(i18n.en.portada.historias_titulo, 'Story mode');
+  // El texto de reserva del HTML (sin JavaScript), el mismo que el del diccionario
+  for (const pagina of ['index.html', 'mapa.html', 'sobrecarga.html', 'historico.html', 'reglas.html']) {
+    assert.match(leerTexto('web', pagina), /data-i18n="nav\.historias">Modo historia<\/a>/, pagina);
+  }
   for (const idioma of ['es', 'en']) assert.match(i18n[idioma].interfaz.historia.contador, /\{n\}.*\{total\}/);
 });
 

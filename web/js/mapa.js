@@ -25,6 +25,7 @@ import * as maplibregl from 'maplibre-gl';
 import { paletaDe, paletaContorno, rampaDeCss } from './colores.js';
 import { atributosSinSeccion, elegirSinSeccion } from './datos.js';
 import { esPantallaEstrecha } from './movil.js';
+import { rellenoConHueco, desplazamientoApartar } from './ficha_flotante.js';
 
 // Gestos cooperativos en pantallas estrechas (decisión del autor, 12-nov-2026; web/LEEME.md): por
 // debajo de ANCHO_MOVIL (js/movil.js), un dedo desplaza la página y el mapa se mueve con dos, con
@@ -239,6 +240,7 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
   let comparada = null;
   let territorio = null;   // { capa, codigo } del territorio elegido
   let encima = null;       // { capa, codigo } bajo el ratón
+  let hueco = () => null;  // lo que tapan la ficha flotante y la leyenda (ponerHueco)
   const marcarEn = (capa, codigo, estado) => codigo && mapa.setFeatureState(objetivoEn(capa, codigo), estado);
   const marcar = (codigo, estado) => marcarEn('secciones', codigo, estado);
   const capaDe = (nivel) => RELLENOS.find((r) => r.nivel === nivel)?.capa ?? null;
@@ -313,8 +315,8 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
       mapa.on('click', capaMapa, (e) => {
         const codigo = codigoDe(e);
         if (!codigo) return;
-        if (nivel === 'sc') alPulsar(codigo);
-        else alPulsarTerritorio?.(nivel, codigo);
+        if (nivel === 'sc') alPulsar(codigo, e.point);
+        else alPulsarTerritorio?.(nivel, codigo, e.point);
       });
     }
     if (capas.sin_seccion && alPulsarSinSeccion) {
@@ -330,7 +332,7 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
       mapa.on('click', 'sin-seccion-relleno', (e) => {
         if (debajo(e)) return;   // la sección manda; con poco zoom, la provincia o la comunidad que lo incluye
         const p = deSinSeccion(e);
-        if (p) alPulsarSinSeccion(atributosSinSeccion(p));
+        if (p) alPulsarSinSeccion(atributosSinSeccion(p), e.point);
       });
     }
     // Teclado: el clic no puede ser la única forma de elegir. Con el foco en el mapa (las flechas lo
@@ -344,8 +346,8 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
         const x = mapa.queryRenderedFeatures(centro, { layers: [`${capa}-relleno`] })[0]?.properties?.[capas[capa].id];
         if (x === undefined || x === null) continue;
         e.preventDefault();
-        if (nivel === 'sc') alPulsar(String(x));
-        else alPulsarTerritorio?.(nivel, String(x));
+        if (nivel === 'sc') alPulsar(String(x), centro);
+        else alPulsarTerritorio?.(nivel, String(x), centro);
         return;
       }
     });
@@ -468,14 +470,25 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
         mapa.setPaintProperty('municipios-borde', 'line-color', ['step', ['zoom'], contorno, 7, css('--color-tinta')]);
       }
     },
+    // Ficha flotante (28-nov-2026): `hueco()` da lo que tapan el panel de la ficha y la leyenda
+    // ({ izquierda, derecha } en px, o null; ficha_flotante.js), para encuadrar en la parte que se ve.
+    ponerHueco(funcion) {
+      hueco = typeof funcion === 'function' ? funcion : () => null;
+    },
     irA(caja) {
-      if (caja) mapa.fitBounds(caja, { padding: 24, maxZoom: 15 });
+      if (caja) mapa.fitBounds(caja, { padding: rellenoConHueco(24, hueco(), contenedor.clientWidth), maxZoom: 15 });
     },
     // Encuadra una sección; si aún no está cargada, lo intenta otra vez cuando el mapa se quede quieto.
     encuadrarSeccion(codigo, reintento = true) {
       const caja = cajaDe(geometriasDe(codigo));
-      if (caja) mapa.fitBounds(caja, { padding: 48, maxZoom: 16 });
+      if (caja) mapa.fitBounds(caja, { padding: rellenoConHueco(48, hueco(), contenedor.clientWidth), maxZoom: 16 });
       else if (reintento) mapa.once('idle', () => api.encuadrarSeccion(codigo, false));
+    },
+    // Si el punto pulsado (`punto`, en px del mapa) queda debajo del panel de la ficha que se abre,
+    // el mapa se corre hasta dejarlo en medio de lo que se ve (sin animación con «reducir movimiento»).
+    apartar(punto) {
+      const dx = desplazamientoApartar(punto, hueco(), contenedor.clientWidth);
+      if (dx) mapa.panBy([dx, 0]);
     },
     // Textos de los controles al cambiar de idioma.
     traducir(t) {

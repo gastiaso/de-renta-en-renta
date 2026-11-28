@@ -41,6 +41,8 @@
   <link rel="modulepreload" href="js/mapa.js">
   <link rel="modulepreload" href="js/colores.js">
   <link rel="modulepreload" href="js/movil.js">
+  <link rel="modulepreload" href="js/ficha_flotante.js">
+  <link rel="modulepreload" href="js/modos.js">
   <link rel="modulepreload" href="js/leyenda.js">
   <link rel="modulepreload" href="js/sueldo.js">
   <link rel="modulepreload" href="js/residual.js">
@@ -78,7 +80,7 @@
       <nav class="navegacion" data-i18n-aria="interfaz.navegacion">
         <a href="mapa.html" aria-current="page" data-i18n="nav.mapa">Mapa</a>
         <a href="#tu-sueldo" data-i18n="nav.tu_sueldo">Tu sueldo</a>
-        <a href="mapa.html?historia=centro" data-href-es="mapa.html?historia=centro" data-href-en="mapa.html?historia=centro&amp;idioma=en" data-i18n="nav.historias">Historias</a>
+        <a href="mapa.html?historia=centro" data-href-es="mapa.html?historia=centro" data-href-en="mapa.html?historia=centro&amp;idioma=en" data-i18n="nav.historias">Modo historia</a>
         <a href="sobrecarga.html" data-href-es="sobrecarga.html" data-href-en="sobrecarga.html?idioma=en" data-i18n="nav.sobrecarga">Sobrecarga</a>
         <a href="reglas.html" data-href-es="reglas.html" data-href-en="reglas.html?idioma=en" data-i18n="nav.reglas">Reglas del juego</a>
         <a href="datos.html" data-href-es="datos.html" data-href-en="data.html" data-i18n="nav.datos">Datos</a>
@@ -98,7 +100,9 @@
       </div>
     </header>
 
-    <main class="explorador">
+    <!-- data-modo: «mapa», «sueldo» o «historia» (js/modos.js; 28-nov-2026): la columna lateral, solo en
+         «Tu sueldo» y en el modo historia (este, sin la tarjeta del sueldo) -->
+    <main class="explorador" data-modo="mapa">
       <div class="mapa-columna">
         <!-- Tarea 50: en pantallas estrechas, la tipología y las descargas se pliegan tras el botón
              «Más opciones» (movil.js); en escritorio, el botón no se ve y la barra no cambia. -->
@@ -152,6 +156,13 @@
           <p id="mapa-cargando" class="mapa-cargando" role="status" data-i18n="interfaz.mapa.cargando">Cargando el mapa…</p>
           <div id="leyenda" class="leyenda" hidden></div>
         </section>
+        <!-- La ficha (28-nov-2026): en escritorio, un panel que flota sobre el mapa, a la derecha, con su
+             cierre (× y Escape) y el foco al abrirse por una elección (ficha_flotante.js); en pantallas
+             estrechas, justo debajo del mapa. Se rehace entera en cada repintado: no es región viva. A
+             los lectores de pantalla se les anuncia aparte, y solo cuando cambia, qué territorio es y su
+             cifra (principal.js). data-estado: «vacia», «aviso», «abierta» o «error» (ficha.js). -->
+        <aside id="ficha" class="tarjeta ficha" tabindex="-1" aria-labelledby="ficha-titulo" data-estado="vacia"></aside>
+        <p id="ficha-anuncio" class="oculto" role="status"></p>
         <!-- Tarea 53: fecha de los datos (la del manifiesto), «Método en dos páginas», fe de erratas y
              «Avisar de un error» (transparencia.js) -->
         <p id="mapa-pie" class="mapa-pie"><a href="https://github.com/gastiaso/de-renta-en-renta/issues" data-i18n="interfaz.transparencia.error">Avisar de un error</a></p>
@@ -192,7 +203,7 @@
           </div>
         </section>
 
-        <section id="tu-sueldo" class="tarjeta sueldo" aria-labelledby="sueldo-titulo">
+        <section id="tu-sueldo" class="tarjeta sueldo" aria-labelledby="sueldo-titulo" tabindex="-1">
           <header class="tarjeta-cabecera">
             <h2 id="sueldo-titulo" class="tarjeta-titulo" data-i18n="nav.tu_sueldo">Tu sueldo</h2>
           </header>
@@ -259,11 +270,6 @@
             <p class="nota" data-i18n="interfaz.sueldo.privacidad">Los ingresos escritos no salen de este dispositivo.</p>
           </div>
         </section>
-
-        <!-- La ficha se rehace entera en cada repintado: no es región viva. A los lectores de pantalla se
-             les anuncia aparte, y solo cuando cambia, qué territorio es y su cifra (principal.js). -->
-        <aside id="ficha" class="tarjeta ficha"></aside>
-        <p id="ficha-anuncio" class="oculto" role="status"></p>
       </div>
     </main>
   </div>

@@ -1,7 +1,7 @@
 /* De renta en renta · portada (index.html): el tablero completo (docs/especificacion_portada.md, §4).
    Solo variables de tokens.css. Una sola columna centrada en todos los anchos (decisión del autor,
    12-nov-2026): el tablero cuadrado de hasta 720 px, con el centro encima del hueco de sus casillas,
-   y debajo, con su mismo ancho, «¿Para quién?», «Historias» y «Cartas del atlas».
+   y debajo, con su mismo ancho, «¿Para quién?», «Modo historia» y «Cartas del atlas».
    Móvil (menos de 700 px): el centro, las fichas, las historias, las cartas y las casillas como
    recorrido vertical, sin tablero comprimido. */
 

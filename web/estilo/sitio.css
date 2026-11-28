@@ -147,10 +147,34 @@ body {
   gap: 16px;
   padding: 16px;
 }
+/* Modos (decisión del autor, 28-nov-2026; js/modos.js): en «Mapa», para explorar, el mapa a todo el
+   ancho y sin la columna lateral; en el modo historia, la columna con el panel del recorrido y sin la
+   tarjeta «Tu sueldo», que solo sale en su modo */
+.explorador[data-modo="mapa"] { grid-template-columns: minmax(0, 1fr); }
+.explorador[data-modo="mapa"] > .lateral { display: none; }
+.explorador[data-modo="historia"] #tu-sueldo { display: none; }
+#tu-sueldo:focus { outline: none; }   /* destino del menú «Tu sueldo» (tabindex="-1"), no un control */
 
-/* Columna del mapa: barra de la vista y mapa */
-.mapa-columna { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
-.mapa-columna > .mapa-marco { flex: 1; }
+/* Columna del mapa: barra de la vista, mapa y pie, en una rejilla; la ficha (28-nov-2026) ocupa la
+   misma celda que el mapa y flota sobre él, a la derecha (ficha_flotante.js). --ancho-ficha: el ancho
+   del panel, en % de la columna, con un mínimo y un máximo; los controles del mapa, la leyenda y los
+   avisos le dejan sitio mientras está abierto. */
+.mapa-columna {
+  --ancho-ficha: clamp(280px, 40%, 380px);
+  --margen-ficha: 10px;
+  --pie-controles: 80px;   /* escala y fuentes del mapa, abajo a la derecha, bajo el panel */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+/* Todos en la única columna: si no, el mapa iría a una columna nueva (la ficha, colocada a mano, se
+   queda la celda antes que él) */
+.mapa-columna > .barra-vista { grid-area: 1 / 1; }
+.mapa-columna > .mapa-marco { grid-area: 2 / 1; }
+.mapa-columna > .mapa-pie { grid-area: 3 / 1; }
 
 .barra-vista { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 14px; }
 .barra-campo { display: flex; flex-direction: column; gap: 3px; min-width: 0; color: var(--color-tenue); font-size: 0.85rem; }
@@ -542,6 +566,38 @@ body {
 @keyframes cargando-pulso { from { opacity: 1; } to { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .mapa-cargando { animation: none; } }
 
+/* Ficha flotante (28-nov-2026), en escritorio: sobre el mapa, a la derecha, con su desplazamiento
+   propio y la cabecera (título y cierre) siempre a la vista. Sin nada elegido no se ve (y no recibe
+   el foco), pero conserva su sitio: su ancho sirve para encuadrar lo que se elige (huecoFicha()). */
+.mapa-columna > .ficha {
+  grid-area: 2 / 1;
+  justify-self: end;
+  align-self: start;
+  position: relative;
+  z-index: 4;
+  width: var(--ancho-ficha);
+  max-height: calc(100% - var(--margen-ficha) - var(--pie-controles));
+  margin: var(--margen-ficha);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: var(--sombra-ficha);
+}
+.mapa-columna > .ficha[data-estado="vacia"] { visibility: hidden; }
+.mapa-columna > .ficha > .ficha-cabecera { position: sticky; top: 0; z-index: 1; background: var(--color-placa); }
+/* Con el panel abierto, los botones de zoom se apartan a su izquierda; la escala y las fuentes se
+   quedan en su esquina, debajo del panel, que les deja --pie-controles de hueco; los avisos se
+   centran y la leyenda se estrecha en la parte que queda libre */
+.mapa-columna:has(> .ficha:not([data-estado="vacia"])) .maplibregl-ctrl-top-right {
+  right: calc(var(--ancho-ficha) + 2 * var(--margen-ficha) - 4px);
+}
+.mapa-columna:has(> .ficha:not([data-estado="vacia"])) .aviso-escala {
+  left: calc((100% - var(--ancho-ficha) - 2 * var(--margen-ficha)) / 2);
+  max-width: calc(100% - var(--ancho-ficha) - 4 * var(--margen-ficha));
+}
+.mapa-columna:has(> .ficha:not([data-estado="vacia"])) .leyenda {
+  width: min(320px, max(220px, calc(100% - var(--ancho-ficha) - 4 * var(--margen-ficha))));
+}
+
 /* Ficha de sección: escritura */
 .ficha-cabecera {
   position: relative;
@@ -550,6 +606,9 @@ body {
   text-align: center;
 }
 .ficha-titulo { margin: 0; font: 400 1.25rem var(--fuente-escritura); letter-spacing: 0.06em; }
+/* Con territorio (28-nov-2026), el título es el territorio y el tipo de ficha va encima, en pequeño */
+.ficha-tipo { margin: 0 0 2px; color: var(--color-tenue); font: 400 0.9rem var(--fuente-escritura); letter-spacing: 0.06em; }
+.ficha-cabecera .ficha-codigo { padding: 0; font: 600 1.15rem/1.25 var(--fuente-tablero); letter-spacing: 0.02em; overflow-wrap: anywhere; }
 .ficha-cerrar {
   position: absolute;
   top: 4px;
@@ -620,8 +679,12 @@ body {
 .ficha-residentes-anio { margin: 2px 0 4px; color: var(--color-tenue); font-size: 0.9rem; }
 .ficha-sin-nivel { font-size: 1.15rem; color: var(--color-tenue); }
 .ficha-vacia-nota { padding-top: 0; font-size: 0.9rem; }
-.ficha-tabla { border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.ficha-tabla th, .ficha-tabla td { padding: 2px 12px 2px 0; text-align: left; font-weight: 400; }
+/* La evolución de «¿te llega?» (año, %, lo que queda, la línea y la variación) no cabía en la ficha
+   (28-nov-2026: en la columna lateral se cortaba sin verse): más compacta y, si aun así no cabe (un
+   panel estrecho), se desplaza dentro de su bloque y no mueve la ficha entera */
+.ficha-tabla { border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.ficha-serie { overflow-x: auto; }
+.ficha-tabla th, .ficha-tabla td { padding: 2px 6px 2px 0; text-align: left; font-weight: 400; }
 .ficha-tabla th { font-family: var(--fuente-tablero); }
 .ficha-tabla-cifra { text-align: right; font-family: var(--fuente-tablero); }
 .ficha-tabla-resto { text-align: right; font-family: var(--fuente-tablero); white-space: nowrap; }
@@ -655,6 +718,8 @@ body {
 .comparador-eleccion { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 4px 0 8px; }
 .comparador-eleccion select {
   flex: 1 1 160px;
+  min-width: 0;      /* encoge por debajo de su opción más larga: en el panel flotante, sin desborde */
+  max-width: 100%;
   min-height: 40px;
   padding: 0 8px;
   border: var(--borde);
@@ -690,6 +755,9 @@ body {
 /* Controles de MapLibre con las formas del tablero */
 .maplibregl-ctrl-group { border: var(--borde); border-radius: var(--radio-control); box-shadow: none; }
 .maplibregl-ctrl-attrib, .maplibregl-ctrl-scale { font-family: var(--fuente-carta); }
+/* Por encima de la leyenda (z-index 2): con la ficha flotante abierta, los de zoom se apartan a la
+   izquierda y, en un mapa bajo, la leyenda abierta tapaba «Alejar» (28-nov-2026) */
+.maplibregl-ctrl-top-right, .maplibregl-ctrl-bottom-right { z-index: 3; }
 
 .sin-js { margin: 16px; padding: 12px; background: var(--color-placa); border: var(--borde); }
 
@@ -769,7 +837,12 @@ body {
   .mapa-columna > .mapa-marco { flex: none; height: 62vh; }
   .aviso-escala { max-width: calc(100% - 100px); }
   .lateral { overflow: visible; }
-  #ficha { order: -1; }   /* tarea 50: la ficha, justo bajo el mapa; «Tu sueldo», después */
+  /* Tarea 50: la ficha, justo bajo el mapa (va detrás de él en la columna del mapa); «Tu sueldo»,
+     después. Sin la rejilla ni el panel flotante de escritorio (28-nov-2026): una tarjeta más. */
+  .mapa-columna { display: flex; flex-direction: column; }
+  .mapa-columna > .ficha { position: static; align-self: stretch; width: auto; max-height: none; margin: 0; overflow: visible; box-shadow: none; }
+  .mapa-columna > .ficha[data-estado="vacia"] { visibility: visible; }
+  .mapa-columna > .ficha > .ficha-cabecera { position: static; }
   .historia { order: -2; }   /* tarea 49: el recorrido, bajo el mapa y antes de la ficha; no lo tapa */
   .historia-elegir select { width: 100%; font-size: 16px; }
   /* Con un recorrido abierto (body.con-historia), el mapa, más bajo, se queda fijo arriba y el texto
@@ -781,6 +854,7 @@ body {
   body.con-historia .mapa-columna, body.con-historia .lateral { display: contents; }
   body.con-historia .barra-vista { order: -4; }
   body.con-historia .mapa-marco { order: -3; position: sticky; top: 0; z-index: 5; min-height: 0; }
+  body.con-historia #ficha { order: -1; }   /* tras el paso de la historia (-2) y antes de «Tu sueldo» */
   body.con-historia .mapa-marco > .mapa { height: 40vh; }
   /* El selector de historia, al final de la tarjeta: arriba va el paso, que es lo que se lee */
   .historia-cuerpo { display: flex; flex-direction: column; }

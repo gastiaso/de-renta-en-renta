@@ -5,7 +5,10 @@ html, body { height: auto; min-height: 100%; }
 .tablero-largo { height: auto; min-height: calc(100vh - 24px); overflow: visible; }
 .marca-titulo { margin: 0; }
 
-.reglas { display: flex; flex-direction: column; gap: 16px; padding: 16px; min-width: 0; }
+/* Columna centrada del mismo ancho que las páginas de texto (decisión del autor, 28-nov-2026): las de
+   documento.css miden 76ch con letra de 1,05rem; aquí la letra es de 16 px, así que 76ch × 1,05 (el
+   ancho de «ch» va con el tamaño de la letra). Con el relleno dentro, el texto queda igual de ancho. */
+.reglas { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: calc(76ch * 1.05); margin-inline: auto; padding: 16px; min-width: 0; }
 .rg-contenido { display: flex; flex-direction: column; gap: 16px; }
 .rg-contenido[hidden] { display: none; }
 .rg-estado { margin: 0; padding: 12px 14px; border: 2px dashed var(--color-tinta); border-radius: var(--radio-control); }
@@ -59,7 +62,8 @@ html, body { height: auto; min-height: 100%; }
 
 /* Resúmenes */
 .rg-resumenes { display: flex; flex-direction: column; gap: 16px; }
-.rg-regla { min-width: 0; scroll-margin-top: 12px; }
+/* Con relleno: el título y el texto tocaban el borde de la tarjeta (28-nov-2026) */
+.rg-regla { min-width: 0; padding: 12px 16px 14px; scroll-margin-top: 12px; }
 .rg-borrador { border-style: dashed; }
 .rg-h2 { margin: 0; font: 800 1.05rem/1.25 var(--fuente-tablero); letter-spacing: 0.02em; text-transform: uppercase; }
 .rg-h3 { margin: 12px 0 4px; font: 700 0.95rem var(--fuente-tablero); }
@@ -85,11 +89,13 @@ html, body { height: auto; min-height: 100%; }
 .rg-plegable summary { min-height: var(--objetivo-tactil); display: flex; align-items: center; font: 600 0.9rem var(--fuente-tablero); cursor: pointer; }
 .rg-bloque a, .rg-pie a { overflow-wrap: anywhere; }
 
-/* Pie: aviso legal y atribución al BOE */
-.rg-pie { padding: 10px 16px 14px; border-top: var(--borde); color: var(--color-tenue); font-size: 0.85rem; }
-.rg-pie p { margin: 0 0 4px; }
+/* Pie: aviso legal y atribución al BOE. La raya, de lado a lado; el texto, alineado con la columna
+   (el relleno se calcula con la letra de 16 px del pie, como el ancho de la columna) */
+.rg-pie { padding: 10px max(16px, calc((100% - 76ch * 1.05) / 2 + 16px)) 14px; border-top: var(--borde); color: var(--color-tenue); }
+.rg-pie p { margin: 0 0 4px; font-size: 0.85rem; }
 
 @media (max-width: 760px) {
   .tablero-largo { min-height: 100vh; }
   .reglas { padding: 12px; gap: 12px; }
+  .rg-regla { padding: 10px 12px 12px; }
 }

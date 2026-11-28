@@ -13,7 +13,7 @@
     "datos": "Data",
     "metodo": "Method",
     "historico": "Time machine",
-    "historias": "Stories",
+    "historias": "Story mode",
     "reglas": "Rules of the game"
   },
   "fichas": {
@@ -489,7 +489,7 @@
       "transistor": "Individual mean: average net retirement pension in their province (the median is not published by province).",
       "peon": "Own figure: the net income typed in, with 12 or 14 payments a year and a second income."
     },
-    "historias_titulo": "Stories",
+    "historias_titulo": "Story mode",
     "cartas_titulo": "Atlas cards",
     "cartas": {
       "fuente": "Source: {fuentes} · {anio}",

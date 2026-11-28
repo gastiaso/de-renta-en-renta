@@ -1,12 +1,12 @@
 // Pantallas estrechas (backlog, tarea 50). Por debajo de ANCHO_MOVIL (el mismo corte que
-// estilo/sitio.css) el mapa va arriba y la columna lateral debajo, con la ficha antes que «Tu
-// sueldo». Aquí:
+// estilo/sitio.css) el mapa va arriba, la ficha justo debajo y la columna lateral («Tu sueldo»)
+// después. Aquí:
 //   - los controles de la barra de la vista que no son el mapa ni el año, plegables con un botón
 //     (aria-expanded), plegados al entrar;
 //   - al tocar un territorio en el mapa, la página baja hasta su ficha si no está a la vista, para
 //     que se lea sin desplazarse a mano.
-// En escritorio, el botón no se ve y la ficha está al lado del mapa, en la columna lateral, que se
-// desplaza por su cuenta: al elegir un territorio, la columna baja hasta la ficha (23-nov-2026).
+// En escritorio, el botón no se ve y la ficha flota sobre el mapa, a la derecha (28-nov-2026;
+// ficha_flotante.js): no hay que bajar a ningún sitio.
 
 export const ANCHO_MOVIL = 760;
 
@@ -23,28 +23,10 @@ export function hayQueDesplazar(rect, alto, fraccion = 0.5) {
 // Posición de desplazamiento que deja la ficha arriba, con un respiro de `respiro` px.
 export const destinoDesplazamiento = (rect, scrollY, respiro = 8) => Math.max(0, Math.round(scrollY + rect.top - respiro));
 
-// En escritorio, posición de desplazamiento de la columna lateral que deja la ficha arriba.
-// `rectFicha` y `rectLateral`: getBoundingClientRect() de la ficha y de la columna.
-export const destinoLateral = (rectFicha, rectLateral, scrollTop, respiro = 8) =>
-  Math.max(0, Math.round(scrollTop + rectFicha.top - rectLateral.top - respiro));
-
-// Baja hasta la ficha después de pintarla: la página en pantallas estrechas; en escritorio, la
-// columna lateral (`.lateral`), donde la ficha va debajo de «Tu sueldo» y, tras buscar o pulsar el
-// mapa, quedaba fuera de la vista (lectura del sitio, 23-nov-2026). Respeta «reducir movimiento».
+// Baja hasta la ficha después de pintarla, en pantallas estrechas (en escritorio flota sobre el mapa
+// y no hace falta; hasta el 28-nov-2026 bajaba la columna lateral). Respeta «reducir movimiento».
 export function mostrarFicha(ficha, ventana = globalThis) {
-  if (!ficha) return;
-  if (!esPantallaEstrecha(ventana)) {
-    const lateral = ficha.closest?.('.lateral');
-    if (!lateral) return;
-    ventana.requestAnimationFrame(() => {
-      const rect = ficha.getBoundingClientRect();
-      const caja = lateral.getBoundingClientRect();
-      if (!hayQueDesplazar({ top: rect.top - caja.top }, caja.height)) return;
-      const suave = !ventana.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      lateral.scrollTo({ top: destinoLateral(rect, caja, lateral.scrollTop), behavior: suave ? 'smooth' : 'auto' });
-    });
-    return;
-  }
+  if (!ficha || !esPantallaEstrecha(ventana)) return;
   ventana.requestAnimationFrame(() => {
     const rect = ficha.getBoundingClientRect();
     if (!hayQueDesplazar(rect, ventana.innerHeight)) return;

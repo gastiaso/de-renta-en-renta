@@ -34,9 +34,21 @@ const crear = (etiqueta, clase, texto) => {
   return el;
 };
 
-function cabecera(t, alCerrar, titulo = t('interfaz.ficha.titulo')) {
+// Cabecera de la ficha. Con `territorio` (28-nov-2026, ficha flotante), el título es el territorio
+// («Sección 2807901001», «Madrid»; clase ficha-codigo, con su nivel y su código si los trae) y el tipo
+// de ficha va encima, en pequeño; sin él (ficha vacía o error), el título es el tipo. El título lleva
+// siempre el id «ficha-titulo», que nombra el panel (aria-labelledby de #ficha en mapa.html). El botón
+// de cierre, con su nombre en el idioma de la página.
+function cabecera(t, alCerrar, { tipo = t('interfaz.ficha.titulo'), territorio = null } = {}) {
   const caja = crear('header', 'ficha-cabecera');
-  caja.append(crear('h2', 'ficha-titulo', titulo));
+  const titulo = crear('h2', territorio ? 'ficha-titulo ficha-codigo' : 'ficha-titulo', territorio?.texto ?? tipo);
+  titulo.id = 'ficha-titulo';
+  if (territorio?.nivel && titulo.dataset) {
+    titulo.dataset.nivel = territorio.nivel;
+    titulo.dataset.codigo = territorio.codigo;
+  }
+  if (territorio) caja.append(crear('p', 'ficha-tipo', tipo));
+  caja.append(titulo);
   if (alCerrar) {
     const cerrar = crear('button', 'ficha-cerrar', '×');
     cerrar.type = 'button';
@@ -46,6 +58,12 @@ function cabecera(t, alCerrar, titulo = t('interfaz.ficha.titulo')) {
     caja.append(cerrar);
   }
   return caja;
+}
+
+// Estado del panel (28-nov-2026): «vacia» (nada elegido; en escritorio el panel no se ve), «aviso»
+// (nada elegido, con algo que decir: con qué se comparará), «abierta» o «error» (sitio.css).
+function marcarEstado(contenedor, estado) {
+  if (contenedor?.dataset) contenedor.dataset.estado = estado;
 }
 
 // Tarea 53: al pie de la ficha, «Método en dos páginas» (qué mide cada familia y a quién deja fuera)
@@ -60,6 +78,7 @@ export function fichaVacia(contenedor, { t, comparar = null }) {
     partes.push(crear('p', 'ficha-vacia ficha-vacia-nota', t('interfaz.ficha.vacia_comparar', { nivel: t(`vocabulario.nivel.${comparar}`).toLowerCase() })));
   }
   contenedor.replaceChildren(cabecera(t), ...partes);
+  marcarEstado(contenedor, comparar ? 'aviso' : 'vacia');
 }
 
 // Nombres de las provincias que rodean un trozo de suelo sin sección, en orden alfabético.
@@ -87,12 +106,12 @@ export function fichaSinSeccion(contenedor, { t, km2, provincias, nombre = null,
       crear('dd', null, t('interfaz.ficha.km2', { superficie: t.numero(km2, km2 < 10 ? 2 : 1) })));
   }
   contenedor.replaceChildren(
-    cabecera(t, alCerrar),
-    crear('p', 'ficha-codigo', t('interfaz.ficha.sin_seccion')),
+    cabecera(t, alCerrar, { territorio: { texto: t('interfaz.ficha.sin_seccion') } }),
     datos,
     crear('p', 'ficha-estado', t('interfaz.ficha.sin_seccion_texto')),
     ...(nombre ? [crear('p', 'ficha-estado', t('interfaz.ficha.fuente_ign'))] : []),
   );
+  marcarEstado(contenedor, 'abierta');
 }
 
 export function fichaError(contenedor, { t, error }) {
@@ -100,6 +119,7 @@ export function fichaError(contenedor, { t, error }) {
   const aviso = crear('p', 'ficha-error', t('interfaz.error_carga'));
   aviso.setAttribute('role', 'alert');
   contenedor.replaceChildren(cabecera(t), aviso);
+  marcarEstado(contenedor, 'error');
 }
 
 const TEXTOS_LLEGA = ['interfaz.leyenda.llega_1', 'interfaz.leyenda.llega_2', 'interfaz.leyenda.llega_3'];
@@ -435,8 +455,7 @@ export function fichaSeccion(contenedor, { t, codigo, territorios, alCerrar, ...
   const huecoSerie = crear('div', 'ficha-hueco');
   const huecoComparador = crear('div', 'ficha-hueco');
   contenedor.replaceChildren(
-    cabecera(t, alCerrar),
-    crear('p', 'ficha-codigo', t('interfaz.ficha.seccion', { codigo })),
+    cabecera(t, alCerrar, { territorio: { texto: t('interfaz.ficha.seccion', { codigo }) } }),
     datos,
     bloque,
     huecoResidentes,
@@ -445,6 +464,7 @@ export function fichaSeccion(contenedor, { t, codigo, territorios, alCerrar, ...
     huecoComparador,
     pieFicha(t),
   );
+  marcarEstado(contenedor, 'abierta');
   return { huecoContexto, huecoSerie, huecoComparador, huecoResidentes };
 }
 
@@ -494,10 +514,9 @@ export function fichaTerritorio(contenedor, { t, nivel, codigo, territorios, alC
   const huecoDetalle = crear('div', 'ficha-hueco');   // F5: declaraciones de zona tensionada
   const huecoSerie = crear('div', 'ficha-hueco');
   const huecoComparador = crear('div', 'ficha-hueco');
-  const titulo = crear('p', 'ficha-codigo', propio.nombre);
-  titulo.dataset.nivel = nivel;
-  titulo.dataset.codigo = codigo;
-  contenedor.replaceChildren(cabecera(t, alCerrar, t('interfaz.ficha.titulo_territorio')), titulo, datos, bloque, huecoResidentes, huecoDetalle, huecoSerie, huecoComparador, pieFicha(t));
+  const cab = cabecera(t, alCerrar, { tipo: t('interfaz.ficha.titulo_territorio'), territorio: { texto: propio.nombre, nivel, codigo } });
+  contenedor.replaceChildren(cab, datos, bloque, huecoResidentes, huecoDetalle, huecoSerie, huecoComparador, pieFicha(t));
+  marcarEstado(contenedor, 'abierta');
   return { huecoSerie, huecoComparador, huecoDetalle, huecoResidentes };
 }
 

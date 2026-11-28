@@ -299,7 +299,7 @@ async function actualizarCuenta() {
 
 // --- Historias ------------------------------------------------------------------------------
 
-// Entradas del bloque «Historias»: título, entradilla (o '') y enlace al mapa con la historia, en
+// Entradas del bloque «Modo historia» (hasta el 28-nov-2026, «Historias»): título, entradilla (o '') y enlace al mapa con la historia, en
 // el idioma de la página. Las historias sin título en ese idioma (ni en castellano) no salen. No
 // depende de cuántas haya.
 export function entradasHistorias(datos, idioma) {
