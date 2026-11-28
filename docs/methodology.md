@@ -567,6 +567,7 @@ Each block of the long table also goes through `validar_tabla_larga()`: columns,
 | `modulo_acceso_lectura` | Sum of the regions against the national total of the ECV 2025 module | ±0.1% | Blocking | Passes | `validacion_modulo` |
 | `i18n_completo`, `contraste_texto`, `rampa_contorno`, `rampa_daltonismo` | ES/EN dictionaries, website contrasts and a seven-step ramp distinguishable under simulated colour blindness (0.07 in OKLab at least; task 51) | Exact | Blocking | Pass | `validacion_i18n`, `validacion_diseno` |
 | `adrh_municipio_detalle` | Deviation of each municipality between aggregated tract means and the municipal figure | ±1% | Warning | Warns in 579 of 146,306 figures of municipality, year and indicator; 135 exceed 5% | `comprobaciones_adrh` |
+| `adrh_municipio_marcas` | Municipality marks in table 30824 («.», «..» or empty) without their row in the harmonised income, with a value or with another status, by indicator (1–3) | Exact | Blocking | 0 in all three (28 Nov 2026) | `larga_adrh` |
 | `adrh_dist_municipio_detalle` | Deviation (points) of each municipality between the tracts of indicators 4 and 5 aggregated as a weighted mean and the municipal figure | ±1 point | Warning | Warns in 98 of 108,360 figures of municipality, year and indicator; 33 exceed 2 points and the largest is 5.8 | `comprobaciones_adrh_distribucion` |
 | `adrh_suma_secciones` | ADRH population by tract added up by municipality against the municipal total of the same table | ±0.5% | Warning | Warns in 160 municipality-years, all in 2015–2019 (38, 34, 30, 29 and 29) | `comprobaciones_f1` |
 | `adrh_seccion_huerfana` | ADRH tracts with no code in any tract map of 2016–2025 | Exact | Warning | 9 (§3.8) | `huerfanas_adrh` |
@@ -730,7 +731,7 @@ The `registradores_*` checks, formerly in this list, have been in the pipeline s
 - **30824:** mean and median income (`fichero_adrh_renta`);
 - **30832:** demographic indicators (`fichero_adrh_demografia`).
 
-They are CSV files separated by «;», with a decimal comma. The value «.» means an unpublished figure (statistical confidentiality) and those rows are dropped on reading (`leer_ine_adrh()`).
+They are CSV files separated by «;», with a decimal comma. The value «.» means an unpublished figure (statistical confidentiality) and those rows are dropped on reading (`leer_ine_adrh()`). Municipality rows come back with their status (`leer_marcas_municipio_adrh()`, since 28 Nov 2026): «.», `secreto`; «..» and empty, `ausente`, as in indicators 4–6. Until then, a confidential municipality had no row and the website showed it as “no data”: in 2024, 80 municipalities in income per person and per household and 1,419 in the median. The `adrh_municipio_marcas` gate (blocking) checks that every municipality mark in the source has its row, with no value and with its status.
 
 **Indicators** (`INDICADORES_ADRH_RENTA`, `leer_ine_adrh_renta()`):
 
@@ -1792,11 +1793,11 @@ The series with the main-residence tax deduction (in force until December 2012),
 
 **Schema** (plan §6.4): `geo_id`, `nivel`, `anio`, `indicador`, `corte`, `grupo`, `valor`, `estado`, `fuente`, `geo_ref` and `version`. The key of a row is `geo_id`, `nivel`, `anio`, `indicador`, `corte` and `grupo`.
 
-**Content** (`tabla_larga`; `exportar_tabla_larga()`, `datos/intermedios/tabla_larga.parquet`): 12,293,579 rows (18 Nov 2026).
+**Content** (`tabla_larga`; `exportar_tabla_larga()`, `datos/intermedios/tabla_larga.parquet`): 12,324,313 rows (28 Nov 2026).
 
 | Source (`fuente`) | Rows | Levels | Version |
 |---|---|---|---|
-| `ine_adrh` | 2,634,650 | Tract (2,179,944), municipality (452,546), province (1,560), region (570) and Spain (30) | 7 Nov 2026 (1–3) and 9 Nov 2026 (4–6) |
+| `ine_adrh` | 2,665,308 | Tract (2,179,944), municipality (483,204), province (1,560), region (570) and Spain (30) | 7 Nov 2026 (1–3) and 9 Nov 2026 (4–6) |
 | `mivau_serpavi` | 5,032,640 | Tract (3,419,452), district (926,724), municipality (676,872), province (7,032), region (2,540) and Spain (20) | 6 Nov 2026 |
 | `ine_censo2021` | 36,405 | Tract (36,333), region (19), province (52) and Spain (1) | 8 Nov 2026 |
 | `ine_vut` | 436,860 | Tract (435,996), region (228), province (624) and Spain (12); half of them for 2020–2023 (task 47) | 8 Nov 2026 |
@@ -1810,9 +1811,9 @@ The series with the main-residence tax deduction (in force until December 2012),
 | `mivau_valor_tasado` | 4,048 | Municipality (3,256), province (572), region (209) and Spain (11) | 9 Nov 2026 |
 | `registradores` | 792 | Province (572), region (209) and Spain (11) | 4 Nov 2026 |
 | `zonas_tensionadas` | 24,393 | Municipality (24,393) | 3 Nov 2026 (the most recent BOE resolution) |
-| `calculo_propio` | 4,068,572 | Tract (2,799,716), district (672,942), municipality (588,576), province (5,648), region (1,669) and Spain (21) | 6, 7 and 12 Nov 2026 |
+| `calculo_propio` | 4,068,648 | Tract (2,799,716), district (672,942), municipality (588,652), province (5,648), region (1,669) and Spain (21) | 6, 7 and 12 Nov 2026 |
 
-**By status:** `dato`, 9,014,862 rows; `ausente`, 1,863,711; `secreto`, 1,327,157; `estimado`, 87,849.
+**By status:** `dato`, 9,014,862 rows; `ausente`, 1,865,863; `secreto`, 1,355,739; `estimado`, 87,849.
 
 **Publication.** The long table is published in the GitHub release of each version (since `v0.1.0`, 9 Nov 2026; currently `v1.2.0`), and the website at `https://gastiaso.github.io/de-renta-en-renta/` (`docs/publicacion.md`).
 

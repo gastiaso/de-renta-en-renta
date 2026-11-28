@@ -521,6 +521,27 @@ Respuestas del autor a lo que dejaron por decidir la revisión independiente des
 - ~~**L13, cortes del 16:** recalibrados con 2025~~: **hecho (28-nov-2026)**, con el método de cada juego (CHANGELOG). Por revisar: el redondeo a 0,25 en el juego municipal.
 - ~~**Comillas inglesas** en las 11 cadenas de `inventario/indicadores.csv` (10) y `fuentes.csv` (1)~~: **hecho (28-nov-2026)**.
 
+## Decisiones del 28-nov-2026 (jornada de trabajo autónomo)
+
+**Hecho** (CHANGELOG, entradas del 28-nov-2026):
+
+- Cortes del 16 con 2025 y comillas inglesas del inventario (lo que esperaba a la próxima pasada).
+- «Mapa» y «Tu sueldo», dos modos de `mapa.html` («La de mapa es para explorar, solo coloreado por los indicadores que vas marcando, no por el sueldo»; la pestaña «Tu sueldo» se queda); la ficha flota sobre el mapa a la derecha; «Historias» pasa a «Modo historia»; «Reglas del juego» y la Máquina del tiempo, con el ancho de «Método».
+- Ayuda de cada casilla de la portada, en una carta por fuera del tablero; «Fianza: un mes» lleva a «Reglas del juego».
+- El año de la encuesta de «Sobrecarga», con un deslizador.
+- Revisión de la web con el teclado y lectores de pantalla (accesibilidad), y revisión independiente de los cambios del 23-nov, con sus arreglos claros.
+- Auditoría de los municipios sin cifra: casi todo el gris es de la fuente; corregida la nota de la ficha de 18 y 19 en el municipio; el secreto del ADRH (1–3) se conserva en los municipios (compuerta `adrh_municipio_marcas`).
+
+**Por decidir** (del autor; informes de la jornada, fuera del repositorio):
+
+- **Datos:** capa municipal de las viviendas turísticas desde las tablas 39363 y 39366 del INE (recomendado) y de los hogares en alquiler (comprobar antes si el INE la publica); renta 1–3 por provincia y comunidad desde la tabla 53689 (recomendado); la celda vacía del SERPAVI como «sin contratos registrados» en los textos; una clave propia para «sin contratos» en los mapas del SERPAVI; nota de Galdakao en 2023–2024; textos de «sin dato» con la causa, por mapa (columnas nuevas en `indicadores.csv`), y una línea de cobertura bajo la leyenda.
+- **Cortes del 16, juego municipal:** redondeo a 0,25 en lugar de 0,5 (reparto de 2015 más parejo).
+- **Web:** vista en tabla como alternativa al mapa; encuadre del modo historia a 1280 px; leyenda compacta en lugar de plegarla; mapa por defecto de «Mapa» (hoy, el sueldo necesario, con las marcas de las fichas en su leyenda); ayuda de las casillas de arriba encima del tablero cuando no cabe al lado; la casilla «Notaría» con la capa apagada (que la portada la pase a «próximamente» si su mapa no está en el manifiesto); «Hogar del barrio» con más tramos (en el centro de las ciudades todas las secciones caen en el primero).
+- **Rendimiento del mapa:** dos parches probados (arranque en paralelo, y la portada que deja el mapa en la caché: de 5,7 a 2,9 s de la portada al mapa en un móvil con 4G); una tarea para colorear las secciones sin recalcular todas las capas (−55 % al bajar a las secciones en el móvil); secciones desde el zoom 8 y búsqueda sin vuelo; compresión Brotli y caché larga (cambiar de alojamiento).
+- **Revisión del 23-nov:** que una foto del Notariado a medias no cuente como consultada (con la próxima foto, hacia el 21-dic, o antes si se aceptan cinco peticiones a ArcGIS); el formato inglés de L18 en la nota y el README inglés; «Solo web» para el 13 en el diccionario; la nota de la foto sin el umbral en el 27; una alerta de nombres para la tabla 34010110.
+- **«Reglas del juego»:** primer contraste de los siete resúmenes con una fuente externa, con el BOE para decidir cada discrepancia (informe fuera del repositorio; 99 afirmaciones: 49 coinciden, 15 se matizan, 4 discrepan; 13 redacciones propuestas). Lo más importante: al tema 5 le falta el límite extraordinario a la actualización de la renta hasta el 31-dic-2027 (RDL 29/2026, disposición final sexta). Sigue siendo del autor la revisión y la firma.
+- **Release v1.3.0:** paquete candidato preparado, sin publicar.
+
 ## Por decidir
 
 Lo que queda, y de quién depende:

@@ -278,9 +278,15 @@ bloque_renta_adrh <- list(
                 list("2020" = geo_tabla_identidad(pesos_adrh_prueba$seccion[pesos_adrh_prueba$anio == 2020])))
     tablas[order(as.integer(names(tablas)))]
   }),
+  # Marcas de los municipios sin cifra (secreto o sin publicar), para que tengan fila con su estado
+  # (auditoría de la calidad del dato, 28-nov-2026; compuerta adrh_municipio_marcas)
+  tar_target(marcas_municipio_adrh, leer_marcas_municipio_adrh(fichero_adrh_renta, AMBITO)),
   tar_target(larga_adrh, {
     validacion_adrh; validacion_f1   # las compuertas (renta y tablas de paso) van antes que la armonización
-    armonizar_ine_adrh(renta_adrh, pesos_adrh_prueba, tablas_paso_adrh, version = version_de(fichero_adrh_renta))
+    x <- armonizar_ine_adrh(renta_adrh, pesos_adrh_prueba, tablas_paso_adrh, version = version_de(fichero_adrh_renta),
+                            marcas = marcas_municipio_adrh)
+    validar_referencias(comprobar_marcas_municipio_adrh(x, marcas_municipio_adrh), referencias)
+    x
   })
 )
 

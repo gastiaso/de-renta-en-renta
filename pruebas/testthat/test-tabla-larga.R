@@ -160,3 +160,41 @@ test_that("una provincia sin ninguna sección publicada ese año queda «ausente
   expect_equal(e("3120101001", "renta_hogar"), "ausente")
   expect_equal(e("2800101001", "renta_uc_mediana"), "ausente") # ningún dato del indicador ese año
 })
+
+test_that("los municipios sin cifra del ADRH conservan su marca: secreto o ausente (28-nov-2026)", {
+  # CSV inventado con el formato de la tabla 30824: municipio con cifra, en secreto («.»), sin dato
+  # («..») y vacío; y una sección en secreto, que no cuenta aquí (la recupera la armonización)
+  ruta <- tempfile(fileext = ".csv")
+  writeLines(c(
+    "Municipios;Distritos;Secciones;Indicadores de renta media y mediana;Periodo;Total",
+    "28001 Acebeda, La;;;Renta neta media por persona;2024;15.000",
+    "28002 Ajalvir;;;Renta neta media por persona;2024;.",
+    "28002 Ajalvir;;;Mediana de la renta por unidad de consumo;2024;..",
+    "28003 Alameda del Valle;;;Renta neta media por hogar;2024;",
+    "28001 Acebeda, La;2800101 Acebeda, La distrito 01;2800101001 Acebeda, La sección 01001;Renta neta media por persona;2024;."
+  ), ruta, useBytes = TRUE)
+  marcas <- leer_marcas_municipio_adrh(ruta)
+  expect_equal(nrow(marcas), 3L)
+  expect_equal(marcas$estado[marcas$codigo == "28002" & marcas$indicador == "renta_persona"], "secreto")
+  expect_equal(marcas$estado[marcas$codigo == "28002" & marcas$indicador == "renta_uc_mediana"], "ausente")
+  expect_equal(marcas$estado[marcas$codigo == "28003"], "ausente")
+
+  renta <- tibble::tribble(
+    ~anio, ~nivel,      ~codigo,      ~indicador,      ~valor,
+    2024L, "seccion",   "2800101001", "renta_persona", 10000,
+    2024L, "municipio", "28001",      "renta_persona", 15000
+  )
+  pesos <- tibble::tibble(anio = 2024L, seccion = "2800101001", poblacion = 100, hogares = 40)
+  tabla <- tibble::tibble(origen = "2800101001", destino = "2800101001", portales = 1L, metodo = "callejero", fraccion = 1)
+  sin <- armonizar_ine_adrh(renta, pesos, list("2024" = tabla), version = "prueba")
+  con <- armonizar_ine_adrh(renta, pesos, list("2024" = tabla), version = "prueba", marcas = marcas)
+  m <- con[con$nivel == "municipio", ]
+  expect_equal(nrow(m), 4L)                       # la cifra de 28001 y las tres marcas
+  expect_equal(m$estado[m$geo_id == "28002" & m$indicador == "renta_persona"], "secreto")
+  expect_true(all(is.na(m$valor[m$estado != "dato"])))
+  expect_identical(con[con$nivel == "sc", ], sin[sin$nivel == "sc", ])   # las secciones no cambian
+  expect_equal(comprobar_marcas_municipio_adrh(con, marcas)$calculado, c(0, 0, 0))
+  # Sin las marcas en la tabla, la compuerta las cuenta
+  expect_equal(sum(comprobar_marcas_municipio_adrh(sin, marcas)$calculado), 3)
+  expect_silent(validar_tabla_larga(con))
+})

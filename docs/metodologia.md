@@ -567,6 +567,7 @@ Cada bloque de la tabla larga pasa además por `validar_tabla_larga()`: columnas
 | `modulo_acceso_lectura` | Suma de las comunidades frente al total nacional del módulo de la ECV 2025 | ±0,1 % | Bloqueo | Pasa | `validacion_modulo` |
 | `i18n_completo`, `contraste_texto`, `rampa_contorno`, `rampa_daltonismo` | Diccionarios ES/EN, contrastes de la web y rampa de siete pasos distinguible con daltonismo simulado (0,07 en OKLab como mínimo; tarea 51) | Exacto | Bloqueo | Pasan | `validacion_i18n`, `validacion_diseno` |
 | `adrh_municipio_detalle` | Desviación de cada municipio entre las medias de sección agregadas y la cifra municipal | ±1 % | Alerta | Avisa en 579 de 146.306 cifras de municipio, año e indicador; 135 pasan del 5 % | `comprobaciones_adrh` |
+| `adrh_municipio_marcas` | Marcas de municipio de la tabla 30824 («.», «..» o vacío) sin su fila en la renta armonizada, con valor o con otro estado, por indicador (1–3) | Exacto | Bloqueo | 0 en los tres (28-nov-2026) | `larga_adrh` |
 | `adrh_dist_municipio_detalle` | Desviación (puntos) de cada municipio entre las secciones del 4 y el 5 agregadas como media ponderada y la cifra municipal | ±1 punto | Alerta | Avisa en 98 de 108.360 cifras de municipio, año e indicador; 33 pasan de 2 puntos y la mayor es de 5,8 | `comprobaciones_adrh_distribucion` |
 | `adrh_suma_secciones` | Población por sección del ADRH sumada por municipio frente al total municipal de la misma tabla | ±0,5 % | Alerta | Avisa en 160 municipios y años, todos de 2015–2019 (38, 34, 30, 29 y 29) | `comprobaciones_f1` |
 | `adrh_seccion_huerfana` | Secciones del ADRH sin código en ningún seccionado de 2016–2025 | Exacto | Alerta | 9 (§3.8) | `huerfanas_adrh` |
@@ -730,7 +731,7 @@ Las `registradores_*`, antes en esta lista, están en el pipeline desde el 11-no
 - **30824:** renta media y mediana (`fichero_adrh_renta`);
 - **30832:** indicadores demográficos (`fichero_adrh_demografia`).
 
-Son CSV separados por «;», con coma decimal. El valor «.» significa dato no publicado (secreto estadístico) y esas filas se descartan al leer (`leer_ine_adrh()`).
+Son CSV separados por «;», con coma decimal. El valor «.» significa dato no publicado (secreto estadístico) y esas filas se descartan al leer (`leer_ine_adrh()`). Las de municipio vuelven con su estado (`leer_marcas_municipio_adrh()`, desde el 28-nov-2026): «.», `secreto`; «..» y vacío, `ausente`, como en los indicadores 4–6. Hasta entonces, un municipio en secreto no tenía fila y la web lo daba por «sin dato»: en 2024, 80 municipios en la renta por persona y por hogar y 1.419 en la mediana. La compuerta `adrh_municipio_marcas` (bloqueo) comprueba que cada marca de municipio de la fuente tiene su fila, sin valor y con su estado.
 
 **Indicadores** (`INDICADORES_ADRH_RENTA`, `leer_ine_adrh_renta()`):
 
@@ -1792,11 +1793,11 @@ La serie con la deducción por vivienda habitual (vigente hasta diciembre de 201
 
 **Esquema** (plan §6.4): `geo_id`, `nivel`, `anio`, `indicador`, `corte`, `grupo`, `valor`, `estado`, `fuente`, `geo_ref` y `version`. La clave de una fila es `geo_id`, `nivel`, `anio`, `indicador`, `corte` y `grupo`.
 
-**Contenido** (`tabla_larga`; `exportar_tabla_larga()`, `datos/intermedios/tabla_larga.parquet`): 12.293.579 filas (18-nov-2026).
+**Contenido** (`tabla_larga`; `exportar_tabla_larga()`, `datos/intermedios/tabla_larga.parquet`): 12.324.313 filas (28-nov-2026).
 
 | Fuente (`fuente`) | Filas | Niveles | Versión |
 |---|---|---|---|
-| `ine_adrh` | 2.634.650 | Sección (2.179.944), municipio (452.546), provincia (1.560), comunidad (570) y España (30) | 7-nov-2026 (1–3) y 9-nov-2026 (4–6) |
+| `ine_adrh` | 2.665.308 | Sección (2.179.944), municipio (483.204), provincia (1.560), comunidad (570) y España (30) | 7-nov-2026 (1–3) y 9-nov-2026 (4–6) |
 | `mivau_serpavi` | 5.032.640 | Sección (3.419.452), distrito (926.724), municipio (676.872), provincia (7.032), comunidad (2.540) y España (20) | 6-nov-2026 |
 | `ine_censo2021` | 36.405 | Sección (36.333), comunidad (19), provincia (52) y España (1) | 8-nov-2026 |
 | `ine_vut` | 436.860 | Sección (435.996), comunidad (228), provincia (624) y España (12); la mitad, de 2020–2023 (tarea 47) | 8-nov-2026 |
@@ -1810,9 +1811,9 @@ La serie con la deducción por vivienda habitual (vigente hasta diciembre de 201
 | `mivau_valor_tasado` | 4.048 | Municipio (3.256), provincia (572), comunidad (209) y España (11) | 9-nov-2026 |
 | `registradores` | 792 | Provincia (572), comunidad (209) y España (11) | 4-nov-2026 |
 | `zonas_tensionadas` | 24.393 | Municipio (24.393) | 3-nov-2026 (la resolución del BOE más reciente) |
-| `calculo_propio` | 4.068.572 | Sección (2.799.716), distrito (672.942), municipio (588.576), provincia (5.648), comunidad (1.669) y España (21) | 6, 7 y 12-nov-2026 |
+| `calculo_propio` | 4.068.648 | Sección (2.799.716), distrito (672.942), municipio (588.652), provincia (5.648), comunidad (1.669) y España (21) | 6, 7 y 12-nov-2026 |
 
-**Por estado:** `dato`, 9.014.862 filas; `ausente`, 1.863.711; `secreto`, 1.327.157; `estimado`, 87.849.
+**Por estado:** `dato`, 9.014.862 filas; `ausente`, 1.865.863; `secreto`, 1.355.739; `estimado`, 87.849.
 
 **Publicación.** La tabla larga se publica en el release de GitHub de cada versión (desde el `v0.1.0`, 9-nov-2026; hoy, `v1.2.0`), y la web, en `https://gastiaso.github.io/de-renta-en-renta/` (`docs/publicacion.md`).
 

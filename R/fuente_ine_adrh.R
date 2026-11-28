@@ -68,6 +68,39 @@ leer_ine_adrh_renta <- function(ruta, ambito = "") {
     mutate(indicador = unname(INDICADORES_ADRH_RENTA[indicador]))
 }
 
+# Marcas de los municipios en la renta del ADRH (1-3): las filas de municipio sin cifra, con su estado
+# (estado_marca_adrh(): «.» secreto; «..» y vacío, ausente), como las guardan los indicadores 4-6.
+# leer_ine_adrh() las deja fuera y la armonización solo recupera el secreto de las secciones: sin esto,
+# un municipio en secreto no tenía fila y la web lo daba por «sin dato» (auditoría de la calidad del
+# dato, 28-nov-2026: 80 municipios en la renta por persona y 1.419 en la mediana, en 2024).
+leer_marcas_municipio_adrh <- function(ruta, ambito = "") {
+  datos <- readr::read_delim(
+    ruta, delim = ";", col_types = readr::cols(.default = readr::col_character()),
+    locale = readr::locale(encoding = "UTF-8"), progress = FALSE
+  )
+  names(datos) <- c("municipio", "distrito", "seccion", "indicador", "anio", "valor")
+  datos |>
+    filter(is.na(distrito), is.na(seccion), indicador %in% names(INDICADORES_ADRH_RENTA),
+           startsWith(municipio, ambito)) |>
+    mutate(estado = estado_marca_adrh(valor)) |>
+    filter(estado != "dato") |>
+    transmute(anio = as.integer(anio), codigo = substr(municipio, 1, 5),
+              indicador = unname(INDICADORES_ADRH_RENTA[indicador]), estado)
+}
+
+# Compuerta adrh_municipio_marcas (bloqueo): cada marca de municipio de la fuente tiene su fila en la
+# renta armonizada, sin valor y con el estado de la marca. Una fila por indicador: las que faltan o
+# llevan otro estado o un valor.
+comprobar_marcas_municipio_adrh <- function(larga, marcas) {
+  m <- larga |> filter(nivel == "municipio") |> select(geo_id, anio, indicador, valor, estado_larga = estado)
+  x <- marcas |> rename(geo_id = codigo) |> left_join(m, by = c("geo_id", "anio", "indicador"))
+  mal <- x |> mutate(mal = is.na(estado_larga) | estado_larga != estado | !is.na(valor))
+  tibble::tibble(indicador = unname(INDICADORES_ADRH_RENTA)) |>
+    left_join(mal |> group_by(indicador) |> summarise(n = sum(mal), .groups = "drop"), by = "indicador") |>
+    transmute(id = "adrh_municipio_marcas", detalle = indicador, calculado = dplyr::coalesce(as.numeric(n), 0),
+              referencia = 0)
+}
+
 # Indicadores de la tabla demográfica que usa el pipeline: población y tamaño medio del hogar.
 INDICADORES_ADRH_DEMOGRAFIA <- c("Población", "Tamaño medio del hogar")
 
@@ -141,7 +174,7 @@ comprobar_suma_secciones <- function(poblacion) {
 # año e indicador quedan «ausente», no «secreto» (revisión del 18-nov-2026): son los huecos
 # forales (País Vasco y Navarra en los primeros años), que la fuente no publica, como en los
 # indicadores 4–6 (estado_marca_adrh()). De ahí pasa al 14 y a la llave, que toman el peor estado.
-armonizar_ine_adrh <- function(renta, pesos, tablas, version) {
+armonizar_ine_adrh <- function(renta, pesos, tablas, version, marcas = NULL) {
   peso_de <- c(renta_persona = "poblacion", renta_hogar = "hogares", renta_uc_mediana = NA)
   publicadas <- renta |> filter(nivel == "seccion") |>
     distinct(anio, indicador, provincia = substr(codigo, 1, 2))
@@ -178,6 +211,14 @@ armonizar_ine_adrh <- function(renta, pesos, tablas, version) {
     transmute(geo_id = seccion, nivel = "sc", anio, indicador, valor, estado)
   municipios <- renta |> filter(nivel == "municipio") |>
     transmute(geo_id = codigo, nivel = "municipio", anio, indicador, valor, estado = "dato")
+  # Los municipios sin cifra, con el estado de su marca (leer_marcas_municipio_adrh(); 28-nov-2026)
+  if (!is.null(marcas) && nrow(marcas)) {
+    sin_cifra <- marcas |>
+      rename(geo_id = codigo) |>
+      anti_join(municipios, by = c("geo_id", "anio", "indicador")) |>
+      transmute(geo_id, nivel = "municipio", anio, indicador, valor = NA_real_, estado)
+    municipios <- bind_rows(municipios, sin_cifra)
+  }
   bind_rows(secciones, municipios) |>
     sin_desglose() |>
     mutate(fuente = "ine_adrh", geo_ref = "2021", version = version)

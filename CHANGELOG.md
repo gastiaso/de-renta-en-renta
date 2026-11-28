@@ -4,6 +4,12 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Corregido (28-nov-2026, auditoría de la calidad del dato: el secreto del ADRH en los municipios)
+
+- **Renta del ADRH (1–3) en el municipio:** `leer_ine_adrh()` descarta las filas sin cifra y la armonización solo recuperaba el secreto de las secciones, así que un municipio en secreto no tenía fila y la web lo daba por «sin dato». Ahora las marcas de municipio de la tabla 30824 vuelven con su estado (`leer_marcas_municipio_adrh()`, objetivo `marcas_municipio_adrh`): «.», `secreto`; «..» y vacío, `ausente`, como en los indicadores 4–6. En 2024, 80 municipios en la renta por persona y por hogar y 1.419 en la mediana; en 2015–2024, 28.211 filas en secreto y 2.447 sin publicar. Compuerta nueva `adrh_municipio_marcas` (bloqueo): cada marca de la fuente tiene su fila, sin valor y con su estado.
+- **Ninguna cifra cambia:** las filas con dato siguen siendo 9.014.862. La tabla larga pasa de 12.293.579 a 12.324.313 filas (`ine_adrh`, +30.658 de municipio; `calculo_propio`, +76, el 14 en los municipios cuya renta está en secreto), y la nota (§5.3, §9.1 y la tabla de compuertas, en las dos lenguas) lo recoge.
+- Prueba en `test-tabla-larga.R`, con un CSV inventado con «.», «..» y vacío. Pasada de `tar_make()`: 23 minutos, sin errores.
+
 ### Corregido (28-nov-2026, auditoría de la calidad del dato: la ficha de las viviendas turísticas y los hogares en alquiler en el municipio)
 
 - Encargo del autor: «hay muchísimos municipios sin datos, necesito que audites esto». La auditoría (municipio a municipio, contra los ficheros de la fuente) no encuentra ninguna cifra del último año que la fuente publique y el atlas pierda: en el mapa por defecto (sueldo necesario, 2024) salen sin cifra 5.576 de 8.131 municipios, donde vive el 6,0 % de la población, porque el SERPAVI no publica la mediana con menos de 10 contratos y 3.672 municipios no tienen ninguno declarado; el IPVA solo publica los de más de 10.000 habitantes, el valor tasado 306 municipios de más de 25.000 y el ADRH guarda en secreto los más pequeños.
