@@ -176,6 +176,43 @@ function botones(contenedor, opciones, alElegir) {
   }, o.texto)));
 }
 
+// Año de la encuesta como deslizador (decisión del autor, 28-nov-2026: «que sea un slider en lugar de
+// cajas»): un <input type="range"> por posiciones, porque los años de una medida pueden no ser
+// seguidos, con el año elegido al lado y las marcas de los años debajo. Se crea una vez y después se
+// actualiza en su sitio (rehacerlo en cada pintado le quitaría el foco a quien lo mueve con el
+// teclado); por eso la función que elige se guarda aparte y se renueva en cada llamada. Elige al
+// moverlo (evento input), como los botones al pulsarlos.
+const eligeDeslizador = new WeakMap();
+
+function deslizador(contenedor, anios, valor, alElegir, { etiqueta = null, desactivado = false } = {}) {
+  eligeDeslizador.set(contenedor, alElegir);
+  const clave = anios.join(',');
+  let rango = contenedor.querySelector('input[type="range"]');
+  if (!rango || contenedor.dataset.anios !== clave) {
+    const id = `${contenedor.id}-rango`;
+    const ultimo = Math.max(anios.length - 1, 1);
+    rango = el('input', { type: 'range', id, min: 0, max: Math.max(anios.length - 1, 0), step: 1 });
+    rango.addEventListener('input', () => eligeDeslizador.get(contenedor)?.(anios[Number(rango.value)]));
+    contenedor.className = 'sc-deslizador';
+    contenedor.dataset.anios = clave;
+    contenedor.style.setProperty('--anios', String(anios.length));   // el ancho crece con los años
+    contenedor.classList.toggle('sc-deslizador-muchos', anios.length > 6);
+    contenedor.replaceChildren(
+      el('div', { class: 'sc-deslizador-fila' }, rango, el('output', { class: 'sc-deslizador-valor', for: id, 'aria-hidden': 'true' })),
+      el('div', { class: 'sc-deslizador-marcas', 'aria-hidden': 'true' },
+        anios.map((a, i) => el('span', { style: `--pos:${(i / ultimo).toFixed(4)}` }, String(a)))),
+    );
+  }
+  let i = anios.indexOf(valor);
+  if (i < 0) i = anios.length - 1;
+  rango.value = String(i);
+  rango.disabled = desactivado;
+  rango.setAttribute('aria-valuetext', String(anios[i] ?? ''));
+  if (etiqueta) rango.setAttribute('aria-label', etiqueta);
+  contenedor.querySelector('.sc-deslizador-valor').textContent = String(anios[i] ?? '');
+  contenedor.querySelectorAll('.sc-deslizador-marcas span').forEach((s, k) => s.classList.toggle('sc-deslizador-elegido', k === i));
+}
+
 function elegir(corte, grupo) {
   if (grupo === 'total') {
     if (estado.corte !== corte) return;
@@ -226,13 +263,12 @@ function pintarControles() {
   botones($('sc-urbanizacion'), opcionesDe('urbanizacion', 'sobrecarga.controles.todos_grados'), (g) => elegir('urbanizacion', g));
   $('sc-urbanizacion-grupo').hidden = !S.gruposCon(datos, 'urbanizacion', estado.medida).length;
   const total = estado.corte === 'total';
-  botones($('sc-anio'), conf().anios.map((a) => ({
-    valor: a, texto: String(a), activo: a === estado.anio, desactivado: !total && a !== estado.anio,
-  })), (a) => {
-    if (!total) return;
+  // Con un desglose elegido, el año es el de los desgloses y el deslizador se queda quieto (la nota lo dice)
+  deslizador($('sc-anio'), conf().anios, estado.anio, (a) => {
+    if (!total || a === estado.anio) return;
     estado.anio = anioTotal = a;
     pintarTodo();
-  });
+  }, { etiqueta: t('sobrecarga.controles.anio'), desactivado: !total });
   const notas = [t('sobrecarga.controles.nota_rentas', { anio: estado.anio, anterior: estado.anio - 1 })];
   if (pobreza()) {
     const umbral = S.umbralDe(datos, estado.anio);
@@ -735,10 +771,11 @@ function barras(items, maximo) {
 }
 
 function pintarDesgloses() {
-  botones($('sc-desgloses-anio'), conf().olas.anuales.map((a) => ({ valor: a, texto: String(a), activo: a === anioDesgloses })), (a) => {
+  deslizador($('sc-desgloses-anio'), conf().olas.anuales, anioDesgloses, (a) => {
+    if (a === anioDesgloses) return;
     anioDesgloses = a;
     pintarDesgloses();
-  });
+  }, { etiqueta: t('sobrecarga.desgloses.anio') });
   // Con la pobreza tras la vivienda, España en total y por tenencia, edad (ilc_li45) y grado de
   // urbanización, sin quintil; cada medida con su nota de los grupos
   $('sc-desgloses-titulo').textContent = t(pobreza() ? 'sobrecarga.desgloses.titulo_pobreza' : 'sobrecarga.desgloses.titulo');

@@ -52,6 +52,22 @@ html, body { height: auto; min-height: 100%; }
 .sc-botones button:disabled { border-style: dashed; color: var(--color-tenue); background: var(--color-crema); cursor: not-allowed; }
 .sc-nota-controles { margin-top: -8px; }
 
+/* Año de la encuesta: deslizador (28-nov-2026). Las marcas se alinean con el centro del pulgar en cada
+   posición: el recorrido útil es el ancho del control menos el pulgar (--pulgar, aproximado al de los
+   navegadores) y la columna del año elegido (--valor) queda a la derecha. */
+.sc-deslizador { --pulgar: 16px; --valor: 3.5rem; --anios: 5; width: max(240px, calc(var(--anios) * 2.6rem + var(--valor) + 12px)); max-width: 100%; }
+.sc-deslizador-fila { display: flex; align-items: center; gap: 12px; }
+.sc-deslizador input[type="range"] { flex: 1 1 auto; min-width: 0; height: 40px; margin: 0; accent-color: var(--color-tinta); cursor: pointer; }
+.sc-deslizador input[type="range"]:disabled { cursor: not-allowed; opacity: 0.5; }
+.sc-deslizador-valor { flex: 0 0 var(--valor); font: 800 1.15rem var(--fuente-tablero); font-variant-numeric: tabular-nums; }
+.sc-deslizador-marcas { position: relative; height: 1.3em; margin-right: calc(var(--valor) + 12px); color: var(--color-tenue); font: 400 0.75rem var(--fuente-tablero); font-variant-numeric: tabular-nums; }
+.sc-deslizador-marcas span { position: absolute; top: 0; left: calc(var(--pulgar) / 2 + (100% - var(--pulgar)) * var(--pos)); transform: translateX(-50%); white-space: nowrap; }
+.sc-deslizador-marcas .sc-deslizador-elegido { color: var(--color-tinta); font-weight: 700; }
+@media (max-width: 480px) {
+  /* con muchos años, en el móvil, una etiqueta de cada dos contando desde el último (y siempre la elegida) */
+  .sc-deslizador-muchos .sc-deslizador-marcas span:nth-last-child(even):not(.sc-deslizador-elegido) { visibility: hidden; }
+}
+
 .sc-cifras { display: flex; gap: 20px; margin: 0 0 0 auto; }
 .sc-cifra { display: flex; flex-direction: column; }
 .sc-cifra dt { font-size: 0.85rem; color: var(--color-tenue); }

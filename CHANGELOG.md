@@ -4,6 +4,11 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Cambiado (28-nov-2026, decisión del autor: el año de la encuesta en «Sobrecarga», con un deslizador)
+
+- «Que sea un slider en lugar de cajas»: los dos selectores «Encuesta» de `sobrecarga.html` (el del mapa, de 2021 a 2025 en la sobrecarga, y el de los desgloses, de 2016 a 2025) son un `<input type="range">` por posiciones (los años de una medida pueden no ir seguidos), con el año elegido al lado y las marcas de los años debajo, alineadas con el pulgar; elige al moverlo, con el ratón o con las flechas, sin perder el foco (se crea una vez y se actualiza en su sitio). Con un desglose elegido, el del mapa se queda en el año de los desgloses y desactivado, como antes los botones. En pantallas de 480 px o menos y con más de seis años, una marca de cada dos, contando desde el último (`web/js/sobrecarga.js`, `deslizador()`; `web/estilo/sobrecarga.css`).
+- Comprobado en el navegador en escritorio y a 375 px (sin desbordes); `pruebas/web/sobrecarga.test.mjs` en verde.
+
 ### Cambiado (28-nov-2026, decisiones del autor: ayuda de las casillas de la portada y la fianza a su regla)
 
 - **Ayuda de cada casilla:** «cuando paso el cursor por encima de una casilla, quiero un tooltip que te explique a dónde te lleva». `inventario/casillas_portada.csv` lleva dos columnas nuevas, `ayuda_es` y `ayuda_en` (una o dos frases: qué hay en el destino y de qué fuente), y `html_casillas_portada()` las escribe en cada `<li>` como `data-ayuda-es` y `data-ayuda-en`. Las inactivas sin texto propio (la del Notariado con la capa apagada) llevan «Próximamente.», y ninguna lleva ya el `title` de «próximamente». La compuerta `portada_casillas` cuenta también las activas sin ayuda en los dos idiomas. El tooltip (siempre por fuera del tablero, con el formato de las «Cartas del atlas») va aparte, con la parte de JavaScript y CSS de la portada.
