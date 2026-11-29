@@ -178,6 +178,15 @@ test_that("tema 5, el IRAV desde 2025 (P8, variante a), y tema 6, la garantía a
   expect_false(any(dentro(NULL)))
 })
 
+test_that("los textos en inglés citan las páginas por su nombre actual, con comillas inglesas y «tract»", {
+  # Revisión del 23-nov, B4, y decisión del autor del 29-nov-2026 (los borradores también)
+  reglas <- reglas_leer(file.path("..", "..", REGLAS_RUTA))
+  ingles <- unlist(reglas[paste0(REGLAS_TEXTOS, "_en")])
+  expect_false(any(grepl("[«»]", ingles)))                                  # sin comillas castellanas
+  expect_false(any(grepl("\\bsections?\\b", ingles, perl = TRUE)))                   # «tract», como la web
+  expect_false(any(grepl("Can you afford it|Your salary", ingles)))                   # nombres antiguos
+})
+
 # --- BOE -----------------------------------------------------------------------------------------------
 
 test_that("texto vigente de un bloque: última versión, sin notas ni la redacción con efectos futuros", {
