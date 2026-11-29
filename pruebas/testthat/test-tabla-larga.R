@@ -229,4 +229,20 @@ test_that("los municipios sin cifra del ADRH conservan su marca: secreto o ausen
   # Sin las marcas en la tabla, la compuerta las cuenta
   expect_equal(sum(comprobar_marcas_municipio_adrh(sin, marcas)$calculado), 3)
   expect_silent(validar_tabla_larga(con))
+
+  # Solo los municipios del seccionado de 2021 (29-nov-2026): 28003 ya no existe y su marca no entra;
+  # la cifra publicada de un municipio que no está en la lista sigue (no es una marca)
+  en_2021 <- c("28001", "28002")
+  solo <- armonizar_ine_adrh(renta, pesos, list("2024" = tabla), version = "prueba", marcas = marcas, municipios = en_2021)
+  ms <- solo[solo$nivel == "municipio", ]
+  expect_equal(nrow(ms), 3L)
+  expect_false("28003" %in% ms$geo_id)
+  r <- comprobar_marcas_municipio_adrh(solo, marcas, en_2021)
+  expect_equal(r$detalle, c(unname(INDICADORES_ADRH_RENTA), "sin cifra fuera del seccionado de 2021"))
+  expect_equal(r$calculado, c(0, 0, 0, 0))
+  # Con todas las marcas, la fila sin cifra de 28003 sale en la última línea de la compuerta
+  expect_equal(comprobar_marcas_municipio_adrh(con, marcas, en_2021)$calculado, c(0, 0, 0, 1))
+  solo_28002 <- armonizar_ine_adrh(renta, pesos, list("2024" = tabla), version = "prueba", marcas = marcas,
+                                   municipios = "28002")
+  expect_equal(sort(solo_28002$geo_id[solo_28002$nivel == "municipio"]), c("28001", "28002", "28002"))
 })

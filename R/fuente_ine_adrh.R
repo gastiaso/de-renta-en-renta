@@ -90,15 +90,22 @@ leer_marcas_municipio_adrh <- function(ruta, ambito = "") {
 
 # Compuerta adrh_municipio_marcas (bloqueo): cada marca de municipio de la fuente tiene su fila en la
 # renta armonizada, sin valor y con el estado de la marca. Una fila por indicador: las que faltan o
-# llevan otro estado o un valor.
-comprobar_marcas_municipio_adrh <- function(larga, marcas) {
+# llevan otro estado o un valor. Con `municipios` (los del seccionado de 2021), solo las marcas de esos
+# municipios, y una fila más: las filas de municipio sin cifra de otros códigos, que no deben estar
+# (los municipios que ya no existen en 2021 no tienen hueco en la web; 29-nov-2026).
+comprobar_marcas_municipio_adrh <- function(larga, marcas, municipios = NULL) {
   m <- larga |> filter(nivel == "municipio") |> select(geo_id, anio, indicador, valor, estado_larga = estado)
+  if (!is.null(municipios)) marcas <- filter(marcas, codigo %in% municipios)
   x <- marcas |> rename(geo_id = codigo) |> left_join(m, by = c("geo_id", "anio", "indicador"))
   mal <- x |> mutate(mal = is.na(estado_larga) | estado_larga != estado | !is.na(valor))
-  tibble::tibble(indicador = unname(INDICADORES_ADRH_RENTA)) |>
+  r <- tibble::tibble(indicador = unname(INDICADORES_ADRH_RENTA)) |>
     left_join(mal |> group_by(indicador) |> summarise(n = sum(mal), .groups = "drop"), by = "indicador") |>
     transmute(id = "adrh_municipio_marcas", detalle = indicador, calculado = dplyr::coalesce(as.numeric(n), 0),
               referencia = 0)
+  if (is.null(municipios)) return(r)
+  fuera <- sum(!m$geo_id %in% municipios & is.na(m$valor))
+  bind_rows(r, tibble::tibble(id = "adrh_municipio_marcas", detalle = "sin cifra fuera del seccionado de 2021",
+                              calculado = as.numeric(fuera), referencia = 0))
 }
 
 # Indicadores de la tabla demográfica que usa el pipeline: población y tamaño medio del hogar.
@@ -174,7 +181,12 @@ comprobar_suma_secciones <- function(poblacion) {
 # año e indicador quedan «ausente», no «secreto» (revisión del 18-nov-2026): son los huecos
 # forales (País Vasco y Navarra en los primeros años), que la fuente no publica, como en los
 # indicadores 4–6 (estado_marca_adrh()). De ahí pasa al 14 y a la llave, que toman el peor estado.
-armonizar_ine_adrh <- function(renta, pesos, tablas, version, marcas = NULL) {
+# `marcas`: leer_marcas_municipio_adrh(); con `municipios` (los códigos del seccionado de 2021), solo
+# las de esos municipios: las de los que ya no existen (fusionados o con otro código: ocho, con 304
+# filas sin cifra contando las del 14) no tienen hueco en la web ni cifra que dar (29-nov-2026). Las
+# cifras publicadas de esos municipios siguen como estaban.
+armonizar_ine_adrh <- function(renta, pesos, tablas, version, marcas = NULL, municipios = NULL) {
+  if (!is.null(marcas) && !is.null(municipios)) marcas <- filter(marcas, codigo %in% municipios)
   peso_de <- c(renta_persona = "poblacion", renta_hogar = "hogares", renta_uc_mediana = NA)
   publicadas <- renta |> filter(nivel == "seccion") |>
     distinct(anio, indicador, provincia = substr(codigo, 1, 2))

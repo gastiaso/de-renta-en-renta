@@ -280,13 +280,15 @@ bloque_renta_adrh <- list(
     tablas[order(as.integer(names(tablas)))]
   }),
   # Marcas de los municipios sin cifra (secreto o sin publicar), para que tengan fila con su estado
-  # (auditoría de la calidad del dato, 28-nov-2026; compuerta adrh_municipio_marcas)
+  # (auditoría de la calidad del dato, 28-nov-2026; compuerta adrh_municipio_marcas). Solo las de los
+  # municipios del seccionado de 2021 (29-nov-2026): los ocho que ya no existen no tienen hueco en la web.
   tar_target(marcas_municipio_adrh, leer_marcas_municipio_adrh(fichero_adrh_renta, AMBITO)),
   tar_target(larga_adrh, {
     validacion_adrh; validacion_f1   # las compuertas (renta y tablas de paso) van antes que la armonización
+    municipios <- territorios_2021$codigo[territorios_2021$nivel == "municipio"]
     x <- armonizar_ine_adrh(renta_adrh, pesos_adrh_prueba, tablas_paso_adrh, version = version_de(fichero_adrh_renta),
-                            marcas = marcas_municipio_adrh)
-    validar_referencias(comprobar_marcas_municipio_adrh(x, marcas_municipio_adrh), referencias)
+                            marcas = marcas_municipio_adrh, municipios = municipios)
+    validar_referencias(comprobar_marcas_municipio_adrh(x, marcas_municipio_adrh, municipios), referencias)
     x
   }),
   # España, comunidades y provincias de los indicadores 1–3 (29-nov-2026): la cifra publicada en la
