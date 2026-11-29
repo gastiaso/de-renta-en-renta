@@ -216,6 +216,27 @@ test_that("comprobar_mivau_valor_tasado: comunidades dentro de sus provincias y 
                  dplyr::filter(id == "valor_tasado_ccaa") |> dplyr::pull(calculado), 1)
 })
 
+test_that("nombres del Ministerio sin código: los del valor tasado (bloqueo) y los de la tabla 34010110 (alerta)", {
+  cas <- tibble::tibble(nivel = c("territorio", "territorio", "territorio", "municipio"), provincia = c("", "", "", "04"),
+                        nombre_mivau = c("Almería", "Provincia nueva", "Extranjero", "Pueblo raro"),
+                        codigo = c("04", NA, NA, NA), nivel_ine = c("provincia", NA, "ninguno", NA), origen = "auto")
+  s <- nombres_sin_codigo_mivau(cas, "notariado_mivau_nombres")
+  expect_equal(s$detalle, c("municipio Pueblo raro", "territorio Provincia nueva"))   # «ninguno» no cuenta
+  expect_equal(s$calculado, c(1, 1))
+  expect_true(all(s$id == "notariado_mivau_nombres"))
+  todos <- nombres_sin_codigo_mivau(cas[1, ], "notariado_mivau_nombres")
+  expect_equal(c(todos$detalle, todos$calculado), c("todos casados", "0"))
+  ref <- tibble::tibble(id = "notariado_mivau_nombres", tolerancia = "exacto", tipo = "alerta")
+  expect_warning(validar_referencias(s, ref))
+  # La compuerta del valor tasado sigue dando sus nombres con su propio identificador
+  t <- tibble::tibble(
+    nivel = c("provincia", "provincia", "ccaa", "nacional", "provincia"),
+    geo_id = c("04", "11", "01", "00", "28"), anio = 2026L, trimestre = 1L,
+    valor = c(1000, 2000, 1600, 2315.7, 4000), tasaciones = c(10, 30, 40, 50, 10))
+  c0 <- comprobar_mivau_valor_tasado(t, cas, territorios_prueba, desde = 2026L)
+  expect_equal(c0$calculado[c0$id == "valor_tasado_nombres" & c0$detalle == "territorio Provincia nueva"], 1)
+})
+
 test_that("cuota_hipoteca reproduce el préstamo francés", {
   expect_equal(round(cuota_hipoteca(100000, 3, 25), 2), 474.21)
   expect_equal(cuota_hipoteca(1200, 0, 1), 100)

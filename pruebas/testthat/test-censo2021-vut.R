@@ -475,3 +475,171 @@ test_that("la compuerta de VUT usa el denominador del INE en cada periodo (ruptu
   todo <- comprobar_ine_vut(vut_2024(), v21, p, censo_vut, unique(paso_vut$origen), paso_vut, v, periodos = "NOV2024")
   expect_equal(sum(todo$id == "vut_territorios"), 5L)
 })
+
+# --- Municipios (tablas 39363 y 39366; 29-nov-2026) -----------------------------------------
+
+# Mismas cifras que vut_provincias_csv() y vut_2024(): Almería (04013) suma 22 viviendas en sus
+# secciones y Palma (07040), 60. Balanegra (04904) trae «..» en el porcentaje y un código antiguo
+# (07999), la celda vacía.
+vut_municipios_csv <- function(pct_palma = "10,91", pct_almeria_prov = "2,75") {
+  viv <- tempfile(fileext = ".csv")
+  writeLines(c("﻿Total Nacional;Comunidades y Ciudades Autónomas;Provincias;Municipios;Viviendas y plazas;Periodo;Total",
+               "Total Nacional;;;;Viviendas turísticas;2024M11;82",
+               "Total Nacional;01 Andalucía;;;Viviendas turísticas;2024M11;22",
+               "Total Nacional;01 Andalucía;04 Almería;;Viviendas turísticas;2024M11;22",
+               "Total Nacional;01 Andalucía;04 Almería;04013 Almería;Viviendas turísticas;2024M11;22",
+               "Total Nacional;01 Andalucía;04 Almería;04013 Almería;Plazas;2024M11;1.088",
+               "Total Nacional;01 Andalucía;04 Almería;04904 Balanegra;Viviendas turísticas;2024M11;0",
+               "Total Nacional;04 Balears, Illes;;;Viviendas turísticas;2024M11;60",
+               "Total Nacional;04 Balears, Illes;07 Balears, Illes;;Viviendas turísticas;2024M11;60",
+               "Total Nacional;04 Balears, Illes;07 Balears, Illes;07040 Palma;Viviendas turísticas;2024M11;60",
+               "Total Nacional;04 Balears, Illes;07 Balears, Illes;07999 Antiguo;Viviendas turísticas;2024M11;"),
+             viv, useBytes = TRUE)
+  pct <- tempfile(fileext = ".csv")
+  writeLines(c("﻿Total Nacional;Comunidades y Ciudades Autónomas;Provincias;Municipios;Periodo;Total",
+               "Total Nacional;;;;2024M11;6,07",
+               "Total Nacional;01 Andalucía;;;2024M11;2,75",
+               paste0("Total Nacional;01 Andalucía;04 Almería;;2024M11;", pct_almeria_prov),
+               "Total Nacional;01 Andalucía;04 Almería;04013 Almería;2024M11;2,75",
+               "Total Nacional;01 Andalucía;04 Almería;04904 Balanegra;2024M11;..",
+               "Total Nacional;04 Balears, Illes;;;2024M11;12,00",
+               "Total Nacional;04 Balears, Illes;07 Balears, Illes;;2024M11;12,00",
+               paste0("Total Nacional;04 Balears, Illes;07 Balears, Illes;07040 Palma;2024M11;", pct_palma),
+               "Total Nacional;04 Balears, Illes;07 Balears, Illes;07999 Antiguo;2024M11;"),
+             pct, useBytes = TRUE)
+  c(viv, pct)
+}
+
+referencias_vut_municipios <- tibble::tibble(
+  id = c("vut_municipios_provincias", "vut_municipios_viviendas", "vut_municipios_secciones",
+         "vut_municipios_denominador", "vut_municipios_denominador_detalle"),
+  tolerancia = c("exacto", "exacto", "exacto", "±0,005 puntos", "±0,05 puntos"),
+  tipo = c(rep("bloqueo", 4), "alerta")
+)
+
+test_that("los periodos del 19 municipal son los de las secciones", {
+  expect_equal(PERIODOS_VUT_MUNICIPIOS, c(PERIODOS_VUT_2011, PERIODOS_VUT_2024))
+  expect_false("AGO2023" %in% PERIODOS_VUT_MUNICIPIOS)
+})
+
+test_that("las tablas municipales de VUT se leen con su nivel, su código y el estado de la marca", {
+  r <- vut_municipios_csv()
+  m <- leer_ine_vut_municipios(r[1], r[2])
+  expect_equal(sort(unique(m$nivel)), c("ccaa", "municipio", "nacional", "provincia"))
+  expect_setequal(m$codigo[m$nivel == "municipio"], c("04013", "04904", "07040", "07999"))
+  de <- function(cod, col) m[[col]][m$nivel == "municipio" & m$codigo == cod]
+  expect_equal(de("04013", "viviendas"), 22)                 # las plazas no entran
+  expect_equal(de("07040", "porcentaje"), 10.91)
+  expect_equal(de("04904", "estado"), "ausente")             # «..»: no disponible
+  expect_true(is.na(de("04904", "porcentaje")))
+  expect_equal(de("07999", "estado"), "ausente")             # vacía
+  expect_equal(m$viviendas[m$nivel == "nacional"], 82)
+  expect_true(all(m$anio == 2024L & m$mes == "M11"))
+  # «.» es secreto, como en el ADRH
+  writeLines(sub(";\\.\\.$", ";.", readLines(r[2], encoding = "UTF-8")), r[2], useBytes = TRUE)
+  m2 <- leer_ine_vut_municipios(r[1], r[2])
+  expect_equal(m2$estado[m2$nivel == "municipio" & m2$codigo == "04904"], "secreto")
+})
+
+test_that("la compuerta de los municipios de VUT mira las provincias, la suma de secciones y el denominador", {
+  r <- vut_municipios_csv()
+  p <- leer_ine_vut_provincias(vut_provincias_csv()[1], vut_provincias_csv()[2])
+  comprobar <- function(m, v = vut_2024()) comprobar_ine_vut_municipios(m, p, v, censo_vut, periodos = "NOV2024")
+  c <- comprobar(leer_ine_vut_municipios(r[1], r[2]))
+  expect_setequal(unique(c$id), referencias_vut_municipios$id[1:4])
+  expect_equal(nrow(filter(c, id == "vut_municipios_provincias")), 5L)
+  expect_true(all(c$calculado[c$id == "vut_municipios_provincias"] == c$referencia[c$id == "vut_municipios_provincias"]))
+  expect_equal(c$calculado[c$id == "vut_municipios_viviendas"], c(0, 0))
+  expect_equal(c$calculado[c$id == "vut_municipios_secciones"], 0)
+  # Denominador: solo Palma, con todas sus secciones en el Censo (550 viviendas): 60 / 550 = 10,909 %
+  expect_equal(c$calculado[c$id == "vut_municipios_denominador"], abs(10.91 - 100 * 60 / 550))
+  expect_silent(validar_referencias(c, referencias_vut_municipios))
+  # Una provincia de la 39366 distinta de la 39365 no pasa
+  mal <- comprobar(leer_ine_vut_municipios(r[1], vut_municipios_csv(pct_almeria_prov = "2,80")[2]))
+  expect_error(validar_referencias(mal, referencias_vut_municipios), "compuerta")
+  # Un municipio que no es la suma de sus secciones no pasa
+  m23 <- leer_ine_vut_municipios(r[1], r[2]) |> mutate(viviendas = if_else(codigo == "04013", 23, viviendas))
+  c23 <- comprobar(m23)
+  expect_equal(c23$calculado[c23$id == "vut_municipios_secciones"], 1)
+  expect_error(validar_referencias(c23, referencias_vut_municipios), "compuerta")
+  # Un porcentaje con otro denominador sale en el detalle y para la compuerta si es la mediana
+  c95 <- comprobar(leer_ine_vut_municipios(r[1], vut_municipios_csv(pct_palma = "10,95")[2]))
+  expect_equal(c95$detalle[c95$id == "vut_municipios_denominador_detalle"], "M11 07040")
+  expect_error(validar_referencias(c95, referencias_vut_municipios), "compuerta")
+})
+
+test_that("el 19 municipal es el porcentaje publicado, sin los municipios que cambiaron desde 2011 en los periodos del Censo 2011", {
+  r <- vut_municipios_csv()
+  m <- leer_ine_vut_municipios(r[1], r[2])
+  m <- bind_rows(m, mutate(filter(m, nivel == "municipio"), periodo_ine = "2022M02", anio = 2022L, mes = "M02"))
+  grupos <- tibble::tibble(municipio = c("04013", "04904"), grupo = "04013")   # Balanegra, segregada de Berja
+  l <- municipios_ine_vut(m, c("04013", "04904", "07040", "07041"), grupos, version = "2026-11-29",
+                          periodos = c("FEB2022", "NOV2024"))
+  de <- function(cod, g, col) l[[col]][l$geo_id == cod & l$grupo == g]
+  expect_equal(nrow(l), 8L)                                   # el código antiguo 07999 no entra
+  expect_equal(de("04013", "M11", "valor"), 2.75)
+  expect_equal(de("04013", "M11", "estado"), "dato")
+  expect_equal(de("04013", "M02", "estado"), "ausente")      # territorio de 2011
+  expect_equal(de("07040", "M02", "valor"), 10.91)
+  expect_equal(de("04904", "M11", "estado"), "ausente")
+  expect_equal(de("07041", "M11", "estado"), "ausente")      # sin fila en la tabla
+  expect_true(all(l$nivel == "municipio" & l$corte == "mes" & l$geo_ref == "2021" & l$fuente == "ine_vut"))
+  expect_silent(validar_tabla_larga(l, vocabulario = vocabulario_prueba))
+})
+
+# --- Indicador 18 por municipio (29-nov-2026) ---------------------------------------------------
+
+tenencia_municipios_csv <- function(alquiler_palma = "60", con_almeria = FALSE) {
+  ruta <- tempfile(fileext = ".csv")
+  filas <- c("﻿Municipios (con más de 50.000 habitantes) y capitales de provincia;Régimen de tenencia de la vivienda;Total",
+             "07040 Palma;Total (régimen de tenencia);200",
+             "07040 Palma;En propiedad;120",
+             paste0("07040 Palma;En alquiler;", alquiler_palma),
+             "07040 Palma;Otro régimen de tenencia;20")
+  if (con_almeria) filas <- c(filas, "04013 Almería;Total (régimen de tenencia);1.000", "04013 Almería;En propiedad;700",
+                              "04013 Almería;En alquiler;200", "04013 Almería;Otro régimen de tenencia;100")
+  writeLines(enc2utf8(filas), ruta, useBytes = TRUE)
+  ruta
+}
+
+test_that("el 18 del municipio suma los recuentos de sus secciones y queda en secreto si falta alguno", {
+  l <- municipios_ine_censo2021(leer_ine_censo2021(censo_csv()), c("04013", "07040", "07041"), version = "2023-06-30")
+  de <- function(cod, col) l[[col]][l$geo_id == cod]
+  expect_equal(de("07040", "valor"), 100 * 60 / (120 + 60 + 20))
+  expect_equal(de("07040", "estado"), "dato")
+  expect_equal(de("04013", "estado"), "secreto")     # 0401301002 sin el recuento de alquiler
+  expect_equal(de("07041", "estado"), "ausente")     # sin secciones
+  expect_true(all(l$nivel == "municipio" & l$anio == 2021L & l$corte == "total" & l$geo_ref == "2021"))
+  expect_silent(validar_tabla_larga(l, vocabulario = vocabulario_prueba))
+  # Sin viviendas principales, ausente
+  sin <- municipios_ine_censo2021(filter(leer_ine_censo2021(censo_csv()), seccion == "0401301003"), "04013", "x")
+  expect_equal(sin$estado, "ausente")
+  # Dos secciones completas: 80 en alquiler de 300 + 80 + 20 y 0 de 0 (la compuerta lo vio: summarise() en orden)
+  dos <- sumar_tenencia_municipios(filter(leer_ine_censo2021(censo_csv()), seccion != "0401301002"))
+  expect_equal(dos$principales[dos$codigo == "04013"], 400)
+  expect_equal(dos$alquiler[dos$codigo == "04013"], 80)
+  expect_true(dos$completo[dos$codigo == "04013"])
+})
+
+test_that("la tabla 59529 se lee por municipio y la compuerta la compara con la suma de las secciones", {
+  t <- leer_ine_censo2021_tenencia_municipios(tenencia_municipios_csv(con_almeria = TRUE))
+  expect_equal(t$codigo, c("07040", "04013"))
+  expect_equal(t$principales, c(200, 1000))
+  expect_equal(t$alquiler[t$codigo == "07040"], 60)
+  censo <- leer_ine_censo2021(censo_csv())
+  ref <- tibble::tibble(id = "censo2021_municipios", tolerancia = "exacto", tipo = "bloqueo")
+  bien <- comprobar_ine_censo2021_municipios(censo, leer_ine_censo2021_tenencia_municipios(tenencia_municipios_csv()),
+                                             c("04013", "07040"))
+  expect_equal(bien$calculado, c(0, 0))
+  expect_silent(validar_referencias(bien, ref))
+  # Almería, en la tabla pero con una sección en secreto; Palma, con otro recuento de alquiler
+  c1 <- comprobar_ine_censo2021_municipios(censo, t, c("04013", "07040"))
+  expect_equal(c1$calculado, c(1, 0))
+  c2 <- comprobar_ine_censo2021_municipios(censo, leer_ine_censo2021_tenencia_municipios(tenencia_municipios_csv("61")),
+                                           c("04013", "07040"))
+  expect_equal(c2$calculado, c(0, 1))
+  expect_error(validar_referencias(c2, ref), "compuerta")
+  # Con una provincia, solo sus municipios de la tabla
+  solo <- comprobar_ine_censo2021_municipios(filter(censo, startsWith(seccion, "07")), t, "07040")
+  expect_equal(solo$calculado, c(0, 0))
+})

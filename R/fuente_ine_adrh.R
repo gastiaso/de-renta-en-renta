@@ -223,3 +223,88 @@ armonizar_ine_adrh <- function(renta, pesos, tablas, version, marcas = NULL) {
     sin_desglose() |>
     mutate(fuente = "ine_adrh", geo_ref = "2021", version = version)
 }
+
+# --- España, comunidades y provincias (29-nov-2026) -------------------------------------------
+# Indicadores 1-3 de España, las comunidades y las provincias: la cifra que publica el INE en su
+# tabla de totales 53689 (la que da también la renta por hogar del 17), con el estado de su marca
+# (los territorios forales que aún no entraban enteros en el ADRH, «ausente»). No se agregan los
+# municipios (regla 1: hay cifra publicada; la mediana, además, no se agrega). Hasta ahora los mapas
+# de renta no tenían nivel por encima del municipio y la vista inicial del mapa salía en gris
+# (auditoría de la calidad del dato, 28-nov-2026, propuesta A4). `totales`: leer_ine_adrh_totales()
+# con names(INDICADORES_ADRH_RENTA).
+totales_ine_adrh_renta <- function(totales, version) {
+  totales |>
+    filter(indicador %in% names(INDICADORES_ADRH_RENTA), sexo == "Total") |>
+    transmute(geo_id = codigo, nivel, anio = as.integer(anio), indicador = unname(INDICADORES_ADRH_RENTA[indicador]),
+              corte = "total", grupo = "total", valor, estado,
+              fuente = "ine_adrh", geo_ref = "2021", version = version) |>
+    select(all_of(COLUMNAS_TABLA_LARGA))
+}
+
+# Compuerta de los totales de la renta (inventario/referencias_validacion.csv):
+#   adrh_totales_cobertura (bloqueo): por año e indicador, provincias, comunidades o España que
+#     faltan en la tabla 53689 (con cifra o sin ella) y filas repetidas. Con `ambito`, España, la
+#     comunidad de la provincia y la provincia.
+#   adrh_totales_provincia (bloqueo): por año e indicador (1 y 2), mediana de la desviación absoluta
+#     (%) entre la media de los municipios publicados de cada provincia, ponderada con su población
+#     (1) o sus hogares (2) (sumas de sus secciones, pesos_adrh()), y la cifra publicada de la
+#     provincia: comprueba el casado de nombres y la columna.
+#   adrh_totales_mediana (bloqueo): por año y nivel, provincias, comunidades y España cuya mediana
+#     publicada (3) cae fuera del intervalo que forman las medianas de sus municipios publicados (la
+#     mediana de una población está entre las de sus partes). Con `ambito`, solo la provincia.
+# `renta`: leer_ine_adrh_renta(); `pesos`: pesos_adrh(); `totales`: leer_ine_adrh_totales();
+# `territorios`: territorios_2021.
+comprobar_ine_adrh_totales_renta <- function(renta, pesos, totales, territorios, ambito = "") {
+  prov <- territorios[territorios$nivel == "provincia", c("codigo", "superior")]
+  esperados <- if (nzchar(ambito)) {
+    tibble::tibble(nivel = c("nacional", "ccaa", "provincia"),
+                   codigo = c("00", prov$superior[prov$codigo == ambito], ambito))
+  } else {
+    bind_rows(tibble::tibble(nivel = "provincia", codigo = prov$codigo),
+              tibble::tibble(nivel = "ccaa", codigo = territorios$codigo[territorios$nivel == "ccaa"]),
+              tibble::tibble(nivel = "nacional", codigo = "00"))
+  }
+  t <- totales |>
+    filter(indicador %in% names(INDICADORES_ADRH_RENTA), sexo == "Total") |>
+    mutate(anio = as.integer(anio), indicador = unname(INDICADORES_ADRH_RENTA[indicador]))
+  combos <- tidyr::expand_grid(anio = sort(unique(as.integer(renta$anio))), indicador = unname(INDICADORES_ADRH_RENTA))
+  cobertura <- bind_rows(lapply(seq_len(nrow(combos)), function(i) {
+    q <- t[t$anio == combos$anio[i] & t$indicador == combos$indicador[i], ]
+    faltan <- nrow(anti_join(esperados, q, by = c("nivel", "codigo")))
+    tibble::tibble(id = "adrh_totales_cobertura", anio = combos$anio[i], detalle = combos$indicador[i],
+                   calculado = as.numeric(faltan + sum(duplicated(q[c("nivel", "codigo")]))), referencia = 0)
+  }))
+  peso_mun <- pesos |>
+    group_by(anio = as.integer(anio), municipio = substr(seccion, 1, 5)) |>
+    summarise(poblacion = sum(poblacion, na.rm = TRUE), hogares = sum(hogares, na.rm = TRUE), .groups = "drop")
+  mun <- renta |>
+    filter(nivel == "municipio", !is.na(valor)) |>
+    transmute(anio = as.integer(anio), municipio = codigo, indicador, valor)
+  publicadas <- t |> filter(estado == "dato") |> select(anio, nivel, codigo, indicador, publicado = valor)
+  medias <- mun |>
+    filter(indicador %in% c("renta_persona", "renta_hogar")) |>
+    inner_join(peso_mun, by = c("anio", "municipio")) |>
+    mutate(peso = if_else(indicador == "renta_hogar", hogares, poblacion)) |>
+    filter(peso > 0) |>
+    group_by(anio, indicador, codigo = substr(municipio, 1, 2)) |>
+    summarise(agregado = sum(valor * peso) / sum(peso), .groups = "drop") |>
+    inner_join(filter(publicadas, nivel == "provincia"), by = c("anio", "indicador", "codigo")) |>
+    group_by(anio, indicador) |>
+    summarise(calculado = stats::median(abs(100 * (agregado / publicado - 1))), .groups = "drop") |>
+    transmute(id = "adrh_totales_provincia", anio, detalle = indicador, calculado, referencia = 0)
+  med <- mun |>
+    filter(indicador == "renta_uc_mediana") |>
+    mutate(provincia = substr(municipio, 1, 2), ccaa = prov$superior[match(provincia, prov$codigo)], nacional = "00")
+  niveles <- if (nzchar(ambito)) "provincia" else c("provincia", "ccaa", "nacional")
+  mediana <- bind_rows(lapply(niveles, function(n) {
+    med |>
+      filter(!is.na(.data[[n]])) |>
+      group_by(anio, codigo = .data[[n]]) |>
+      summarise(minimo = min(valor), maximo = max(valor), .groups = "drop") |>
+      inner_join(filter(publicadas, nivel == n, indicador == "renta_uc_mediana"), by = c("anio", "codigo")) |>
+      group_by(anio) |>
+      summarise(calculado = as.numeric(sum(publicado < minimo | publicado > maximo)), .groups = "drop") |>
+      transmute(id = "adrh_totales_mediana", anio, detalle = n, calculado, referencia = 0)
+  }))
+  bind_rows(cobertura, medias, mediana)
+}

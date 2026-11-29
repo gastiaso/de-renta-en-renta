@@ -56,7 +56,7 @@ test_that("la web en un navegador recalcula una muestra y coincide con R (plan �
                                   "navegador_residual"))    # tarea 65: línea de ingreso residual
   expect_equal(sum(r$id == "navegador_fichas"), 6L)
   expect_equal(sum(r$id == "navegador_redireccion"), 2L)
-  expect_equal(sum(r$id == "navegador_territorio"), 4L)
+  expect_equal(sum(r$id == "navegador_territorio"), 5L)   # y la renta de una provincia, con cifra (29-nov-2026)
   expect_equal(sum(r$id == "navegador_clic"), 5L)    # y «¿te llega?» con la ficha joven a zoom 3,5 (23-nov-2026)
   expect_equal(sum(r$id == "navegador_municipal"), 6L)
   expect_equal(sum(r$id == "navegador_leyenda"), 3L)

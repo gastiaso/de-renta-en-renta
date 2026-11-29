@@ -590,10 +590,18 @@ comprobar_territorios_navegador <- function(b, evaluar, url, larga, espera = 60)
       (!is.na(e$valor) && !is.null(f$cifra) && abs(f$cifra - round(e$valor)) > 1e-9)
     filas[[length(filas) + 1L]] <- fila("navegador_territorio", paste(caso, collapse = ":"), mal)
   }
-  # A map whose series is not published at that level: "no data at this level" (rule 1)
-  f <- abrir_ficha("?mapa=renta_hogar&territorio=provincia:28")
-  filas[[length(filas) + 1L]] <- fila("navegador_territorio", "renta_hogar en provincia:28 (sin dato en este nivel)",
+  # A map whose series is not published at that level: "no data at this level" (rule 1). Since
+  # 29-nov-2026 income (1-3) has provinces (table 53689): the case is the 20, municipalities only
+  f <- abrir_ficha("?mapa=zona_tensionada&territorio=provincia:28")
+  filas[[length(filas) + 1L]] <- fila("navegador_territorio", "zona_tensionada en provincia:28 (sin dato en este nivel)",
                                       is.null(f) || !isTRUE(f$sin_nivel))
+  # ...and the income map of a province, with its published figure (29-nov-2026)
+  f <- abrir_ficha("?mapa=renta_hogar&territorio=provincia:28")
+  e <- larga |> filter(indicador == "renta_hogar", corte == "total", nivel == "provincia", geo_id == "28") |>
+    filter(anio == max(anio))
+  filas[[length(filas) + 1L]] <- fila("navegador_territorio", "renta_hogar en provincia:28 (cifra publicada)",
+                                      is.null(f) || isTRUE(f$sin_nivel) || nrow(e) != 1 || is.null(f$cifra) ||
+                                        abs(f$cifra - round(e$valor)) > 1e-9)
 
   # Mouse over the centre of the map at each scale: label first, then the profile of the click
   centro <- "(() => { const r = document.getElementById('mapa').getBoundingClientRect(); return JSON.stringify([r.left + r.width / 2, r.top + r.height / 2]); })()"

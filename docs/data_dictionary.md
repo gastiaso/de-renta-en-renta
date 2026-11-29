@@ -136,7 +136,7 @@ Sources cited by the indicator inventory; `calculo_propio` marks derived figures
 
 ## Indicator dictionary
 
-The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
+The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
 
 | No. | Code | Name | Unit | Version |
 | --- | --- | --- | --- | --- |
@@ -152,7 +152,7 @@ The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 | 10 | [`var_alquiler`](#var_alquiler) | Annual change in rents | annual % change | v0.3 |
 | 11 | [`precio_compra_m2`](#precio_compra_m2) | Sale price per square metre | € per m² | v0.3 |
 | 12 | [`valor_tasado_m2`](#valor_tasado_m2) | Appraised value per square metre | € per m² | v0.3 |
-| 13 | [`precio_oferta`](#precio_oferta) | Asking price (rent and sale) | € per m² (rent: per m² per month) | v0.4 |
+| 13 | [`precio_oferta`](#precio_oferta) | Asking price (rent and sale) | € per m² (rent: per m² per month) | Website only |
 | 14 | [`esfuerzo_residentes`](#esfuerzo_residentes) | Median rent over the area's average household income | % of household income | v0.1 |
 | 15 | [`peso_alquiler_ingreso`](#peso_alquiler_ingreso) | Rent share of income | % of reference income | v0.1 |
 | 16 | [`anios_salario_compra`](#anios_salario_compra) | Years of wages to buy a home | years | v0.3 |
@@ -326,7 +326,7 @@ The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Unit:** € per m² (rent: per m² per month)
 - **Family:** Housing cost · Moving in
 - **Sources:** `portales`
-- **Version:** v0.4
+- **Version:** Website only
 - **Definition:** Average price per square metre in rental and sale listings.
 - **Calculation:** Monthly figure from each portal’s aggregated press-room reports (Idealista: the author’s extraction, matched to INE codes in inventario/portales\_idealista\_territorios.csv; format in R/fuente\_portales.R); never individual listings. One value per year, portal and transaction: the mean of the published months, with at least 9 (with fewer, no data), or the annual figure if the portal publishes one; at each level, the one the portal publishes for that level. The last month of the year is no longer used (10 Nov 2026). A removable layer (PORTALES=FALSE by default), web only: not in the long table or the downloads.
 - **Reading:** An asking price, private asking-price data: not combined with contracts, deeds or appraisals, nor one portal with another.
@@ -400,7 +400,7 @@ The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Sources:** `ine_vut`
 - **Version:** v0.1
 - **Definition:** Tourist dwellings as a share of all dwellings in the tract.
-- **Calculation:** Tourist dwellings from INE’s experimental statistics (platform listings) over all dwellings in the Census, the denominator used by INE: the 2011 Census up to February 2023 and the 2021 Census from August 2023. From August 2020 to February 2023 on the 2011 Census tracts, and from February 2024 on the 2024 tracts, carried to the 2021 tracts with their conversion tables; twice a year.
+- **Calculation:** Tourist dwellings from INE’s experimental statistics (platform listings) over all dwellings in the Census, the denominator used by INE: the 2011 Census up to February 2023 and the 2021 Census from August 2023. From August 2020 to February 2023 on the 2011 Census tracts, and from February 2024 on the 2024 tracts, carried to the 2021 tracts with their conversion tables; twice a year. By municipality, the share published by INE, for the same periods; up to February 2023, no figure for municipalities whose boundaries changed after 2011.
 - **Reading:** Measures pressure from tourist use. Numerator and denominator are not from the same year: dwellings are those of the 2011 Census up to February 2023 and of the 2021 Census from February 2024. Reference months changed in 2024 (from February and August to May and November).
 
 ### `zona_tensionada`

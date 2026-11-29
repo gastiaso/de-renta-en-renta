@@ -154,6 +154,7 @@ SECCIONES_AMBITO <- if (AMBITO == "") NULL else AMBITO       # filtro de leer_in
 SUFIJO_AMBITO <- if (AMBITO == "") "" else paste0("_", AMBITO)
 ADRH_DEMOGRAFIA <- "30832"   # tablas del ADRH de toda España: indicadores demográficos…
 ADRH_RENTA <- "30824"        # …y de renta
+ADRH_RENTA_TOTALES <- "53689"   # ADRH: renta de España, comunidades, provincias e islas (1–3 y 17)
 
 PASOS_2021 <- tibble::tibble(
   seccionado  = c(2016L, 2017L, 2018L, 2019L, 2020L, 2022L, 2023L, 2024L, 2025L),
@@ -287,6 +288,20 @@ bloque_renta_adrh <- list(
                             marcas = marcas_municipio_adrh)
     validar_referencias(comprobar_marcas_municipio_adrh(x, marcas_municipio_adrh), referencias)
     x
+  }),
+  # España, comunidades y provincias de los indicadores 1–3 (29-nov-2026): la cifra publicada en la
+  # tabla de totales 53689, la que da también la renta por hogar del 17 (bloque_compraventa), con su
+  # compuerta (adrh_totales_*). Aparte de larga_adrh, que alimenta los derivados: no cambian.
+  tar_target(fichero_adrh_renta_totales, descargar_ine_adrh(ADRH_RENTA_TOTALES), format = "file"),
+  tar_target(totales_adrh_renta, leer_ine_adrh_totales(fichero_adrh_renta_totales, names(INDICADORES_ADRH_RENTA),
+                                                       ccaa, territorios_2021, ambito = AMBITO)),
+  tar_target(validacion_adrh_totales, validar_referencias(
+    comprobar_ine_adrh_totales_renta(renta_adrh, pesos_adrh_prueba, totales_adrh_renta, territorios_2021, AMBITO),
+    referencias)),
+  tar_target(larga_adrh_totales, {
+    validacion_adrh_totales   # la compuerta va antes que la armonización
+    totales_ine_adrh_renta(totales_adrh_renta, version = version_de(fichero_adrh_renta_totales)) |>
+      validar_tabla_larga(indicadores, fuentes, vocabulario)
   })
 )
 
@@ -375,6 +390,7 @@ bloque_censo2021 <- list(
   tar_target(fichero_censo2021_viviendas, descargar_ine_censo2021_tabla(TABLA_CENSO2021_VIVIENDAS), format = "file"),
   tar_target(censo2021_viviendas, leer_ine_censo2021_viviendas(fichero_censo2021_viviendas)),
   tar_target(censo2021, leer_ine_censo2021(ficheros_censo2021, AMBITO)),
+  tar_target(poblacion_censo2021, leer_ine_censo2021_poblacion(ficheros_censo2021, AMBITO)),   # línea de cobertura de la web
   tar_target(censo2021_tenencia, leer_ine_censo2021_tenencia(fichero_censo2021_tenencia)),
   tar_target(comprobaciones_censo2021, comprobar_ine_censo2021(censo2021, censo2021_tenencia, secciones_2021$seccion)),
   tar_target(validacion_censo2021, validar_referencias(comprobaciones_censo2021, referencias)),
@@ -382,6 +398,21 @@ bloque_censo2021 <- list(
     validacion_censo2021   # la compuerta va antes que la armonización
     bind_rows(armonizar_ine_censo2021(censo2021, version = version_de(ficheros_censo2021)),
               territorios_ine_censo2021(censo2021_tenencia, version = version_de(fichero_censo2021_tenencia))) |>
+      validar_tabla_larga(indicadores, fuentes, vocabulario)
+  }),
+  # Municipios (29-nov-2026): suma de los recuentos de sus secciones, con el denominador del INE
+  # (viviendas principales convencionales); «secreto» si alguna sección los tiene en secreto. La
+  # tabla 59529 (151 municipios de más de 50.000 habitantes y capitales) es la compuerta.
+  tar_target(fichero_censo2021_tenencia_municipios,
+             descargar_ine_censo2021_tabla(TABLA_CENSO2021_TENENCIA_MUNICIPIOS), format = "file"),
+  tar_target(censo2021_tenencia_municipios, leer_ine_censo2021_tenencia_municipios(fichero_censo2021_tenencia_municipios)),
+  tar_target(validacion_censo2021_municipios, validar_referencias(
+    comprobar_ine_censo2021_municipios(censo2021, censo2021_tenencia_municipios,
+                                       territorios_2021$codigo[territorios_2021$nivel == "municipio"]), referencias)),
+  tar_target(larga_censo2021_municipios, {
+    validacion_censo2021_municipios   # la compuerta va antes que la armonización
+    municipios_ine_censo2021(censo2021, territorios_2021$codigo[territorios_2021$nivel == "municipio"],
+                             version = version_de(ficheros_censo2021)) |>
       validar_tabla_larga(indicadores, fuentes, vocabulario)
   })
 )
@@ -414,6 +445,21 @@ bloque_vut <- list(
     validacion_vut   # la compuerta va antes que la armonización
     bind_rows(armonizar_ine_vut(vut_2021, version = version_de(utils::tail(ficheros_vut, 1))),
               territorios_ine_vut(vut_provincias, version = version_de(ficheros_vut_provincias))) |>
+      validar_tabla_larga(indicadores, fuentes, vocabulario)
+  }),
+  # Municipios (29-nov-2026): el porcentaje publicado en la tabla 39366, en los periodos de las
+  # secciones (PERIODOS_VUT_MUNICIPIOS); hasta febrero de 2023, «ausente» en los municipios cuyo
+  # territorio cambió desde 2011 (grupos_2011). Compuerta: vut_municipios_*.
+  tar_target(ficheros_vut_municipios, vapply(TABLAS_VUT_MUNICIPIOS, descargar_ine_vut_provincias, ""),
+             format = "file"),
+  tar_target(vut_municipios, leer_ine_vut_municipios(ficheros_vut_municipios[1], ficheros_vut_municipios[2])),
+  tar_target(comprobaciones_vut_municipios, comprobar_ine_vut_municipios(vut_municipios, vut_provincias, vut,
+                                                                         censo2021)),
+  tar_target(validacion_vut_municipios, validar_referencias(comprobaciones_vut_municipios, referencias)),
+  tar_target(larga_vut_municipios, {
+    validacion_vut_municipios   # la compuerta va antes que la armonización
+    municipios_ine_vut(vut_municipios, territorios_2021$codigo[territorios_2021$nivel == "municipio"], grupos_2011,
+                       version = version_de(ficheros_vut_municipios)) |>
       validar_tabla_larga(indicadores, fuentes, vocabulario)
   })
 )
@@ -723,7 +769,6 @@ bloque_derivados <- list(
 # entra (los nombres del Ministerio se casan con toda España).
 #   targets::tar_make(names = c(larga_compraventa, fichero_cp_municipio))
 ANIOS_VALOR_TASADO <- 2015:2025
-ADRH_RENTA_TOTALES <- "53689"   # ADRH: renta media de España, comunidades, provincias e islas (17)
 bloque_compraventa <- if (AMBITO != "") list(tar_target(larga_compraventa, NULL), tar_target(cp_buscador, NULL)) else list(
   tar_target(ficheros_ipva, vapply(TABLAS_IPVA, descargar_ine_ipva, character(1)), format = "file"),
   tar_target(ipva, leer_ine_ipva_tablas(ficheros_ipva)),
@@ -777,8 +822,8 @@ bloque_compraventa <- if (AMBITO != "") list(tar_target(larga_compraventa, NULL)
   # tipo medio del INE sigue con su compuerta (validacion_hipotecas). Superficie y plazo: terminos_17
   tar_target(tipo_bde_anual, compraventa_tipo_bde(series_bde)),
   # Renta por hogar de provincias, comunidades y España: la publicada por el INE (tabla de totales
-  # 53689 del ADRH; 11-nov-2026), con su compuerta frente a la media de los municipios
-  tar_target(fichero_adrh_renta_totales, descargar_ine_adrh(ADRH_RENTA_TOTALES), format = "file"),
+  # 53689 del ADRH, fichero_adrh_renta_totales en bloque_renta_adrh; 11-nov-2026), con su compuerta
+  # frente a la media de los municipios
   tar_target(renta_hogar_publicada, leer_ine_adrh_totales(fichero_adrh_renta_totales, "Renta neta media por hogar",
                                                           ccaa, territorios_2021)),
   tar_target(validacion_renta_hogar_publicada, validar_referencias(
@@ -952,8 +997,9 @@ bloque_notariado <- if (!NOTARIADO || AMBITO != "") list(
                                                                    niveles_mivau(nombres_casados_numero, territorios_2021))),
   # Aviso de coherencia con las transacciones del MIVAU, precio medio y número de compraventas
   # (alertas): objetivo aparte, para que un boletín nuevo del Ministerio no rehaga la capa
-  tar_target(validacion_notariado_mivau, validar_referencias(
-    comprobar_notariado_mivau(penotariado, transacciones_trim, transacciones_numero_trim), referencias)),
+  tar_target(validacion_notariado_mivau, validar_referencias(bind_rows(
+    comprobar_notariado_mivau(penotariado, transacciones_trim, transacciones_numero_trim),
+    nombres_sin_codigo_mivau(nombres_casados_numero, "notariado_mivau_nombres")), referencias)),   # revisión del 23-nov, punto 6
   tar_target(larga_notariado, {
     validacion_notariado   # la compuerta va antes
     bind_rows(armonizar_penotariado(penotariado, territorios_2021),
@@ -978,10 +1024,13 @@ bloque_tabla_larga <- list(
     validacion_sobrecarga; validacion_modulo; validacion_fiabilidad
     bind_rows(
       larga_adrh,
+      larga_adrh_totales,        # 1–3 de España, comunidades y provincias (tabla 53689)
       larga_adrh_distribucion,   # 4–6 (F3): secciones, municipios y totales publicados
       larga_serpavi,      # 8 y 9, contratos y margen: la tipología como corte; sin filas «total»
       larga_censo2021,    # 18
+      larga_censo2021_municipios,   # 18 de los municipios: suma de sus secciones (compuerta: tabla 59529)
       larga_vut,          # 19: el mes de referencia en corte y grupo
+      larga_vut_municipios,   # 19 de los municipios (tablas 39363 y 39366), en los mismos periodos
       larga_paso2011,     # tarea 47: 18 de 2011 y 19 de 2020-2023, desde las secciones del Censo 2011
       larga_salarios,    # 7 (F3): el total sin desglose; de 26 a 35 años, con corte de edad
       larga_compraventa,  # 10, 11, 12, 16 y 17 (F4); en PROVINCIA, nada
@@ -1014,7 +1063,8 @@ bloque_web <- list(
                  dir_web = DIR_WEB,
                  vocabulario = vocabulario, zonas = zonas_tensionadas,   # F5: categorías y declaraciones del 20
                  cortes_niveles = cortes_niveles,                        # tarea 51: juegos de cortes por escala
-                 cp = cp_buscador)                                       # buscador por código postal (12-nov-2026)
+                 cp = cp_buscador,                                       # buscador por código postal (12-nov-2026)
+                 poblacion = poblacion_censo2021)                        # línea de cobertura (29-nov-2026)
   }, format = "file"),
   # Buscador por código postal (datos/cp.json): ida y vuelta con la tabla cp_municipio
   if (AMBITO == "") tar_target(validacion_web_cp, {
@@ -1029,7 +1079,7 @@ bloque_web <- list(
   tar_target(validacion_web, {
     ficheros_web
     validar_referencias(comprobar_web(tabla_larga, indicadores, jerarquia_2021, territorios_2021, DIR_WEB,
-                                      perfiles = perfiles), referencias)
+                                      perfiles = perfiles, poblacion = poblacion_censo2021), referencias)
   }),
   # F5: declaraciones del indicador 20 (datos/zonas_tensionadas.json): ida y vuelta con el inventario
   if (AMBITO == "") tar_target(validacion_web_zonas_tensionadas, {

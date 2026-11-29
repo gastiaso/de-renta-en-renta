@@ -136,7 +136,7 @@ Fuentes que cita el inventario de indicadores; `calculo_propio` marca los deriva
 
 ## Diccionario de indicadores
 
-Los 29 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
+Los 29 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
 
 | Nº | Código | Nombre | Unidad | Versión |
 | --- | --- | --- | --- | --- |
@@ -152,7 +152,7 @@ Los 29 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 | 10 | [`var_alquiler`](#var_alquiler) | Variación anual del alquiler | % de variación anual | v0.3 |
 | 11 | [`precio_compra_m2`](#precio_compra_m2) | Precio de compraventa por metro cuadrado | € por m² | v0.3 |
 | 12 | [`valor_tasado_m2`](#valor_tasado_m2) | Valor tasado por metro cuadrado | € por m² | v0.3 |
-| 13 | [`precio_oferta`](#precio_oferta) | Precio de oferta (alquiler y venta) | € por m² (alquiler: por m² y mes) | v0.4 |
+| 13 | [`precio_oferta`](#precio_oferta) | Precio de oferta (alquiler y venta) | € por m² (alquiler: por m² y mes) | Solo web |
 | 14 | [`esfuerzo_residentes`](#esfuerzo_residentes) | Alquiler mediano sobre renta media del barrio | % de la renta del hogar | v0.1 |
 | 15 | [`peso_alquiler_ingreso`](#peso_alquiler_ingreso) | Peso del alquiler en el ingreso | % del ingreso de referencia | v0.1 |
 | 16 | [`anios_salario_compra`](#anios_salario_compra) | Años de salario para comprar | años | v0.3 |
@@ -326,7 +326,7 @@ Los 29 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 - **Unidad:** € por m² (alquiler: por m² y mes)
 - **Familia:** Coste de la vivienda · Entrar
 - **Fuentes:** `portales`
-- **Versión:** v0.4
+- **Versión:** Solo web
 - **Definición:** Precio medio por metro cuadrado de los anuncios de alquiler y de venta.
 - **Cálculo:** Cifra mensual de los informes agregados de la sala de prensa de cada portal (Idealista: extracción del autor, casada con los códigos del INE en inventario/portales\_idealista\_territorios.csv; formato en R/fuente\_portales.R); nunca anuncios individuales. Un valor por año, portal y operación: la media de los meses publicados, con 9 como mínimo (con menos, sin dato), o la cifra anual si el portal la publica; en cada nivel, la que publica el portal para ese nivel. El último mes del año ya no se usa (10-nov-2026). Capa desmontable (PORTALES=FALSE por defecto) y solo web: no está en la tabla larga ni en las descargas.
 - **Lectura:** Es precio de oferta, un dato privado de oferta: no se mezcla con contratos, escrituras ni tasaciones, ni un portal con otro.
@@ -400,7 +400,7 @@ Los 29 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 - **Fuentes:** `ine_vut`
 - **Versión:** v0.1
 - **Definición:** Viviendas de uso turístico sobre el total de viviendas de la sección.
-- **Cálculo:** Viviendas turísticas de la estadística experimental del INE (anuncios de plataformas) sobre el total de viviendas del Censo, el denominador que usa el INE: el de 2011 hasta febrero de 2023 y el de 2021 desde agosto de 2023. De agosto de 2020 a febrero de 2023, en las secciones del Censo 2011, y desde febrero de 2024, en el seccionado de 2024, llevados al de 2021 con su tabla de paso; semestral.
+- **Cálculo:** Viviendas turísticas de la estadística experimental del INE (anuncios de plataformas) sobre el total de viviendas del Censo, el denominador que usa el INE: el de 2011 hasta febrero de 2023 y el de 2021 desde agosto de 2023. De agosto de 2020 a febrero de 2023, en las secciones del Censo 2011, y desde febrero de 2024, en el seccionado de 2024, llevados al de 2021 con su tabla de paso; semestral. Por municipio, el porcentaje que publica el INE, en los mismos periodos; hasta febrero de 2023, sin cifra en los municipios cuyo término cambió desde 2011.
 - **Lectura:** Mide la presión del uso turístico. Numerador y denominador no son del mismo año: las viviendas son las del Censo 2011 hasta febrero de 2023 y las del Censo 2021 desde febrero de 2024. Los meses de referencia cambiaron en 2024 (de febrero y agosto a mayo y noviembre).
 
 ### `zona_tensionada`

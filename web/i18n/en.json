@@ -78,8 +78,20 @@
       "resumen_vista": "{n} {nivel} in the part of the map in view. Each row gives the figure that colours the map.",
       "resumen_secciones": "{n} {nivel} in the municipalities in view on the map. Each row gives the figure that colours the map.",
       "resumen_todos": "{n} {nivel}, the whole map. Each row gives the figure that colours the map.",
-      "niveles": { "ccaa": "regions", "provincia": "provinces", "municipio": "municipalities", "sc": "census tracts", "nacional": "areas" },
-      "niveles_uno": { "ccaa": "region", "provincia": "province", "municipio": "municipality", "sc": "census tract", "nacional": "area" },
+      "niveles": {
+        "ccaa": "regions",
+        "provincia": "provinces",
+        "municipio": "municipalities",
+        "sc": "census tracts",
+        "nacional": "areas"
+      },
+      "niveles_uno": {
+        "ccaa": "region",
+        "provincia": "province",
+        "municipio": "municipality",
+        "sc": "census tract",
+        "nacional": "area"
+      },
       "columnas": {
         "territorio": "Area",
         "codigo": "Code",
@@ -1040,42 +1052,48 @@
       "unidad": "€ per person per year",
       "definicion": "Average disposable income of residents: total income net of taxes and contributions of all households in the tract, divided by its population.",
       "calculo": "Published by INE (ADRH) from tax records. Years published on another tract map are carried to the 2021 tracts as a population-weighted mean; where a tract has to be split, the status becomes “estimated”.",
-      "lectura": "Income for year t with population on 1 January of t + 1. Excludes imputed rent of owner-occupied housing. Published about 22 months after the reference year."
+      "lectura": "Income for year t with population on 1 January of t + 1. Excludes imputed rent of owner-occupied housing. Published about 22 months after the reference year.",
+      "sin_dato": "No figure: INE does not publish it for the smallest municipalities and tracts (statistical confidentiality) nor, in the first years of the series, for parts of the Basque Country and Navarre."
     },
     "renta_hogar": {
       "nombre": "Average net income per household",
       "unidad": "€ per household per year",
       "definicion": "Average disposable income of households in the tract.",
       "calculo": "Published by INE (ADRH). On other tract maps, mean weighted by the number of households (population divided by average household size), with the same status rules as indicator 1.",
-      "lectura": "This is household income, often with several earners, not a wage. It is the denominator of median rent over the area's average household income (14) and the income of the “neighbourhood household” token."
+      "lectura": "This is household income, often with several earners, not a wage. It is the denominator of median rent over the area's average household income (14) and the income of the “neighbourhood household” token.",
+      "sin_dato": "No figure: INE does not publish it for the smallest municipalities and tracts (statistical confidentiality) nor, in the first years of the series, for parts of the Basque Country and Navarre."
     },
     "renta_uc_mediana": {
       "nombre": "Median income per consumption unit",
       "unidad": "€ per consumption unit per year",
       "definicion": "Median disposable income per consumption unit (modified OECD scale): half of the tract population lives in households with lower equivalised income and half with higher.",
       "calculo": "Published by INE (ADRH) at each scale; medians are not aggregated. On other tract maps the value of a single source tract is copied (the same tract or one contributing at least 95% of street numbers); if none dominates, it is left blank.",
-      "lectura": "Comparable across household sizes. It underlies the relative poverty thresholds (indicator 5)."
+      "lectura": "Comparable across household sizes. It underlies the relative poverty thresholds (indicator 5).",
+      "sin_dato": "No figure: INE does not publish it for the smallest municipalities and tracts (statistical confidentiality) nor, in the first years of the series, for parts of the Basque Country and Navarre."
     },
     "peso_salarios": {
       "nombre": "Share of wages in income",
       "unidad": "% of gross income",
       "definicion": "Share of the gross income of the tract's residents that comes from wages.",
       "calculo": "Published by INE (ADRH, income by source: wages, pensions, unemployment benefits, other benefits and other income, adding up to 100). Years published on another tract map are carried to the 2021 tracts as a mean weighted by each tract's gross income (average gross income per person × population); where a tract has to be split, the status becomes “estimated”. Municipalities, provinces, regions and Spain use the published figure.",
-      "lectura": "Links neighbourhood income to wages: a low share means income depends more on pensions, benefits or other income. No data for Álava until 2019, Gipuzkoa in 2015 or most of Navarre until 2020."
+      "lectura": "Links neighbourhood income to wages: a low share means income depends more on pensions, benefits or other income. No data for Álava until 2019, Gipuzkoa in 2015 or most of Navarre until 2020.",
+      "sin_dato": "No figure: INE does not publish it for the smallest municipalities and tracts (statistical confidentiality) nor, in the first years of the series, for parts of the Basque Country and Navarre."
     },
     "bajo_60_mediana": {
       "nombre": "Population below 60% of median income per consumption unit",
       "unidad": "% of population",
       "definicion": "Population with income per consumption unit below 60% of the Spanish median (until 2022, the median of the common tax territory, without the Basque Country and Navarre).",
       "calculo": "Published by INE (ADRH, relative thresholds, both sexes). Years published on another tract map are carried to the 2021 tracts as a population-weighted mean, since the threshold is the same across Spain each year; where a tract has to be split, the status becomes “estimated”. Municipalities, provinces, regions and Spain use the published figure.",
-      "lectura": "National threshold, not regional: the same income counts the same everywhere, although living costs differ. Break in 2023: the threshold moves from the median of the common tax territory to that of all of Spain. No data for Álava until 2019, Gipuzkoa in 2015 or Navarre until 2020."
+      "lectura": "National threshold, not regional: the same income counts the same everywhere, although living costs differ. Break in 2023: the threshold moves from the median of the common tax territory to that of all of Spain. No data for Álava until 2019, Gipuzkoa in 2015 or Navarre until 2020.",
+      "sin_dato": "No figure: INE does not publish it for the smallest municipalities and tracts (statistical confidentiality) nor, in the first years of the series, for parts of the Basque Country and Navarre."
     },
     "gini": {
       "nombre": "Gini index",
       "unidad": "index (0–100)",
       "definicion": "Gini index of income per consumption unit in the tract: 0 if everyone has the same income, 100 if one person holds all of it.",
       "calculo": "Published by INE (ADRH), which first replaces the lowest 1.5% and the highest 1.5% of incomes with the nearest value. On other tract maps the value of a single source tract is copied (the same tract or one contributing at least 95% of street numbers); if none dominates, it is left blank. Municipalities, provinces, regions and Spain use the published figure.",
-      "lectura": "Measures inequality within the neighbourhood, not between neighbourhoods. No data for Álava until 2019, Gipuzkoa in 2015 or Navarre until 2020."
+      "lectura": "Measures inequality within the neighbourhood, not between neighbourhoods. No data for Álava until 2019, Gipuzkoa in 2015 or Navarre until 2020.",
+      "sin_dato": "No figure: INE does not publish it for the smallest municipalities and tracts (statistical confidentiality) nor, in the first years of the series, for parts of the Basque Country and Navarre."
     },
     "salario_medio": {
       "nombre": "Average annual wage per employee (total and aged 26 to 35)",
@@ -1089,21 +1107,24 @@
       "unidad": "€ per month",
       "definicion": "Median monthly rent of current main-residence tenancies in the tract, by building type (apartment and single-family); the first and third quartiles are also published.",
       "calculo": "Published by the Housing Ministry (SERPAVI) from rents declared in personal income tax and the Cadastre, on the 2021 tracts for the whole series. Not published with fewer than 10 tenancies.",
-      "lectura": "Covers the whole rented stock, not new contracts: newcomers pay more. It only counts landlords who are natural persons and declare the letting as a main residence in personal income tax: companies and public housing, undeclared lettings and lettings to relatives are left out (Housing Ministry methodology, 18-Mar-2026). The Basque Country and Navarre join SERPAVI between 2021 and 2024."
+      "lectura": "Covers the whole rented stock, not new contracts: newcomers pay more. It only counts landlords who are natural persons and declare the letting as a main residence in personal income tax: companies and public housing, undeclared lettings and lettings to relatives are left out (Housing Ministry methodology, 18-Mar-2026). The Basque Country and Navarre join SERPAVI between 2021 and 2024.",
+      "sin_dato": "No figure: the source does not publish the median with fewer than 10 declared leases, and records none in many small municipalities."
     },
     "alquiler_m2": {
       "nombre": "Rent per square metre",
       "unidad": "€ per m² per month",
       "definicion": "Median monthly rent per square metre of current main-residence tenancies in the tract, by building type (apartment and single-family).",
       "calculo": "Published by the Housing Ministry (SERPAVI), using Cadastre floor area.",
-      "lectura": "Allows comparing tracts with different dwelling sizes and underlies the pay needed (21). Same universe as 8: only landlords who are natural persons declaring the letting in personal income tax."
+      "lectura": "Allows comparing tracts with different dwelling sizes and underlies the pay needed (21). Same universe as 8: only landlords who are natural persons declaring the letting in personal income tax.",
+      "sin_dato": "No figure: the source does not publish the median with fewer than 10 declared leases, and records none in many small municipalities."
     },
     "var_alquiler": {
       "nombre": "Annual change in rents",
       "unidad": "annual % change",
       "definicion": "Annual change in the Rental Housing Price Index.",
       "calculo": "Published by INE (IPVA), which follows the same tenancies and separates new from existing contracts.",
-      "lectura": "An index, not a price level: it shows trends, not how much is paid."
+      "lectura": "An index, not a price level: it shows trends, not how much is paid.",
+      "sin_dato": "No figure: INE’s index only publishes municipalities with more than 10,000 inhabitants and does not cover the Basque Country or Navarre."
     },
     "precio_compra_m2": {
       "nombre": "Sale price per square metre",
@@ -1117,7 +1138,8 @@
       "unidad": "€ per m²",
       "definicion": "Average appraised value per square metre of open-market housing.",
       "calculo": "Quarterly figure published by the Housing Ministry from mortgage appraisals; the year is the average of its four quarters weighted by the number of appraisals.",
-      "lectura": "An appraisal value, not a price paid; only municipalities above 25,000 inhabitants."
+      "lectura": "An appraisal value, not a price paid; only municipalities above 25,000 inhabitants.",
+      "sin_dato": "No figure: the Ministry only publishes a fixed list of municipalities with more than 25,000 inhabitants."
     },
     "precio_oferta": {
       "nombre": "Asking price (rent and sale)",
@@ -1131,7 +1153,8 @@
       "unidad": "% of household income",
       "definicion": "Share of the annual income of the average household in the tract, across all its households (owners included), that the median rent of that same tract would take.",
       "calculo": "Median monthly rent of flats × 12 / average net household income, same year, × 100. Census tract and municipality. If either term is confidential or missing, so is the result.",
-      "lectura": "It is not renters' burden: it divides the rent of current tenancies by the average income of all households in the tract, owners included, and barely tells areas apart (in 2024, a median of 18.3% in the fifth of tracts with the lowest household income and 17.5% in the highest). Expensive areas look affordable because higher-income people live there."
+      "lectura": "It is not renters' burden: it divides the rent of current tenancies by the average income of all households in the tract, owners included, and barely tells areas apart (in 2024, a median of 18.3% in the fifth of tracts with the lowest household income and 17.5% in the highest). Expensive areas look affordable because higher-income people live there.",
+      "sin_dato": "No figure: the source does not publish the median with fewer than 10 declared leases, and records none in many small municipalities."
     },
     "peso_alquiler_ingreso": {
       "nombre": "Rent share of income",
@@ -1145,28 +1168,32 @@
       "unidad": "years",
       "definicion": "Years of reference gross pay needed to buy a standard dwelling.",
       "calculo": "Appraised value per m² × standard floor area (80 m² by default) / average gross annual wage per employee (Tax Agency), same year; for a municipality, the wage of its province.",
-      "lectura": "Uses the appraised value, not the deed price, and ignores financing and down payment; see mortgage payment over household income (17). No data for the Basque Country and Navarre, which lack Tax Agency wages."
+      "lectura": "Uses the appraised value, not the deed price, and ignores financing and down payment; see mortgage payment over household income (17). No data for the Basque Country and Navarre, which lack Tax Agency wages.",
+      "sin_dato": "No figure: the Ministry only publishes a fixed list of municipalities with more than 25,000 inhabitants, and there is no Tax Agency wage figure for the Basque Country or Navarre."
     },
     "esfuerzo_hipotecario": {
       "nombre": "Mortgage payment over household income",
       "unidad": "% of household income",
       "definicion": "Share of the average net income of the area's households taken by the first-year payment of a mortgage on the standard home: the average floor area of home sales in Spain.",
       "calculo": "First-year annual payment of a French-amortisation loan for 80% of the appraised value of the standard home, at the Bank of Spain's rate on new home-purchase loans (average of the year's twelve months) and the average term of new mortgages (average of twelve quarters), divided by the average net household income from the ADRH (INE) for the same year and area, × 100. The standard home and the term are those of the Banco de España's theoretical burden: the average floor area of home sales in Spain according to Registradores (three-year average) and the average term of its new mortgages. The income is the one published at each level; where INE does not publish it, no value for the province and the region (Navarre until 2020, Álava and the Basque Country until 2019, Gipuzkoa in 2015) and, for Spain until 2020, the household-weighted mean of the municipalities, estimated.",
-      "lectura": "A theoretical calculation: it assumes the remaining 20% and purchase costs are available. It uses the assumptions of the Banco de España's “theoretical first-year burden” shown in the Time machine (standard home, loan, rate and term), but not its income or its price: the Banco divides by the disposable income of the median household, which is not published by area, while here it is the average net income of all households in the area, which is higher, with the appraised value. That is why this figure comes out below the Banco's."
+      "lectura": "A theoretical calculation: it assumes the remaining 20% and purchase costs are available. It uses the assumptions of the Banco de España's “theoretical first-year burden” shown in the Time machine (standard home, loan, rate and term), but not its income or its price: the Banco divides by the disposable income of the median household, which is not published by area, while here it is the average net income of all households in the area, which is higher, with the appraised value. That is why this figure comes out below the Banco's.",
+      "sin_dato": "No figure: the Ministry only publishes a fixed list of municipalities with more than 25,000 inhabitants."
     },
     "hogares_alquiler": {
       "nombre": "Renting households",
       "unidad": "% of households",
       "definicion": "Households renting as a share of all households (main residences) in the tract.",
       "calculo": "From INE’s 2021 and 2011 Population and Housing Censuses, on the 2021 tracts; 2011 is carried from the 2011 Census tracts with its conversion table.",
-      "lectura": "A snapshot at two dates, not an annual series. The 2011 Census is sample-based: its tract figures are estimates."
+      "lectura": "A snapshot at two dates, not an annual series. The 2011 Census is sample-based: its tract figures are estimates.",
+      "sin_dato": "No figure: the 2021 Census does not publish tenure for the smallest tracts (statistical confidentiality), and a municipality with any of them cannot be added up; the 2011 figure is by tract only."
     },
     "viviendas_turisticas": {
       "nombre": "Tourist dwellings as a share of all dwellings",
       "unidad": "% of dwellings",
       "definicion": "Tourist dwellings as a share of all dwellings in the tract.",
-      "calculo": "Tourist dwellings from INE’s experimental statistics (platform listings) over all dwellings in the Census, the denominator used by INE: the 2011 Census up to February 2023 and the 2021 Census from August 2023. From August 2020 to February 2023 on the 2011 Census tracts, and from February 2024 on the 2024 tracts, carried to the 2021 tracts with their conversion tables; twice a year.",
-      "lectura": "Measures pressure from tourist use. Numerator and denominator are not from the same year: dwellings are those of the 2011 Census up to February 2023 and of the 2021 Census from February 2024. Reference months changed in 2024 (from February and August to May and November)."
+      "calculo": "Tourist dwellings from INE’s experimental statistics (platform listings) over all dwellings in the Census, the denominator used by INE: the 2011 Census up to February 2023 and the 2021 Census from August 2023. From August 2020 to February 2023 on the 2011 Census tracts, and from February 2024 on the 2024 tracts, carried to the 2021 tracts with their conversion tables; twice a year. By municipality, the share published by INE, for the same periods; up to February 2023, no figure for municipalities whose boundaries changed after 2011.",
+      "lectura": "Measures pressure from tourist use. Numerator and denominator are not from the same year: dwellings are those of the 2011 Census up to February 2023 and of the 2021 Census from February 2024. Reference months changed in 2024 (from February and August to May and November).",
+      "sin_dato": "No figure: INE does not publish the share for tracts with few dwellings (statistical confidentiality) nor, in February and August 2024, for municipalities containing one; up to February 2023, municipalities whose boundaries changed after 2011 have no figure."
     },
     "zona_tensionada": {
       "nombre": "Declared stressed housing market area",
@@ -1180,7 +1207,8 @@
       "unidad": "net € per month",
       "definicion": "Net monthly pay needed so that the tract's median monthly rent does not exceed 30% of pay. Alongside, the theoretical minimum: the same calculation for a 50 m² flat.",
       "calculo": "Median monthly rent of flats / 0.30 (threshold can be changed to 40%). Theoretical minimum (cut superficie, group 50): median rent per m² of flats × 50 / 0.30 (floor area can be changed to 70 or 90 m² on the website). Each figure carries the status of its rent.",
-      "lectura": "It is rent expressed in another unit, not a new indicator. The main figure pays for the tract's median rented home, around 79 m² (the median, across tracts, of the ratio of median monthly rent to median rent per m²; not the median of floor areas); the 50 m² minimum falls below it and is never given without it. The 30% is a convention and counts rent only: Law 12/2023 and Eurostat also count utilities and use household income. On the website, renters' other housing costs (ECV) can be added."
+      "lectura": "It is rent expressed in another unit, not a new indicator. The main figure pays for the tract's median rented home, around 79 m² (the median, across tracts, of the ratio of median monthly rent to median rent per m²; not the median of floor areas); the 50 m² minimum falls below it and is never given without it. The 30% is a convention and counts rent only: Law 12/2023 and Eurostat also count utilities and use household income. On the website, renters' other housing costs (ECV) can be added.",
+      "sin_dato": "No figure: the source does not publish the median with fewer than 10 declared leases, and records none in many small municipalities."
     },
     "sobrecarga": {
       "nombre": "Housing cost overburden rate (Eurostat method)",

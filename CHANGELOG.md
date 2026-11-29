@@ -4,6 +4,24 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Añadido (noche del 29-nov-2026, datos del INE: los huecos del mapa y la causa del gris; decisiones del autor)
+
+- **Viviendas turísticas (19) por municipio:** el porcentaje que publica el INE (tablas 39366 y 39363 de la estadística experimental), en los 12 periodos de las secciones. De agosto de 2023 a agosto de 2024 el INE no lo da en los municipios con alguna sección en secreto en el Censo 2021, y hasta febrero de 2023 los 33 municipios cuyo término cambió desde 2011 van sin cifra (el INE los da con su territorio de 2011). En mayo de 2026, los 8.131 municipios tienen cifra; hasta ahora el mapa municipal salía entero en gris. Compuertas `vut_municipios_provincias` (España, comunidades y provincias de la 39366 frente a la 39365), `vut_municipios_viviendas`, `vut_municipios_secciones` y `vut_municipios_denominador` (bloqueo) y `vut_municipios_denominador_detalle` (alerta).
+- **Renta (1–3) de España, comunidades y provincias:** la cifra publicada en la tabla de totales 53689 del ADRH, de 2015 a 2024, sin agregar municipios; sin cifra donde el INE no la publica (Álava 2015–2019, Gipuzkoa 2015, Navarra 2015–2020, sus comunidades y España 2015–2020). La vista inicial del mapa de renta ya no sale en gris. Compuertas `adrh_totales_cobertura`, `adrh_totales_provincia` y `adrh_totales_mediana`.
+- **Hogares en alquiler (18) por municipio**, en 2021: el Censo solo publica la tenencia de los 151 municipios de más de 50.000 habitantes y capitales (tabla 59529), así que la cifra sale de sumar los recuentos de las secciones, con el denominador del INE (viviendas principales convencionales). Con cifra, 6.768 municipios (el 99,6 % de la población); en secreto, los 1.363 con alguna sección en secreto. Compuerta `censo2021_municipios`: las sumas dan exactamente las 151 cifras publicadas.
+- **Causa del «sin dato» por indicador:** columnas `sin_dato_es` y `sin_dato_en` de `inventario/indicadores.csv`, que van a los diccionarios de la web (`indicadores.<código>.sin_dato`).
+- **Línea de cobertura** por serie, nivel y periodo en el manifiesto (`cobertura`: territorios con cifra, territorios y % de la población del Censo 2021 que vive en los que la tienen; `cobertura_web()`). Compuerta `web_cobertura`.
+- Alerta `notariado_mivau_nombres`: nombres de la tabla 34010110 del MIVAU sin código del INE (revisión del 23-nov, punto 6).
+- Tabla larga: 12.432.176 filas (+107.863: +103.493 con dato, +3.007 ausentes y +1.363 en secreto). Descargas nuevas del INE: tablas 39363 y 39366 (viviendas turísticas por municipio) y 59529 (tenencia de los municipios de más de 50.000 habitantes).
+
+### Cambiado (noche del 29-nov-2026, datos del INE; revisión del 23-nov)
+
+- Diccionario de datos: el precio de oferta (13) pasa a «Solo web», como el Notariado (revisión del 23-nov, punto 3).
+- Capa del Notariado: las compraventas (27) van sin el umbral de 20 compraventas informadas en el manifiesto (revisión del 23-nov, punto 4).
+- Inglés: «Can you make rent?» y «The 84th percentile» también en `docs/methodology.md` y `README.en.md` (revisión del 23-nov, punto 2).
+- La comprobación en el navegador del «sin dato en este nivel» pasa a las zonas tensionadas, porque la renta ya tiene nivel de provincia.
+- Nota metodológica (§4.1, §5.4, §7.2, §7.3, §7.11, §9.1 y §9.2) y `inventario/fuentes.csv` (`ine_vut`), al día.
+
 ### Cambiado (noche del 29-nov-2026, decisión del autor: «Reglas del juego», redacciones de los resúmenes en borrador)
 
 - Los resúmenes en borrador, comprobados contra el BOE consolidado (texto consultado el 29-nov-2026), recogen once de las trece redacciones propuestas en la primera revisión, ocho de ellas ajustadas para que digan solo lo que dice el BOE. **Siguen sin publicarse** hasta la revisión jurídica del autor (alerta `reglas_borrador`, 7): la versión publicable sigue dando solo su título y las normas y artículos citados, ahora también los nuevos.

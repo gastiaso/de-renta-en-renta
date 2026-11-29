@@ -13,10 +13,13 @@
 #   datos/notariado/manifiesto.json: {capa: "notariado", activa, version, generado, licencia, foto,
 #     cien_ultimo_mes, indicadores, mapas}. Las entradas de `indicadores` y `mapas` tienen el formato
 #     del manifiesto general (web/LEEME.md); las series de penotariado llevan además `foto` (fecha de
-#     la foto de 12 meses: la ficha la cita) y `minimo_informadas` (20). Apagada (NOTARIADO=FALSE),
+#     la foto de 12 meses: la ficha la cita) y, las de precio, `minimo_informadas` (20); el número
+#     de compraventas (27) se publica siempre y va sin él (NOTARIADO_SIN_UMBRAL; revisión del 23-nov-
+#     2026, punto 4: la nota de la foto de su ficha no cita el umbral). Apagada (NOTARIADO=FALSE),
 #     solo {"capa": "notariado", "activa": false} (notariado_apagar_web());
 #   datos/notariado/<nivel>/<serie>/<año>.json: valores con el índice general del nivel ({v, e}).
 DIR_WEB_NOTARIADO <- file.path("datos", "notariado")
+NOTARIADO_SIN_UMBRAL <- "compraventas_notariado"
 LICENCIA_NOTARIADO <- "© Consejo General del Notariado, solo uso no comercial"
 FUENTES_NOTARIADO <- c("notariado", "notariado_cien")
 
@@ -46,7 +49,10 @@ notariado_exportar_web <- function(larga, indicadores, jerarquia, territorios, v
   entradas <- indicadores_manifiesto_web(catalogo, indicadores)
   for (cl in names(entradas)) {
     if (identical(entradas[[cl]]$fuente, "notariado")) {
-      entradas[[cl]] <- c(entradas[[cl]], list(foto = format(as.Date(foto)), minimo_informadas = NOTARIADO_MIN_INFORMADAS))
+      extra <- list(foto = format(as.Date(foto)))
+      # El umbral de compraventas informadas solo vale para los precios (revision del 23-nov-2026, punto 4)
+      if (!(entradas[[cl]]$indicador %||% cl) %in% NOTARIADO_SIN_UMBRAL) extra$minimo_informadas <- NOTARIADO_MIN_INFORMADAS
+      entradas[[cl]] <- c(entradas[[cl]], extra)
     }
   }
   manifiesto <- list(capa = "notariado", activa = TRUE, version = if (nrow(catalogo)) max(catalogo$version) else fecha,

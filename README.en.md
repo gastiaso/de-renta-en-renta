@@ -4,7 +4,7 @@
 
 ### → [gastiaso.github.io/de-renta-en-renta](https://gastiaso.github.io/de-renta-en-renta/?idioma=en)
 
-[![Screenshot of De renta en renta: «Can you afford it?» with €1,500 net a month in the Barcelona area, census tract by census tract, in 2024](docs/capturas/en/cabecera.png)](https://gastiaso.github.io/de-renta-en-renta/mapa.html?idioma=en#tu-sueldo)
+[![Screenshot of De renta en renta: «Can you make rent?» with €1,500 net a month in the Barcelona area, census tract by census tract, in 2024](docs/capturas/en/cabecera.png)](https://gastiaso.github.io/de-renta-en-renta/mapa.html?idioma=en#tu-sueldo)
 
 *De renta en renta, y pago porque me toca* («from rent to rent, and I pay because it's my turn»). The name is left untranslated: it plays on a rhyme from the Spanish Game of the Goose («de oca a oca, y tiro porque me toca»), and *renta* means both rent and income. The atlas sets the two against each other in Spain's 36,333 census tracts, from 2015 to the latest data, with five tokens that change the reference income (a neighbourhood household, a young adult, the minimum wage, a pension and your own income), a time machine going back to 1987 and a European board on housing cost overburden.
 
@@ -12,7 +12,7 @@
 |---|---|
 | **Players** | One or more: data journalists, staff of public administrations and organisations, and anyone looking for a flat |
 | **Recommended age** | From your first payslip |
-| **Playing time** | From one minute («Can you afford it?») to an afternoon (the long table in R, Python or DuckDB) |
+| **Playing time** | From one minute («Can you make rent?») to an afternoon (the long table in R, Python or DuckDB) |
 | **What you need** | A web browser. Nothing to install, and the income you type never leaves your device |
 | **Edition** | v1.2.0, 18 November 2026 ([changelog](CHANGELOG.md), in Spanish) |
 
@@ -53,7 +53,7 @@ The game uses two families of figures that **never mix**:
 - **1 home board** with 24 squares: 21 lead to a map, a profile or a page (four to «Rules of the game», with provisional summaries); the 3 striped ones are under construction.
 - **36,333 map squares**: the 2021 census tracts, with their 8,131 municipalities, 52 provinces and 19 autonomous communities and cities.
 - **5 profile tokens**, each with its own income and home.
-- **17 maps** in the selector, plus a «Can you afford it?» for each token.
+- **17 maps** in the selector, plus a «Can you make rent?» for each token.
 - **24 indicators**, each at the scale its source publishes.
 - **4 guided stories**, step by step, inside the map.
 - **1 time machine**: national series since 1987.
@@ -79,7 +79,7 @@ The game uses two families of figures that **never mix**:
 | 12 | Appraised value per square metre | Municipality over 25,000 inhabitants | 2015–2025 | Map |
 | 13 | Asking price (rent and sale) | Municipality and portal area | — | Coming soon |
 | 14 | Median rent over the area's average household income | Tract | 2015–2024 | Profile |
-| 15 | Rent share of income | Tract | 2015–2024 | «Can you afford it?» |
+| 15 | Rent share of income | Tract | 2015–2024 | «Can you make rent?» |
 | 16 | Years of wages to buy a home | Municipality over 25,000 inhabitants | 2015–2025 | Map |
 | 17 | Mortgage payment over household income | Municipality over 25,000 inhabitants | 2015–2024 | Map |
 | 18 | Renting households | Tract | 2011 and 2021 | Map |
@@ -111,7 +111,7 @@ The key measures something different from the others: the weight of rent in the 
 ## 4. Quick game
 
 1. **Place your token.** Open the [board](https://gastiaso.github.io/de-renta-en-renta/?idioma=en) and type your net monthly income in the centre. The home page does the sum without leaving the page.
-2. **Ask «Can you afford it?».** The map colours each tract in three bands: rent takes up to 30% of your income, 30 to 40%, or more than 40%.
+2. **Ask «Can you make rent?».** The map colours each tract in three bands: rent takes up to 30% of your income, 30 to 40%, or more than 40%.
 3. **Switch tokens.** In «For whom?», or in the «Your pay» card on the map, see the same map with someone else's income.
 4. **Land on a square.** Zoom in and click a tract: its profile gives the figure, how many leases are behind it, how it has changed since 2015 and what it compares with.
 5. **Save your move.** Share the view with a link or download the map as CSV or PNG.
@@ -127,7 +127,7 @@ Each block expands. Names in quotation marks are those of the website's buttons.
 
 ![The home board: 24 squares around the centre, with the income field, the search box and the die](docs/capturas/en/portada.png)
 
-- **The centre.** The question, a minimum-wage figure that updates itself and the «Net monthly income» field. As you type, the home page says in what share of tracts the median rent stays within 30% of what you typed; «Can you afford it?» opens the map with that figure.
+- **The centre.** The question, a minimum-wage figure that updates itself and the «Net monthly income» field. As you type, the home page says in what share of tracts the median rent stays within 30% of what you typed; «Can you make rent?» opens the map with that figure.
 - **«Search municipality or postcode»** opens the map with the municipality's profile. **«Roll the die»** takes you to a random tract with published rent.
 - **The squares.** Each one opens its map, profile or page. The colour band gives its family (income, renting, buying or neighbourhood); striped squares, «coming soon», do not lead anywhere yet.
 - **Below:** «For whom?», with the five tokens (hover to see which income each one uses); the stories; and the «Atlas cards», three figures from the latest year with a link to their map.
@@ -144,16 +144,16 @@ Each block expands. Names in quotation marks are those of the website's buttons.
 | Tourist flats in the building | Map of tourist dwellings |
 | Stressed housing market area | Map of declared stressed areas |
 | Rent cap | Map of the annual change in rents |
-| Renew the lease | «Can you afford it?» with the neighbourhood household |
+| Renew the lease | «Can you make rent?» with the neighbourhood household |
 | Neighbours who rent | Map of renting households |
 | Share a flat | «Your pay» with 70 m² |
 | Move back in with your parents | Overburden: those who cannot get in |
 | Moving house | Map with the comparison ready for a tract and its municipality |
-| The minimum wage goes up | «Can you afford it?» with the minimum wage |
+| The minimum wage goes up | «Can you make rent?» with the minimum wage |
 | Save for the down payment | Map of years of wages to buy a home |
 | Variable-rate mortgage | Map of mortgage payment over income |
 | The Euribor goes up | Time machine: interest rates |
-| Pensions go up | «Can you afford it?» with the pension |
+| Pensions go up | «Can you make rent?» with the pension |
 | Housing Act | «Rules of the game» (provisional summaries) |
 | Rent review | «Rules of the game»: rent review |
 | Parents as guarantors | «Rules of the game»: deposit and guarantees |
@@ -181,9 +181,9 @@ Each block expands. Names in quotation marks are those of the website's buttons.
 </details>
 
 <details>
-<summary><b>«Your pay» and «Can you afford it?»</b></summary>
+<summary><b>«Your pay» and «Can you make rent?»</b></summary>
 
-<p align="center"><img src="docs/capturas/en/tu_sueldo.png" width="360" alt="«Can you afford it?» result with €1,500 net a month: rent for 50 m² stays within 30% in 68.6% of tracts with data"></p>
+<p align="center"><img src="docs/capturas/en/tu_sueldo.png" width="360" alt="«Can you make rent?» result with €1,500 net a month: rent for 50 m² stays within 30% in 68.6% of tracts with data"></p>
 
 The card to the right of the map (below it on a phone).
 
@@ -205,7 +205,7 @@ The card to the right of the map (below it on a phone).
 
 It opens when you click the map, search, or follow a link.
 
-- **The map's figure**, with its **reliability**: «Median of N contracts · approximate margin ±X%» and the range that margin gives. Below 30 leases, the «few contracts» mark. In «Can you afford it?», if the margin puts the share on both sides of the threshold, the profile says it is «on the edge between two bands».
+- **The map's figure**, with its **reliability**: «Median of N contracts · approximate margin ±X%» and the range that margin gives. Below 30 leases, the «few contracts» mark. In «Can you make rent?», if the margin puts the share on both sides of the threshold, the profile says it is «on the edge between two bands».
 - **For pay needed, always two figures:** with the tract's actual median rent and, next to it, the theoretical minimum with a 50 m² flat. Also what it would be in 14 payments, each person's share between two equal salaries, and which percentile of wages in the region it falls on.
 - **Median rent over the area's average household income**, with its reading note: it is not the burden of those who rent.
 - **«Over time»**: chart and table since 2015, with each year's change, the margin band and a hollow dot where there are fewer than 30 leases. For series in euros, «2025 euros · Euros of each year» adjusts for inflation or not (CPI).
@@ -268,7 +268,7 @@ Another board: a survey, not a register; regions and countries, not tracts. It m
 - **Search**: by municipality name (accents optional; «Las Palmas» or «Palmas de Gran Canaria, Las»), by postcode (five digits: «28013 · Madrid») or by tract code (ten digits).
 - **The address keeps your move.** Map, year, housing type, token, home size, threshold, tract, comparison, framing and language go in the URL: copying it is enough to come back to the same place. Example: [`mapa.html?mapa=alquiler_mes&seccion=4625001001&comparar=municipio&idioma=en`](https://gastiaso.github.io/de-renta-en-renta/mapa.html?mapa=alquiler_mes&seccion=4625001001&comparar=municipio&idioma=en).
 - **«Share»** prepares the link. Your income only goes with it if you choose «Copy with my pay», after a warning, and travels after «#», the part of the address the browser does not send to the server.
-- **«Data (CSV)»**: the map's series at the level on screen, one row per area, with code, name, value, unit, status, source and, for rent, the leases and the margin. In «Can you afford it?» it carries the rent rather than the share, from which the pay could be worked out.
+- **«Data (CSV)»**: the map's series at the level on screen, one row per area, with code, name, value, unit, status, source and, for rent, the leases and the margin. In «Can you make rent?» it carries the rent rather than the share, from which the pay could be worked out.
 - **«Image (PNG)»**: the map as shown, with title, legend, source and data date. With your token it warns first: the colours let the pay be guessed.
 - Below the map: the date of the data, «Method in two pages», «Errata» and «Report an error».
 
@@ -277,7 +277,7 @@ Another board: a survey, not a register; regions and countries, not tracts. It m
 <details>
 <summary><b>On a phone</b></summary>
 
-<p align="center"><img src="docs/capturas/en/movil.png" width="300" alt="The map on a phone: «Can you afford it?» with the young adult (26 to 35) token in Seville"></p>
+<p align="center"><img src="docs/capturas/en/movil.png" width="300" alt="The map on a phone: «Can you make rent?» with the young adult (26 to 35) token in Seville"></p>
 
 Everything fits in one column. The bar folds into «More options»; the map moves with two fingers, so that one finger scrolls the page; the profile and «Your pay» go below the map. With a story open, the map stays at the top and the step right below it, with the buttons in view.
 

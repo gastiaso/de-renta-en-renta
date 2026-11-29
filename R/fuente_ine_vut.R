@@ -216,6 +216,152 @@ nacional_ine_vut <- function(provincias, version, periodos = PERIODOS_VUT_2024) 
   territorios_ine_vut(provincias, version, periodos, niveles = "nacional")
 }
 
+# --- Municipios (29-nov-2026) ----------------------------------------------------------------
+# Tablas municipales de jaxiT3: 39363 (viviendas turísticas, plazas y plazas por vivienda) y 39366
+# (porcentaje sobre el total de viviendas), con España, comunidades, provincias y municipios en los
+# 13 periodos. Lista de municipios fija: los 8.131 del Censo 2021 más cuatro códigos fusionados antes
+# (15026, 15063, 36011 y 36012), con cifra solo hasta agosto de 2023. Hasta agosto de 2023 el INE da
+# los municipios con su territorio de 2011 (el denominador es el Censo 2011): los creados después
+# vienen vacíos y los municipios de los que se segregaron traen también su parte. Desde febrero de
+# 2024, la cifra de cada municipio es la suma de sus secciones (comprobado el 29-nov-2026 en los
+# 8.131: compuerta vut_municipios_secciones).
+TABLAS_VUT_MUNICIPIOS <- c(viviendas = "39363", porcentaje = "39366")
+# Periodos del indicador 19 con nivel de municipio: los mismos que las secciones (agosto de 2023
+# no entra: su tabla 5 mezcla seccionados).
+PERIODOS_VUT_MUNICIPIOS <- c("AGO2020", "FEB2021", "AGO2021", "FEB2022", "AGO2022", "FEB2023", PERIODOS_VUT_2024)
+
+# Tablas 39363 y 39366: una fila por territorio (nacional, ccaa, provincia o municipio) y periodo,
+# con las viviendas turísticas y el porcentaje publicados (NA si la celda no trae un número) y el
+# `estado` del porcentaje por su marca, como en el ADRH (estado_marca_adrh(): «.» secreto; «..» y
+# vacío, ausente). Códigos del INE: «00», dos dígitos para comunidades y provincias, cinco para
+# municipios. La 39366 trae «..» de agosto de 2023 a agosto de 2024 en los municipios con alguna
+# sección en secreto en el Censo 2021 (unos 1.360; su API los da sin la marca de secreto), y vacío en
+# los municipios que no existen en el periodo.
+leer_ine_vut_municipios <- function(ruta_viviendas, ruta_porcentaje) {
+  leer <- function(ruta) {
+    d <- readr::read_delim(ruta, delim = ";", col_types = readr::cols(.default = readr::col_character()),
+                           locale = readr::locale(encoding = "UTF-8"), progress = FALSE)
+    n <- ncol(d)
+    if (!n %in% c(6, 7)) stop("La tabla ", basename(ruta), " no tiene la forma de 39363 o 39366: ",
+                              paste(names(d), collapse = " | "), call. = FALSE)
+    names(d)[c(1:4, n - 1, n)] <- c("nacional", "comunidad", "provincia", "municipio", "periodo_ine", "valor")
+    if (n == 7) names(d)[5] <- "medida" else d$medida <- "porcentaje"
+    d |>
+      filter(!is.na(comunidad) | is.na(provincia)) |>
+      mutate(nivel = case_when(is.na(comunidad) ~ "nacional", is.na(provincia) ~ "ccaa",
+                               is.na(municipio) ~ "provincia", TRUE ~ "municipio"),
+             codigo = case_when(nivel == "nacional" ~ "00", nivel == "ccaa" ~ substr(comunidad, 1, 2),
+                                nivel == "provincia" ~ substr(provincia, 1, 2), TRUE ~ substr(municipio, 1, 5)),
+             estado = estado_marca_adrh(valor),
+             valor = if_else(estado == "dato", suppressWarnings(as.numeric(
+               sub(",", ".", gsub(".", "", valor, fixed = TRUE), fixed = TRUE))), NA_real_)) |>
+      select(nivel, codigo, periodo_ine, medida, valor, estado)
+  }
+  viviendas <- leer(ruta_viviendas)
+  porcentaje <- leer(ruta_porcentaje)
+  mal <- c(viviendas$codigo[viviendas$nivel == "municipio"], porcentaje$codigo[porcentaje$nivel == "municipio"])
+  mal <- unique(mal[!grepl("^[0-9]{5}$", mal)])
+  if (length(mal)) stop("Municipios sin c\u00f3digo de cinco d\u00edgitos en las tablas 39363 y 39366: ",
+                        paste(utils::head(mal, 5), collapse = ", "), call. = FALSE)
+  viviendas <- viviendas |>
+    filter(grepl("^viviendas tur", medida, ignore.case = TRUE)) |>
+    select(nivel, codigo, periodo_ine, viviendas = valor)
+  t <- full_join(viviendas, select(porcentaje, nivel, codigo, periodo_ine, porcentaje = valor, estado),
+                 by = c("nivel", "codigo", "periodo_ine"))
+  bind_cols(t, periodo_vut(t$periodo_ine))
+}
+
+# Indicador 19 de los municipios del Censo 2021 (`municipios_2021`, sus códigos): el porcentaje
+# publicado en la tabla 39366, con dos decimales, en `periodos` y con el mes en `corte` y `grupo`.
+# Estado, el de la marca de la celda (sin fila, «ausente») y, hasta febrero de 2023 (los periodos de PERIODOS_VUT_2011), «ausente» en
+# los municipios cuyo territorio cambió entre 2011 y 2021 (`grupos`, geo_grupos_municipio() del
+# seccionado de 2011 y el de 2021: segregaciones y fusiones, con sus municipios de origen), porque
+# esa cifra es la del territorio de 2011 (regla 2). Los códigos que no son del Censo 2021 no entran.
+# `municipios`: leer_ine_vut_municipios().
+municipios_ine_vut <- function(municipios, municipios_2021, grupos, version, periodos = PERIODOS_VUT_MUNICIPIOS) {
+  cambiados <- unique(grupos$municipio)
+  periodos_2011 <- paste0(periodo_vut(intersect(periodos, PERIODOS_VUT_2011))$anio,
+                          periodo_vut(intersect(periodos, PERIODOS_VUT_2011))$mes)
+  tidyr::expand_grid(codigo = unique(municipios_2021), periodo_vut(periodos)) |>
+    left_join(select(filter(municipios, nivel == "municipio"), codigo, anio, mes, porcentaje, estado),
+              by = c("codigo", "anio", "mes")) |>
+    mutate(estado = case_when(paste0(anio, mes) %in% periodos_2011 & codigo %in% cambiados ~ "ausente",
+                              is.na(estado) ~ "ausente",
+                              TRUE ~ estado)) |>
+    transmute(geo_id = codigo, nivel = "municipio", anio, indicador = "viviendas_turisticas",
+              corte = "mes", grupo = mes, valor = if_else(estado == "dato", porcentaje, NA_real_), estado,
+              fuente = "ine_vut", geo_ref = "2021", version = version) |>
+    select(all_of(COLUMNAS_TABLA_LARGA))
+}
+
+# Compuerta de los municipios (inventario/referencias_validacion.csv):
+#   vut_municipios_provincias: porcentaje de España, de cada comunidad y de cada provincia de la
+#     tabla 39366 (fila «Total» de los municipios) frente a la 39365, el que va a la tabla larga, en
+#     los periodos de las dos tablas (puntos; un territorio que falta en una de las dos no pasa).
+#   vut_municipios_viviendas: viviendas turísticas de los municipios de la 39363 sumadas por provincia
+#     frente a la 39364, en los periodos de las dos tablas (desviación en %).
+#   vut_municipios_secciones: en cada periodo de `periodos`, municipios con cifra en la 39363 que no
+#     son la suma de las viviendas turísticas de las secciones de la tabla 5 con su código (`vut`).
+#     Solo las provincias que trae `vut` (con PROVINCIA, una).
+#   vut_municipios_denominador: en los periodos desde febrero de 2024, municipios con las viviendas
+#     del Censo 2021 publicadas en todas sus secciones: mediana de la diferencia entre el porcentaje
+#     de la 39366 y 100 * viviendas turísticas de la 39363 / viviendas del Censo 2021 (t18_1 sumado),
+#     por periodo (puntos; el porcentaje va con dos decimales).
+#   vut_municipios_denominador_detalle (alerta): los mismos municipios, uno a uno; solo salen los
+#     que se apartan más de media unidad del último decimal (desde noviembre de 2024, seis o siete
+#     por periodo, casi todos de Almería y Huelva, hasta 0,043 puntos: el INE revisó sus viviendas,
+#     como en las secciones de vut_denominador_detalle).
+comprobar_ine_vut_municipios <- function(municipios, provincias, vut, censo, periodos = PERIODOS_VUT_MUNICIPIOS) {
+  comunes <- intersect(unique(paste0(municipios$anio, municipios$mes)), unique(paste0(provincias$anio, provincias$mes)))
+  en_comunes <- function(d) filter(d, paste0(anio, mes) %in% comunes)
+  territorios <- full_join(
+    en_comunes(select(filter(municipios, nivel != "municipio"), nivel, codigo, anio, mes, porcentaje)),
+    en_comunes(select(provincias, nivel, codigo, territorio, anio, mes, referencia = porcentaje)),
+    by = c("nivel", "codigo", "anio", "mes")) |>
+    transmute(id = "vut_municipios_provincias", anio,
+              detalle = paste(mes, coalesce(territorio, paste(nivel, codigo))),
+              calculado = porcentaje, referencia = coalesce(referencia, -1))
+  viviendas <- en_comunes(filter(municipios, nivel == "municipio")) |>
+    group_by(anio, mes, codigo = substr(codigo, 1, 2)) |>
+    summarise(suma = sum(viviendas, na.rm = TRUE), .groups = "drop") |>
+    full_join(en_comunes(select(filter(provincias, nivel == "provincia"), codigo, territorio, anio, mes, viviendas)),
+              by = c("anio", "mes", "codigo")) |>
+    transmute(id = "vut_municipios_viviendas", anio, detalle = paste(mes, coalesce(territorio, codigo)),
+              calculado = 100 * (suma - viviendas) / viviendas, referencia = 0)
+  p <- periodo_vut(periodos)
+  en_periodos <- function(d) semi_join(d, p, by = c("anio", "mes"))
+  secciones <- en_periodos(vut) |>
+    group_by(anio, mes, codigo = substr(seccion, 1, 5)) |>
+    summarise(suma = sum(viviendas, na.rm = TRUE), .groups = "drop")
+  provincias_vut <- unique(substr(vut$seccion, 1, 2))
+  mun <- en_periodos(filter(municipios, nivel == "municipio", !is.na(viviendas), substr(codigo, 1, 2) %in% provincias_vut))
+  descuadres <- mun |>
+    left_join(secciones, by = c("anio", "mes", "codigo")) |>
+    mutate(descuadre = abs(viviendas - coalesce(suma, 0)) > 0.5)
+  secc <- p |>
+    left_join(group_by(descuadres, anio, mes) |> summarise(calculado = sum(descuadre), .groups = "drop"),
+              by = c("anio", "mes")) |>
+    transmute(id = "vut_municipios_secciones", anio, detalle = mes, calculado, referencia = 0)
+  censo_mun <- censo |>
+    group_by(codigo = substr(seccion, 1, 5)) |>
+    summarise(viviendas_censo = if (anyNA(viviendas)) NA_real_ else sum(viviendas), .groups = "drop") |>
+    filter(!is.na(viviendas_censo), viviendas_censo > 0)
+  denominador <- municipios |>
+    filter(nivel == "municipio", !is.na(porcentaje), !is.na(viviendas)) |>
+    semi_join(periodo_vut(intersect(periodos, PERIODOS_VUT_2024)), by = c("anio", "mes")) |>
+    inner_join(censo_mun, by = "codigo") |>
+    mutate(diferencia = abs(porcentaje - 100 * viviendas / viviendas_censo))
+  bind_rows(
+    territorios, viviendas, secc,
+    denominador |> group_by(anio, mes) |>
+      summarise(calculado = stats::median(diferencia), .groups = "drop") |>
+      transmute(id = "vut_municipios_denominador", anio, detalle = mes, calculado, referencia = 0),
+    denominador |> filter(diferencia > 0.005 + 1e-9) |>
+      transmute(id = "vut_municipios_denominador_detalle", anio, detalle = paste(mes, codigo),
+                calculado = diferencia, referencia = 0)
+  )
+}
+
 # Compuerta (inventario/referencias_validacion.csv):
 #   vut_viviendas_provincia: viviendas turísticas de las secciones sumadas por provincia y
 #     España frente a la tabla 39364, todos los periodos (desviación en %).

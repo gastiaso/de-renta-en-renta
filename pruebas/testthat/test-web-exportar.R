@@ -192,6 +192,37 @@ test_that("códigos postales para el buscador: cp.json por peso, en el manifiest
   expect_null(jsonlite::fromJSON(file.path(dir, "datos", "manifiesto.json"))$codigos_postales)
 })
 
+test_that("línea de cobertura: por serie, nivel y periodo, territorios con cifra, del índice y % de la población (29-nov-2026)", {
+  dir <- tempfile("web_")
+  poblacion <- tibble::tibble(seccion = c("2800101001", "2800101002", "2800201001"), poblacion = c(100, 300, 600))
+  exportar_web(larga_web, ind_web, jer_web, ter_web, dir_web = dir, fecha = "2026-11-29", poblacion = poblacion)
+  m <- jsonlite::fromJSON(file.path(dir, "datos", "manifiesto.json"), simplifyVector = FALSE)
+  cob <- function(serie, nivel, p) unlist(m$indicadores[[serie]]$cobertura[[nivel]][[p]])
+  # 2020: dato, secreto y estimado (cuentan el primero y el tercero: 100 + 600 de 1.000 habitantes)
+  expect_equal(cob("renta_persona", "sc", "2020"), c(2, 3, 70))
+  expect_equal(cob("renta_persona", "sc", "2021"), c(2, 3, 40))
+  # Municipios: 28001 (400 habitantes) en 2020; ninguno en 2021
+  expect_equal(cob("renta_persona", "municipio", "2020"), c(1, 2, 40))
+  expect_equal(cob("renta_persona", "municipio", "2021"), c(0, 2, 0))
+  expect_equal(cob("viviendas_turisticas", "sc", "2024-11"), c(2, 3, 40))
+  expect_equal(cob("alquiler_m2_vu", "sc", "2024"), c(1, 3, 10))
+  expect_null(m$indicadores$renta_persona$cobertura$nacional)
+  c1 <- comprobar_web(larga_web, ind_web, jer_web, ter_web, dir_web = dir, poblacion = poblacion)
+  expect_true(all(c1$calculado[c1$id == "web_cobertura"] == 0))
+  expect_setequal(c1$detalle[c1$id == "web_cobertura"], names(m$indicadores))
+  # Una cifra tocada o una serie sin su línea: la compuerta lo ve
+  m$indicadores$renta_persona$cobertura$sc$`2020` <- list(3, 3, 70)
+  m$indicadores$alquiler_mes$cobertura <- NULL
+  jsonlite::write_json(m, file.path(dir, "datos", "manifiesto.json"), auto_unbox = TRUE, digits = NA)
+  c2 <- comprobar_web(larga_web, ind_web, jer_web, ter_web, dir_web = dir, poblacion = poblacion)
+  expect_equal(c2$calculado[c2$id == "web_cobertura" & c2$detalle == "renta_persona"], 1)
+  expect_equal(c2$calculado[c2$id == "web_cobertura" & c2$detalle == "alquiler_mes"], 1)
+  # Sin población, ni línea ni comprobación
+  exportar_web(larga_web, ind_web, jer_web, ter_web, dir_web = dir, fecha = "2026-11-29")
+  expect_null(jsonlite::fromJSON(file.path(dir, "datos", "manifiesto.json"))$indicadores$renta_persona$cobertura)
+  expect_false("web_cobertura" %in% comprobar_web(larga_web, ind_web, jer_web, ter_web, dir_web = dir)$id)
+})
+
 test_that("cortes de los mapas: de uno a seis valores crecientes (siete tramos como mucho; tarea 51)", {
   expect_equal(cortes_web("700;900;1100;1500;2000"), c(700, 900, 1100, 1500, 2000))
   expect_equal(cortes_web("1;2;3;4;5;6"), 1:6)

@@ -141,6 +141,38 @@ test_that("los diccionarios se generan del inventario y conservan lo escrito a m
   expect_equal(comprobar_i18n(rutas)$calculado[1], 1)
 })
 
+test_that("la causa del «sin dato» va a los diccionarios solo en los indicadores que la tienen (29-nov-2026)", {
+  dir <- tempfile("i18n_")
+  dir.create(dir)
+  ind <- tibble::tibble(codigo = c("alquiler_mes", "zona_tensionada"), nombre_es = "n", nombre_en = "n",
+                        unidad_es = "u", unidad_en = "u", definicion_es = "d", definicion_en = "d",
+                        calculo_es = "c", calculo_en = "c", lectura_es = "l", lectura_en = "l",
+                        sin_dato_es = c("Sin cifra: menos de 10 contratos.", NA),
+                        sin_dato_en = c("No figure: fewer than 10 leases.", NA))
+  fue <- tibble::tibble(id = "ine_ecv", nombre = "Encuesta", nombre_en = "Survey")
+  voc <- tibble::tibble(grupo = "estado", clave = "dato", es = "Dato", en = "Value")
+  rutas <- exportar_i18n(ind, fue, voc, dir)
+  es <- jsonlite::read_json(rutas[1]); en <- jsonlite::read_json(rutas[2])
+  expect_equal(es$indicadores$alquiler_mes$sin_dato, "Sin cifra: menos de 10 contratos.")
+  expect_equal(en$indicadores$alquiler_mes$sin_dato, "No figure: fewer than 10 leases.")
+  expect_null(es$indicadores$zona_tensionada$sin_dato)
+  expect_true(all(comprobar_i18n(rutas)$calculado == 0))
+  # Sin las columnas, como antes
+  rutas2 <- exportar_i18n(ind[, setdiff(names(ind), c("sin_dato_es", "sin_dato_en"))], fue, voc, tempfile("i18n_"))
+  expect_null(jsonlite::read_json(rutas2[1])$indicadores$alquiler_mes$sin_dato)
+})
+
+test_that("las causas del «sin dato» del inventario van en los dos idiomas a la vez", {
+  ind <- readr::read_csv(file.path("..", "..", "inventario", "indicadores.csv"), show_col_types = FALSE,
+                         col_types = readr::cols(.default = "c"))
+  lleno <- function(x) !is.na(x) & nzchar(trimws(x))
+  expect_equal(ind$codigo[lleno(ind$sin_dato_es) != lleno(ind$sin_dato_en)], character(0))
+  con_mapa <- ind$codigo[lleno(ind$cortes_web)]
+  expect_true(all(c("alquiler_mes", "sueldo_necesario", "viviendas_turisticas", "hogares_alquiler", "renta_persona")
+                  %in% ind$codigo[lleno(ind$sin_dato_es)]))
+  expect_equal(setdiff(ind$codigo[lleno(ind$sin_dato_es)], c(con_mapa, "esfuerzo_residentes")), character(0))
+})
+
 test_that("una provincia sin ninguna sección publicada ese año queda «ausente», no «secreto» (18-nov-2026)", {
   # Madrid publica (con una sección en secreto); Navarra (31) no publica ninguna sección ese año
   renta <- tibble::tribble(

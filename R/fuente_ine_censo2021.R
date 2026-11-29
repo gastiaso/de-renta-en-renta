@@ -242,3 +242,96 @@ comprobar_ine_censo2021 <- function(censo, tenencia, secciones_2021 = NULL) {
     nacional
   )
 }
+
+# --- Municipios (29-nov-2026) ----------------------------------------------------------------
+# El Censo 2021 solo publica la tenencia por municipio de los de más de 50.000 habitantes y las
+# capitales de provincia (151; tabla 59529, viviendas familiares principales convencionales). Para
+# los demás, el indicador 18 del municipio sale de sumar los recuentos de sus secciones (regla 1: es
+# un cociente de recuentos), con el denominador del INE en las tablas 59523 y 59529: las viviendas
+# principales convencionales, t20_1 + t20_2 + t20_3. En 14 de los 151 municipios t19_1 (el
+# denominador de la sección) suma algo más que la tabla, hasta 658 viviendas en El Ejido; con
+# t20_1 + t20_2 + t20_3 las sumas de las secciones dan exactamente las 151 cifras publicadas
+# (compuerta censo2021_municipios).
+TABLA_CENSO2021_TENENCIA_MUNICIPIOS <- "59529"
+
+# Tabla 59529: una fila por municipio con su código de cinco dígitos y las viviendas principales
+# convencionales en total, en propiedad, en alquiler y en otro régimen.
+leer_ine_censo2021_tenencia_municipios <- function(ruta) {
+  d <- readr::read_delim(ruta, delim = ";", col_types = readr::cols(.default = readr::col_character()),
+                         locale = readr::locale(encoding = "UTF-8"), progress = FALSE)
+  if (ncol(d) != 3) stop("La tabla 59529 no tiene tres columnas: ", paste(names(d), collapse = " | "), call. = FALSE)
+  names(d) <- c("municipio", "tenencia", "valor")
+  d |>
+    mutate(codigo = substr(municipio, 1, 5),
+           valor = suppressWarnings(as.numeric(gsub(".", "", valor, fixed = TRUE))),
+           tenencia = case_when(startsWith(tenencia, "Total") ~ "principales",
+                                tenencia == "En alquiler" ~ "alquiler",
+                                tenencia == "En propiedad" ~ "propiedad",
+                                TRUE ~ "otro_regimen")) |>
+    select(codigo, tenencia, valor) |>
+    tidyr::pivot_wider(names_from = tenencia, values_from = valor) |>
+    select(codigo, principales, propiedad, alquiler, otro_regimen)
+}
+
+# Recuentos de tenencia sumados por municipio: viviendas principales convencionales (t20_1 + t20_2 +
+# t20_3) y en alquiler, y si todas sus secciones traen los tres recuentos (`completo`).
+sumar_tenencia_municipios <- function(censo) {
+  censo |>
+    mutate(codigo = substr(seccion, 1, 5),
+           completa = !is.na(propiedad) & !is.na(alquiler) & !is.na(otro_regimen)) |>
+    group_by(codigo) |>
+    summarise(completo = all(completa), principales = sum(propiedad + alquiler + otro_regimen),
+              alquiler = sum(alquiler), .groups = "drop")   # principales antes: summarise() usa lo ya resumido
+}
+
+# Indicador 18 de los municipios del Censo 2021 (`municipios_2021`, sus códigos): 100 * hogares en
+# alquiler / viviendas principales convencionales, sumados de sus secciones. «dato» si todas sus
+# secciones traen los recuentos; «secreto» si alguna los tiene en secreto (1.363 municipios: el
+# INE no publica su cifra, salvo en los 151 de la tabla 59529, todos con sus secciones completas);
+# «ausente» sin secciones o sin viviendas principales.
+municipios_ine_censo2021 <- function(censo, municipios_2021, version) {
+  tibble::tibble(codigo = unique(municipios_2021)) |>
+    left_join(sumar_tenencia_municipios(censo), by = "codigo") |>
+    transmute(geo_id = codigo, nivel = "municipio", anio = 2021L, indicador = "hogares_alquiler",
+              estado = case_when(is.na(completo) ~ "ausente",
+                                 !completo ~ "secreto",
+                                 principales == 0 ~ "ausente",
+                                 TRUE ~ "dato"),
+              valor = if_else(estado == "dato", 100 * alquiler / principales, NA_real_)) |>
+    sin_desglose() |>
+    mutate(fuente = "ine_censo2021", geo_ref = "2021", version = version) |>
+    select(all_of(COLUMNAS_TABLA_LARGA))
+}
+
+# Compuerta de los municipios (inventario/referencias_validacion.csv), con los municipios de la
+# tabla 59529 de las provincias que trae `censo` (con PROVINCIA, una):
+#   censo2021_municipios: municipios de la tabla que no son del Censo 2021 o no tienen todas sus
+#     secciones con los recuentos de tenencia, y municipios cuyas secciones no suman exactamente las
+#     viviendas principales convencionales o las de alquiler publicadas (dos recuentos).
+comprobar_ine_censo2021_municipios <- function(censo, tenencia_municipios, municipios_2021) {
+  sumas <- sumar_tenencia_municipios(censo)
+  tabla <- filter(tenencia_municipios, substr(codigo, 1, 2) %in% unique(substr(censo$seccion, 1, 2)))
+  x <- left_join(tabla, sumas, by = "codigo", suffix = c("", "_secciones"))
+  tibble::tibble(
+    id = "censo2021_municipios", anio = 2021L,
+    detalle = c("municipios de la tabla 59529 fuera del Censo 2021 o sin todas sus secciones",
+                "municipios de la tabla 59529 que no suman sus secciones"),
+    calculado = c(sum(!x$codigo %in% municipios_2021 | is.na(x$completo) | !x$completo %in% TRUE),
+                  sum(x$completo %in% TRUE & (x$principales != x$principales_secciones |
+                                                x$alquiler != x$alquiler_secciones))),
+    referencia = 0
+  )
+}
+
+# Población de cada sección (t1_1), para la línea de cobertura de la web (cobertura_web(),
+# 29-nov-2026): una fila por sección con su código de 10 dígitos y la población (NA si la celda no
+# trae un número).
+leer_ine_censo2021_poblacion <- function(ruta, ambito = "") {
+  ruta <- ruta[grepl("[.]csv$", ruta)][1]
+  d <- readr::read_csv(ruta, col_types = readr::cols(.default = readr::col_character()),
+                       col_select = c("cpro", "cmun", "dist", "secc", "t1_1"),
+                       locale = readr::locale(encoding = "UTF-8"), progress = FALSE)
+  d |>
+    transmute(seccion = codigo_seccion(cpro, cmun, dist, secc), poblacion = suppressWarnings(as.numeric(t1_1))) |>
+    filter(startsWith(seccion, ambito))
+}

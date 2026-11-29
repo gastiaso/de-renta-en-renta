@@ -697,6 +697,45 @@ indicadores_manifiesto_web <- function(catalogo, indicadores) {
   stats::setNames(entradas, catalogo$clave)
 }
 
+# Línea de cobertura (29-nov-2026; auditoría de la calidad del dato, §6.3): por serie (sin las
+# auxiliares), nivel (sin España) y periodo, cuántos territorios del índice tienen cifra («dato» o
+# «estimado»), cuántos hay y qué porcentaje de la población del Censo 2021 vive en los que la tienen,
+# con un decimal: {nivel: {periodo: [con_cifra, total, pct_poblacion]}}, una entrada por serie.
+# `poblacion`: una fila por sección con su población (leer_ine_censo2021_poblacion()); los demás
+# niveles suman la de sus secciones (las comunidades, por la comunidad de su provincia en
+# `territorios`). Va al manifiesto como `indicadores.<serie>.cobertura` (exportar_web()).
+poblacion_niveles_web <- function(poblacion, territorios) {
+  prov <- territorios[territorios$nivel == "provincia", c("codigo", "superior")]
+  s <- poblacion$seccion
+  claves <- list(sc = s, distrito = substr(s, 1, 7), municipio = substr(s, 1, 5), provincia = substr(s, 1, 2),
+                 ccaa = prov$superior[match(substr(s, 1, 2), prov$codigo)])
+  lapply(claves, function(k) tapply(poblacion$poblacion, k, sum, na.rm = TRUE))
+}
+
+cobertura_web <- function(series, catalogo, indices, poblacion, territorios) {
+  pobs <- poblacion_niveles_web(poblacion, territorios)
+  con_cifra <- series[series$estado %in% c("dato", "estimado"), c("clave", "nivel", "periodo", "geo_id")]
+  if (!"auxiliar" %in% names(catalogo)) catalogo$auxiliar <- FALSE
+  cat_m <- catalogo[!catalogo$auxiliar, ]
+  out <- lapply(seq_len(nrow(cat_m)), function(k) {
+    fila <- cat_m[k, ]
+    d <- con_cifra[con_cifra$clave == fila$clave, ]
+    niveles <- intersect(setdiff(fila$niveles[[1]], "nacional"), names(pobs))
+    stats::setNames(lapply(niveles, function(nivel) {
+      indice <- indices[[nivel]]
+      pob <- unname(pobs[[nivel]][indice])
+      pob[is.na(pob)] <- 0
+      d_n <- d[d$nivel == nivel, ]
+      stats::setNames(lapply(fila$periodos[[1]], function(p) {
+        con <- indice %in% d_n$geo_id[d_n$periodo == p]
+        pct <- if (sum(pob) > 0) redondeo_guia(100 * sum(pob[con]) / sum(pob), 1L) else NA_real_
+        I(c(sum(con), length(indice), pct))
+      }), fila$periodos[[1]])
+    }), niveles)
+  })
+  stats::setNames(out, cat_m$clave)
+}
+
 # Exportación completa. `pmtiles`: el mapa base (fichero_mapa_base), que se copia a
 # web/teselas/seccionado_2021.pmtiles (fuera de git). `perfiles`: tabla perfiles (perfiles_fichas()).
 # `cajas`: cajas_web(). Borra antes lo exportado la vez anterior, salvo la muestra (ejemplo/).
@@ -707,7 +746,8 @@ indicadores_manifiesto_web <- function(catalogo, indicadores) {
 # datos/cp.json (cp_web()) con su ruta en el manifiesto (`codigos_postales`).
 exportar_web <- function(larga, indicadores, jerarquia, territorios, pmtiles = NULL, perfiles = NULL, cajas = NULL,
                          salarios = NULL, dir_web = "web", fecha = format(Sys.Date()), vocabulario = NULL, zonas = NULL,
-                         cortes_niveles = NULL, cp = NULL, umbral_partir_fichas = UMBRAL_PARTIR_FICHAS_WEB) {
+                         cortes_niveles = NULL, cp = NULL, umbral_partir_fichas = UMBRAL_PARTIR_FICHAS_WEB,
+                         poblacion = NULL) {
   datos <- file.path(dir_web, "datos")
   dir.create(datos, recursive = TRUE, showWarnings = FALSE)
   unlink(file.path(datos, c("manifiesto.json", "territorios.json", "cajas.json", "cp.json", "perfiles.json", "salarios.json", "indices", "fichas",
@@ -780,6 +820,11 @@ exportar_web <- function(larga, indicadores, jerarquia, territorios, pmtiles = N
   if (!is.null(serie_llave) && !is.null(manifiesto$indicadores[[serie_llave]])) {
     manifiesto$indicadores[[serie_llave]]$cuartiles_sc <- cuartiles_sc_web(series, serie_llave, indices$sc)
   }
+  # Linea de cobertura (29-nov-2026): con `poblacion`, cada serie lleva `cobertura` (cobertura_web())
+  if (!is.null(poblacion)) {
+    cobertura <- cobertura_web(series, catalogo, indices, poblacion, territorios)
+    for (clave in names(cobertura)) manifiesto$indicadores[[clave]]$cobertura <- cobertura[[clave]]
+  }
   # F5: declaraciones del indicador 20 para la ficha (ruta en su mapa)
   if (!is.null(zonas) && !is.null(manifiesto$mapas[[CODIGO_ZONAS_WEB]])) {
     manifiesto$mapas[[CODIGO_ZONAS_WEB]]$detalle <- "datos/zonas_tensionadas.json"
@@ -800,7 +845,8 @@ exportar_web <- function(larga, indicadores, jerarquia, territorios, pmtiles = N
 #   web_fichas: por municipio, celdas de sus series (secciones y municipio) que no cuadran, y
 #     secciones o series de más o de menos;
 #   web_fuera_indice: filas de la tabla larga que no tienen hueco en el índice de su nivel.
-comprobar_web <- function(larga, indicadores, jerarquia, territorios, dir_web = "web", perfiles = NULL) {
+comprobar_web <- function(larga, indicadores, jerarquia, territorios, dir_web = "web", perfiles = NULL,
+                          poblacion = NULL) {
   manifiesto <- jsonlite::fromJSON(file.path(dir_web, "datos", "manifiesto.json"), simplifyVector = FALSE)
   indices <- indices_web(jerarquia, territorios)
   series <- series_web(larga, indicadores)
@@ -808,17 +854,30 @@ comprobar_web <- function(larga, indicadores, jerarquia, territorios, dir_web = 
   # Escala con que la web lee cada serie: la suya en el manifiesto o la general
   escalas <- vapply(manifiesto$indicadores, function(d) as.numeric(d$escala %||% manifiesto$codificacion$escala), 1)
   filas <- list()
+  # Linea de cobertura (29-nov-2026): con `poblacion`, cada serie no auxiliar la lleva, y cada cifra
+  # sale de los estados del fichero de valores de su nivel y periodo
+  pobs <- if (!is.null(poblacion)) poblacion_niveles_web(poblacion, territorios)
+  auxiliares <- auxiliares_web(indicadores)$codigo
 
   # Ficheros de valores: todos los del manifiesto
   for (clave in names(manifiesto$indicadores)) {
     def <- manifiesto$indicadores[[clave]]
     d_c <- series[series$clave == clave, ]
+    cob_mal <- if (!is.null(pobs) && is.null(def$cobertura) && !(def$indicador %||% clave) %in% auxiliares) 1 else 0
     for (nivel in unlist(def$niveles)) {
       d_n <- d_c[d_c$nivel == nivel, ]
       n_ind <- length(indices[[nivel]])
       for (p in as.character(unlist(c(def$anios, def$periodos)))) {
         ruta <- ruta_valores(def$ruta, nivel, p)
         leido <- leer_valores_web(file.path(dir_web, ruta), escalas[[clave]])
+        if (!is.null(pobs) && !is.null(def$cobertura) && nivel %in% names(pobs)) {
+          con <- leido$estados %in% c("dato", "estimado")
+          pob <- unname(pobs[[nivel]][indices[[nivel]]])
+          pob[is.na(pob)] <- 0
+          pct <- if (sum(pob) > 0) redondeo_guia(100 * sum(pob[con]) / sum(pob), 1L) else NA_real_
+          leida <- as.numeric(unlist(def$cobertura[[nivel]][[p]]))
+          cob_mal <- cob_mal + as.numeric(!isTRUE(all.equal(leida, c(sum(con), length(con), pct))))
+        }
         d <- d_n[d_n$periodo == p, ]
         m <- match(indices[[nivel]], d$geo_id)
         esp_v <- d$redondeado[m]
@@ -829,6 +888,8 @@ comprobar_web <- function(larga, indicadores, jerarquia, territorios, dir_web = 
         filas[[length(filas) + 1L]] <- tibble::tibble(id = "web_valores", detalle = ruta, calculado = mal)
       }
     }
+    if (!is.null(pobs)) filas[[length(filas) + 1L]] <- tibble::tibble(id = "web_cobertura", detalle = clave,
+                                                                      calculado = cob_mal)
   }
   en_manifiesto <- unlist(lapply(names(manifiesto$indicadores), function(cl) {
     def <- manifiesto$indicadores[[cl]]

@@ -447,6 +447,9 @@ test_that("la capa sale en web/datos/notariado/, con su licencia y su compuerta,
   expect_equal(s$fuente, "notariado")                                          # la web pone la etiqueta por la fuente
   expect_equal(s$foto, "2026-10-21")
   expect_equal(s$minimo_informadas, 20L)
+  # El número de compraventas (27) se publica siempre: con su foto, sin el umbral (revisión del 23-nov-2026)
+  expect_equal(m$indicadores$compraventas_notariado$foto, "2026-10-21")
+  expect_null(m$indicadores$compraventas_notariado$minimo_informadas)
   expect_equal(s$ruta, "datos/notariado/{nivel}/precio_escriturado_m2/{anio}.json")
   expect_equal(unlist(s$niveles), c("municipio", "provincia", "ccaa", "nacional"))
   h <- m$indicadores$hipotecas_compra_vivienda

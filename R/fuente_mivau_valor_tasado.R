@@ -334,15 +334,24 @@ valor_tasado_anual <- function(trimestral, rango = RANGO_VALOR_TASADO) {
 #   valor_tasado_rango (alerta): cada cifra trimestral fuera de RANGO_VALOR_TASADO (va como NA);
 #   valor_tasado_nota (bloqueo): España en un trimestre, frente a la nota del Ministerio
 #     (REFERENCIA_VALOR_TASADO).
-REFERENCIA_VALOR_TASADO <- tibble::tibble(anio = 2026L, trimestre = 1L, referencia = 2315.7,
-                                          detalle = "Espa\u00f1a, primer trimestre de 2026")
-comprobar_mivau_valor_tasado <- function(trimestral, casados, territorios, desde = 2015L) {
+# Nombres del Ministerio sin código del INE (casar_nombres_mivau()), salvo los marcados «ninguno» en
+# inventario/nombres_mivau.csv: una fila por nivel con los primeros nombres en `detalle`; si no falta
+# ninguno, una fila «todos casados» con 0. `id`: valor_tasado_nombres (bloqueo) o, para la tabla
+# 34010110, que se casa aparte, notariado_mivau_nombres (alerta; revisión del 23-nov-2026, punto 6).
+nombres_sin_codigo_mivau <- function(casados, id) {
   sin <- casados |> dplyr::filter(is.na(codigo), !nivel_ine %in% "ninguno") |>
     dplyr::group_by(nivel) |>
     dplyr::summarise(calculado = dplyr::n(), detalle = paste(utils::head(nombre_mivau, 6), collapse = "; "), .groups = "drop") |>
-    dplyr::transmute(id = "valor_tasado_nombres", anio = NA_integer_, detalle = paste(nivel, detalle), calculado, referencia = 0)
-  if (!nrow(sin)) sin <- tibble::tibble(id = "valor_tasado_nombres", anio = NA_integer_, detalle = "todos casados",
-                                        calculado = 0, referencia = 0)
+    dplyr::transmute(id = id, anio = NA_integer_, detalle = paste(nivel, detalle), calculado = as.numeric(calculado),
+                     referencia = 0)
+  if (!nrow(sin)) sin <- tibble::tibble(id = id, anio = NA_integer_, detalle = "todos casados", calculado = 0, referencia = 0)
+  sin
+}
+
+REFERENCIA_VALOR_TASADO <- tibble::tibble(anio = 2026L, trimestre = 1L, referencia = 2315.7,
+                                          detalle = "Espa\u00f1a, primer trimestre de 2026")
+comprobar_mivau_valor_tasado <- function(trimestral, casados, territorios, desde = 2015L) {
+  sin <- nombres_sin_codigo_mivau(casados, "valor_tasado_nombres")
   prov <- territorios |> dplyr::filter(nivel == "provincia") |> dplyr::select(provincia = codigo, ccaa = superior)
   varias <- prov |> dplyr::count(ccaa) |> dplyr::filter(n > 1)
   p <- trimestral |> dplyr::filter(nivel == "provincia", anio >= desde) |>

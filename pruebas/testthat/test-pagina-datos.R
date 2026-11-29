@@ -82,6 +82,17 @@ test_that("los indicadores del Notariado dicen «solo web» en la versión, no u
   expect_true(any(grepl("Solo web\u00bb marca", es)))
 })
 
+test_that("el precio de oferta de los portales (13) también es «solo web» (revisión del 23-nov-2026, punto 3)", {
+  inv <- inventario_falso()
+  inv$indicadores$fuentes[1] <- "portales"
+  es <- diccionario_datos_md(inv$indicadores, inv$vocabulario, inv$fuentes, "es")
+  en <- diccionario_datos_md(inv$indicadores, inv$vocabulario, inv$fuentes, "en")
+  expect_true(any(grepl("`renta_a`.*\\| Solo web \\|$", es)))
+  expect_true(any(grepl("`renta_a`.*\\| Website only \\|$", en)))
+  expect_true(any(grepl("capa de portales, dato privado de oferta", es, fixed = TRUE)))
+  expect_true(any(grepl("portals layer, private asking-price data", en, fixed = TRUE)))
+})
+
 test_that("una fase sin versión del atlas detiene el diccionario", {
   inv <- inventario_falso()
   inv$indicadores$fase[1] <- "F9"

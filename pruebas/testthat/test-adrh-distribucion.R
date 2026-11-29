@@ -211,3 +211,87 @@ test_that("en la web entran los indicadores con mapa y cifras de sección aunque
   expect_setequal(unique(s$clave), c("renta_persona", "gini"))     # la sobrecarga, sin secciones, no
   expect_equal(decimales_web(c("\u00edndice (0\u2013100)", "% de la poblaci\u00f3n", "\u20ac por mes")), c(1L, 1L, 0L))
 })
+
+# --- Renta 1–3 de España, comunidades y provincias (tabla 53689; 29-nov-2026) ---------------
+
+territorios_renta_prueba <- tibble::tibble(
+  nivel = c("ccaa", "ccaa", "provincia", "provincia", "provincia"),
+  codigo = c("10", "13", "03", "46", "28"),
+  nombre = c("Comunitat Valenciana", "Madrid, Comunidad de", "Alicante", "Valencia/Valéncia", "Madrid"),
+  superior = c(NA, NA, "10", "10", "13")
+)
+# Municipios inventados: Alicante (03014) y Valencia (46250), uno por provincia; Madrid, dos (28079
+# y 28005). Madrid publica las medias ponderadas de los dos: 19.000 € por persona y 48.000 por hogar.
+renta_municipios_prueba <- tibble::tibble(
+  anio = 2024L, nivel = "municipio",
+  codigo = rep(c("03014", "46250", "28079", "28005"), each = 3),
+  indicador = rep(c("renta_persona", "renta_hogar", "renta_uc_mediana"), 4),
+  valor = c(14000, 35000, 18000, 15000, 36000, 19000, 20000, 50000, 24000, 16000, 42000, 20000)
+)
+pesos_renta_prueba <- tibble::tibble(anio = 2024L, seccion = c("0301401001", "4625001001", "2807901001", "2800501001"),
+                                     poblacion = c(100, 200, 300, 100), hogares = c(40, 80, 120, 40))
+renta_totales_csv <- function(alicante = c("14.000", "35.000", "18.000"), valencia = c("15.000", "36.000", "19.000"),
+                              mediana_madrid = "23.000") {
+  ind <- c("Renta neta media por persona", "Renta neta media por hogar", "Mediana de la renta por unidad de consumo")
+  fila <- function(ccaa, prov, valores) paste0("Total Nacional;", ccaa, ";", prov, ";;", ind, ";2024;", valores)
+  ruta <- tempfile(fileext = ".csv")
+  writeLines(enc2utf8(c(
+    "﻿Total Nacional;Comunidades y Ciudades Autónomas;Provincias;Islas;Indicadores de renta media;Periodo;Total",
+    fila("", "", c("16.000", "41.000", "21.000")),
+    fila("Comunitat Valenciana", "", c("14.667", "35.667", "18.500")),
+    fila("Comunitat Valenciana", "Alicante/Alacant", alicante),
+    fila("Comunitat Valenciana", "Valencia/València", valencia),
+    fila("Madrid, Comunidad de", "", c("19.000", "48.000", mediana_madrid)),
+    fila("Madrid, Comunidad de", "Madrid", c("19.000", "48.000", mediana_madrid)),
+    "Total Nacional;Comunitat Valenciana;Valencia/València;Isla inventada;Renta neta media por persona;2024;1",
+    "Total Nacional;;;;Renta bruta media por persona;2024;20.000",
+    "Total Nacional;;;;Renta neta media por persona;2015;\"\"")), ruta, useBytes = TRUE)
+  ruta
+}
+leer_totales_renta_prueba <- function(...) {
+  leer_ine_adrh_totales(renta_totales_csv(...), names(INDICADORES_ADRH_RENTA), ccaa_prueba, territorios_renta_prueba)
+}
+referencias_totales_renta <- tibble::tibble(
+  id = c("adrh_totales_cobertura", "adrh_totales_provincia", "adrh_totales_mediana"),
+  tolerancia = c("exacto", "±0,5 %", "exacto"), tipo = "bloqueo"
+)
+
+test_that("la renta 1-3 de España, comunidades y provincias es la cifra publicada de la tabla 53689", {
+  l <- totales_ine_adrh_renta(leer_totales_renta_prueba(), version = "2026-11-08")
+  expect_equal(nrow(l), 19L)                     # 6 territorios × 3 indicadores en 2024 y España en 2015
+  expect_setequal(unique(l$indicador), c("renta_persona", "renta_hogar", "renta_uc_mediana"))
+  de <- function(n, cod, ind, a = 2024L) l[l$nivel == n & l$geo_id == cod & l$indicador == ind & l$anio == a, ]
+  expect_equal(de("provincia", "28", "renta_hogar")$valor, 48000)
+  expect_equal(de("ccaa", "10", "renta_persona")$valor, 14667)
+  expect_equal(de("nacional", "00", "renta_uc_mediana")$valor, 21000)
+  expect_equal(de("nacional", "00", "renta_persona", 2015L)$estado, "ausente")
+  expect_true(is.na(de("nacional", "00", "renta_persona", 2015L)$valor))
+  expect_true(all(l$corte == "total" & l$grupo == "total" & l$fuente == "ine_adrh"))
+  expect_silent(validar_tabla_larga(l))
+})
+
+test_that("la compuerta de la renta de los territorios mira la cobertura, las medias y el intervalo de las medianas", {
+  comprobar <- function(t, ...) comprobar_ine_adrh_totales_renta(renta_municipios_prueba, pesos_renta_prueba, t,
+                                                                   territorios_renta_prueba, ...)
+  c <- comprobar(leer_totales_renta_prueba())
+  expect_equal(c$calculado[c$id == "adrh_totales_cobertura"], c(0, 0, 0))
+  expect_equal(c$calculado[c$id == "adrh_totales_provincia"], c(0, 0))
+  expect_equal(c$detalle[c$id == "adrh_totales_mediana"], c("provincia", "ccaa", "nacional"))
+  expect_equal(c$calculado[c$id == "adrh_totales_mediana"], c(0, 0, 0))
+  expect_silent(validar_referencias(c, referencias_totales_renta))
+  # Una provincia que falta en la tabla
+  sin_valencia <- comprobar(filter(leer_totales_renta_prueba(), !(nivel == "provincia" & codigo == "46")))
+  expect_equal(sin_valencia$calculado[sin_valencia$id == "adrh_totales_cobertura"], c(1, 1, 1))
+  # Alicante y Valencia cruzadas: las medias no cuadran
+  cruzadas <- comprobar(leer_totales_renta_prueba(alicante = c("15.000", "36.000", "19.000"),
+                                                  valencia = c("14.000", "35.000", "18.000")))
+  expect_error(validar_referencias(cruzadas, referencias_totales_renta), "compuerta")
+  # Una mediana de Madrid fuera del intervalo de las de sus municipios (20.000 a 24.000)
+  fuera <- comprobar(leer_totales_renta_prueba(mediana_madrid = "25.000"))
+  expect_equal(fuera$calculado[fuera$id == "adrh_totales_mediana"], c(1, 1, 0))
+  # Con una provincia (PROVINCIA), España y su comunidad cuentan en la cobertura; la mediana, solo la provincia
+  solo <- comprobar(filter(leer_totales_renta_prueba(), nivel != "provincia" | codigo == "28",
+                           nivel != "ccaa" | codigo == "13"), ambito = "28")
+  expect_equal(solo$calculado[solo$id == "adrh_totales_cobertura"], c(0, 0, 0))
+  expect_equal(solo$detalle[solo$id == "adrh_totales_mediana"], "provincia")
+})

@@ -78,8 +78,20 @@
       "resumen_vista": "{n} {nivel} de la parte del mapa que se ve. Cada fila, la cifra que da color al mapa.",
       "resumen_secciones": "{n} {nivel} de los municipios que se ven en el mapa. Cada fila, la cifra que da color al mapa.",
       "resumen_todos": "{n} {nivel}, el mapa entero. Cada fila, la cifra que da color al mapa.",
-      "niveles": { "ccaa": "comunidades", "provincia": "provincias", "municipio": "municipios", "sc": "secciones", "nacional": "territorios" },
-      "niveles_uno": { "ccaa": "comunidad", "provincia": "provincia", "municipio": "municipio", "sc": "sección", "nacional": "territorio" },
+      "niveles": {
+        "ccaa": "comunidades",
+        "provincia": "provincias",
+        "municipio": "municipios",
+        "sc": "secciones",
+        "nacional": "territorios"
+      },
+      "niveles_uno": {
+        "ccaa": "comunidad",
+        "provincia": "provincia",
+        "municipio": "municipio",
+        "sc": "sección",
+        "nacional": "territorio"
+      },
       "columnas": {
         "territorio": "Territorio",
         "codigo": "Código",
@@ -1040,42 +1052,48 @@
       "unidad": "€ por persona y año",
       "definicion": "Renta disponible media de los residentes: ingresos netos de impuestos y cotizaciones del conjunto de hogares de la sección, divididos entre su población.",
       "calculo": "Cifra publicada por el INE (ADRH), a partir de datos tributarios. Los años publicados en otro seccionado se llevan al de 2021 como media ponderada por la población; si hay que repartir alguna sección, el estado pasa a «estimado».",
-      "lectura": "Renta del año t con la población a 1 de enero de t + 1. No incluye el valor de uso de la vivienda propia. Va unos 22 meses por detrás del año en curso."
+      "lectura": "Renta del año t con la población a 1 de enero de t + 1. No incluye el valor de uso de la vivienda propia. Va unos 22 meses por detrás del año en curso.",
+      "sin_dato": "Sin cifra: el INE no publica la de los municipios y secciones más pequeños (secreto estadístico) ni, en los primeros años de la serie, la de parte del País Vasco y Navarra."
     },
     "renta_hogar": {
       "nombre": "Renta neta media por hogar",
       "unidad": "€ por hogar y año",
       "definicion": "Renta disponible media de los hogares de la sección.",
       "calculo": "Cifra publicada por el INE (ADRH). En otros seccionados, media ponderada por el número de hogares (población entre tamaño medio del hogar), con el mismo estado que el indicador 1.",
-      "lectura": "Es renta del hogar, con varios perceptores, no un sueldo. Es el denominador del alquiler mediano sobre renta media del barrio (14) y el ingreso de la ficha «hogar del barrio»."
+      "lectura": "Es renta del hogar, con varios perceptores, no un sueldo. Es el denominador del alquiler mediano sobre renta media del barrio (14) y el ingreso de la ficha «hogar del barrio».",
+      "sin_dato": "Sin cifra: el INE no publica la de los municipios y secciones más pequeños (secreto estadístico) ni, en los primeros años de la serie, la de parte del País Vasco y Navarra."
     },
     "renta_uc_mediana": {
       "nombre": "Mediana de la renta por unidad de consumo",
       "unidad": "€ por unidad de consumo y año",
       "definicion": "Mediana de la renta disponible por unidad de consumo (escala de la OCDE modificada): la mitad de la población de la sección vive en hogares con menos renta equivalente y la otra mitad, con más.",
       "calculo": "Cifra publicada por el INE (ADRH) en cada escala; las medianas no se agregan. En otros seccionados se copia la de una sola sección de origen (la misma o la que aporta al menos el 95 % de los portales); si ninguna domina, queda sin dato.",
-      "lectura": "Compara hogares de distinto tamaño. Es la base de los umbrales de pobreza relativa (indicador 5)."
+      "lectura": "Compara hogares de distinto tamaño. Es la base de los umbrales de pobreza relativa (indicador 5).",
+      "sin_dato": "Sin cifra: el INE no publica la de los municipios y secciones más pequeños (secreto estadístico) ni, en los primeros años de la serie, la de parte del País Vasco y Navarra."
     },
     "peso_salarios": {
       "nombre": "Peso de los salarios en la renta",
       "unidad": "% de la renta bruta",
       "definicion": "Parte de la renta bruta de los residentes de la sección que procede de salarios.",
       "calculo": "Cifra publicada por el INE (ADRH, distribución por fuente de ingresos: salarios, pensiones, prestaciones por desempleo, otras prestaciones y otros ingresos, que suman 100). Los años publicados en otro seccionado se llevan al de 2021 como media ponderada por la renta bruta de cada sección (renta bruta media por persona × población); si hay que repartir alguna sección, el estado pasa a «estimado». Municipios, provincias, comunidades y España, con la cifra publicada.",
-      "lectura": "Une la renta del barrio con los salarios: con un peso bajo, la renta depende más de pensiones, prestaciones u otras rentas. Sin dato en Álava hasta 2019, en Gipuzkoa en 2015 y en casi toda Navarra hasta 2020."
+      "lectura": "Une la renta del barrio con los salarios: con un peso bajo, la renta depende más de pensiones, prestaciones u otras rentas. Sin dato en Álava hasta 2019, en Gipuzkoa en 2015 y en casi toda Navarra hasta 2020.",
+      "sin_dato": "Sin cifra: el INE no publica la de los municipios y secciones más pequeños (secreto estadístico) ni, en los primeros años de la serie, la de parte del País Vasco y Navarra."
     },
     "bajo_60_mediana": {
       "nombre": "Población por debajo del 60 % de la mediana de renta por unidad de consumo",
       "unidad": "% de la población",
       "definicion": "Población con ingresos por unidad de consumo por debajo del 60 % de la mediana de España (hasta 2022, de la del territorio fiscal común, sin el País Vasco ni Navarra).",
       "calculo": "Cifra publicada por el INE (ADRH, umbrales relativos, ambos sexos). Los años publicados en otro seccionado se llevan al de 2021 como media ponderada por la población, porque el umbral es el mismo en toda España cada año; si hay que repartir alguna sección, el estado pasa a «estimado». Municipios, provincias, comunidades y España, con la cifra publicada.",
-      "lectura": "Umbral estatal, no autonómico: un mismo ingreso cuenta igual en todo el territorio aunque el coste de la vida sea distinto. Ruptura en 2023: el umbral pasa de la mediana del territorio fiscal común a la de toda España. Sin dato en Álava hasta 2019, en Gipuzkoa en 2015 y en Navarra hasta 2020."
+      "lectura": "Umbral estatal, no autonómico: un mismo ingreso cuenta igual en todo el territorio aunque el coste de la vida sea distinto. Ruptura en 2023: el umbral pasa de la mediana del territorio fiscal común a la de toda España. Sin dato en Álava hasta 2019, en Gipuzkoa en 2015 y en Navarra hasta 2020.",
+      "sin_dato": "Sin cifra: el INE no publica la de los municipios y secciones más pequeños (secreto estadístico) ni, en los primeros años de la serie, la de parte del País Vasco y Navarra."
     },
     "gini": {
       "nombre": "Índice de Gini",
       "unidad": "índice (0–100)",
       "definicion": "Índice de Gini de la renta por unidad de consumo de la sección: 0 si todos tienen la misma renta, 100 si una sola persona la concentra.",
       "calculo": "Cifra publicada por el INE (ADRH), que antes de calcularlo sustituye el 1,5 % de las rentas más bajas y el 1,5 % de las más altas por el valor más próximo. En otros seccionados se copia el de una sola sección de origen (la misma o la que aporta al menos el 95 % de los portales); si ninguna domina, queda sin dato. Municipios, provincias, comunidades y España, con la cifra publicada.",
-      "lectura": "Mide la desigualdad dentro del barrio, no entre barrios. Sin dato en Álava hasta 2019, en Gipuzkoa en 2015 y en Navarra hasta 2020."
+      "lectura": "Mide la desigualdad dentro del barrio, no entre barrios. Sin dato en Álava hasta 2019, en Gipuzkoa en 2015 y en Navarra hasta 2020.",
+      "sin_dato": "Sin cifra: el INE no publica la de los municipios y secciones más pequeños (secreto estadístico) ni, en los primeros años de la serie, la de parte del País Vasco y Navarra."
     },
     "salario_medio": {
       "nombre": "Salario medio anual por asalariado (total y de 26 a 35 años)",
@@ -1089,21 +1107,24 @@
       "unidad": "€ por mes",
       "definicion": "Mediana del alquiler mensual de los contratos de vivienda habitual vigentes en la sección, por tipología (colectiva y unifamiliar); se publican también el primer y el tercer cuartil.",
       "calculo": "Cifra publicada por el MIVAU (SERPAVI), a partir de los alquileres declarados en el IRPF y del Catastro, en el seccionado de 2021 para toda la serie. Sin dato con menos de 10 contratos.",
-      "lectura": "Es el parque alquilado, no los contratos nuevos: quien entra hoy paga más. Solo cuenta a los caseros que son personas físicas y declaran el alquiler como vivienda habitual en el IRPF: deja fuera las sociedades y la vivienda pública, el alquiler no declarado y el alquiler a parientes (metodología del MIVAU, 18-mar-2026). El País Vasco y Navarra entran en el SERPAVI entre 2021 y 2024."
+      "lectura": "Es el parque alquilado, no los contratos nuevos: quien entra hoy paga más. Solo cuenta a los caseros que son personas físicas y declaran el alquiler como vivienda habitual en el IRPF: deja fuera las sociedades y la vivienda pública, el alquiler no declarado y el alquiler a parientes (metodología del MIVAU, 18-mar-2026). El País Vasco y Navarra entran en el SERPAVI entre 2021 y 2024.",
+      "sin_dato": "Sin cifra: la fuente no publica la mediana con menos de 10 contratos de alquiler declarados, y en muchos municipios pequeños no registra ninguno."
     },
     "alquiler_m2": {
       "nombre": "Alquiler por metro cuadrado",
       "unidad": "€ por m² y mes",
       "definicion": "Mediana del alquiler mensual por metro cuadrado de los contratos de vivienda habitual vigentes en la sección, por tipología (colectiva y unifamiliar).",
       "calculo": "Cifra publicada por el MIVAU (SERPAVI), con la superficie del Catastro.",
-      "lectura": "Permite comparar secciones con viviendas de distinto tamaño y es la base del sueldo necesario (21). Mismo universo que el 8: solo caseros que son personas físicas y declaran el alquiler en el IRPF."
+      "lectura": "Permite comparar secciones con viviendas de distinto tamaño y es la base del sueldo necesario (21). Mismo universo que el 8: solo caseros que son personas físicas y declaran el alquiler en el IRPF.",
+      "sin_dato": "Sin cifra: la fuente no publica la mediana con menos de 10 contratos de alquiler declarados, y en muchos municipios pequeños no registra ninguno."
     },
     "var_alquiler": {
       "nombre": "Variación anual del alquiler",
       "unidad": "% de variación anual",
       "definicion": "Variación anual del Índice de Precios de Vivienda en Alquiler.",
       "calculo": "Cifra publicada por el INE (IPVA), que sigue los mismos contratos y separa los nuevos de los ya existentes.",
-      "lectura": "Es un índice, no un nivel de precio: sirve para la tendencia, no para comparar cuánto se paga."
+      "lectura": "Es un índice, no un nivel de precio: sirve para la tendencia, no para comparar cuánto se paga.",
+      "sin_dato": "Sin cifra: el índice del INE solo publica los municipios de más de 10.000 habitantes y no cubre el País Vasco ni Navarra."
     },
     "precio_compra_m2": {
       "nombre": "Precio de compraventa por metro cuadrado",
@@ -1117,7 +1138,8 @@
       "unidad": "€ por m²",
       "definicion": "Valor tasado medio por metro cuadrado de la vivienda libre.",
       "calculo": "Cifra trimestral publicada por el MIVAU a partir de las tasaciones hipotecarias; el año es la media de sus cuatro trimestres ponderada por el número de tasaciones.",
-      "lectura": "Valor de tasación, no precio pagado; solo municipios de más de 25.000 habitantes."
+      "lectura": "Valor de tasación, no precio pagado; solo municipios de más de 25.000 habitantes.",
+      "sin_dato": "Sin cifra: el Ministerio solo publica una lista fija de municipios de más de 25.000 habitantes."
     },
     "precio_oferta": {
       "nombre": "Precio de oferta (alquiler y venta)",
@@ -1131,7 +1153,8 @@
       "unidad": "% de la renta del hogar",
       "definicion": "Parte de la renta anual del hogar medio de la sección, la de todos sus hogares (propietarios incluidos), que se iría en el alquiler mediano de esa misma sección.",
       "calculo": "Alquiler mensual mediano de la vivienda colectiva × 12 / renta neta media por hogar, del mismo año, × 100. Sección censal y municipio. Si alguno de los dos términos está en secreto o falta, la cifra también.",
-      "lectura": "No es el esfuerzo de quien alquila: divide el alquiler de los contratos vigentes entre la renta media de todos los hogares de la sección, propietarios incluidos, y apenas distingue barrios (en 2024, mediana del 18,3 % en el quintil de secciones con menos renta por hogar y del 17,5 % en el de más). Los barrios caros parecen asequibles porque los habita gente con más renta."
+      "lectura": "No es el esfuerzo de quien alquila: divide el alquiler de los contratos vigentes entre la renta media de todos los hogares de la sección, propietarios incluidos, y apenas distingue barrios (en 2024, mediana del 18,3 % en el quintil de secciones con menos renta por hogar y del 17,5 % en el de más). Los barrios caros parecen asequibles porque los habita gente con más renta.",
+      "sin_dato": "Sin cifra: la fuente no publica la mediana con menos de 10 contratos de alquiler declarados, y en muchos municipios pequeños no registra ninguno."
     },
     "peso_alquiler_ingreso": {
       "nombre": "Peso del alquiler en el ingreso",
@@ -1145,28 +1168,32 @@
       "unidad": "años",
       "definicion": "Años de salario bruto de referencia que costaría comprar una vivienda tipo.",
       "calculo": "Valor tasado por m² × superficie tipo (80 m² por defecto) / salario medio anual bruto por asalariado (AEAT), del mismo año; en un municipio, el salario de su provincia.",
-      "lectura": "Usa el valor de tasación, no el precio escriturado, y no tiene en cuenta la financiación ni la entrada; ver la cuota hipotecaria sobre la renta del hogar (17). Sin dato en País Vasco y Navarra, sin salario de la AEAT."
+      "lectura": "Usa el valor de tasación, no el precio escriturado, y no tiene en cuenta la financiación ni la entrada; ver la cuota hipotecaria sobre la renta del hogar (17). Sin dato en País Vasco y Navarra, sin salario de la AEAT.",
+      "sin_dato": "Sin cifra: el Ministerio solo publica una lista fija de municipios de más de 25.000 habitantes, y no hay salario de la Agencia Tributaria en el País Vasco ni en Navarra."
     },
     "esfuerzo_hipotecario": {
       "nombre": "Cuota hipotecaria sobre la renta del hogar",
       "unidad": "% de la renta del hogar",
       "definicion": "Parte de la renta neta media de los hogares del territorio que se iría en la cuota del primer año de una hipoteca sobre la vivienda tipo: la superficie media de las compraventas de vivienda en España.",
       "calculo": "Cuota anual del primer año de un préstamo francés sobre el 80 % del valor tasado de la vivienda tipo, al tipo de los préstamos nuevos para adquisición de vivienda del Banco de España (media de los doce meses del año) y al plazo medio de las hipotecas nuevas (media de doce trimestres), dividida entre la renta neta media por hogar del ADRH (INE) del mismo año y territorio, × 100. La vivienda tipo y el plazo son los del esfuerzo teórico del Banco de España: la superficie media de las compraventas de vivienda en España según Registradores (media de tres años) y el plazo medio de sus hipotecas nuevas. La renta es la publicada en cada nivel; donde el INE no la publica, sin dato en la provincia y la comunidad (Navarra hasta 2020, Álava y el País Vasco hasta 2019, Gipuzkoa en 2015) y, en España hasta 2020, la media de los municipios ponderada por hogares, estimada.",
-      "lectura": "Es una cuenta teórica: supone que se tiene el 20 % restante y los gastos de compra. Usa los supuestos del «esfuerzo teórico del primer año» del Banco de España de la Máquina del tiempo (vivienda tipo, préstamo, tipo y plazo), pero no su renta ni su precio: el Banco divide por la renta disponible del hogar mediano, que no se publica por territorio, y aquí va la renta neta media de todos los hogares del territorio, que es más alta, con el valor tasado. Por eso esta cifra queda por debajo de la del Banco."
+      "lectura": "Es una cuenta teórica: supone que se tiene el 20 % restante y los gastos de compra. Usa los supuestos del «esfuerzo teórico del primer año» del Banco de España de la Máquina del tiempo (vivienda tipo, préstamo, tipo y plazo), pero no su renta ni su precio: el Banco divide por la renta disponible del hogar mediano, que no se publica por territorio, y aquí va la renta neta media de todos los hogares del territorio, que es más alta, con el valor tasado. Por eso esta cifra queda por debajo de la del Banco.",
+      "sin_dato": "Sin cifra: el Ministerio solo publica una lista fija de municipios de más de 25.000 habitantes."
     },
     "hogares_alquiler": {
       "nombre": "Hogares en alquiler",
       "unidad": "% de los hogares",
       "definicion": "Hogares que viven de alquiler sobre el total de hogares (viviendas principales) de la sección.",
       "calculo": "Cifra de los Censos de Población y Viviendas 2021 y 2011 del INE, en el seccionado de 2021; la de 2011, llevada desde las secciones del Censo 2011 con su tabla de paso.",
-      "lectura": "Es una fotografía de dos fechas, no una serie anual. El Censo 2011 es muestral: sus cifras por sección son estimaciones."
+      "lectura": "Es una fotografía de dos fechas, no una serie anual. El Censo 2011 es muestral: sus cifras por sección son estimaciones.",
+      "sin_dato": "Sin cifra: el Censo 2021 no publica la tenencia de las secciones más pequeñas (secreto estadístico), y un municipio con alguna de ellas no se puede sumar; la cifra de 2011 va solo por sección."
     },
     "viviendas_turisticas": {
       "nombre": "Viviendas de uso turístico sobre el total de viviendas",
       "unidad": "% de las viviendas",
       "definicion": "Viviendas de uso turístico sobre el total de viviendas de la sección.",
-      "calculo": "Viviendas turísticas de la estadística experimental del INE (anuncios de plataformas) sobre el total de viviendas del Censo, el denominador que usa el INE: el de 2011 hasta febrero de 2023 y el de 2021 desde agosto de 2023. De agosto de 2020 a febrero de 2023, en las secciones del Censo 2011, y desde febrero de 2024, en el seccionado de 2024, llevados al de 2021 con su tabla de paso; semestral.",
-      "lectura": "Mide la presión del uso turístico. Numerador y denominador no son del mismo año: las viviendas son las del Censo 2011 hasta febrero de 2023 y las del Censo 2021 desde febrero de 2024. Los meses de referencia cambiaron en 2024 (de febrero y agosto a mayo y noviembre)."
+      "calculo": "Viviendas turísticas de la estadística experimental del INE (anuncios de plataformas) sobre el total de viviendas del Censo, el denominador que usa el INE: el de 2011 hasta febrero de 2023 y el de 2021 desde agosto de 2023. De agosto de 2020 a febrero de 2023, en las secciones del Censo 2011, y desde febrero de 2024, en el seccionado de 2024, llevados al de 2021 con su tabla de paso; semestral. Por municipio, el porcentaje que publica el INE, en los mismos periodos; hasta febrero de 2023, sin cifra en los municipios cuyo término cambió desde 2011.",
+      "lectura": "Mide la presión del uso turístico. Numerador y denominador no son del mismo año: las viviendas son las del Censo 2011 hasta febrero de 2023 y las del Censo 2021 desde febrero de 2024. Los meses de referencia cambiaron en 2024 (de febrero y agosto a mayo y noviembre).",
+      "sin_dato": "Sin cifra: el INE no publica el porcentaje de las secciones con pocas viviendas (secreto estadístico) ni, en febrero y agosto de 2024, el de los municipios que tienen alguna; hasta febrero de 2023, los municipios cuyo término cambió desde 2011 van sin cifra."
     },
     "zona_tensionada": {
       "nombre": "Zona de mercado residencial tensionado declarada",
@@ -1180,7 +1207,8 @@
       "unidad": "€ netos por mes",
       "definicion": "Sueldo neto mensual necesario para que el alquiler mensual mediano de la sección no pase del 30 % del sueldo. Al lado, el mínimo teórico: el mismo cálculo con un piso de 50 m².",
       "calculo": "Alquiler mensual mediano de la vivienda colectiva / 0,30 (umbral cambiable al 40 %). Mínimo teórico (corte superficie, grupo 50): alquiler mediano por m² de la vivienda colectiva × 50 / 0,30 (superficie cambiable a 70 y 90 m² en la web). Cada cifra lleva el estado de su alquiler.",
-      "lectura": "Es el alquiler expresado en otra unidad, no un indicador nuevo. La cifra principal paga la vivienda alquilada mediana de la sección, de unos 79 m² (mediana, por sección, del cociente entre el alquiler mensual mediano y el alquiler mediano por m²; no es la mediana de las superficies); el mínimo de 50 m² queda por debajo y no se da sin ella. El 30 % es una convención y solo cuenta el alquiler: la Ley 12/2023 y Eurostat cuentan además los suministros y usan la renta del hogar. En la web se pueden añadir los otros gastos de vivienda de los inquilinos (ECV)."
+      "lectura": "Es el alquiler expresado en otra unidad, no un indicador nuevo. La cifra principal paga la vivienda alquilada mediana de la sección, de unos 79 m² (mediana, por sección, del cociente entre el alquiler mensual mediano y el alquiler mediano por m²; no es la mediana de las superficies); el mínimo de 50 m² queda por debajo y no se da sin ella. El 30 % es una convención y solo cuenta el alquiler: la Ley 12/2023 y Eurostat cuentan además los suministros y usan la renta del hogar. En la web se pueden añadir los otros gastos de vivienda de los inquilinos (ECV).",
+      "sin_dato": "Sin cifra: la fuente no publica la mediana con menos de 10 contratos de alquiler declarados, y en muchos municipios pequeños no registra ninguno."
     },
     "sobrecarga": {
       "nombre": "Tasa de sobrecarga por gastos de vivienda (método Eurostat)",
