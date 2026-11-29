@@ -91,6 +91,20 @@ cifras_nota <- function(idioma) {
   sort(cifras)
 }
 
+# Formato inglés de % y € (revisión del 23-nov-2026, punto 2; el de web/i18n/en.json): «30%» y
+# «€1,237», sin espacio; en castellano siguen «30 %» y «1.237 €». Fuera quedan el código y sus bloques.
+DOCUMENTOS_EN <- c("docs/methodology.md", "docs/short_method.md", "README.en.md")
+
+test_that("los documentos en inglés escriben % y € a la inglesa", {
+  espacio <- "[ \\x{00A0}\\x{202F}]+"
+  mal <- paste0("[0-9]", espacio, "(%|\\x{20AC})|\\x{20AC}", espacio, "[0-9]")
+  for (doc in DOCUMENTOS_EN) {
+    lineas <- readLines(file.path("..", "..", doc), encoding = "UTF-8", warn = FALSE)
+    lineas <- gsub("`[^`]*`", " ", sin_bloques(lineas))
+    expect_equal(grep(mal, lineas, perl = TRUE, value = TRUE), character(0), info = doc)
+  }
+})
+
 test_that("las dos versiones dan las mismas cifras", {
   es <- table(cifras_nota("es"))
   en <- table(cifras_nota("en"))
