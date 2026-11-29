@@ -634,8 +634,8 @@ comprobar_territorios_navegador <- function(b, evaluar, url, larga, espera = 60)
 }
 
 # Tarea 51: la leyenda cambia de juego de cortes al cruzar de escala (navegador_leyenda). El mapa del
-# sueldo necesario se abre a escala de sección (zoom 7,5, en Madrid) y se aleja con el botón «Alejar»:
-# una vez hasta los municipios y dos más hasta las provincias. Cifras de la leyenda como las escribe la
+# sueldo necesario se abre a escala de sección (zoom 8,5, en Madrid; las secciones empiezan en el 8) y
+# se aleja con el botón «Alejar»: una vez hasta los municipios y tres más hasta las provincias. Cifras de la leyenda como las escribe la
 # página en castellano (punto de miles y coma decimal).
 comprobar_leyenda_navegador <- function(b, evaluar, url, espera = 60) {
   fila <- function(detalle, mal) tibble::tibble(id = "navegador_leyenda", detalle = detalle, calculado = as.numeric(mal), referencia = 0)
@@ -646,7 +646,7 @@ comprobar_leyenda_navegador <- function(b, evaluar, url, espera = 60) {
     anclaje: document.querySelector('#leyenda .leyenda-anclaje')?.textContent ?? null,
     abierta: Boolean(document.querySelector('#leyenda details[open]')) })"
   numero <- function(x) as.numeric(sub(",", ".", gsub(".", "", unlist(x), fixed = TRUE), fixed = TRUE))
-  b$Page$navigate(sprintf("%smapa.html?mapa=sueldo_necesario&vista=7.50/40.41680/-3.70380", url))
+  b$Page$navigate(sprintf("%smapa.html?mapa=sueldo_necesario&vista=8.50/40.41680/-3.70380", url))
   ok <- esperar_navegador(evaluar, "document.querySelector('#leyenda .leyenda-corte') && document.getElementById('mapa-cargando')?.hidden !== false", espera)
   if (!ok) return(list(fila("sueldo_necesario: la leyenda no aparece", TRUE)))
   m <- jsonlite::fromJSON(evaluar("fetch('datos/manifiesto.json').then((r) => r.text())"), simplifyVector = FALSE)
@@ -654,7 +654,7 @@ comprobar_leyenda_navegador <- function(b, evaluar, url, espera = 60) {
   if (is.null(juegos)) return(list(fila("sueldo_necesario: el manifiesto no trae juegos de cortes", TRUE)))
   filas <- list()
   for (paso in list(list(juego = "seccion", alejar = 0L, cambio = FALSE), list(juego = "municipio", alejar = 1L, cambio = TRUE),
-                    list(juego = "provincia_ccaa", alejar = 2L, cambio = TRUE))) {
+                    list(juego = "provincia_ccaa", alejar = 3L, cambio = TRUE))) {
     for (k in seq_len(paso$alejar)) {
       evaluar("document.querySelector('.maplibregl-ctrl-zoom-out').click()")
       Sys.sleep(1.5)

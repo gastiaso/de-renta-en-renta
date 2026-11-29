@@ -183,14 +183,33 @@ test('regla de la leyenda: la banda de la llave con los cuartiles es la de los v
   assert.equal(marcasRegla({ perfiles }).llave, null);
 });
 
+// Secciones desde el zoom 8 (decisión del autor, 29-nov-2026; antes, 7): el zoom sale de
+// ZOOMS_MAPA_BASE en R, que hace las teselas y el manifiesto; mapa.js pinta los municipios hasta el
+// zoom del manifiesto, con el 8 si no lo trae, y la comprobación de la leyenda en el navegador abre
+// ya con secciones.
+test('secciones desde el zoom 8: el pipeline, el manifiesto y el mapa dicen lo mismo', () => {
+  const r = leerTexto('R', 'geo_mapa_base.R');
+  assert.match(r, /\n  secciones   = c\(8L, 12L\),\n/);
+  const js = leerTexto('web', 'js', 'mapa.js');
+  assert.match(js, /\nexport const SECCIONES_DESDE_ZOOM = 8;\n/);
+  assert.match(js, /const desdeSecciones = zoomSecciones\(manifiesto\) \|\| SECCIONES_DESDE_ZOOM;/);
+  assert.match(js, /\{ capa: 'municipios', nivel: 'municipio', hasta: desdeSecciones \},/);
+  assert.match(js, /\['step', \['zoom'\], contorno, desdeSecciones, css\('--color-tinta'\)\]/);
+  assert.doesNotMatch(js, /hasta: 7 \}|contorno, 7, css/);
+  // La leyenda del navegador abre a escala de sección y baja a los municipios con un «Alejar»
+  const nav = leerTexto('R', 'web_navegador.R').split('comprobar_leyenda_navegador <- function')[1] ?? '';
+  const vista = Number(/mapa\.html\?mapa=sueldo_necesario&vista=(\d+\.\d+)\//.exec(nav)?.[1]);
+  assert.ok(vista >= 8 && vista - 1 < 8, `leyenda: vista ${vista}`);
+});
+
 const exportada = existsSync(join(raiz, 'web', 'datos', 'manifiesto.json'));
-test('exportación del pipeline: secciones desde el zoom 7, fichas partidas con contratos y margen, cuartiles',
+test('exportación del pipeline: secciones desde el zoom 8, fichas partidas con contratos y margen, cuartiles',
   { skip: !exportada && 'sin web/datos/manifiesto.json' }, async () => {
     const { rutaFicha, decodificar, codificacionDe, periodosDe, rutaValores, cuartilesSc } = await modulo('web/js/datos.js');
     const { cuantil } = await modulo('web/js/sueldo.js');
     const m = leer('web', 'datos', 'manifiesto.json');
     if (m.secciones_desde_zoom === undefined) return;   // exportación anterior a la tarea 62
-    assert.equal(m.secciones_desde_zoom, 7);
+    assert.equal(m.secciones_desde_zoom, 8, 'web/datos/ es de antes de las secciones desde el zoom 8: tar_make()');
     const sc = leer('web', m.indices.sc);
     // Madrid, partido: cada distrito con sus secciones, contratos y margen, y menos de 0,3 MB comprimido
     assert.ok(m.fichas_partidas.includes('28079'));

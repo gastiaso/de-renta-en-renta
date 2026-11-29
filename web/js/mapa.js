@@ -12,6 +12,12 @@
 // expresión de estilo (sueldo.js), así que cambiar de sueldo, ficha, umbral o superficie no
 // descarga nada.
 //
+// Resaltes (el elemento bajo el ratón, el elegido y la sección con que se compara) en una segunda
+// fuente con las mismas teselas y su propio estado (rendimiento, 29-nov-2026). MapLibre recalcula,
+// en cada tesela, todas las capas que dependen del estado de una fuente cada vez que cambia el de
+// sus elementos: con los resaltes en la fuente de los valores, poner los de las 36.000 secciones
+// recalculaba ocho capas en vez de dos. Las dos fuentes comparten cada tesela (compartirTeselas).
+//
 // Capa opcional sin_seccion: el suelo que el seccionado no cubre (terrenos comunales que no son
 // de ningún municipio). Sin código ni valores: se pinta con el color de «sin dato», en todos los
 // zooms, y al pulsarla avisa con sus atributos (km2 y provincias, códigos separados por espacios).
@@ -23,9 +29,14 @@
 
 import * as maplibregl from 'maplibre-gl';
 import { paletaDe, paletaContorno, rampaDeCss } from './colores.js';
-import { atributosSinSeccion, elegirSinSeccion } from './datos.js';
+import { atributosSinSeccion, elegirSinSeccion, zoomSecciones } from './datos.js';
 import { esPantallaEstrecha } from './movil.js';
 import { rellenoConHueco, desplazamientoApartar } from './ficha_flotante.js';
+
+// Zoom desde el que el mapa base trae secciones si el manifiesto no lo dice (`secciones_desde_zoom`,
+// que sale de ZOOMS_MAPA_BASE en R): por debajo se ven los municipios. Decisión del autor
+// (29-nov-2026): 8, para no cargar las 36.000 secciones en una vista donde ocupan pocos píxeles.
+export const SECCIONES_DESDE_ZOOM = 8;
 
 // Gestos cooperativos en pantallas estrechas (decisión del autor, 12-nov-2026; web/LEEME.md): por
 // debajo de ANCHO_MOVIL (js/movil.js), un dedo desplaza la página y el mapa se mueve con dos, con
@@ -45,6 +56,9 @@ export function opcionesGestos(t, estrecha = esPantallaEstrecha()) {
   };
 }
 
+// Fuente de los resaltes (con PMTiles): las mismas teselas que «mapa-base», con su propio estado.
+export const FUENTE_RESALTES = 'mapa-resaltes';
+
 const css =(nombre) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
 const absoluta = (ruta) => new URL(ruta, document.baseURI).href;
 // Protocolo pmtiles:// (uno para toda la página) y, en cuanto se conoce el manifiesto, su archivo con
@@ -55,9 +69,73 @@ function protocoloPmtiles() {
   if (!protocolo) {
     if (!globalThis.pmtiles) throw new Error('Falta vendor/pmtiles/pmtiles.js');
     protocolo = new globalThis.pmtiles.Protocol();
-    maplibregl.addProtocol('pmtiles', protocolo.tile);
+    maplibregl.addProtocol('pmtiles', compartirTeselas(protocolo.tile));
   }
   return protocolo;
+}
+
+// Las dos fuentes del mapa base (valores y resaltes) piden las mismas teselas: esta capa sobre el
+// protocolo pide y descomprime cada una una sola vez y da a cada petición su copia, porque MapLibre
+// la pasa a su worker y la deja inservible. La petición de la red se cancela solo cuando la cancelan
+// todas las que la esperan; una tesela ya bajada se guarda hasta que la han recibido `fuentes`
+// peticiones o pasan `vida` ms (y como mucho `maximo` a la vez). El TileJSON pasa sin más.
+export function compartirTeselas(pedir, { fuentes = 2, vida = 5000, maximo = 64 } = {}) {
+  const teselas = new Map();   // url → { promesa, control, esperan, servidas, hecha, hora }
+  const purgar = (ahora) => {
+    for (const [url, e] of teselas) {
+      if (e.hecha && (ahora - e.hora > vida || teselas.size > maximo)) teselas.delete(url);
+    }
+  };
+  return (params, control) => {
+    if (params.type === 'json') return pedir(params, control);
+    const senal = control?.signal;
+    if (senal?.aborted) return Promise.reject(senal.reason ?? new DOMException('Aborted', 'AbortError'));
+    const { url } = params;
+    purgar(Date.now());
+    let tesela = teselas.get(url);
+    if (!tesela) {
+      const propio = new AbortController();
+      const nueva = { control: propio, esperan: 0, servidas: 0, hecha: false, hora: 0 };
+      nueva.promesa = pedir(params, propio).then((r) => {
+        nueva.hecha = true;
+        nueva.hora = Date.now();
+        return r;
+      }, (error) => {
+        if (teselas.get(url) === nueva) teselas.delete(url);
+        throw error;
+      });
+      teselas.set(url, nueva);
+      tesela = nueva;
+    }
+    tesela.esperan += 1;
+    return new Promise((resolver, rechazar) => {
+      let esperando = true;
+      const soltar = () => {
+        if (!esperando) return false;
+        esperando = false;
+        tesela.esperan -= 1;
+        senal?.removeEventListener('abort', cancelar);
+        return true;
+      };
+      function cancelar() {
+        if (!soltar()) return;
+        if (!tesela.hecha && tesela.esperan === 0) {
+          if (teselas.get(url) === tesela) teselas.delete(url);
+          tesela.control.abort();
+        }
+        rechazar(senal.reason ?? new DOMException('Aborted', 'AbortError'));
+      }
+      senal?.addEventListener('abort', cancelar);
+      tesela.promesa.then((r) => {
+        if (!soltar()) return;
+        tesela.servidas += 1;
+        if (tesela.servidas >= fuentes && teselas.get(url) === tesela) teselas.delete(url);
+        resolver(r?.data ? { ...r, data: r.data.slice() } : r);
+      }, (error) => {
+        if (soltar()) rechazar(error);
+      });
+    });
+  };
 }
 export function prepararTeselas(manifiesto) {
   const base = manifiesto?.mapa_base;
@@ -147,20 +225,27 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
   mapa.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
 
   // Fuente de cada capa, en la forma que piden addLayer (`source-layer`) y setFeatureState (`sourceLayer`).
-  const fuente = (capa) => (base.tipo === 'pmtiles' ? { source: 'mapa-base', 'source-layer': capa } : { source: `capa-${capa}` });
-  const objetivoEn = (capa, codigo) =>
-    base.tipo === 'pmtiles' ? { source: 'mapa-base', sourceLayer: capa, id: codigo } : { source: `capa-${capa}`, id: codigo };
-  const objetivo = (codigo) => objetivoEn('secciones', codigo);
+  // Con PMTiles, los resaltes van en su propia fuente (FUENTE_RESALTES, arriba); con GeoJSON (la
+  // muestra), en la de cada capa.
+  const fuenteEn = (origen, capa) => (base.tipo === 'pmtiles' ? { source: origen, 'source-layer': capa } : { source: `capa-${capa}` });
+  const objetivoDe = (origen, capa, codigo) =>
+    base.tipo === 'pmtiles' ? { source: origen, sourceLayer: capa, id: codigo } : { source: `capa-${capa}`, id: codigo };
+  const fuente = (capa) => fuenteEn('mapa-base', capa);
+  const fuenteResalte = (capa) => fuenteEn(FUENTE_RESALTES, capa);
+  const objetivoEn = (capa, codigo) => objetivoDe('mapa-base', capa, codigo);
+  const objetivoResalte = (capa, codigo) => objetivoDe(FUENTE_RESALTES, capa, codigo);
 
   // Capas que se colorean con valores, con su nivel y el zoom hasta el que se ven, cada una desde
-  // donde acaba la anterior: las secciones del PMTiles empiezan en el zoom 7; por debajo, los
-  // municipios (5–7: la vista de toda España en una pantalla de escritorio), las provincias (4–5)
+  // donde acaba la anterior: las secciones, desde el zoom en que las trae el PMTiles (el del
+  // manifiesto: 8 desde el 29-nov-2026, antes 7); por debajo, los
+  // municipios (5–8: la vista de toda España en una pantalla de escritorio), las provincias (4–5)
   // y, alejando más, las comunidades (menos de 4; en el móvil, toda España), con las cifras
   // publicadas en su nivel (tarea 26; franjas «por revisar»: también cabía un selector de nivel).
+  const desdeSecciones = zoomSecciones(manifiesto) || SECCIONES_DESDE_ZOOM;
   const RELLENOS = [
     { capa: 'comunidades', nivel: 'ccaa', hasta: 4 },
     { capa: 'provincias', nivel: 'provincia', hasta: 5 },
-    { capa: 'municipios', nivel: 'municipio', hasta: 7 },
+    { capa: 'municipios', nivel: 'municipio', hasta: desdeSecciones },
     { capa: 'secciones', nivel: 'sc', hasta: 24 },
   ].filter((r) => capas[r.capa]?.id)
     .map((r, i, lista) => ({ ...r, desde: i ? lista[i - 1].hasta : 0, franja: r.hasta }));   // franja: el «hasta» propio (F5)
@@ -168,12 +253,13 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
   function anadirFuentes() {
     if (base.tipo === 'pmtiles') {
       protocoloPmtiles();
-      mapa.addSource('mapa-base', {
+      const definicion = {
         type: 'vector',
         url: `pmtiles://${absoluta(base.url)}`,
         promoteId: Object.fromEntries(Object.entries(capas).filter(([, def]) => def.id).map(([capa, def]) => [capa, def.id])),
-        attribution: base.atribucion,
-      });
+      };
+      mapa.addSource('mapa-base', { ...definicion, attribution: base.atribucion });
+      mapa.addSource(FUENTE_RESALTES, definicion);   // las mismas teselas (compartirTeselas), sin repetir la atribución
     } else if (base.tipo === 'geojson') {
       for (const [capa, def] of Object.entries(capas)) {
         mapa.addSource(`capa-${capa}`, { type: 'geojson', data: absoluta(def.url), promoteId: def.id, attribution: base.atribucion });
@@ -225,15 +311,16 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
     }
     // Resaltes: un halo de placa debajo de la línea de tinta, para que se vean sobre cualquier tramo.
     // `capa`: la de las secciones o la de un territorio (municipios, provincias y comunidades:
-    // el que está bajo el ratón, en su franja de zoom, y el elegido, a todas las escalas).
+    // el que está bajo el ratón, en su franja de zoom, y el elegido, a todas las escalas). En su
+    // propia fuente: su estado (encima, sel, cmp) no es el de los valores.
     const resalte = (id, estado, ancho, discontinua, capa = 'secciones', zoom = {}) => {
       const visible = ['case', ['boolean', ['feature-state', estado], false], 1, 0];
       mapa.addLayer({
-        id: `${id}-halo`, type: 'line', ...fuente(capa), ...zoom,
+        id: `${id}-halo`, type: 'line', ...fuenteResalte(capa), ...zoom,
         paint: { 'line-color': css('--color-placa'), 'line-width': ancho + 3, 'line-opacity': visible },
       });
       mapa.addLayer({
-        id, type: 'line', ...fuente(capa), ...zoom,
+        id, type: 'line', ...fuenteResalte(capa), ...zoom,
         paint: {
           'line-color': tinta, 'line-width': ancho, 'line-opacity': visible,
           ...(discontinua ? { 'line-dasharray': [1.5, 1] } : {}),
@@ -265,7 +352,7 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
   let territorio = null;   // { capa, codigo } del territorio elegido
   let encima = null;       // { capa, codigo } bajo el ratón
   let hueco = () => null;  // lo que tapan la ficha flotante y la leyenda (ponerHueco)
-  const marcarEn = (capa, codigo, estado) => codigo && mapa.setFeatureState(objetivoEn(capa, codigo), estado);
+  const marcarEn = (capa, codigo, estado) => codigo && mapa.setFeatureState(objetivoResalte(capa, codigo), estado);
   const marcar = (codigo, estado) => marcarEn('secciones', codigo, estado);
   const capaDe = (nivel) => RELLENOS.find((r) => r.nivel === nivel)?.capa ?? null;
 
@@ -495,7 +582,7 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
       }
       if (mapa.getLayer(`${capa}-secreto`)) mapa.setFilter(`${capa}-secreto`, ['in', ['get', capas[capa].id], ['literal', secretos ?? []]]);
       if (capa === 'municipios' && mapa.getLayer('municipios-borde')) {
-        mapa.setPaintProperty('municipios-borde', 'line-color', ['step', ['zoom'], contorno, 7, css('--color-tinta')]);
+        mapa.setPaintProperty('municipios-borde', 'line-color', ['step', ['zoom'], contorno, desdeSecciones, css('--color-tinta')]);
       }
     },
     // Ficha flotante (28-nov-2026): `hueco()` da lo que tapan el panel de la ficha y la leyenda

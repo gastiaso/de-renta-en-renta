@@ -4,6 +4,13 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Cambiado (noche del 29-nov-2026, rendimiento del mapa; decisión del autor: bajar a las secciones)
+
+- **Resaltes del mapa en su propia fuente** (`web/js/mapa.js`): el elemento bajo el ratón, el elegido y la sección con que se compara van en una segunda fuente con las mismas teselas (`mapa-resaltes`) y su propio estado. MapLibre recalcula, en cada tesela, todas las capas que dependen del estado de una fuente cada vez que cambia el de sus elementos. Con los resaltes en la fuente de los valores, poner los de las 36.000 secciones recalculaba ocho capas; ahora, dos. Las dos fuentes bajan y descomprimen cada tesela una sola vez (`compartirTeselas()`). Se ve igual: 19 vistas capturadas (selección, comparación, paso del ratón, territorio elegido, foco con el teclado, «Tu sueldo», modo historia…), idénticas píxel a píxel. Buscar «Madrid», en un móvil medio con 4G: de 23,2 a 8,0 s; en escritorio, de 4,0 a 2,6 s. Cambiar de año o de mapa, la mitad.
+- Descartado: la selección y la comparación con filtros (`setFilter`), que en MapLibre 6 recargan todas las teselas de la fuente en cada clic. Sin aplicar, para el autor: el contorno de las secciones de un solo color hasta el zoom 11 (0,4 s menos en 4G, pero entre el 9 y el 11 no separa las secciones de los tramos oscuros).
+- **Secciones desde el zoom 8** (antes, 7; `ZOOMS_MAPA_BASE`, `R/geo_mapa_base.R`): entre el zoom 7 y el 8 se ven los municipios, con sus cifras y sus tramos. El PMTiles pasa de 35,4 a 34,4 MB. Acercar desde la vista de una provincia hasta el zoom 7,5: de 20 a 1,5 s en un móvil medio con 4G. La web toma ese zoom del manifiesto (`secciones_desde_zoom`), con 8 si no lo trae. La comprobación de la leyenda en el navegador abre a zoom 8,5. Nota metodológica (las dos lenguas): secciones en los zooms 8–12 y la tabla de teselas, al día.
+- Pruebas: `resaltes.test.mjs` (nueva, con un MapLibre de mentira) y `carga.test.mjs` (el pipeline, el manifiesto y el mapa dicen el mismo zoom).
+
 ### Añadido (noche del 29-nov-2026, auditoría de la calidad del dato: por qué sale en gris, en la web)
 
 - **La causa del gris**, cuando el pipeline la da (`indicadores.<código>.sin_dato`): en la leyenda sustituye a «Sin dato» junto a la muestra gris (en la leyenda compacta vuelve «Sin dato»); en la etiqueta del ratón, una línea más en los territorios sin dato, también en comunidades, provincias y municipios; en la ficha, una nota cuando la cifra sale sin dato (no con 0 contratos ni antes de la serie); en «Ver como tabla», bajo el resumen si alguna fila sale sin dato.

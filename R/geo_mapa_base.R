@@ -137,12 +137,15 @@ exportar_jerarquia <- function(jerarquia, territorios, dir = "geo", anio = 2021L
 # Niveles de zoom de cada capa (mínimo y máximo con datos; MapLibre amplía las teselas del
 # máximo en los zooms siguientes). Las secciones empiezan donde una sección urbana mediana ya
 # ocupa unos píxeles; las capas de arriba sirven de contexto y de bordes. El suelo sin sección
-# va en todos los zooms, para que no se vea el fondo en ninguno.
+# va en todos los zooms, para que no se vea el fondo en ninguno. Secciones desde el zoom 8
+# (decisión del autor, 29-nov-2026; antes, 7): las 24 teselas del zoom 7 pasan de 1,67 a unos
+# 0,68 MB y la web no carga el estado de las 36.000 secciones hasta el 8. La web lo lee del
+# manifiesto (`secciones_desde_zoom`).
 ZOOMS_MAPA_BASE <- list(
   comunidades = c(0L, 12L),
   provincias  = c(3L, 12L),
   municipios  = c(5L, 12L),
-  secciones   = c(7L, 12L),
+  secciones   = c(8L, 12L),
   sin_seccion = c(0L, 12L)
 )
 

@@ -385,7 +385,7 @@ Origin: `comparar_vias_paso()`; in `comparacion_vias`, rows with `anio_origen` 2
   | comunidades | 0–12 | `ccaa`, `nombre` |
   | provincias | 3–12 | `provincia`, `nombre` |
   | municipios | 5–12 | `municipio`, `nombre` |
-  | secciones | 7–12 | `seccion` |
+  | secciones | 8–12 | `seccion` |
   | sin_seccion | 0–12 | `km2`, `provincias`, `nombre`, `tipo` |
 
 - **Land without a tract.** The 2021 INE tract map does not cover land that belongs to no municipality: shared mountains and common land, such as the Bardenas Reales or the Urbasa and Andía ranges. It is left as interior rings of the union of the tracts (`geo_huecos()`). Rings of at least 0.01 km² (`UMBRAL_SIN_SECCION_KM2`) are counted, less any tracts inside them (enclaves): 95, totalling 1,495 km²; the largest, 418.4 km². Below the threshold there are only slivers between neighbouring tracts, 1,140 under 1 m² and one of 13 m²; there is no ring between 13 m² and 1 ha. The gaps go in the `sin_seccion` layer, with their area and the codes of the provinces they touch. The 77 that touch a single province are added to it, and the 5 that touch several provinces of a single region, to the region (`geo_absorber_huecos()`). The other 13 stay out of those layers, because without the official boundary line no land is divided between provinces. The website shows them as «no data»; clicking one, the sheet says what it is. They have no population, no tract and no data. Gaps that touch the coast or the border are not interior rings and are not detected.
@@ -394,14 +394,14 @@ Origin: `comparar_vias_paso()`; in `comparacion_vias`, rows with `anio_origen` 2
 
 - **Tiles.** They are generated with GDAL from R, with the PMTiles and MVT drivers (`generar_pmtiles()`), without tippecanoe (plan §6.2). Each tile uses a grid of 4,096 units per 512 pixels. Simplification is measured in units of that grid, so it is the same on both sides of a shared border.
 - **Simplification** (plan §11, question 16): 4 units (half a pixel) below zoom 12 and none at zoom 12. In GDAL, the maximum-zoom parameter is a tolerance, not a zoom number: it is set to 0 (`simplificacion_zoom_max`).
-- **Size.** The file takes 35.4 MB (1 MB = 10⁶ bytes), with 13,235 tiles (`resumen_mapa_base`, `pmtiles_resumen()`):
+- **Size.** The file takes 34.4 MB (1 MB = 10⁶ bytes), with 13,235 tiles (`resumen_mapa_base`, `pmtiles_resumen()`; 29 Nov 2026, with tracts from zoom 8: before, 35.4 MB, and zoom 7, 1.67 MB):
 
   | Zoom | Tiles | MB | Largest tile (KB) |
   |---|---|---|---|
   | 0–4 | 13 | 0.04 | 9.0 |
   | 5 | 5 | 0.35 | 146.0 |
   | 6 | 10 | 0.46 | 149.4 |
-  | 7 | 24 | 1.67 | 208.4 |
+  | 7 | 24 | 0.68 | 103.0 |
   | 8 | 71 | 2.27 | 142.5 |
   | 9 | 208 | 2.78 | 85.3 |
   | 10 | 702 | 4.12 | 68.4 |

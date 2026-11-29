@@ -385,7 +385,7 @@ Origen: `comparar_vias_paso()`; en `comparacion_vias`, filas con `anio_origen` 2
   | comunidades | 0–12 | `ccaa`, `nombre` |
   | provincias | 3–12 | `provincia`, `nombre` |
   | municipios | 5–12 | `municipio`, `nombre` |
-  | secciones | 7–12 | `seccion` |
+  | secciones | 8–12 | `seccion` |
   | sin_seccion | 0–12 | `km2`, `provincias`, `nombre`, `tipo` |
 
 - **Suelo sin sección.** El seccionado del INE de 2021 no cubre el suelo que no pertenece a ningún término municipal: montes y terrenos comunales compartidos, como las Bardenas Reales o las sierras de Urbasa y Andía. Quedan como anillos interiores de la unión de las secciones (`geo_huecos()`). Se cuentan los de al menos 0,01 km² (`UMBRAL_SIN_SECCION_KM2`), sin las secciones que caen dentro (enclaves): 95, que suman 1.495 km²; el mayor, 418,4 km². Por debajo del umbral solo hay rendijas entre secciones vecinas, 1.140 de menos de 1 m² y una de 13 m²; entre 13 m² y 1 ha no hay ningún anillo. Los huecos van en la capa `sin_seccion`, con su superficie y los códigos de las provincias que tocan. Los 77 que tocan una sola provincia se suman a ella, y los 5 que tocan varias provincias de una sola comunidad, a la comunidad (`geo_absorber_huecos()`). Los 13 restantes quedan fuera de esas capas, porque sin la línea límite oficial no se reparte suelo entre provincias. La web los pinta como «sin dato»; al pulsarlos, la ficha dice qué son. No tienen población, sección ni datos. Los huecos que tocan la costa o la frontera no son anillos interiores y no se detectan.
@@ -394,14 +394,14 @@ Origen: `comparar_vias_paso()`; en `comparacion_vias`, filas con `anio_origen` 2
 
 - **Teselas.** Se generan con GDAL desde R, con los controladores PMTiles y MVT (`generar_pmtiles()`), sin tippecanoe (plan §6.2). Cada tesela usa una rejilla de 4.096 unidades por 512 píxeles. La simplificación se mide en unidades de esa rejilla, así que es la misma a los dos lados de un borde compartido.
 - **Simplificación** (plan §11, pregunta 16): 4 unidades (medio píxel) por debajo del zoom 12 y ninguna en el zoom 12. En GDAL, el parámetro del zoom máximo es una tolerancia, no un número de zoom: vale 0 (`simplificacion_zoom_max`).
-- **Tamaño.** El fichero ocupa 35,4 MB (1 MB = 10⁶ bytes), con 13.235 teselas (`resumen_mapa_base`, `pmtiles_resumen()`):
+- **Tamaño.** El fichero ocupa 34,4 MB (1 MB = 10⁶ bytes), con 13.235 teselas (`resumen_mapa_base`, `pmtiles_resumen()`; 29-nov-2026, con las secciones desde el zoom 8: antes, 35,4 MB, y el zoom 7, 1,67 MB):
 
   | Zoom | Teselas | MB | Mayor tesela (KB) |
   |---|---|---|---|
   | 0–4 | 13 | 0,04 | 9,0 |
   | 5 | 5 | 0,35 | 146,0 |
   | 6 | 10 | 0,46 | 149,4 |
-  | 7 | 24 | 1,67 | 208,4 |
+  | 7 | 24 | 0,68 | 103,0 |
   | 8 | 71 | 2,27 | 142,5 |
   | 9 | 208 | 2,78 | 85,3 |
   | 10 | 702 | 4,12 | 68,4 |
