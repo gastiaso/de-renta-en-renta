@@ -146,6 +146,38 @@ test_that("el inventario real se lee y tiene las columnas de la especificación"
   expect_false(any(vapply(reglas$normas, function(n) "BOE-A-2026-6545" %in% reglas_refs(n)$norma, TRUE)))
 })
 
+test_that("tema 5, el IRAV desde 2025 (P8, variante a), y tema 6, la garantía adicional (P11): textos y literales", {
+  raiz <- file.path("..", "..")
+  reglas <- reglas_leer(file.path(raiz, REGLAS_RUTA))
+  literales <- reglas_leer_literales(file.path(raiz, REGLAS_LITERALES_RUTA))
+  # Tema 5: la redacción literal, sin tomar partido (segunda tanda del 29-nov-2026)
+  ac <- reglas[reglas$id == "actualizacion_renta", ]
+  expect_match(reglas_parrafos(ac$cambios_es)[1],
+               "^Hasta el 7-oct-2026, .*IPC\\. Desde el 26-may-2023, .*«se fijará como límite de referencia» a efectos del art\\. 18\\.$")
+  expect_match(reglas_parrafos(ac$cambios_en)[1],
+               "^Until 7 October 2026, .*cap\\. Since 26 May 2023, .*“to be set as the reference limit” for the purposes of art\\. 18\\.$")
+  # La redacción del Real Decreto-ley 7/2019 ya no es la vigente: sus literales van contra el texto del 7-oct-2026
+  antes <- literales[literales$id %in% c("ac_2019_igc", "ac_2019_ipc"), ]
+  expect_equal(nrow(antes), 2L)
+  expect_true(all(antes$bloque == "a18@2026-10-07" & antes$objeto == "actualizacion_renta"))
+  expect_equal(literales$bloque[literales$id == "ac_da11_limite"], "da")
+  # Tema 6: la frase sobre las formas de la garantía, tras «…obligaciones del arrendatario.»
+  fi <- reglas[reglas$id == "fianza_garantias", ]
+  expect_match(fi$que_dice_es, "del arrendatario. La ley no enumera las formas de esa garantía. En vivienda,", fixed = TRUE)
+  expect_match(fi$que_dice_en, "tenant's obligations. The Act does not list the forms that guarantee may take. For housing,",
+               fixed = TRUE)
+  expect_true("fi_adicional" %in% literales$id)
+  expect_true(all(reglas$revisado == REGLAS_BORRADOR))   # siguen en borrador
+  # Con la caché del BOE: los fragmentos del RDL 7/2019 están en el texto del 7-oct-2026 y en el de 2019, no en el vigente
+  cache <- file.path(raiz, REGLAS_DIR_BOE, "BOE-A-1994-26003", "bloque_a18.xml")
+  skip_if_not(file.exists(cache), "sin la caché del BOE")
+  dentro <- function(fecha) vapply(antes$fragmento, function(f) grepl(f, paste(reglas_texto_vigente(cache, fecha), collapse = "\n"),
+                                                                       fixed = TRUE), TRUE)
+  expect_true(all(dentro("2026-10-07")))
+  expect_true(all(dentro("2019-03-06")))
+  expect_false(any(dentro(NULL)))
+})
+
 # --- BOE -----------------------------------------------------------------------------------------------
 
 test_that("texto vigente de un bloque: última versión, sin notas ni la redacción con efectos futuros", {
@@ -155,6 +187,43 @@ test_that("texto vigente de un bloque: última versión, sin notas ni la redacci
   expect_false(any(grepl("dos mensualidades", texto, fixed = TRUE)))   # efectos futuros: fuera
   expect_false(any(grepl("Texto de nota", texto, fixed = TRUE)))       # nota al pie: fuera
   expect_false(any(grepl("Texto antiguo", texto, fixed = TRUE)))       # versión anterior: fuera
+})
+
+test_that("texto de un bloque en una fecha: la versión vigente ese día, para los literales de una redacción anterior", {
+  ruta <- xml_bloque_inventado("Fianza en metálico: una mensualidad de renta.", futura = "Fianza de dos mensualidades.")
+  expect_true(any(grepl("Texto antiguo derogado", reglas_texto_vigente(ruta, "2099-01-15"), fixed = TRUE)))
+  expect_false(any(grepl("una mensualidad", reglas_texto_vigente(ruta, "2099-01-15"), fixed = TRUE)))
+  expect_true(any(grepl("una mensualidad de renta", reglas_texto_vigente(ruta, as.Date("2099-02-04")), fixed = TRUE)))
+  expect_length(reglas_texto_vigente(ruta, "2099-01-01"), 0)   # antes de la primera versión, nada
+  v <- reglas_versiones_bloque(ruta)
+  expect_equal(v$desde, as.Date(c("2099-01-02", "2099-02-04")))
+  expect_false(any(grepl("Texto de nota|dos mensualidades", v$texto)))   # sin notas ni redacción futura
+  expect_equal(reglas_bloque_literal(c("a18", "a18@2026-10-07")),
+               list(bloque = c("a18", "a18"), fecha = c(NA_character_, "2026-10-07")))
+  # reglas_leer_boe() trae el texto vigente y el de cada versión
+  dir <- tempfile("boe")
+  bloque <- reglas_ruta_bloque("BOE-A-2099-1", "a1", dir)
+  dir.create(dirname(bloque), recursive = TRUE)
+  file.copy(ruta, bloque)
+  boe <- reglas_leer_boe(bloque)
+  expect_equal(nrow(boe$textos), 1L)
+  expect_equal(boe$versiones$desde, v$desde)
+  expect_equal(unique(boe$versiones$bloque), "a1")
+})
+
+test_that("descarga del BOE: un literal con fecha pide el bloque de la API, y con la caché al día no pide nada", {
+  dir <- tempfile("boe")
+  normas <- normas_inventadas()[1, ]
+  meta <- xml_metadatos_inventado("BOE-A-2099-1", "20200101T000000Z", dir = dir)
+  writeLines("<response/>", reglas_ruta_indice("BOE-A-2099-1", dir))
+  file.copy(xml_bloque_inventado("Fianza en metálico."), reglas_ruta_bloque("BOE-A-2099-1", "a1", dir))
+  # Sin red: cualquier petición a la API es un error (se restaura al salir de la prueba)
+  rlang::local_bindings(reglas_pedir_boe = function(url, destino) stop("pide a la red: ", url),
+                        .env = environment(reglas_descargar_boe))
+  lit <- literales_inventados()
+  lit$bloque <- c("a1@2099-01-15", "a1")
+  rutas <- reglas_descargar_boe(normas, lit, dir = dir)
+  expect_setequal(basename(rutas), c("bloque_a1.xml", "indice.xml", "metadatos.xml"))
 })
 
 test_that("metadatos del BOE: fecha de actualización y derogación", {
@@ -242,6 +311,31 @@ test_that("reglas_literal: un fragmento que está y otro que no; casillas que ll
   duro <- boe_inventado(texto = "Fianza en metálico: una mensualidad de renta.")
   duro$textos$texto <- reglas_normalizar(duro$textos$texto)
   expect_equal(sum(reglas_comprobar_literales(bien, reglas, casillas, duro)$calculado), 0)
+})
+
+test_that("reglas_literal con fecha («a1@AAAA-MM-DD»): el fragmento se busca en la versión vigente ese día", {
+  reglas <- reglas_inventadas()
+  casillas <- casillas_inventadas()[1, ]
+  boe <- boe_inventado()
+  boe$versiones <- tibble::tibble(norma = "BOE-A-2099-1", bloque = "a1", desde = as.Date(c("2099-01-02", "2099-02-04")),
+                                  texto = c("Texto antiguo derogado.", "Fianza en metálico: una mensualidad de renta en vivienda."))
+  base <- literales_inventados()
+  base$fragmento[2] <- "Fianza en metálico"
+  con <- function(id, bloque, fragmento) tibble::tibble(id = id, ambito = "regla", objeto = "fianza_prueba",
+                                                        norma = "BOE-A-2099-1", bloque = bloque, fragmento = fragmento,
+                                                        sostiene = "", notas = "")
+  lit <- rbind(base,
+               con("antes_bien", "a1@2099-01-15", "Texto antiguo derogado"),      # la versión de ese día
+               con("hoy_bien", "a1@2099-03-01", "una mensualidad de renta"),      # la vigente desde el 4-feb
+               con("antes_sin_fecha", "a1", "Texto antiguo derogado"),             # no está en el vigente
+               con("antes_de_todo", "a1@2099-01-01", "Texto antiguo derogado"),    # ninguna versión ese día
+               con("fecha_mala", "a1@2099-13-01", "Texto antiguo derogado"))
+  x <- reglas_comprobar_literales(lit, reglas, casillas, boe)
+  expect_equal(detalle(x, "reglas_literal", "no están en el texto vigente"), 3)
+  expect_match(x$detalle[1], "antes_sin_fecha, antes_de_todo, fecha_mala", fixed = TRUE)
+  # Sin las versiones del BOE (antes de reglas_leer_boe() con ellas), los literales con fecha no pasan
+  boe$versiones <- NULL
+  expect_equal(detalle(reglas_comprobar_literales(lit, reglas, casillas, boe), "reglas_literal", "no están en el texto vigente"), 5)
 })
 
 test_that("reglas_enlaces: anclas de las casillas, casillas e indicadores citados", {

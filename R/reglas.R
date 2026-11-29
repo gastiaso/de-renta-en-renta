@@ -51,7 +51,9 @@
 #                              fuera de plazo sin resolución del Congreso en el inventario; normas con
 #                              efectos futuros que ya han llegado (y el BOE no da por derogadas)
 #   reglas_literal (bloqueo)   cada fragmento de reglas_literales.csv está en el texto vigente de su
-#                              bloque; filas de resúmenes o casillas que no existen; casillas que
+#                              bloque o, con «bloque@AAAA-MM-DD» (una redacción anterior que citan los
+#                              «cambios»; 29-nov-2026), en el que estaba vigente ese día, de la misma
+#                              caché; filas de resúmenes o casillas que no existen; casillas que
 #                              llevan a la página sin literal
 #   reglas_enlaces (bloqueo)   las casillas de la portada que llevan a reglas.html, los enlaces de los
 #                              textos y la ficha del 20 (web/js/ficha.js) van a anclas que existen;
@@ -206,7 +208,7 @@ reglas_descargar_boe <- function(normas, literales, dir = REGLAS_DIR_BOE, dias =
     pasado <- function(ruta) !file.exists(ruta) || (!is.na(actualizada) && file.mtime(ruta) < actualizada)
     indice <- reglas_ruta_indice(id, dir)
     if (pasado(indice)) reglas_pedir_boe(paste0(base, "/texto/indice"), indice)
-    bloques <- unique(literales$bloque[literales$norma == id])
+    bloques <- unique(reglas_bloque_literal(literales$bloque[literales$norma == id])$bloque)
     for (b in bloques) {
       ruta <- reglas_ruta_bloque(id, b, dir)
       if (pasado(ruta)) reglas_pedir_boe(paste0(base, "/texto/bloque/", b), ruta)
@@ -249,12 +251,10 @@ reglas_leer_indice <- function(ruta, norma) {
 # Normaliza un texto para comparar literales: espacios duros y seguidos, uno solo.
 reglas_normalizar <- function(x) trimws(gsub("[[:space:]\u00a0]+", " ", x, perl = TRUE))
 
-# Parrafos vigentes de un bloque: los de su ultima version, sin las notas al pie y sin la redaccion
+# Parrafos de una version de un bloque (nodo <version>), sin las notas al pie y sin la redaccion
 # futura que el BOE intercala («Tengase en cuenta que, con efectos de ...») ni lo que la sigue.
-reglas_texto_vigente <- function(ruta) {
-  versiones <- xml2::xml_find_all(xml2::read_xml(ruta), "//version")
-  if (!length(versiones)) return(character())
-  p <- xml2::xml_find_all(versiones[[length(versiones)]], ".//p")
+reglas_parrafos_version <- function(version) {
+  p <- xml2::xml_find_all(version, ".//p")
   clase <- xml2::xml_attr(p, "class")
   texto <- reglas_normalizar(xml2::xml_text(p))
   texto <- texto[is.na(clase) | !startsWith(clase, "nota")]
@@ -263,18 +263,54 @@ reglas_texto_vigente <- function(ruta) {
   texto[nzchar(texto)]
 }
 
-# Todo lo leido del BOE: metadatos e indices de cada norma consolidada y texto vigente de cada bloque
-# descargado. `ficheros`: los de reglas_descargar_boe().
+# Fecha de vigencia (Date) de cada version de un bloque.
+reglas_fecha_version <- function(versiones) as.Date(xml2::xml_attr(versiones, "fecha_vigencia"), format = "%Y%m%d")
+
+# Parrafos vigentes de un bloque: los de su ultima version o, con `fecha` («AAAA-MM-DD» o Date), los
+# de la version vigente ese dia (la ultima con fecha de vigencia hasta esa fecha; ninguno si no la hay).
+reglas_texto_vigente <- function(ruta, fecha = NULL) {
+  versiones <- xml2::xml_find_all(xml2::read_xml(ruta), "//version")
+  if (!is.null(fecha)) {
+    desde <- reglas_fecha_version(versiones)
+    versiones <- versiones[!is.na(desde) & desde <= as.Date(fecha)]
+  }
+  if (!length(versiones)) return(character())
+  reglas_parrafos_version(versiones[[length(versiones)]])
+}
+
+# Todas las versiones de un bloque: fecha de vigencia y texto de cada una, en el orden del BOE.
+reglas_versiones_bloque <- function(ruta) {
+  versiones <- xml2::xml_find_all(xml2::read_xml(ruta), "//version")
+  tibble::tibble(desde = reglas_fecha_version(versiones),
+                 texto = vapply(seq_along(versiones), function(k) paste(reglas_parrafos_version(versiones[[k]]), collapse = "\n"), ""))
+}
+
+# Bloque de un literal: «a18» (contra el texto vigente) o «a18@2026-10-07» (contra el vigente ese dia:
+# una redaccion anterior que citan los «cambios» de un resumen). Devuelve el bloque de la API y la fecha
+# (NA sin fecha).
+reglas_bloque_literal <- function(bloque) {
+  con_fecha <- grepl("@", bloque, fixed = TRUE)
+  list(bloque = sub("@.*$", "", bloque), fecha = ifelse(con_fecha, sub("^[^@]*@", "", bloque), NA_character_))
+}
+
+# Todo lo leido del BOE: metadatos e indices de cada norma consolidada y, de cada bloque descargado,
+# el texto vigente (`textos`) y el de todas sus versiones (`versiones`, para los literales con fecha).
+# `ficheros`: los de reglas_descargar_boe().
 reglas_leer_boe <- function(ficheros) {
   metas <- ficheros[basename(ficheros) == "metadatos.xml"]
   indices <- ficheros[basename(ficheros) == "indice.xml"]
   bloques <- ficheros[startsWith(basename(ficheros), "bloque_")]
+  id_bloque <- function(r) sub("^bloque_(.*)\\.xml$", "\\1", basename(r))
   list(
     metadatos = dplyr::bind_rows(lapply(metas, reglas_leer_metadatos)),
     indices = dplyr::bind_rows(lapply(indices, function(r) reglas_leer_indice(r, basename(dirname(r))))),
     textos = dplyr::bind_rows(lapply(bloques, function(r) tibble::tibble(
-      norma = basename(dirname(r)), bloque = sub("^bloque_(.*)\\.xml$", "\\1", basename(r)),
-      texto = paste(reglas_texto_vigente(r), collapse = "\n"))))
+      norma = basename(dirname(r)), bloque = id_bloque(r), texto = paste(reglas_texto_vigente(r), collapse = "\n")))),
+    versiones = dplyr::bind_rows(lapply(bloques, function(r) {
+      v <- reglas_versiones_bloque(r)
+      tibble::tibble(norma = rep(basename(dirname(r)), nrow(v)), bloque = rep(id_bloque(r), nrow(v)),
+                     desde = v$desde, texto = v$texto)
+    }))
   )
 }
 
@@ -403,8 +439,20 @@ reglas_comprobar_vigencia <- function(reglas, normas, boe, hoy = Sys.Date()) {
 # reglas_literal. `casillas`: leer_casillas_portada().
 reglas_comprobar_literales <- function(literales, reglas, casillas, boe) {
   textos <- boe$textos
+  versiones <- boe$versiones %||% tibble::tibble(norma = character(), bloque = character(), desde = as.Date(character()),
+                                                 texto = character())
+  b <- reglas_bloque_literal(literales$bloque)
   vigente <- vapply(seq_len(nrow(literales)), function(k) {
-    t <- textos$texto[textos$norma == literales$norma[k] & textos$bloque == literales$bloque[k]]
+    if (is.na(b$fecha[k])) {
+      t <- textos$texto[textos$norma == literales$norma[k] & textos$bloque == b$bloque[k]]
+    } else {
+      # Con fecha: la version vigente ese dia (la ultima con fecha de vigencia hasta entonces)
+      dia <- if (reglas_es_fecha(b$fecha[k])) as.Date(b$fecha[k]) else as.Date(NA)
+      v <- versiones[versiones$norma == literales$norma[k] & versiones$bloque == b$bloque[k] &
+                       !is.na(versiones$desde) & !is.na(dia) & versiones$desde <= dia, ]
+      v <- v[order(v$desde), ]
+      t <- if (nrow(v)) v$texto[nrow(v)] else character()
+    }
     length(t) == 1 && grepl(reglas_normalizar(literales$fragmento[k]), t, fixed = TRUE)
   }, TRUE)
   faltan <- literales$id[!vigente]

@@ -70,7 +70,7 @@ Al pie de la página, fijo: «Resúmenes informativos, sin valor jurídico. El t
 
 - **Fuente nueva** `boe_legislacion` en `inventario/fuentes.csv`, y fila en `inventario/calendario_fuentes.csv`: cadencia «continua», revisión mensual y, además, con cada resolución trimestral de zonas tensionadas (`zonas_tensionadas`, meses 1, 4, 7 y 10).
 - **Comprobación automática** (`reglas_comprobar()`, objetivo `validacion_reglas`): por cada norma citada, los metadatos de la API (`fecha_actualizacion`, y si la norma consta derogada o con la vigencia agotada) frente a `texto_consultado`. Un XML pequeño por norma, con caché en `datos/brutos/boe_legislacion/`.
-- **Literales** (`inventario/reglas_literales.csv`): cada cifra legal de un resumen y de una casilla de la portada («Fianza: un mes»; «dos mensualidades»; «30 %»; «tres años») lleva una fila con la norma, el bloque del artículo (`/texto/bloque/{id_bloque}`, versión vigente) y el fragmento literal que la sostiene. La compuerta comprueba que el fragmento sigue en la versión vigente.
+- **Literales** (`inventario/reglas_literales.csv`): cada cifra legal de un resumen y de una casilla de la portada («Fianza: un mes»; «dos mensualidades»; «30 %»; «tres años») lleva una fila con la norma, el bloque del artículo (`/texto/bloque/{id_bloque}`, versión vigente; con «@AAAA-MM-DD», la versión vigente ese día, para una redacción anterior que citan los «cambios») y el fragmento literal que la sostiene. La compuerta comprueba que el fragmento sigue en la versión vigente, o en la de su fecha.
 - **Decretos-leyes.** Entran en vigor cuando ellos mismos disponen (en general, al publicarse) y quedan derogados si el Congreso no los convalida en los 30 días siguientes a su promulgación (Constitución, art. 86.2). Un resumen que dependa de uno lleva el estado `vigente_pendiente_convalidacion` hasta que el BOE publique la convalidación o la derogación. Las versiones con efectos futuros (el Real Decreto-ley 28/2026, desde el 15-nov-2026) no se resumen como vigentes: van en «cambios», con su fecha.
 - **Procedimiento** (en `docs/actualizacion.md`): con la alerta, releer el artículo en el BOE, rehacer el resumen, actualizar `texto_consultado` y `revisado`, y anotar el cambio en `CHANGELOG.md`.
 
@@ -80,7 +80,7 @@ Al pie de la página, fijo: «Resúmenes informativos, sin valor jurídico. El t
 |---|---|---|
 | `reglas_al_dia` | alerta | Normas con `fecha_actualizacion` del BOE posterior a `texto_consultado` |
 | `reglas_vigencia` | bloqueo | Un resumen `vigente` cuya norma consta derogada o con la vigencia agotada, o un decreto-ley `vigente_pendiente_convalidacion` fuera del plazo de convalidación (30 días desde su promulgación, Constitución, art. 86.2; el cómputo, por verificar) sin resolución del Congreso en el inventario |
-| `reglas_literal` | bloqueo | Cada fragmento de `reglas_literales.csv` está en la versión vigente de su bloque; también los de las casillas de la portada |
+| `reglas_literal` | bloqueo | Cada fragmento de `reglas_literales.csv` está en la versión vigente de su bloque (o en la de su fecha, si el bloque la lleva); también los de las casillas de la portada |
 | `reglas_completo` | bloqueo | Cada fila con sus campos en los dos idiomas, normas con identificador del BOE válido, anclas únicas, `revisado` distinto de `borrador` para publicar |
 | `reglas_enlaces` | bloqueo | Las casillas de la portada y la ficha del 20 enlazan a anclas que existen; los indicadores citados existen en `inventario/indicadores.csv` |
 | `web_reglas` | bloqueo | Ida y vuelta de `reglas.json` |
