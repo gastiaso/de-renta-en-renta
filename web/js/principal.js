@@ -11,7 +11,7 @@ import {
   cargarManifiesto, cargarSecciones, cargarTerritorios, cargarPerfiles, cargarCajas, cargarSalarios,
   cargarIndice, cargarValores, cargarSeries, valorDe, periodoPara, periodosDe, fueraDeSerie,
   serieDeTipologia, tipologiaDe, tieneTipologia, cargarDetalle, cargarCodigosPostales, cargarOtrosGastos,
-  zoomSecciones, cuartilesSc, cargarLineasResidual,
+  zoomSecciones, cuartilesSc, cargarLineasResidual, geoRefDe, tramosGeoRef,
 } from './datos.js';
 import {
   reglaDe, lineaDe, reglaEn, residualEnLlave, hogarDe, lineaDelAnio, residualFicha, enLimiteResidual, colorResidual, resumenResidual,
@@ -592,6 +592,35 @@ function notaCausa(v, estadoIndice, fiabilidad) {
   return causa ? [causa] : [];
 }
 
+// Nota de una cifra de otro término (29-nov-2026; geoRefDe() de datos.js): la de la serie que da color, en su
+// periodo, con el texto del vocabulario (vocabulario.geo_ref.<geo_ref>, de inventario/vocabulario.csv). Sin el
+// texto o sin la clave en el manifiesto, nada.
+function notaGeoRef(v, nivel, codigo) {
+  if (v.fuera) return [];
+  const notas = new Set();
+  for (const serie of v.seriesColor) {
+    const def = m.indicadores[serie];
+    const ref = geoRefDe(def, nivel, periodoPara(def, v.referencia), codigo);
+    if (ref && t.existe(`vocabulario.geo_ref.${ref}`)) notas.add(t(`vocabulario.geo_ref.${ref}`));
+  }
+  return [...notas];
+}
+
+// En la evolución, la misma nota si alguno de sus periodos es de otro término, con cuáles (tramos seguidos):
+// la serie puede dar un salto al pasar al término actual (contrato de datos-tanda2, 29-nov-2026).
+function notasGeoRefEvolucion(v, nivel, codigo, periodos) {
+  const notas = [];
+  for (const serie of v.seriesColor) {
+    for (const [ref, tramos] of Object.entries(tramosGeoRef(m.indicadores[serie], nivel, codigo, periodos))) {
+      if (!t.existe(`vocabulario.geo_ref.${ref}`)) continue;
+      const cuando = tramos.map(([desde, hasta]) => (desde === hasta ? t.periodo(desde)
+        : t('interfaz.ficha.geo_ref_tramo', { desde: t.periodo(desde), hasta: t.periodo(hasta) }))).join(', ');
+      notas.push(t('interfaz.ficha.geo_ref_evolucion', { nota: t(`vocabulario.geo_ref.${ref}`), periodos: cuando }));
+    }
+  }
+  return [...new Set(notas)];
+}
+
 // Aviso de error sobre el mapa, con un botón: los datos de una vista que no llegan («Reintentar») o
 // un recorrido que no se puede abrir («Cerrar»). Va sobre el mapa y no en la ficha, que en una
 // pantalla estrecha queda debajo. `nuevo`: { tipo, clave, boton, accion }, o null para quitarlo.
@@ -835,7 +864,7 @@ function pintarFicha(v = vista()) {
     tipologia: v.tipologia, valor, estado: estadoSeccion, estados: m.codificacion.estados, ejemplo: m.ejemplo,
     aviso: [v.fuera && textoFuera(v.fuera), avisoAnios(v)].filter(Boolean).join(' ') || null, alCerrar: cerrarFicha(() => elegirSeccion(null)),
     fiabilidad, intervalo, enLimite, sueldo, minimo, conLinea,
-    notas: [...notaCausa(v, estadoSeccion, fiabilidad), ...notaPercentil(v, valor, columnas[v.seriesColor[0]]?.periodo ?? v.periodo, 'sc', codigo), ...notaGastosFicha(v, supuestos)],
+    notas: [...notaCausa(v, estadoSeccion, fiabilidad), ...notaGeoRef(v, 'sc', codigo), ...notaPercentil(v, valor, columnas[v.seriesColor[0]]?.periodo ?? v.periodo, 'sc', codigo), ...notaGastosFicha(v, supuestos)],
   });
   if (valor === null && !v.fuera) {
     contextoSinMediana(v, codigo, x)
@@ -971,6 +1000,7 @@ function pintarEvolucion(hueco, series, v, codigo, nivel = 'sc') {
     t, filas, estados: m.codificacion.estados, periodo: columnas[base]?.periodo,
     titulo: v.modo === 'necesario' ? t('interfaz.ficha.evolucion') : t('interfaz.ficha.evolucion_llega'),
     nota,
+    notas: notasGeoRefEvolucion(v, nivel, codigo, periodos),   // periodos de otro término (29-nov-2026)
   };
   fichaSeries(hueco, datosSerie);
   // Tareas 43 y 45: cuando llegan los contratos y el margen de cada año y el IPC, el gráfico con la
@@ -1081,11 +1111,11 @@ function pintarGraficoEvolucion(hueco, datosSerie, v, periodos, fia, ipc) {
     cabeceras: { periodo: t('interfaz.ficha.cabecera_periodo'),
       cifra: constantes ? t('interfaz.ficha.euros_cabecera_constantes', { unidad, anio: base }) : unidad,
       variacion: t('interfaz.ficha.cabecera_variacion') },
-    notas: notasEvolucion(t, {
+    notas: [...notasEvolucion(t, {
       banda: Boolean(grafico) && banda.some(Boolean), pocos: Boolean(grafico) && pocos.some(Boolean), umbral, lista, euros,
       ipc: euros && conCifra.length > 1 ? variacionIpc(ipc, conCifra[0], conCifra.at(-1)) : null,
       unidad: constantes ? 'constantes' : 'corrientes', base, fuera,
-    }),
+    }), ...(datosSerie.notas ?? [])],
   });
 }
 
@@ -1293,7 +1323,7 @@ async function pintarFichaTerritorio(v, { nivel, codigo }, yo) {
     ? estadoLlega(estadoDe(base), calculo.ingreso(codigo, x), indiceEstado('ausente'))
     : Math.max(...v.seriesColor.map(estadoDe));
   const periodoBase = periodoPara(m.indicadores[base], v.referencia);
-  if (tieneNivel) notas.push(...notaCausa(v, estadoCifraT, fiabilidad), ...notaPercentil(v, valor, periodoBase ?? v.periodo, nivel, codigo), ...notaGastosFicha(v, supuestos));
+  if (tieneNivel) notas.push(...notaCausa(v, estadoCifraT, fiabilidad), ...notaGeoRef(v, nivel, codigo), ...notaPercentil(v, valor, periodoBase ?? v.periodo, nivel, codigo), ...notaGastosFicha(v, supuestos));
   // F5: en los mapas sin sección, cómo se lee el indicador (el 20: política pública, no mercado)
   if (nivelMinimoDe(v) !== 'sc') notas.push(t(`indicadores.${idTextos(estado.mapa)}.lectura`));
   // Notariado (19-nov-2026): de cuándo es la foto de 12 meses y el umbral del precio
@@ -1649,13 +1679,17 @@ async function datosTabla(v) {
     { id: 'estado', titulo: t('interfaz.tabla.columnas.estado'), tipo: 'texto' },
     { id: 'codigo', titulo: t('interfaz.tabla.columnas.codigo'), tipo: 'texto' },
   ];
+  const refsTabla = new Set();   // geo_ref de las filas de otro término
   const filas = posiciones.map((i) => {
     const codigo = codigos[i];
     const x = (s) => cargadas[s]?.valores[i] ?? null;
     const estadoFila = estadoDeFila(series.map((s) => nombresEstado[cargadas[s]?.estados[i]] ?? 'ausente'));
+    // Cifra de otro término (29-nov-2026): la marca en el estado, y la nota bajo el resumen
+    const ref = v.fuera ? null : series.map((s) => geoRefDe(m.indicadores[s], nivel, periodoPara(m.indicadores[s], v.referencia), codigo)).find(Boolean) ?? null;
+    if (ref && t.existe(`vocabulario.geo_ref.${ref}`)) refsTabla.add(ref);
     const celdas = {
       territorio: { texto: nombreParaExportar(nivel, codigo) },
-      estado: { texto: textoEstado(estadoFila) },
+      estado: { texto: ref ? t('interfaz.tabla.estado_geo_ref', { estado: textoEstado(estadoFila), ref }) : textoEstado(estadoFila) },
       codigo: { texto: String(codigo) },
     };
     if (llega) {
@@ -1688,6 +1722,7 @@ async function datosTabla(v) {
   if (etiqueta) notas.push(etiqueta);
   const causa = v.fuera ? null : causaSinDato(t, idCausa(v));   // la causa del gris, si hay filas sin dato (29-nov-2026)
   if (causa && filas.some((f) => f.estado === 'ausente')) notas.push(causa);
+  for (const ref of refsTabla) notas.push(t(`vocabulario.geo_ref.${ref}`));   // filas de otro término (29-nov-2026)
   // De entrada, por la cifra, de mayor a menor (dónde es más alto); en las categorías, por territorio
   const porCifra = !categorias;
   const orden = porCifra

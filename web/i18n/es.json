@@ -102,6 +102,7 @@
         "estado": "Estado"
       },
       "ordenada": "Ordenada por «{columna}», {sentido}.",
+      "estado_geo_ref": "{estado} · término de {ref}",
       "de_mayor": "de mayor a menor",
       "de_menor": "de menor a mayor",
       "a_z": "de la A a la Z",
@@ -409,6 +410,8 @@
       "sin_dato_nivel": "Sin dato en este nivel",
       "sin_dato_nivel_nota": "La fuente no publica esta cifra para {nivel}, y no se calcula sumando secciones: no sería aritméticamente válido (regla 1 del método).",
       "sin_dato_nivel_nota_seccion": "El atlas no da esta cifra por {nivel}: se ve por sección censal (acerca el mapa), por provincia y por comunidad.",
+      "geo_ref_tramo": "de {desde} a {hasta}",
+      "geo_ref_evolucion": "{nota} En esta serie, {periodos}; los demás periodos van con el término actual, así que entre unos y otros puede haber un salto.",
       "sin_ingreso_nivel": "La ficha {ficha} tiene un ingreso por provincia: no hay uno solo para toda la comunidad.",
       "paga_14": "En 14 pagas: {euros} € por paga",
       "dos_sueldos": "Entre dos sueldos iguales: {euros} € cada uno",

@@ -240,6 +240,34 @@ export function rutaFicha(m, seccion) {
 // desde el principio, como antes.
 export const zoomSecciones = (m) => (Number.isFinite(m?.secciones_desde_zoom) ? m.secciones_desde_zoom : 0);
 
+// Cifras de otro término (29-nov-2026; geo_ref_web() de R/web_exportar.R): el seccionado de referencia de la
+// cifra de un territorio cuando no es el de 2021 (hoy, «2011»: los municipios que el INE da con su término de
+// 2011 en las viviendas turísticas hasta febrero de 2023), del manifiesto: `geo_ref` = {nivel: {periodo:
+// {geo_ref: [códigos]}}}. Sin la clave, o si el territorio no está, null.
+export function geoRefDe(def, nivel, periodo, codigo) {
+  const porRef = def?.geo_ref?.[nivel]?.[String(periodo)];
+  if (!porRef || typeof porRef !== 'object') return null;
+  for (const [ref, codigos] of Object.entries(porRef)) if (Array.isArray(codigos) && codigos.includes(String(codigo))) return ref;
+  return null;
+}
+
+// Periodos de otro término de un territorio en una serie, por geo_ref, en tramos seguidos de `periodos` (la
+// lista de la evolución): { geo_ref: [[desde, hasta], …] }; sin ninguno, {}.
+export function tramosGeoRef(def, nivel, codigo, periodos) {
+  const tramos = {};
+  let previo = null;   // geo_ref del periodo anterior de la lista
+  for (const p of periodos ?? []) {
+    const ref = geoRefDe(def, nivel, p, codigo);
+    if (ref) {
+      const lista = (tramos[ref] ??= []);
+      if (previo === ref) lista.at(-1)[1] = p;
+      else lista.push([p, p]);
+    }
+    previo = ref;
+  }
+  return tramos;
+}
+
 // Banda de la llave en la regla de la leyenda (tarea 62): los cuartiles 1 y 3 de la serie en las
 // secciones con cifra que el manifiesto trae por periodo (`cuartiles_sc`), o null.
 export function cuartilesSc(m, serie, periodo) {
