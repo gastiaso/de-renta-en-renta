@@ -58,6 +58,10 @@ export function opcionesGestos(t, estrecha = esPantallaEstrecha()) {
 
 // Fuente de los resaltes (con PMTiles): las mismas teselas que «mapa-base», con su propio estado.
 export const FUENTE_RESALTES = 'mapa-resaltes';
+// Zoom desde el que el contorno de las secciones toma el color de su tramo (tinta sobre los claros,
+// placa sobre los oscuros); por debajo, tinta, y sin depender del estado. Con null, el del tramo en
+// todos los zooms.
+export const CONTORNO_DE_TRAMO_DESDE = 11;
 
 const css =(nombre) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
 const absoluta = (ruta) => new URL(ruta, document.baseURI).href;
@@ -297,14 +301,20 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
     });
     // Contorno de todas las secciones: los tramos claros de la rampa no llegan a 3:1 sobre la crema.
     // Tarea 51: sin contorno por debajo del zoom 9 (con secciones de pocos píxeles, la línea tapa el
-    // color y siete tramos dejan de distinguirse), y aparece poco a poco hasta el 11.
+    // color y siete tramos dejan de distinguirse), y aparece poco a poco hasta el 11. Hasta
+    // CONTORNO_DE_TRAMO_DESDE, de tinta en una capa aparte que no depende del estado (rendimiento,
+    // 29-nov-2026); desde ahí, del color del tramo (colorear()).
+    const contorno = {
+      'line-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0, 11, 0.6],
+      'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.1, 12, 0.4, 16, 1],
+    };
+    const corte = CONTORNO_DE_TRAMO_DESDE;
+    if (corte !== null) {
+      mapa.addLayer({ id: 'secciones-contorno-tinta', type: 'line', ...fuente('secciones'), maxzoom: corte, paint: { 'line-color': tinta, ...contorno } });
+    }
     mapa.addLayer({
-      id: 'secciones-contorno', type: 'line', ...fuente('secciones'),
-      paint: {
-        'line-color': tinta,
-        'line-opacity': ['interpolate', ['linear'], ['zoom'], 9, 0, 11, 0.6],
-        'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.1, 12, 0.4, 16, 1],
-      },
+      id: 'secciones-contorno', type: 'line', ...fuente('secciones'), ...(corte !== null ? { minzoom: corte } : {}),
+      paint: { 'line-color': tinta, ...contorno },
     });
     for (const [capa, ancho] of [['municipios', 1], ['provincias', 1.5], ['comunidades', 2]]) {
       if (capas[capa]) mapa.addLayer({ id: `${capa}-borde`, type: 'line', ...fuente(capa), paint: { 'line-color': tinta, 'line-width': ancho } });
@@ -344,7 +354,7 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
   const franjaComunidades = RELLENOS.find((r) => r.capa === 'comunidades');
   const franjaProvincias = RELLENOS.find((r) => r.capa === 'provincias');
   const CORTE_COMUNIDADES = franjaComunidades?.franja ?? null;
-  const CAPAS_SECCION = ['secciones-relleno', 'secciones-secreto', 'secciones-contorno', 'secciones-encima-halo', 'secciones-encima',
+  const CAPAS_SECCION = ['secciones-relleno', 'secciones-secreto', 'secciones-contorno-tinta', 'secciones-contorno', 'secciones-encima-halo', 'secciones-encima',
     'secciones-comparada-halo', 'secciones-comparada', 'secciones-seleccion-halo', 'secciones-seleccion'];
 
   let seleccionada = null;

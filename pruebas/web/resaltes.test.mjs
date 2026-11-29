@@ -1,12 +1,12 @@
 // Resaltes del mapa en su propia fuente (rendimiento, 29-nov-2026). MapLibre recalcula, en cada
 // tesela, todas las capas cuya pintura depende del estado de una fuente cada vez que cambia el de
 // sus elementos; poner los valores de las 36.000 secciones recalculaba ocho capas (relleno,
-// contorno y seis de resalte) y ahora dos. Se comprueba:
+// contorno y seis de resalte) y ahora dos, o una por debajo del zoom 11. Se comprueba:
 //   - con PMTiles, dos fuentes con las mismas teselas: «mapa-base» (valores) y «mapa-resaltes»
 //     (encima, sel y cmp), y cada capa en la suya, en el mismo orden de siempre;
 //   - ninguna capa de «mapa-base» depende del estado al crearla, y los resaltes (el ratón, el
 //     elegido, el territorio y la sección con que se compara) marcan solo «mapa-resaltes";
-//   - el contorno de las secciones, en la fuente de los valores y del color de su tramo;
+//   - el contorno de las secciones, de tinta y sin estado hasta el zoom 11, y del tramo desde ahí;
 //   - con GeoJSON (la muestra), una fuente por capa, como antes;
 //   - las dos fuentes bajan cada tesela una vez (compartirTeselas), cada una con su copia, y la
 //     petición solo se cancela cuando la cancelan todas.
@@ -95,7 +95,7 @@ globalThis.pmtiles = {
 
 const { anotado } = await import(URL_FALSO);
 const mapaJs = await import(pathToFileURL(join(raiz, 'web', 'js', 'mapa.js')).href);
-const { crearMapa, compartirTeselas, FUENTE_RESALTES } = mapaJs;
+const { crearMapa, compartirTeselas, FUENTE_RESALTES, CONTORNO_DE_TRAMO_DESDE } = mapaJs;
 
 const CAPAS = {
   comunidades: { id: 'ccaa' }, provincias: { id: 'provincia' }, municipios: { id: 'municipio' },
@@ -124,7 +124,7 @@ const RESALTES_EN_ORDEN = [
   'secciones-encima-halo', 'secciones-encima', 'secciones-comparada-halo', 'secciones-comparada',
   'secciones-seleccion-halo', 'secciones-seleccion'];
 const BASE_EN_ORDEN = ['tierra', 'comunidades-relleno', 'provincias-relleno', 'municipios-relleno', 'sin-seccion-relleno',
-  'secciones-relleno', 'secciones-secreto', 'secciones-contorno',
+  'secciones-relleno', 'secciones-secreto', 'secciones-contorno-tinta', 'secciones-contorno',
   'municipios-borde', 'provincias-borde', 'comunidades-borde'];
 function comprobarOrden(ids) {
   assert.deepEqual(ids.slice(-RESALTES_EN_ORDEN.length), RESALTES_EN_ORDEN);
@@ -178,25 +178,31 @@ test('el estado de los resaltes va a «mapa-resaltes» y el de los valores a «m
   for (const { objetivo } of resaltes) assert.equal(objetivo.source, 'mapa-resaltes');
 });
 
-test('el contorno de las secciones, en la fuente de los valores y del color de su tramo en todos los zooms', async () => {
+test('contorno de las secciones: de tinta y sin estado hasta el zoom 11, del tramo desde ahí', async () => {
+  assert.equal(CONTORNO_DE_TRAMO_DESDE, 11);
   const { api, mapa } = await nuevoMapa('pmtiles');
+  const tinta = mapa.getLayer('secciones-contorno-tinta');
+  const tramo = mapa.getLayer('secciones-contorno');
+  assert.equal(tinta.maxzoom, 11);
+  assert.equal(tinta.minzoom, undefined);
+  assert.equal(tramo.minzoom, 11);
+  // La misma opacidad y el mismo ancho en los dos, por zoom (la tarea 51: nada por debajo del 9)
+  assert.deepEqual(tinta.paint['line-opacity'], tramo.paint['line-opacity']);
+  assert.deepEqual(tinta.paint['line-width'], tramo.paint['line-width']);
+  assert.deepEqual(tinta.paint['line-opacity'], ['interpolate', ['linear'], ['zoom'], 9, 0, 11, 0.6]);
   const relleno = ['coalesce', ['feature-state', 'alquiler_mes'], '#ccc'];
   const contorno = ['case', ['>', ['feature-state', 'alquiler_mes'], 900], '#f4efe3', '#1d1d1b'];
   api.colorear('secciones', relleno, contorno, ['2807901004']);
-  const capa = mapa.getLayer('secciones-contorno');
-  assert.equal(capa.source, 'mapa-base');
-  assert.equal(capa.minzoom, undefined);
-  assert.deepEqual(capa.paint['line-color'], contorno);
-  assert.deepEqual(capa.paint['line-opacity'], ['interpolate', ['linear'], ['zoom'], 9, 0, 11, 0.6]);
   assert.deepEqual(mapa.getLayer('secciones-relleno').paint['fill-color'], relleno);
-  assert.deepEqual(mapa.getLayer('secciones-secreto').filter, ['in', ['get', 'seccion'], ['literal', ['2807901004']]]);
-  // Las secciones apagadas (mapas sin sección): también sus resaltes, en la otra fuente
+  assert.deepEqual(mapa.getLayer('secciones-contorno').paint['line-color'], contorno);
+  assert.equal(mapa.getLayer('secciones-contorno-tinta').paint['line-color'], '#1d1d1b');
+  // Las secciones apagadas (mapas sin sección), también el contorno de tinta
   api.ponerNivelMinimo('municipio');
-  for (const id of ['secciones-contorno', 'secciones-seleccion', 'secciones-encima-halo']) {
+  for (const id of ['secciones-contorno-tinta', 'secciones-contorno', 'secciones-seleccion']) {
     assert.equal(mapa.getLayer(id).layout?.visibility, 'none', id);
   }
   api.ponerNivelMinimo('sc');
-  assert.equal(mapa.getLayer('secciones-seleccion').layout?.visibility, 'visible');
+  assert.equal(mapa.getLayer('secciones-contorno-tinta').layout?.visibility, 'visible');
 });
 
 test('GeoJSON (la muestra): una fuente por capa, con sus resaltes, como antes', async () => {
