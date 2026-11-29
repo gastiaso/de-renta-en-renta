@@ -4,6 +4,13 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Documentación (noche del 29-nov-2026)
+
+- README (las dos lenguas), tabla de las casillas: «Aval de tus padres» pasa a «próximamente»; «Notaría», a su propia fila (el precio escriturado por m² de la capa del Notariado; «próximamente» si el sitio se monta sin ella); «Fianza: un mes» lleva a «Reglas del juego».
+- `inventario/referencias_validacion.csv`, nota de `portada_casillas`: 24 casillas, 21 activas.
+- Guía: las compuertas nuevas en la lista de las que se pueden leer y la alerta `web_fuera_indice`, que da 332 desde el 28-nov-2026 (304 filas sin cifra de las marcas del ADRH de ocho municipios que ya no existen en el seccionado de 2021).
+- Backlog: «Decisiones del 29-nov-2026», con lo decidido, lo hecho y lo que queda por decidir.
+
 ### Cambiado (noche del 29-nov-2026, rendimiento del mapa; decisión del autor: bajar a las secciones)
 
 - **Resaltes del mapa en su propia fuente** (`web/js/mapa.js`): el elemento bajo el ratón, el elegido y la sección con que se compara van en una segunda fuente con las mismas teselas (`mapa-resaltes`) y su propio estado. MapLibre recalcula, en cada tesela, todas las capas que dependen del estado de una fuente cada vez que cambia el de sus elementos. Con los resaltes en la fuente de los valores, poner los de las 36.000 secciones recalculaba ocho capas; ahora, dos. Las dos fuentes bajan y descomprimen cada tesela una sola vez (`compartirTeselas()`). Se ve igual: 19 vistas capturadas (selección, comparación, paso del ratón, territorio elegido, foco con el teclado, «Tu sueldo», modo historia…), idénticas píxel a píxel. Buscar «Madrid», en un móvil medio con 4G: de 23,2 a 8,0 s; en escritorio, de 4,0 a 2,6 s. Cambiar de año o de mapa, la mitad.

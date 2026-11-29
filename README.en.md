@@ -139,7 +139,7 @@ Each block expands. Names in quotation marks are those of the website's buttons.
 |---|---|
 | Collect your wages | «Your pay» |
 | Sign the lease | Map of net monthly pay needed |
-| Deposit: one month | Methodological note, rent |
+| Deposit: one month | «Rules of the game»: deposit and guarantees |
 | Pay the rent | Map of monthly rent |
 | Tourist flats in the building | Map of tourist dwellings |
 | Stressed housing market area | Map of declared stressed areas |
@@ -152,13 +152,13 @@ Each block expands. Names in quotation marks are those of the website's buttons.
 | The minimum wage goes up | «Can you make rent?» with the minimum wage |
 | Save for the down payment | Map of years of wages to buy a home |
 | Variable-rate mortgage | Map of mortgage payment over income |
+| Notary | Map of the notarised price per square metre (Notaries' layer; «coming soon» if the site is built without it) |
 | The Euribor goes up | Time machine: interest rates |
 | Pensions go up | «Can you make rent?» with the pension |
 | Housing Act | «Rules of the game» (provisional summaries) |
 | Rent review | «Rules of the game»: rent review |
-| Parents as guarantors | «Rules of the game»: deposit and guarantees |
 | Service charges and levies | «Rules of the game»: contract costs |
-| Public housing · Notary · Inheritance | Coming soon |
+| Parents as guarantors · Public housing · Inheritance | Coming soon |
 
 </details>
 </details>
@@ -311,8 +311,8 @@ All the caveats, in the [«Method in two pages»](https://gastiaso.github.io/de-
 ## 8. Squares under construction
 
 - **«Moving in»**: Idealista's asking prices by municipality and what moving in costs compared with staying. The pipeline has it ready as a removable layer, switched off; it will go live when Idealista authorises it in writing, and it will never be in the downloads.
-- **«Rules of the game»**: summaries of the national rules on renting and buying, with their articles of the consolidated BOE. The «Housing Act», «Rent review», «Parents as guarantors» and «Service charges and levies» squares already lead to the page, but the summaries are provisional: until their legal review, only their titles are published.
-- **«Public housing»** (subsidised housing), **«Notary»** and **«Inheritance»**: striped squares on the board.
+- **«Rules of the game»**: summaries of the national rules on renting and buying, with their articles of the consolidated BOE. The «Housing Act», «Rent review» and «Service charges and levies» squares already lead to the page, but the summaries are provisional: until their legal review, only their titles are published.
+- **«Parents as guarantors»**, **«Public housing»** (subsidised housing) and **«Inheritance»**: striped squares on the board.
 
 ## 9. Playing with the data
 

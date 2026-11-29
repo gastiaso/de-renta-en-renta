@@ -139,7 +139,7 @@ Cada bloque se despliega. Los nombres entre comillas son los de los botones de l
 |---|---|
 | Cobra la nómina | «Tu sueldo» |
 | Firma el contrato | Mapa del sueldo neto necesario |
-| Fianza: un mes | Nota metodológica, alquiler |
+| Fianza: un mes | «Reglas del juego»: fianza y garantías |
 | Paga el alquiler | Mapa del alquiler mensual |
 | Pisos turísticos en el portal | Mapa de viviendas de uso turístico |
 | Zona tensionada | Mapa de zonas tensionadas declaradas |
@@ -152,13 +152,13 @@ Cada bloque se despliega. Los nombres entre comillas son los de los botones de l
 | Sube el salario mínimo | «¿Te llega?» con el salario mínimo |
 | Ahorra la entrada | Mapa de años de salario para comprar |
 | Hipoteca variable | Mapa de la cuota hipotecaria |
+| Notaría | Mapa del precio escriturado por metro cuadrado (capa del Notariado; «próximamente» si el sitio se monta sin ella) |
 | Sube el euríbor | Máquina del tiempo: tipos de interés |
 | Suben las pensiones | «¿Te llega?» con la pensión |
 | Ley de Vivienda | «Reglas del juego» (resúmenes provisionales) |
 | Actualización de la renta | «Reglas del juego»: actualización de la renta |
-| Aval de tus padres | «Reglas del juego»: fianza y garantías |
 | Comunidad y derramas | «Reglas del juego»: gastos del contrato |
-| Parque público · Notaría · Herencia | Próximamente |
+| Aval de tus padres · Parque público · Herencia | Próximamente |
 
 </details>
 </details>
@@ -311,8 +311,8 @@ Las cautelas completas, en el [«Método en dos páginas»](https://gastiaso.git
 ## 8. Casillas en obras
 
 - **«Entrar»**: la oferta de Idealista por municipio y lo que cuesta entrar frente a quedarse. El pipeline la tiene preparada como capa desmontable y apagada; sale cuando Idealista lo autorice por escrito, y nunca irá en las descargas.
-- **«Reglas del juego»**: resúmenes de las normas estatales del alquiler y la compra, con sus artículos del BOE consolidado. Las casillas «Ley de Vivienda», «Actualización de la renta», «Aval de tus padres» y «Comunidad y derramas» ya llevan a la página, pero los resúmenes son provisionales: hasta su revisión jurídica, solo se publican sus títulos.
-- **«Parque público»** (vivienda protegida), **«Notaría»** y **«Herencia»**: casillas rayadas del tablero.
+- **«Reglas del juego»**: resúmenes de las normas estatales del alquiler y la compra, con sus artículos del BOE consolidado. Las casillas «Ley de Vivienda», «Actualización de la renta» y «Comunidad y derramas» ya llevan a la página, pero los resúmenes son provisionales: hasta su revisión jurídica, solo se publican sus títulos.
+- **«Aval de tus padres»**, **«Parque público»** (vivienda protegida) y **«Herencia»**: casillas rayadas del tablero.
 
 ## 9. Para jugar con los datos
 

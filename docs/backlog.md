@@ -532,7 +532,7 @@ Respuestas del autor a lo que dejaron por decidir la revisión independiente des
 - Revisión de la web con el teclado y lectores de pantalla (accesibilidad), y revisión independiente de los cambios del 23-nov, con sus arreglos claros.
 - Auditoría de los municipios sin cifra: casi todo el gris es de la fuente; corregida la nota de la ficha de 18 y 19 en el municipio; el secreto del ADRH (1–3) se conserva en los municipios (compuerta `adrh_municipio_marcas`).
 
-**Por decidir** (del autor; informes de la jornada, fuera del repositorio):
+**Por decidir** (del autor; informes de la jornada, fuera del repositorio). Decididas casi todas el 29-nov-2026: sección siguiente.
 
 - **Datos:** capa municipal de las viviendas turísticas desde las tablas 39363 y 39366 del INE (recomendado) y de los hogares en alquiler (comprobar antes si el INE la publica); renta 1–3 por provincia y comunidad desde la tabla 53689 (recomendado); la celda vacía del SERPAVI como «sin contratos registrados» en los textos; una clave propia para «sin contratos» en los mapas del SERPAVI; nota de Galdakao en 2023–2024; textos de «sin dato» con la causa, por mapa (columnas nuevas en `indicadores.csv`), y una línea de cobertura bajo la leyenda.
 - **Cortes del 16, juego municipal:** redondeo a 0,25 en lugar de 0,5 (reparto de 2015 más parejo).
@@ -541,6 +541,28 @@ Respuestas del autor a lo que dejaron por decidir la revisión independiente des
 - **Revisión del 23-nov:** que una foto del Notariado a medias no cuente como consultada (con la próxima foto, hacia el 21-dic, o antes si se aceptan cinco peticiones a ArcGIS); el formato inglés de L18 en la nota y el README inglés; «Solo web» para el 13 en el diccionario; la nota de la foto sin el umbral en el 27; una alerta de nombres para la tabla 34010110.
 - **«Reglas del juego»:** primer contraste de los siete resúmenes con una fuente externa, con el BOE para decidir cada discrepancia (informe fuera del repositorio; 99 afirmaciones: 49 coinciden, 15 se matizan, 4 discrepan; 13 redacciones propuestas). Lo más importante: al tema 5 le falta el límite extraordinario a la actualización de la renta hasta el 31-dic-2027 (RDL 29/2026, disposición final sexta). Sigue siendo del autor la revisión y la firma.
 - **Release v1.3.0:** paquete candidato preparado, sin publicar.
+
+## Decisiones del 29-nov-2026 (preguntas de opción múltiple y noche de trabajo autónomo)
+
+**Decidido por el autor (29-nov-2026):**
+
+- Los dos parches de rendimiento del 28-nov entran en la v1.3.0. El paquete está rehecho sobre `603de13`, sin publicar, y lo de la noche va después.
+- **Datos:** viviendas turísticas y hogares en alquiler por municipio, renta 1–3 de provincias y comunidades, la causa del «sin dato» por mapa y la línea de cobertura. No: la clave propia de «sin contratos» del SERPAVI y la nota de Galdakao. Los cortes del 16 se quedan con el redondeo a 0,5.
+- **Web:** «Ver como tabla», el modo historia a 1280 px, la leyenda compacta y la casilla de una capa apagada a «próximamente». «Mapa» abre con el alquiler mensual; «Tu sueldo», con el sueldo necesario.
+- **Rendimiento:** colorear las secciones sin recalcular todas las capas, secciones desde el zoom 8 y un informe del alojamiento. No: la búsqueda sin vuelo.
+- **Revisión del 23-nov:** los cuatro arreglos pequeños (L18 en inglés, «Solo web» para el 13, la nota del 27 sin umbral, la alerta de nombres de la 34010110).
+- **«Reglas del juego»:** las redacciones propuestas, en los resúmenes en borrador, que siguen sin publicarse hasta su firma. La casilla 17, «Aval de tus padres», pasa a «próximamente».
+- «Hogar del barrio»: lo que no cambiaba era la cifra de la ficha, en el sitio publicado.
+
+**Hecho** (CHANGELOG, entradas de la noche del 29-nov-2026): todo lo anterior. Lo de «Hogar del barrio» no era un fallo del cálculo: en la v1.2.0 la ficha quedaba fuera de la vista, y la ficha flotante ya lo resuelve.
+
+**Por decidir** (del autor; informes de la noche, fuera del repositorio):
+
+- **Datos:** (a) el «..» de la tabla 39366 de las viviendas turísticas, como `ausente` (lo que dice la API, y lo hecho) o como `secreto` (el motivo); (b) el denominador del 18 municipal: las viviendas principales convencionales del INE (lo hecho, cuadra con la 59529) o el de la sección; (c) los 33 municipios cuyo término cambió desde 2011, sin cifra en el 19 hasta febrero de 2023. Seguimiento posible: el 18 municipal de 2011 y el formato de % y € en los documentos en inglés. Y desde el 28-nov, las marcas del ADRH dejan en la tabla larga 304 filas sin cifra de ocho municipios que ya no existen en el seccionado de 2021 (04039, 12066, 15026, 15063, 17122, 36011, 36012 y 48916): la alerta `web_fuera_indice` pasa de 28 a 332. Por decidir si se quitan (recomendado: sí, la compuerta `adrh_municipio_marcas` solo pide las del seccionado de 2021) o se quedan.
+- **Web:** en el modo historia, desplazar sin alejar (lo hecho, recorta un poco el oeste de Galicia a zoom de España) o alejar además 0,79; «Ver como tabla» también en «Tu ficha»; un texto propio de «sin dato en este nivel» por mapa (el genérico no le va a la zona tensionada por provincia); «Hogar del barrio» con más tramos; la ayuda de las casillas de arriba encima del tablero cuando no cabe al lado.
+- **Rendimiento:** el contorno de las secciones de un solo color hasta el zoom 11 (medido: 0,4 s menos en 4G, pero entre el 9 y el 11 no separa las secciones de los tramos oscuros; no recomendado); el alojamiento: con dominio propio, un servicio gratuito de caché delante de Pages (Brotli y caché larga, ~1 s menos con 4G); sin dominio, seguir en Pages.
+- **«Reglas del juego»** (para la revisión jurídica): el IRAV desde 2025 (sin aplicar); si hay límite del sistema de índices aplicable fuera de las zonas tensionadas; si un nuevo pacto de la disposición final sexta del RDL 29/2026 puede pasar del IRAV, que el art. 18.1 fija como tope; las actualizaciones del periodo de vigencia del RDL 8/2026, derogado; el régimen de gastos de los contratos firmados entre el 26-may-2023 y el 7-oct-2026; si el tema 5 debe tratar la elevación por obras de mejora (art. 19), que no es una actualización.
+- **Pendiente con fecha:** el barómetro de noviembre del CIS (su página no existía aún el 29-nov, día de las elecciones generales); la foto del Notariado a medias, con la próxima foto, hacia el 21-dic-2026.
 
 ## Por decidir
 
