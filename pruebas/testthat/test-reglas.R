@@ -135,6 +135,15 @@ test_that("el inventario real se lee y tiene las columnas de la especificación"
   a_reglas <- casillas$id[casillas$activa & startsWith(casillas$destino, "reglas.html")]
   expect_setequal(a_reglas, c("fianza", "ley_vivienda", "actualizacion_renta", "derramas"))
   expect_true(all(a_reglas %in% literales$objeto[literales$ambito == "casilla"]))
+  # El límite extraordinario de la actualización hasta el 31-dic-2027 (Real Decreto-ley 29/2026,
+  # disposición final sexta; 29-nov-2026): citado en los temas 3 y 5, con sus cifras en literales
+  df6 <- "BOE-A-2026-20823:df-6"
+  citan <- reglas$id[vapply(reglas$normas, function(n) df6 %in% reglas_refs(n)$ref, TRUE)]
+  expect_setequal(citan, c("indice_referencia", "actualizacion_renta"))
+  expect_true(all(c("ac_df6_cero", "ac_df6_dos", "ac_df6_plazo") %in% literales$id))
+  # El Real Decreto-ley 8/2026, derogado, está en el inventario y en los cambios, no en las normas citadas
+  expect_equal(normas$estado[normas$id == "BOE-A-2026-6545"], "derogada")
+  expect_false(any(vapply(reglas$normas, function(n) "BOE-A-2026-6545" %in% reglas_refs(n)$norma, TRUE)))
 })
 
 # --- BOE -----------------------------------------------------------------------------------------------

@@ -4,6 +4,19 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Cambiado (noche del 29-nov-2026, decisión del autor: «Reglas del juego», redacciones de los resúmenes en borrador)
+
+- Los resúmenes en borrador, comprobados contra el BOE consolidado (texto consultado el 29-nov-2026), recogen once de las trece redacciones propuestas en la primera revisión, ocho de ellas ajustadas para que digan solo lo que dice el BOE. **Siguen sin publicarse** hasta la revisión jurídica del autor (alerta `reglas_borrador`, 7): la versión publicable sigue dando solo su título y las normas y artículos citados, ahora también los nuevos.
+  - Tema 5: el límite extraordinario de la actualización hasta el 31-dic-2027 (Real Decreto-ley 29/2026, disposición final sexta). Si la renta supera el límite máximo del precio aplicable conforme al sistema de índices, no hay incremento; si no, vale lo que se pacte de nuevo y, sin pacto, como mucho el 2 %. En los cambios, el Real Decreto-ley 8/2026 (2 % hasta 2027; con gran tenedor, aun con nuevo pacto; sin efecto desde el 30-abr-2026 tras su derogación) y la elevación de la renta por obras de mejora (LAU, art. 19).
+  - Tema 3: el límite del sistema en esa actualización.
+  - Tema 4: el desistimiento (LAU, art. 11), con sus plazos propios en la vivienda temporal; las definiciones de vivienda habitual, con las habitaciones, y de vivienda temporal (art. 2); y la reocupación tras la necesidad del arrendador (art. 9.3).
+  - Tema 2: la información mínima de la oferta y la publicidad de los alquileres (Real Decreto-ley 29/2026, art. 20).
+  - Tema 1: la vivienda asequible del Real Decreto-ley 29/2026 (art. 14), que el atlas no mide.
+  - Tema 6: el depósito de la fianza depende de cada comunidad; la LAU solo las habilita (disposición adicional tercera).
+  - Tema 7: los contratos anteriores a la Ley 12/2023 siguen con el régimen de su firma, salvo en la prórroga y la actualización.
+- No aplicadas: la del IRAV desde 2025, que queda para el autor, y la frase del aval en el tema 6, que ya no hace falta desde que la casilla 17 está «próximamente».
+- `inventario/reglas_literales.csv`: 107 literales (29 nuevos). `inventario/reglas_normas.csv`: el Real Decreto-ley 8/2026, como norma derogada citada solo en los cambios. Especificación: la casilla 17 ya no está entre las de la fianza. Prueba en `test-reglas.R`.
+
 ### Añadido (noche del 29-nov-2026, revisión de la web: «Ver como tabla»)
 
 - **«Ver como tabla»** («View as table»), en la barra de la vista: una alternativa en texto al mapa (accesibilidad). Abre un diálogo con los territorios del nivel que se ve (todas las comunidades o provincias; de municipios y secciones, los de la parte del mapa que se ve), con la cifra que da color al mapa (en «¿te llega?», la parte del ingreso y lo que queda), su estado y su código. Se ordena por cualquier columna con el teclado (`aria-sort`, con aviso en una región viva) y, al cerrar, el foco vuelve al botón. Pinta como mucho 5.000 filas y lo dice.
