@@ -54,7 +54,7 @@ SERPAVI figures measure those already renting, not the cost of moving in. The re
 | 15 | Rent share of income | SERPAVI and the income of each token | Tract × income | 2015–2024 | Check in `larga_derivados` (Minimum wage, Young adult and Pensioner tokens, 2015–2024); the website computes it with each token |
 | 18 | Renting households | INE, 2021 Census | Tract (2021 tract map) | 2011 and 2021 | Computed (`larga_censo2021`) |
 | 19 | Tourist dwellings | INE, experimental statistics | Tract (2024 tract map, carried to 2021) | August 2020 – May 2026, twice a year, without August 2023 (from August 2020 to February 2023, on the 2011 Census tracts, carried to 2021; §3.11) | Computed (`larga_vut`) |
-| 21 | Net pay needed (default map; with actual monthly rent and, alongside, the 50 m² minimum) | SERPAVI | Tract | 2015–2024 | Computed (`larga_derivados`) |
+| 21 | Net pay needed (default map in «Your pay»; with actual monthly rent and, alongside, the 50 m² minimum) | SERPAVI | Tract | 2015–2024 | Computed (`larga_derivados`) |
 
 **Rental building type** (plan §11, question 12). SERPAVI does not publish a joint median for apartments (vivienda colectiva) and single-family houses (vivienda unifamiliar). The rent map shows apartments by default, which account for 88.9% of observations in 2024: 2,271,987 against 284,591 (`serpavi`, regions sheet). Single-family houses are an option, and the two are never combined in one map. The derived indicators (14, 15 and 21) use apartments.
 
@@ -1317,7 +1317,7 @@ The change of denominator in November 2024 is recorded as a break in `inventario
 |---|---|---|---|---|
 | 14 | Median rent over the area's average household income (formerly resident rent burden) | Median monthly rent × 12 / average net income per household, same year | % of household income | Indicators 8 and 2 |
 | 15 | Rent share of income | Median rent per m² × 50 / net monthly income of the token | % of the token's income | Indicator 9 and the token's income (§6) |
-| 21 | Net pay needed (default map) | Median monthly rent / 0.30 (threshold can be changed to 40%); alongside, the theoretical minimum: median rent per m² × 50 / 0.30 | Net € a month | Indicators 8 and 9 |
+| 21 | Net pay needed (default map in «Your pay») | Median monthly rent / 0.30 (threshold can be changed to 40%); alongside, the theoretical minimum: median rent per m² × 50 / 0.30 | Net € a month | Indicators 8 and 9 |
 
 **Building type** (plan §11, question 12): the rent of all three is apartment rent (`grupo = VC`).
 

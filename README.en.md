@@ -169,7 +169,7 @@ Each block expands. Names in quotation marks are those of the website's buttons.
 ![The map on opening: net monthly pay needed by province in 2024, with the legend and the «Your pay» card](docs/capturas/en/mapa.png)
 
 - **View bar**, above the map:
-  - **«Map»**: the indicator that gives the colour. It opens on the net monthly pay needed so that the median rent stays within 30% of pay.
+  - **«Map»**: the indicator that gives the colour. In «Map» it opens on the median monthly rent, and in «Your pay» on the net monthly pay needed so that the median rent stays within 30% of pay.
   - **«Year»**: if none is chosen, the latest of each series. If you choose a year before a series starts, that series shows no data and a notice says when it begins.
   - **«Housing»**: «Flats» or «Houses», only for series that tell them apart. They never mix.
   - **«Download»**: «Data (CSV)» and «Image (PNG)» (details in «Search, share and download», below).

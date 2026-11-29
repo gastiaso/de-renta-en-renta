@@ -4,6 +4,13 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Cambiado (noche del 29-nov-2026, decisión del autor: «Mapa» abre con el alquiler mensual)
+
+- **Mapa por defecto de cada modo** (`MAPAS_POR_DEFECTO`, `web/js/modos.js`): sin `mapa=` en la dirección, «Mapa» abre con el alquiler mensual mediano (indicador 8), sin nada que dependa del sueldo; «Tu sueldo» y los recorridos, con el sueldo neto necesario, como hasta ahora. Una dirección con `mapa=` manda como antes. Al cambiar de modo, un mapa que no eligió nadie pasa al del modo nuevo; uno elegido (por la dirección, la barra o un paso) se queda.
+- La portada: «Tira el dado» elige una sección con dato en el mapa con que abre «Mapa»; la carta del sueldo sigue enlazando con el sueldo necesario. «Mudanza» (`?comparar=municipio`) compara ahora el alquiler mensual.
+- La comprobación en el navegador abre el sueldo necesario con `mapa=` explícito. README, nota metodológica (las dos lenguas) y especificación de la portada lo dicen.
+- Pruebas: `modos.test.mjs` y `portada.test.mjs`.
+
 ### Cambiado (noche del 29-nov-2026, decisión del autor: la casilla 17 a «próximamente»)
 
 - Portada: la casilla 17, «Aval de tus padres», pasa a «próximamente», sin enlace. Es de la familia «compra», y la fianza y las garantías adicionales del alquiler (LAU, art. 36.5), adonde llevaba, no regulan el aval de una hipoteca. Su ayuda lo dice, el resumen «Fianza y garantías adicionales» ya no la cita y su literal (`casilla_aval`) queda como constancia de la etiqueta. Las casillas que llevan a «Reglas del juego» son ahora la 3, la 7, la 10 y la 22.

@@ -320,7 +320,7 @@ comprobar_web_navegador <- function(url = NULL, larga, perfiles, muestra = 300L,
   # Fichas
   for (k in seq_len(nrow(casos))) {
     cs <- casos[k, ]
-    consulta <- if (is.na(cs$ficha)) sprintf("?seccion=%s", cs$seccion) else sprintf("?ficha=%s&seccion=%s", cs$ficha, cs$seccion)
+    consulta <- if (is.na(cs$ficha)) sprintf("?mapa=sueldo_necesario&seccion=%s", cs$seccion) else sprintf("?ficha=%s&seccion=%s", cs$ficha, cs$seccion)
     f <- abrir(consulta, cs$seccion)
     if (k == 1L) {
       filas[[length(filas) + 1L]] <- tibble::tibble(

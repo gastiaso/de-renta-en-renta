@@ -52,6 +52,7 @@ import { mostrarFicha, mostrarHistoria, esPantallaEstrecha, prepararPlegado } fr
 import { crearFichaFlotante, huecoSobreMapa, hayQuePlegarLeyenda } from './ficha_flotante.js';   // la ficha sobre el mapa (28-nov-2026)
 import {
   ANCLA_SUELDO, modoDeDireccion, entradaDelMenu, apartarSueldo, devolverSueldo, tieneClavesSueldo, fragmentoDelModo,
+  MAPAS_POR_DEFECTO, mapaPorDefecto, mapaAlCambiarModo,
 } from './modos.js';   // «Mapa», «Tu sueldo» y el modo historia (28-nov-2026)
 import { lineaTransparencia } from './transparencia.js';
 import { pintarCisFicha } from './cis_ccaa.js';   // tarea 63: la vivienda como problema por comunidad (CIS)
@@ -64,6 +65,9 @@ import { crearPanelHistoria } from './panel_historia.js';
 import { notaFoto, avisoSinDescarga, periodoFoto, textoSecretoNotariado, esNotariado } from './notariado.js';   // capa del Notariado (19-nov-2026)
 
 const estado = { idioma: 'es', ...leerEstado() };
+// ¿Eligió alguien el mapa (la dirección, la barra o un paso)? Si no, cada modo pinta el suyo por defecto:
+// «Mapa», el alquiler mensual; «Tu sueldo», el sueldo necesario (modos.js; 29-nov-2026)
+let mapaElegido = Boolean(estado.mapa);
 let sueldo = leerSueldoCompartido();   // solo en memoria; en el enlace, solo con «Compartir»
 // Desde el botón «¿Te llega?» de la portada (decisión del autor, 23-nov-2026): el resumen abre con la
 // cifra del alquiler real, la que da la portada, hasta que se cambie el sueldo o la ficha
@@ -129,7 +133,6 @@ let historias = null;           // tarea 49: datos/historias.json (solo con ?his
 let historiaActiva = null;      // la historia del recorrido abierto, o null
 let panelHistoria;              // panel del recorrido (panel_historia.js)
 
-const MAPA_POR_DEFECTO = 'sueldo_necesario';
 const mapaDef = () => m.mapas[estado.mapa];
 const indiceEstado = (nombre) => m.codificacion.estados.indexOf(nombre);
 const esSeccion = (x) => /^\d{10}$/.test(x ?? '');
@@ -1569,7 +1572,8 @@ function elegirTerritorio(nivel, codigo, { pintar = true } = {}) {
 function ponerPaso(n) {
   const r = pasoDe(historiaActiva, n);
   Object.assign(estado, cambiosDePaso(r.paso), { historia: historiaActiva.id, paso: r.n });
-  if (m && !m.mapas[estado.mapa]) estado.mapa = MAPA_POR_DEFECTO;
+  mapaElegido = Boolean(m?.mapas[estado.mapa]);
+  if (m && !mapaElegido) estado.mapa = mapaPorDefecto('historia', m.mapas);
 }
 
 // Aplica un paso con el mapa ya en marcha: el territorio (con su marca en el mapa), el encuadre de
@@ -1628,6 +1632,8 @@ function ponerModo(nuevo, { enfocar = false, pintar = true } = {}) {
     panel?.ponerSueldo(sueldo);
   }
   modoPagina = nuevo;
+  // Sin mapa elegido, el del modo nuevo (29-nov-2026); antes de tener el manifiesto, lo pone iniciar()
+  if (m && antes !== nuevo) estado.mapa = mapaAlCambiarModo({ mapa: estado.mapa, elegido: mapaElegido, nuevo, mapas: m.mapas });
   if (el.explorador) el.explorador.dataset.modo = nuevo;
   ajustarFragmento();
   marcarMenu();
@@ -1759,8 +1765,11 @@ function alCambiarSueldo(cambio) {
   // Tarea 65: regla de «¿te llega?» y línea de ingreso residual; las de por defecto no van en la dirección
   if ('regla' in cambio) estado.regla = cambio.regla === 'residual' ? 'residual' : undefined;
   if ('linea' in cambio) estado.linea = cambio.linea === 'ecv' ? 'ecv' : undefined;
-  // «Ver el sueldo necesario»: vuelve a ese mapa.
-  if (cambio.volver && m?.mapas[MAPA_POR_DEFECTO]) estado.mapa = MAPA_POR_DEFECTO;
+  // «Ver el sueldo necesario»: vuelve a ese mapa, el de «Tu sueldo» por defecto.
+  if (cambio.volver && m?.mapas[MAPAS_POR_DEFECTO.sueldo]) {
+    estado.mapa = MAPAS_POR_DEFECTO.sueldo;
+    mapaElegido = false;
+  }
   actualizar();
 }
 
@@ -1768,6 +1777,7 @@ function alCambiarSueldo(cambio) {
 function alCambiarVista(cambio) {
   if ('mapa' in cambio && m.mapas[cambio.mapa]) {
     estado.mapa = cambio.mapa;
+    mapaElegido = true;
     if (modoDe(estado, sueldo, perfiles) === 'llega') estado.ficha = undefined;
   }
   if ('anio' in cambio) estado.anio = /^\d{4}$/.test(cambio.anio) ? Number(cambio.anio) : cambio.anio;
@@ -1999,7 +2009,11 @@ async function iniciar() {
         ponerModo(modoDeDireccion({ estado, sueldo, hash: location.hash }), { pintar: false });
       }
     }
-    if (!m.mapas[estado.mapa]) estado.mapa = m.mapas[MAPA_POR_DEFECTO] ? MAPA_POR_DEFECTO : Object.keys(m.mapas)[0];
+    // Sin `mapa=` (o con uno que no existe), el del modo: «Mapa», el alquiler mensual; «Tu sueldo», el sueldo necesario
+    if (!m.mapas[estado.mapa]) {
+      estado.mapa = mapaPorDefecto(modoPagina, m.mapas);
+      mapaElegido = false;
+    }
     prepararTeselas(m);   // rendimiento: la cabecera del PMTiles, sin esperar al mapa
     colores = coloresMapa();
     contornos = coloresContorno();

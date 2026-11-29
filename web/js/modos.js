@@ -8,11 +8,33 @@
 //     tarjeta del sueldo; cada paso pinta lo suyo, también «¿te llega?» con su ficha de perfil.
 // En la dirección no hay clave nueva: «Tu sueldo» es el ancla #tu-sueldo (la del menú, la portada y los
 // enlaces ya compartidos) o cualquier clave del sueldo en la consulta (ficha, superficie, umbral,
-// gastos, regla, línea) o un sueldo compartido tras «#»; sin nada de eso, «Mapa». Lógica sin DOM.
+// gastos, regla, línea) o un sueldo compartido tras «#»; sin nada de eso, «Mapa». Sin `mapa=`, cada modo
+// abre con su mapa por defecto (MAPAS_POR_DEFECTO; 29-nov-2026). Lógica sin DOM.
 
 export const ANCLA_SUELDO = '#tu-sueldo';
 export const CLAVES_SUELDO = ['ficha', 'superficie', 'umbral', 'gastos', 'regla', 'linea'];
 export const MODOS = ['mapa', 'sueldo', 'historia'];
+
+// Mapa con que abre cada modo cuando la dirección no trae `mapa=` (decisión del autor, 29-nov-2026): «Mapa»,
+// el alquiler mensual mediano (SERPAVI), para explorar sin cuentas propias; «Tu sueldo» y los recorridos, el
+// sueldo necesario, como hasta ahora. Una dirección con `mapa=` manda siempre.
+export const MAPAS_POR_DEFECTO = { mapa: 'alquiler_mes', sueldo: 'sueldo_necesario', historia: 'sueldo_necesario' };
+
+// Mapa por defecto del modo, de los que trae el manifiesto (`mapas`): si falta, el del sueldo y, si
+// tampoco está, el primero. Sin `mapas`, el nombre tal cual.
+export function mapaPorDefecto(modo, mapas = null) {
+  const propio = MAPAS_POR_DEFECTO[modo] ?? MAPAS_POR_DEFECTO.mapa;
+  if (!mapas) return propio;
+  if (mapas[propio]) return propio;
+  return mapas[MAPAS_POR_DEFECTO.sueldo] ? MAPAS_POR_DEFECTO.sueldo : Object.keys(mapas)[0];
+}
+
+// Al cambiar de modo: si el mapa no lo eligió nadie (ni la dirección, ni la barra, ni un paso), pasa al
+// mapa por defecto del modo nuevo; si lo eligió alguien, se queda. Devuelve el mapa que toca.
+export function mapaAlCambiarModo({ mapa, elegido = false, nuevo, mapas = null }) {
+  if (elegido && mapa && (!mapas || mapas[mapa])) return mapa;
+  return mapaPorDefecto(nuevo, mapas);
+}
 
 const conValor = (x) => x !== undefined && x !== null && x !== '';
 

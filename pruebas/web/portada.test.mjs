@@ -395,6 +395,17 @@ test('dado: una sección con dato, al azar', () => {
   assert.equal(portada.seccionAlAzar(secciones, Uint8Array.from([3, 3, 3, 3]), 0), null);
 });
 
+// 29-nov-2026: el dado abre «Mapa» (mapa.html?seccion=…), que abre con el alquiler mensual: la sección,
+// con dato en esa serie y en su último periodo; sin ese mapa en el manifiesto, el del sueldo
+test('dado: la serie del mapa con que abre «Mapa» (el alquiler mensual), en su último periodo', () => {
+  const indicadores = { alquiler_mes: { periodos: [2022, 2023, 2024] }, renta_hogar: { periodos: [2021, 2022] } };
+  const m = { indicadores, mapas: { sueldo_necesario: { base: 'alquiler_mes' }, alquiler_mes: { base: 'alquiler_mes' }, renta_hogar: { base: 'renta_hogar' } } };
+  assert.deepEqual(portada.serieDado(m), { serie: 'alquiler_mes', periodo: 2024 });
+  const sinAlquiler = { indicadores, mapas: { renta_hogar: { base: 'renta_hogar' } } };
+  assert.deepEqual(portada.serieDado(sinAlquiler), { serie: 'renta_hogar', periodo: 2022 });
+  assert.equal(portada.serieDado(null), null);
+});
+
 // --- Estado, comparador y cálculo por niveles (tarea 26) ---------------------------------------
 
 test('estado: el territorio elegido entra en la URL validado', () => {

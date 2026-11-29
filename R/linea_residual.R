@@ -491,7 +491,7 @@ comprobar_remates_residual_navegador <- function(b, evaluar, url, lineas, espera
   listo_sueldo <- "document.querySelector('#ficha .ficha-sueldo-linea') && document.getElementById('mapa-cargando')?.hidden !== false"
   for (k in list(list(idioma = "es", extra = "", col = "sueldo_linea_imv"),
                  list(idioma = "en", extra = "&linea=ecv&gastos=1", col = "sueldo_linea_ecv_gastos"))) {
-    consulta <- sprintf("mapa.html?idioma=%s&anio=%d%s&seccion=%s", k$idioma, anio, k$extra, seccion)
+    consulta <- sprintf("mapa.html?idioma=%s&mapa=sueldo_necesario&anio=%d%s&seccion=%s", k$idioma, anio, k$extra, seccion)
     p <- abrir(consulta, listo_sueldo, leer_sueldo)
     esperado <- euros(caso[[k$col]], k$idioma)
     mal <- is.null(p) || is.null(p$texto) || !grepl(esperado, p$texto, fixed = TRUE) || !isTRUE(p$linea) || isTRUE(p$regla)
@@ -552,7 +552,7 @@ comprobar_remates_residual_navegador <- function(b, evaluar, url, lineas, espera
   }
   # 375 px con el sueldo necesario y la segunda cifra
   b$Emulation$setDeviceMetricsOverride(width = 375, height = 812, deviceScaleFactor = 1, mobile = TRUE)
-  p <- abrir(sprintf("mapa.html?anio=%d&seccion=%s", anio, seccion), listo_sueldo, leer_sueldo)
+  p <- abrir(sprintf("mapa.html?mapa=sueldo_necesario&anio=%d&seccion=%s", anio, seccion), listo_sueldo, leer_sueldo)
   b$Emulation$setDeviceMetricsOverride(width = 1280, height = 900, deviceScaleFactor = 1, mobile = FALSE)
   filas[[length(filas) + 1L]] <- fila("375 px con el sueldo necesario y la línea: sin desbordar", is.null(p) || p$ancho[1] > p$ancho[2])
   filas

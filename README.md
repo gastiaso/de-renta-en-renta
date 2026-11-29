@@ -169,7 +169,7 @@ Cada bloque se despliega. Los nombres entre comillas son los de los botones de l
 ![El mapa al entrar: sueldo neto necesario por provincia en 2024, con la leyenda y la tarjeta «Tu sueldo»](docs/capturas/mapa.png)
 
 - **Barra de la vista**, encima del mapa:
-  - **«Mapa»**: el indicador que da color. Abre en el sueldo neto necesario para que el alquiler mediano no pase del 30 % del sueldo.
+  - **«Mapa»**: el indicador que da color. En «Mapa» abre en el alquiler mensual mediano, y en «Tu sueldo», en el sueldo neto necesario para que el alquiler mediano no pase del 30 % del sueldo.
   - **«Año»**: sin elegir, el último de cada serie. Si eliges un año anterior al inicio de una serie, esa serie sale sin dato y un aviso dice desde cuándo empieza.
   - **«Vivienda»**: «Colectiva» (pisos) o «Unifamiliar», solo en las series que distinguen. Nunca se mezclan.
   - **«Descargar»**: «Datos (CSV)» e «Imagen (PNG)» (detalle en «Buscar, compartir y descargar», más abajo).

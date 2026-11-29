@@ -131,3 +131,44 @@ test('principal.js: el modo se pone al empezar, el menú lo cambia sin recargar 
   // Compartir sin el sueldo, desde «Tu sueldo»: el enlace abre también «Tu sueldo»
   assert.match(cuerpo('function abrirCompartir('), /enlaceVista\(sinPeon\) \+ \(tieneClavesSueldo\(sinPeon\) \? '' : ANCLA_SUELDO\)/);
 });
+
+// Decisión del autor (29-nov-2026): «Mapa» abre con el alquiler mensual mediano; «Tu sueldo» (y los
+// recorridos), con el sueldo necesario; una dirección con `mapa=` manda igual que antes.
+test('mapa por defecto de cada modo: «Mapa», el alquiler mensual; «Tu sueldo» y las historias, el sueldo necesario', () => {
+  assert.deepEqual(M.MAPAS_POR_DEFECTO, { mapa: 'alquiler_mes', sueldo: 'sueldo_necesario', historia: 'sueldo_necesario' });
+  const mapas = { sueldo_necesario: {}, alquiler_mes: {}, renta_hogar: {} };
+  assert.equal(M.mapaPorDefecto('mapa', mapas), 'alquiler_mes');
+  assert.equal(M.mapaPorDefecto('sueldo', mapas), 'sueldo_necesario');
+  assert.equal(M.mapaPorDefecto('historia', mapas), 'sueldo_necesario');
+  assert.equal(M.mapaPorDefecto(undefined, mapas), 'alquiler_mes');
+  assert.equal(M.mapaPorDefecto('mapa'), 'alquiler_mes');
+  // Un manifiesto sin el alquiler mensual: el del sueldo y, sin él, el primero
+  assert.equal(M.mapaPorDefecto('mapa', { sueldo_necesario: {}, renta_hogar: {} }), 'sueldo_necesario');
+  assert.equal(M.mapaPorDefecto('sueldo', { renta_hogar: {}, gini: {} }), 'renta_hogar');
+});
+
+test('al cambiar de modo, un mapa que no eligió nadie pasa al del modo nuevo; uno elegido (dirección, barra o paso) se queda', () => {
+  const mapas = { sueldo_necesario: {}, alquiler_mes: {}, renta_hogar: {} };
+  assert.equal(M.mapaAlCambiarModo({ mapa: 'alquiler_mes', elegido: false, nuevo: 'sueldo', mapas }), 'sueldo_necesario');
+  assert.equal(M.mapaAlCambiarModo({ mapa: 'sueldo_necesario', elegido: false, nuevo: 'mapa', mapas }), 'alquiler_mes');
+  assert.equal(M.mapaAlCambiarModo({ mapa: undefined, elegido: false, nuevo: 'mapa', mapas }), 'alquiler_mes');
+  assert.equal(M.mapaAlCambiarModo({ mapa: 'renta_hogar', elegido: true, nuevo: 'sueldo', mapas }), 'renta_hogar');
+  assert.equal(M.mapaAlCambiarModo({ mapa: 'sueldo_necesario', elegido: true, nuevo: 'mapa', mapas }), 'sueldo_necesario');
+  assert.equal(M.mapaAlCambiarModo({ mapa: 'alquiler_mes', elegido: true, nuevo: 'sueldo', mapas }), 'alquiler_mes');
+  // Elegido pero ya no está en el manifiesto: el del modo
+  assert.equal(M.mapaAlCambiarModo({ mapa: 'precio_escriturado_m2', elegido: true, nuevo: 'mapa', mapas }), 'alquiler_mes');
+});
+
+test('principal.js y portada.js: sin `mapa=`, el mapa del modo; la barra y la dirección lo fijan; el dado, con el de «Mapa»', () => {
+  const js = leerTexto('web', 'js', 'principal.js');
+  const cuerpo = (fuente, nombre) => fuente.split(nombre)[1].split('\n}\n')[0];
+  assert.doesNotMatch(js, /MAPA_POR_DEFECTO/);
+  assert.match(js, /let mapaElegido = Boolean\(estado\.mapa\);/);
+  assert.match(cuerpo(js, 'async function iniciar('), /if \(!m\.mapas\[estado\.mapa\]\) \{\s*estado\.mapa = mapaPorDefecto\(modoPagina, m\.mapas\);\s*mapaElegido = false;/);
+  assert.match(cuerpo(js, 'function ponerModo('), /if \(m && antes !== nuevo\) estado\.mapa = mapaAlCambiarModo\(\{ mapa: estado\.mapa, elegido: mapaElegido, nuevo, mapas: m\.mapas \}\);/);
+  assert.match(cuerpo(js, 'function alCambiarVista('), /estado\.mapa = cambio\.mapa;\s*mapaElegido = true;/);
+  assert.match(cuerpo(js, 'function ponerPaso('), /mapaPorDefecto\('historia', m\.mapas\)/);
+  const portada = leerTexto('web', 'js', 'portada.js');
+  assert.doesNotMatch(portada, /MAPA_POR_DEFECTO/);
+  assert.match(portada, /mapa\.html\?mapa=\$\{s\.mapa \?\? MAPAS_POR_DEFECTO\.sueldo\}/);   // la carta del sueldo, con su mapa
+});

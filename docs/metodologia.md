@@ -54,7 +54,7 @@ Las cifras del SERPAVI miden a quien ya vive de alquiler, no lo que cuesta entra
 | 15 | Peso del alquiler en el ingreso | SERPAVI e ingreso de cada ficha | Sección × ingreso | 2015–2024 | Control en `larga_derivados` (tartera, mochila y transistor, 2015–2024); la web la calcula con cada ficha |
 | 18 | Hogares en alquiler | INE, Censo 2021 | Sección (seccionado de 2021) | 2011 y 2021 | Calculado (`larga_censo2021`) |
 | 19 | Viviendas de uso turístico | INE, estadística experimental | Sección (seccionado de 2024, llevado al de 2021) | Agosto de 2020 – mayo de 2026, semestral, sin agosto de 2023 (de agosto de 2020 a febrero de 2023, en las secciones del Censo 2011, llevadas a 2021; §3.11) | Calculado (`larga_vut`) |
-| 21 | Sueldo neto necesario (mapa por defecto; con el alquiler mensual real y, al lado, el mínimo de 50 m²) | SERPAVI | Sección | 2015–2024 | Calculado (`larga_derivados`) |
+| 21 | Sueldo neto necesario (mapa por defecto de «Tu sueldo»; con el alquiler mensual real y, al lado, el mínimo de 50 m²) | SERPAVI | Sección | 2015–2024 | Calculado (`larga_derivados`) |
 
 **Tipología del alquiler** (plan §11, pregunta 12). El SERPAVI no publica una mediana conjunta de la vivienda colectiva y la unifamiliar. El mapa de alquiler usa por defecto la vivienda colectiva, que reúne el 88,9 % de los testigos en 2024: 2.271.987 frente a 284.591 (`serpavi`, hoja de comunidades). La unifamiliar es una opción, y las dos no se mezclan en un mismo mapa. Los derivados (14, 15 y 21) se calculan con la colectiva.
 
@@ -1317,7 +1317,7 @@ El cambio de denominador de noviembre de 2024 figura como ruptura en `inventario
 |---|---|---|---|---|
 | 14 | Alquiler mediano sobre renta media del barrio (antes, esfuerzo de residentes) | Alquiler mediano mensual × 12 / renta neta media por hogar, del mismo año | % de la renta del hogar | Indicadores 8 y 2 |
 | 15 | Peso del alquiler en el ingreso | Alquiler mediano por m² × 50 / ingreso neto mensual de la ficha | % del ingreso de la ficha | Indicador 9 e ingreso de la ficha (§6) |
-| 21 | Sueldo neto necesario (mapa por defecto) | Alquiler mensual mediano / 0,30 (umbral cambiable al 40 %); al lado, el mínimo teórico: alquiler mediano por m² × 50 / 0,30 | € netos al mes | Indicadores 8 y 9 |
+| 21 | Sueldo neto necesario (mapa por defecto de «Tu sueldo») | Alquiler mensual mediano / 0,30 (umbral cambiable al 40 %); al lado, el mínimo teórico: alquiler mediano por m² × 50 / 0,30 | € netos al mes | Indicadores 8 y 9 |
 
 **Tipología** (plan §11, pregunta 12): el alquiler de los tres es el de la vivienda colectiva (`grupo = VC`).
 

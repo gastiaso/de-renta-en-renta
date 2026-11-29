@@ -16,10 +16,10 @@ import { cargarHistorias, textoEn } from './historias.js';
 import { LINEA_POR_DEFECTO, lineaDelAnio, resumenResidual } from './residual.js';
 import { textoLineaResidual } from './ficha.js';
 import { crearAyudaCasillas } from './ayuda_casillas.js';   // ayuda de las casillas (28-nov-2026)
+import { MAPAS_POR_DEFECTO, mapaPorDefecto } from './modos.js';   // el mapa con que abre cada modo (29-nov-2026)
 
 const $ = (id) => document.getElementById(id);
 const estado = { idioma: leerEstado(globalThis.location?.search ?? '').idioma ?? 'es' };
-const MAPA_POR_DEFECTO = 'sueldo_necesario';
 
 let t;
 let m = null;          // manifiesto (o null si no carga)
@@ -95,7 +95,7 @@ export function cartasDe(datos) {
         anio: s.anio, mediana: ['numero', s.mediana], p10: ['numero', s.p10], p90: ['numero', s.p90], minimo: ['numero', s.minimo],
         superficie: ['numero', s.superficie_m2], umbral: ['pct', s.umbral],
       },
-      enlace: `mapa.html?mapa=${s.mapa ?? MAPA_POR_DEFECTO}&anio=${s.anio}`,
+      enlace: `mapa.html?mapa=${s.mapa ?? MAPAS_POR_DEFECTO.sueldo}&anio=${s.anio}`,
     });
   }
   const b = c.smi;
@@ -348,17 +348,17 @@ function pintarFichas() {
   }
 }
 
-// Serie y periodo del dado: la base del mapa por defecto (alquiler por m² de la vivienda colectiva),
-// en su último periodo.
-const serieDado = () => {
-  const def = m?.mapas?.[MAPA_POR_DEFECTO] ?? (m ? Object.values(m.mapas)[0] : null);
+// Serie y periodo del dado: la base del mapa con que abre «Mapa» (el alquiler mensual de la vivienda
+// colectiva; 29-nov-2026), en su último periodo: la sección sale con dato en el mapa que se abre.
+export const serieDado = (m) => {
+  const def = m?.mapas?.[mapaPorDefecto('mapa', m.mapas)] ?? null;
   if (!def) return null;
   const periodo = periodosDe(m.indicadores[def.base]).at(-1);
   return periodo === undefined ? null : { serie: def.base, periodo };
 };
 
 function pintarNotaDado() {
-  const d = serieDado();
+  const d = serieDado(m);
   $('portada-dado-nota').textContent = d ? t('portada.dado_nota', { anio: t.periodo(d.periodo) }) : '';
 }
 
@@ -371,7 +371,7 @@ export function seccionAlAzar(secciones, estados, dato, azar = Math.random) {
 
 async function tirarDado() {
   const boton = $('portada-dado');
-  const d = serieDado();
+  const d = serieDado(m);
   if (!d || boton.disabled) return;
   boton.disabled = true;
   try {
