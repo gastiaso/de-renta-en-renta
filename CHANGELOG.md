@@ -4,6 +4,14 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Cambiado (29-nov-2026, rendimiento del mapa; decisión del autor: los dos cambios de la web, en la v1.3.0)
+
+- Encargo del autor (28-nov-2026): «El mapa carga bastante lento. Estudia mejoras». Se aplican los dos cambios que solo tocan la web y no cambian lo que se ve; datos y teselas, igual.
+- **Arranque en paralelo** (`mapa.html`): la cabecera pide el diccionario y los tres manifiestos (general, portales y Notariado) a la vez que los módulos, y `i18n.js` y `datos.js` recogen esas respuestas una sola vez (`window.__precarga`; sin ella, o si falló, piden como antes). La cabecera del PMTiles se pide en cuanto se conoce el manifiesto (`prepararTeselas()`), los índices y los valores del primer coloreado antes de crear el mapa (`precargarVista()`, solo en la entrada sin ficha ni sueldo) y cada serie a la vez que su índice. El formato de los meses se crea al primer uso, y la trama de los mapas no espera a la GPU.
+- **La portada deja el mapa en la caché** (`index.html`): un `modulepreload` por módulo que importa la portada y un `prefetch`, en reposo y con la prioridad más baja, de lo que solo usa el mapa (MapLibre y su worker, `pmtiles.js`, `principal.js` y sus módulos). Coste: unos 500 KB más para quien entra en la portada y no pasa al mapa.
+- Medido (mediana; móvil medio simulado con 4G; hasta el mapa coloreado): de la portada al mapa, de 5,66 a 2,85 s, y el mapa baja 128 KB en vez de 525; `mapa.html` en frío, de 7,22 a 6,64 s, y en una revisita de 3,23 a 2,83 s. En escritorio, la diferencia cae en el ruido: allí manda WebGL.
+- Pruebas: cinco nuevas en `pruebas/web/carga.test.mjs`. La de la portada saca la lista del grafo de importaciones y falla si se queda vieja.
+
 ### Corregido (28-nov-2026, auditoría de la calidad del dato: el secreto del ADRH en los municipios)
 
 - **Renta del ADRH (1–3) en el municipio:** `leer_ine_adrh()` descarta las filas sin cifra y la armonización solo recuperaba el secreto de las secciones, así que un municipio en secreto no tenía fila y la web lo daba por «sin dato». Ahora las marcas de municipio de la tabla 30824 vuelven con su estado (`leer_marcas_municipio_adrh()`, objetivo `marcas_municipio_adrh`): «.», `secreto`; «..» y vacío, `ausente`, como en los indicadores 4–6. En 2024, 80 municipios en la renta por persona y por hogar y 1.419 en la mediana; en 2015–2024, 28.211 filas en secreto y 2.447 sin publicar. Compuerta nueva `adrh_municipio_marcas` (bloqueo): cada marca de la fuente tiene su fila, sin valor y con su estado.

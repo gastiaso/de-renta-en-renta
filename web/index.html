@@ -29,6 +29,48 @@
   <link rel="stylesheet" href="estilo/tokens.css">
   <link rel="stylesheet" href="estilo/sitio.css">
   <link rel="stylesheet" href="estilo/portada.css">
+  <!-- Todos los módulos que importa la portada, pedidos a la vez (como en mapa.html, tarea 62) -->
+  <link rel="modulepreload" href="js/i18n.js">
+  <link rel="modulepreload" href="js/estado.js">
+  <link rel="modulepreload" href="js/supuestos.js">
+  <link rel="modulepreload" href="js/datos.js">
+  <link rel="modulepreload" href="js/buscador.js">
+  <link rel="modulepreload" href="js/nombres.js">
+  <link rel="modulepreload" href="js/sueldo.js">
+  <link rel="modulepreload" href="js/formulas.js">
+  <link rel="modulepreload" href="js/colores.js">
+  <link rel="modulepreload" href="js/familias.js">
+  <link rel="modulepreload" href="js/transparencia.js">
+  <link rel="modulepreload" href="js/historias.js">
+  <link rel="modulepreload" href="js/residual.js">
+  <link rel="modulepreload" href="js/ficha.js">
+  <link rel="modulepreload" href="js/ayuda_casillas.js">
+  <!-- Lo que el mapa necesita y la portada no, pedido en reposo (rel=prefetch, la prioridad más baja)
+       para que el paso a mapa.html lo encuentre en la caché HTTP. -->
+  <link rel="prefetch" href="vendor/maplibre-gl/maplibre-gl.css">
+  <link rel="prefetch" href="vendor/maplibre-gl/maplibre-gl.mjs">
+  <link rel="prefetch" href="js/mapa.js">
+  <link rel="prefetch" href="js/movil.js">
+  <link rel="prefetch" href="js/ficha_flotante.js">
+  <link rel="prefetch" href="js/modos.js">
+  <link rel="prefetch" href="js/leyenda.js">
+  <link rel="prefetch" href="js/escala_municipio.js">
+  <link rel="prefetch" href="js/fiabilidad.js">
+  <link rel="prefetch" href="js/percentil.js">
+  <link rel="prefetch" href="js/panel_sueldo.js">
+  <link rel="prefetch" href="js/compartir.js">
+  <link rel="prefetch" href="js/comparador.js">
+  <link rel="prefetch" href="js/barra_vista.js">
+  <link rel="prefetch" href="js/exportar.js">
+  <link rel="prefetch" href="js/imagen.js">
+  <link rel="prefetch" href="js/aviso_imagen.js">
+  <link rel="prefetch" href="js/evolucion.js">
+  <link rel="prefetch" href="js/panel_historia.js">
+  <link rel="prefetch" href="js/cis_ccaa.js">
+  <link rel="prefetch" href="js/notariado.js">
+  <link rel="prefetch" href="js/principal.js">
+  <link rel="prefetch" href="vendor/maplibre-gl/maplibre-gl-worker.mjs?v=6.15.0">
+  <link rel="prefetch" href="vendor/pmtiles/pmtiles.js">
   <script type="module" src="js/portada.js"></script>
 </head>
 <body>

@@ -7,6 +7,15 @@
 // web/datos/ejemplo/ (geometría real, valores inventados; web/herramientas/generar_ejemplo.R).
 
 const MANIFIESTOS = ['datos/manifiesto.json', 'datos/ejemplo/manifiesto.json'];
+
+// Respuesta que la cabecera de mapa.html ya ha pedido (window.__precarga), una sola vez; sin ella
+// (otras páginas, pruebas) o si falló, null y se pide aquí.
+function precargado(ruta) {
+  const p = globalThis.__precarga?.[ruta];
+  if (p) delete globalThis.__precarga[ruta];
+  return p ?? Promise.resolve(null);
+}
+
 // Capas desmontables (guía, regla 6), aparte de la exportación general: cada una con su manifiesto,
 // que el pipeline escribe siempre (apagada, {"capa": …, "activa": false}) y el flujo de Pages también
 // (R/web_portales.R; docs/publicacion.md). Sus series y mapas se suman a los del manifiesto general
@@ -36,7 +45,7 @@ const EN_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/.test(globalTh
 
 export async function cargarManifiesto({ local = EN_LOCAL, leer = globalThis.fetch } = {}) {
   for (const ruta of local ? MANIFIESTOS : MANIFIESTOS.slice(0, 1)) {
-    const respuesta = await leer(ruta, { cache: 'no-cache' });
+    const respuesta = (leer === globalThis.fetch ? await precargado(ruta) : null) ?? await leer(ruta, { cache: 'no-cache' });
     if (respuesta.status === 404 && local) continue;
     if (!respuesta.ok) throw new Error(`${ruta}: ${respuesta.status}`);
     const m = { ...(await respuesta.json()), ruta };
@@ -48,7 +57,7 @@ export async function cargarManifiesto({ local = EN_LOCAL, leer = globalThis.fet
 // Manifiesto de una capa, o null si no se puede leer (la web sigue sin ella).
 async function pedirCapa(ruta) {
   try {
-    const respuesta = await fetch(ruta, { cache: 'no-cache' });
+    const respuesta = (await precargado(ruta)) ?? await fetch(ruta, { cache: 'no-cache' });
     return respuesta.ok ? await respuesta.json() : null;
   } catch {
     return null;
@@ -189,10 +198,13 @@ export async function cargarValores(m, serie, nivel, periodo) {
   if (!def) return null;
   if (def.niveles ? !def.niveles.includes(nivel) : nivel !== 'sc') return null;
   if (nivel !== 'sc' && !def.ruta.includes('{nivel}')) return null;
-  const codigos = await cargarIndice(m, nivel);
-  if (!codigos) return null;
+  if (!rutaIndice(m, nivel)) return null;   // sin índice no hay con qué leer los valores
   const ruta = rutaValores(def, nivel, periodo);
-  return recordar(ruta, async () => decodificar(await pedir(ruta), codigos.length, codificacionDe(m, serie)));
+  // El índice y los valores a la vez: la ruta no depende del índice, solo la lectura de los valores
+  return recordar(ruta, async () => {
+    const [codigos, crudos] = await Promise.all([cargarIndice(m, nivel), pedir(ruta)]);
+    return decodificar(crudos, codigos.length, codificacionDe(m, serie));
+  });
 }
 
 // Codificación de una serie: la general, con la escala propia de la serie si la tiene

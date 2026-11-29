@@ -47,7 +47,28 @@ export function opcionesGestos(t, estrecha = esPantallaEstrecha()) {
 
 const css =(nombre) => getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
 const absoluta = (ruta) => new URL(ruta, document.baseURI).href;
-let pmtilesRegistrado = false;
+// Protocolo pmtiles:// (uno para toda la página) y, en cuanto se conoce el manifiesto, su archivo con
+// la cabecera ya pedida (prepararTeselas), mientras MapLibre crea el contexto WebGL: las primeras
+// teselas no esperan a ese viaje.
+let protocolo = null;
+function protocoloPmtiles() {
+  if (!protocolo) {
+    if (!globalThis.pmtiles) throw new Error('Falta vendor/pmtiles/pmtiles.js');
+    protocolo = new globalThis.pmtiles.Protocol();
+    maplibregl.addProtocol('pmtiles', protocolo.tile);
+  }
+  return protocolo;
+}
+export function prepararTeselas(manifiesto) {
+  const base = manifiesto?.mapa_base;
+  if (base?.tipo !== 'pmtiles' || !globalThis.pmtiles) return;
+  const url = absoluta(base.url);
+  const pr = protocoloPmtiles();
+  if (pr.get(url)) return;
+  const archivo = new globalThis.pmtiles.PMTiles(url);
+  pr.add(archivo);
+  archivo.getHeader().catch(() => {});   // la cabecera y el directorio raíz (los primeros 16 KB)
+}
 
 // Colores del mapa, de tokens.css: la rampa entera (siete pasos) para los tramos del mapa y tres
 // pasos repartidos para «¿te llega?» (de claro a oscuro: se distinguen también sin color).
@@ -66,7 +87,7 @@ function trama(color) {
   const lado = 8;
   const lienzo = document.createElement('canvas');
   lienzo.width = lienzo.height = lado;
-  const ctx = lienzo.getContext('2d');
+  const ctx = lienzo.getContext('2d', { willReadFrequently: true });   // sin GPU: getImageData no la espera
   ctx.strokeStyle = color;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -146,11 +167,7 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
 
   function anadirFuentes() {
     if (base.tipo === 'pmtiles') {
-      if (!globalThis.pmtiles) throw new Error('Falta vendor/pmtiles/pmtiles.js');
-      if (!pmtilesRegistrado) {
-        maplibregl.addProtocol('pmtiles', new globalThis.pmtiles.Protocol().tile);
-        pmtilesRegistrado = true;
-      }
+      protocoloPmtiles();
       mapa.addSource('mapa-base', {
         type: 'vector',
         url: `pmtiles://${absoluta(base.url)}`,

@@ -17,7 +17,7 @@ import {
   reglaDe, lineaDe, reglaEn, residualEnLlave, hogarDe, lineaDelAnio, residualFicha, enLimiteResidual, colorResidual, resumenResidual,
   sueldoConLinea, distanciaLinea, esInicioImv,
 } from './residual.js';
-import { crearMapa, coloresMapa, coloresContorno } from './mapa.js';
+import { crearMapa, coloresMapa, coloresContorno, prepararTeselas } from './mapa.js';
 import { pintarLeyenda, plegarLeyenda } from './leyenda.js';
 import {
   fichaVacia, fichaSeccion, fichaSeries, fichaError, fichaSinSeccion, fichaContexto, fichaTerritorio, nombresTerritorio,
@@ -1912,6 +1912,31 @@ async function cambiarIdioma(idioma) {
   } else guardarEstado(estado);
 }
 
+// Rendimiento: los índices y los valores que pintará el primer actualizar(), pedidos antes de crear el
+// mapa, cuyo constructor ocupa el hilo principal (contexto WebGL) mientras llegan; datos.js los
+// recuerda y cargarColumnas() los recoge sin volver a pedirlos. Solo en la entrada sin ficha ni sueldo
+// (la de casi todas las visitas), cuyas series no dependen de los perfiles; con ficha o sueldo,
+// actualizar() los pide como siempre. Lo que falle aquí lo vuelve a pedir y lo dice actualizar().
+function precargarVista() {
+  if (estado.ficha || sueldo || perfiles) return;
+  try {
+    perfiles = {};
+    const v = vista();
+    for (const nivel of ['ccaa', 'provincia', 'municipio']) {
+      cargarIndice(m, nivel).catch(() => null);
+      for (const serie of v.series) {
+        const def = m.indicadores[serie];
+        const periodo = def ? periodoPara(def, v.referencia) : null;
+        if (periodo !== null) cargarValores(m, serie, nivel, periodo).catch(() => null);
+      }
+    }
+  } catch (error) {
+    console.warn('Sin precarga de la vista inicial', error);
+  } finally {
+    perfiles = undefined;
+  }
+}
+
 async function iniciar() {
   // El modo, antes que nada: la columna lateral se ve o no desde el primer pintado (28-nov-2026)
   ponerModo(modoDeDireccion({ estado, sueldo, hash: location.hash }));
@@ -1975,6 +2000,7 @@ async function iniciar() {
       }
     }
     if (!m.mapas[estado.mapa]) estado.mapa = m.mapas[MAPA_POR_DEFECTO] ? MAPA_POR_DEFECTO : Object.keys(m.mapas)[0];
+    prepararTeselas(m);   // rendimiento: la cabecera del PMTiles, sin esperar al mapa
     colores = coloresMapa();
     contornos = coloresContorno();
     colorPlaca = getComputedStyle(document.documentElement).getPropertyValue('--color-placa').trim();
@@ -1987,6 +2013,7 @@ async function iniciar() {
     const zoomInicial = estado.vista ? textoAVista(estado.vista).zoom : 0;
     const pedirSeccionesYa = zoomSecciones(m) <= 0 || Boolean(estado.seccion) || esSeccion(estado.comparar)
       || Boolean(sueldo) || Boolean(estado.ficha) || zoomInicial >= zoomSecciones(m);
+    precargarVista();   // rendimiento: los valores del primer actualizar(), antes de crear el mapa
     [, territorios, perfiles, mapa] = await Promise.all([
       pedirSeccionesYa ? prepararSecciones() : null,
       cargarTerritorios(m),

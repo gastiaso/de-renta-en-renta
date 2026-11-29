@@ -1,11 +1,15 @@
 // Carga inicial del mapa (tarea 62). Lógica sin DOM y comprobaciones sobre los ficheros de la web:
 //   - mapa.html lleva un modulepreload por cada módulo que importa js/principal.js, ni más ni menos,
 //     después del mapa de importaciones;
+//   - la cabecera de mapa.html pide el diccionario y los manifiestos (rendimiento, 28-nov-2026), que
+//     i18n.js y datos.js recogen una vez; los valores de una serie, a la vez que su índice;
 //   - la ficha de una sección sale del fichero de su municipio o, en los municipios partidos, del de
 //     su distrito; sin las claves nuevas en el manifiesto (datos de la v1.1.0, la muestra), como antes;
 //   - el zoom desde el que se piden las secciones y la banda de la llave con los cuartiles del manifiesto;
 //   - con la exportación del pipeline: los ficheros partidos existen, traen los contratos y el margen,
 //     y los cuartiles del manifiesto son los que la web calcula con los valores de las secciones.
+//   - index.html lleva un modulepreload por módulo de la portada y un prefetch por lo que solo usa el mapa
+//     (rendimiento, 28-nov-2026).
 // Se ejecutan desde la raíz del proyecto, sin paquetes:
 //   node --test pruebas/web/carga.test.mjs
 
@@ -46,6 +50,98 @@ test('mapa.html: un modulepreload por módulo que importa principal.js, después
   assert.ok(esperadas.size > 20, 'el grafo de importaciones se ha leído');
   assert.ok(html.indexOf('type="importmap"') < html.indexOf('rel="modulepreload"'), 'el mapa de importaciones, antes');
   for (const ruta of precargas) assert.ok(existsSync(join(raiz, 'web', ruta)), ruta);
+});
+
+// Rendimiento (28-nov-2026): el diccionario y los manifiestos se piden desde la cabecera de mapa.html,
+// sin esperar a los módulos; i18n.js y datos.js recogen esas respuestas una sola vez.
+test('mapa.html: la cabecera pide ya el diccionario y los manifiestos, con las rutas de i18n.js y datos.js', async () => {
+  const html = leerTexto('web', 'mapa.html');
+  const guion = html.match(/<script>\s*window\.__precarga = [\s\S]*?<\/script>/)?.[0];
+  assert.ok(guion, 'el guion de la cabecera');
+  assert.ok(html.indexOf('window.__precarga') < html.indexOf('rel="modulepreload"'), 'antes de los módulos');
+  const { CAPAS } = await modulo('web/js/datos.js');
+  for (const ruta of ['datos/manifiesto.json', ...CAPAS]) assert.ok(guion.includes(`'${ruta}': pedir('${ruta}', sinCache)`), ruta);
+  assert.ok(guion.includes('[`i18n/${idioma}.json`]: pedir(`i18n/${idioma}.json`)'), 'el diccionario del idioma de la dirección');
+});
+
+test('precarga de la cabecera: el manifiesto y el diccionario la usan una vez; sin ella o si falló, se piden', async () => {
+  const { cargarManifiesto, CAPAS } = await modulo('web/js/datos.js');
+  const { cargarIdioma } = await modulo('web/js/i18n.js');
+  const fetchAntes = globalThis.fetch;
+  const pedidas = [];
+  const respuesta = (x) => new Response(JSON.stringify(x));
+  globalThis.fetch = async (ruta) => { pedidas.push(ruta); return respuesta(ruta.startsWith('i18n/') ? { sitio: { titulo: 'red' } } : { capa: 'x', activa: false }); };
+  try {
+    globalThis.__precarga = {
+      'datos/manifiesto.json': Promise.resolve(respuesta({ version: 'precargado', mapas: {}, indicadores: {} })),
+      'i18n/en.json': Promise.resolve(respuesta({ sitio: { titulo: 'precargado' } })),
+    };
+    assert.equal((await cargarManifiesto({ local: false })).version, 'precargado');
+    assert.deepEqual([...pedidas].sort(), [...CAPAS].sort(), 'el manifiesto no se vuelve a pedir; las capas, sí');
+    assert.equal('datos/manifiesto.json' in globalThis.__precarga, false, 'una sola vez');
+    assert.equal((await cargarIdioma('en'))('sitio.titulo'), 'precargado');
+    // Si la petición de la cabecera falló (null), se pide como siempre
+    pedidas.length = 0;
+    globalThis.__precarga = { 'datos/manifiesto.json': Promise.resolve(null) };
+    await cargarManifiesto({ local: false });
+    assert.ok(pedidas.includes('datos/manifiesto.json'), 'pedido de nuevo');
+    // Con `leer` propio (las pruebas), nunca la precarga
+    globalThis.__precarga = { 'datos/manifiesto.json': Promise.resolve(respuesta({ version: 'no' })) };
+    const m = await cargarManifiesto({ local: false, leer: async () => respuesta({ version: 'leer', ejemplo: true }) });
+    assert.equal(m.version, 'leer');
+    assert.ok('datos/manifiesto.json' in globalThis.__precarga, 'la precarga sigue sin usar');
+  } finally {
+    globalThis.fetch = fetchAntes;
+    delete globalThis.__precarga;
+  }
+});
+
+test('t.periodo: los meses escritos en los dos idiomas, con el formato creado al primer uso; un año, tal cual', async () => {
+  const { cargarIdioma } = await modulo('web/js/i18n.js');
+  const fetchAntes = globalThis.fetch;
+  globalThis.fetch = async () => new Response('{}');
+  try {
+    const es = await cargarIdioma('es');
+    const en = await cargarIdioma('en');
+    assert.equal(es.periodo(2024), '2024');
+    assert.equal(es.periodo('2024-11'), 'noviembre de 2024');
+    assert.equal(en.periodo('2024-11'), 'November 2024');
+    assert.equal(es.periodo('2025-01'), 'enero de 2025');
+    assert.equal(es.periodo(null), '');
+  } finally {
+    globalThis.fetch = fetchAntes;
+  }
+  assert.match(leerTexto('web', 'js', 'i18n.js'), /meses \?\?= new Intl\.DateTimeFormat/, 'al primer uso, no al crear el traductor');
+});
+
+test('cargarValores: el índice y los valores se piden a la vez, y sin índice no se pide nada', async () => {
+  const { cargarValores } = await modulo('web/js/datos.js');
+  const fetchAntes = globalThis.fetch;
+  const pedidas = [];
+  const pendientes = [];
+  globalThis.fetch = (ruta) => new Promise((resolver) => {
+    pedidas.push(ruta);
+    const cuerpo = ruta.includes('indices') ? ['01', '02'] : { v: [125, null], e: '03' };
+    pendientes.push(() => resolver(new Response(JSON.stringify(cuerpo))));
+  });
+  try {
+    const m = {
+      indices: { prueba: 'datos/indices/prueba_paralelo.json' }, codificacion: { escala: 10, estados: ['dato', 'estimado', 'secreto', 'ausente'] },
+      indicadores: { s: { niveles: ['prueba', 'otro'], ruta: 'datos/{nivel}/s/{anio}.json' } },
+    };
+    const promesa = cargarValores(m, 's', 'prueba', 2024);
+    await new Promise((r) => setTimeout(r, 0));
+    assert.deepEqual([...pedidas].sort(), ['datos/indices/prueba_paralelo.json', 'datos/prueba/s/2024.json'], 'los dos antes de que llegue ninguno');
+    pendientes.forEach((f) => f());
+    const d = await promesa;
+    assert.deepEqual(d.valores, [12.5, null]);
+    assert.deepEqual([...d.estados], [0, 3]);
+    pedidas.length = 0;
+    assert.equal(await cargarValores(m, 's', 'otro', 2024), null, 'nivel sin índice');
+    assert.deepEqual(pedidas, []);
+  } finally {
+    globalThis.fetch = fetchAntes;
+  }
 });
 
 test('rutaFicha: municipio entero o, si está partido, su distrito; sin las claves nuevas, como antes', async () => {
@@ -134,3 +230,26 @@ test('exportación del pipeline: secciones desde el zoom 7, fichas partidas con 
     assert.ok(Math.abs(q[0] - cuantil(valores, 0.25)) < 1e-6);
     assert.ok(Math.abs(q[1] - cuantil(valores, 0.75)) < 1e-6);
   });
+
+// Rendimiento (28-nov-2026): la portada pide a la vez todos sus módulos y, en reposo, lo que el mapa
+// necesita y ella no (rel=prefetch), para que «portada → mapa» lo encuentre en la caché.
+test('index.html: un modulepreload por módulo que importa portada.js y un prefetch por lo que solo usa el mapa', () => {
+  const html = leerTexto('web', 'index.html');
+  const precargas = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((x) => x[1]);
+  const dePortada = importaciones('js/portada.js');
+  assert.deepEqual([...precargas].sort(), [...dePortada].sort());
+  assert.ok(dePortada.size > 8, 'el grafo de importaciones se ha leído');
+  const prefetch = [...html.matchAll(/<link rel="prefetch" href="([^"]+)">/g)].map((x) => x[1]);
+  const delMapa = new Set([...importaciones('js/principal.js'), 'js/principal.js']);
+  const soloMapa = [...delMapa].filter((x) => !dePortada.has(x));
+  for (const x of soloMapa) assert.ok(prefetch.includes(x), `prefetch de ${x}`);
+  for (const x of prefetch) {
+    const ruta = x.split('?')[0];
+    assert.ok(existsSync(join(raiz, 'web', ruta)), x);
+    assert.ok(!dePortada.has(ruta), `${x} ya lo pide la portada`);
+  }
+  // El worker de MapLibre, con la misma dirección que pide la librería (versión en ?v=)
+  const version = leerTexto('web', 'vendor', 'maplibre-gl', 'maplibre-gl.mjs').match(/maplibre-gl-js\/blob\/v([\d.]+)\//)?.[1];
+  assert.ok(prefetch.includes(`vendor/maplibre-gl/maplibre-gl-worker.mjs?v=${version}`), `worker v${version}`);
+  assert.ok(html.indexOf('rel="prefetch"') < html.indexOf('<script type="module"'), 'en la cabecera');
+});

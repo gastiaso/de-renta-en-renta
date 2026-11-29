@@ -23,6 +23,22 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="De renta en renta: vivienda y sueldos, sección a sección">
   <meta name="twitter:card" content="summary_large_image">
+  <!-- El diccionario y los manifiestos se piden ya, a la vez que los módulos, y no cuando
+       js/principal.js acaba de cargar con todo lo que importa (i18n.js y datos.js recogen estas
+       respuestas: precargado()). Mismas peticiones y mismas opciones que harían ellos. -->
+  <script>
+    window.__precarga = (() => {
+      const idioma = new URLSearchParams(location.search).get('idioma') === 'en' ? 'en' : 'es';
+      const pedir = (ruta, opciones) => fetch(ruta, opciones).catch(() => null);
+      const sinCache = { cache: 'no-cache' };
+      return {
+        [`i18n/${idioma}.json`]: pedir(`i18n/${idioma}.json`),
+        'datos/manifiesto.json': pedir('datos/manifiesto.json', sinCache),
+        'datos/portales/manifiesto.json': pedir('datos/portales/manifiesto.json', sinCache),
+        'datos/notariado/manifiesto.json': pedir('datos/notariado/manifiesto.json', sinCache),
+      };
+    })();
+  </script>
   <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
   <link rel="stylesheet" href="estilo/tokens.css">
   <link rel="stylesheet" href="estilo/sitio.css">

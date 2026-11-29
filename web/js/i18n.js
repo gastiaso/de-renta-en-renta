@@ -14,8 +14,16 @@ export function ordinalIngles(n) {
 const LOCALES = { es: 'es-ES', en: 'en-GB' };
 const diccionarios = new Map();
 
+// Respuesta que la cabecera de mapa.html ya ha pedido (window.__precarga), una sola vez; sin ella
+// (otras páginas, pruebas) o si falló, null y se pide aquí.
+function precargado(ruta) {
+  const p = globalThis.__precarga?.[ruta];
+  if (p) delete globalThis.__precarga[ruta];
+  return p ?? Promise.resolve(null);
+}
+
 async function leerJson(ruta) {
-  const respuesta = await fetch(ruta);
+  const respuesta = (await precargado(ruta)) ?? await fetch(ruta);
   if (!respuesta.ok) throw new Error(`${ruta}: ${respuesta.status}`);
   return respuesta.json();
 }
@@ -49,10 +57,12 @@ function crearTraductor(idioma, dic) {
     formato({ minimumFractionDigits: decimales, maximumFractionDigits: decimales, useGrouping: 'always' }).format(x);
   t.porcentaje = (x) => formato({ style: 'percent', maximumFractionDigits: 1 }).format(x);
   // Periodos: un año tal cual; un mes («2024-11»), escrito («noviembre de 2024», «November 2024»).
-  const meses = new Intl.DateTimeFormat(LOCALES[idioma], { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  let meses = null;   // al primer uso: crearlo carga los datos de fechas de ICU
   t.periodo = (p) => {
     const m = /^(\d{4})-(\d{2})$/.exec(String(p ?? ''));
-    return m ? meses.format(new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1))) : String(p ?? '');
+    if (!m) return String(p ?? '');
+    meses ??= new Intl.DateTimeFormat(LOCALES[idioma], { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    return meses.format(new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1)));
   };
   return t;
 }
