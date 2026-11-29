@@ -129,3 +129,24 @@ test('principal.js: el nivel del CSV, las series y periodos de la vista, la cifr
   assert.match(js, /document\.getElementById\('vista-tabla'\)\?\.addEventListener\('click', abrirTabla\);/);
   assert.doesNotMatch(cuerpo('async function abrirTabla('), /disabled/, 'el botón conserva el foco');
 });
+
+// Segunda tanda (29-nov-2026): el autor decide que «Ver como tabla» salga también con «Tu ficha» (el sueldo escrito por
+// quien visita). Ya era así: la tabla no sale de la página (no es una descarga), así que no lleva el aviso de la imagen
+// ni quita la cifra como el CSV. Esta prueba lo fija.
+test('«Tu ficha»: la tabla sale también con el sueldo escrito, sin aviso ni recorte (no es una descarga)', () => {
+  const js = leerTexto('web', 'js', 'principal.js');
+  const cuerpo = (nombre) => js.split(nombre)[1].split('\n}\n')[0];
+  const abrir = cuerpo('async function abrirTabla(');
+  const datos = cuerpo('async function datosTabla(');
+  // Ni el botón ni la tabla miran la ficha: con «Tu ficha», como con las demás
+  assert.doesNotMatch(abrir, /peon|avisoImagen|ingresoPeon/);
+  assert.doesNotMatch(datos, /'peon'|avisoImagen|exportar\.ingreso_peon/);
+  // Lo que queda al mes y la proporción, con el sueldo escrito (calculoLlega recibe `sueldo`), y el resumen dice el
+  // ingreso como la leyenda (textosLlega)
+  assert.match(datos, /calculoLlega\(\{ ficha: estado\.ficha, perfiles: v\.perfiles, sueldo,/);
+  assert.match(datos, /if \(llega\) notas\.push\(t\(v\.gastos \? 'interfaz\.leyenda\.llega_sub_gastos' : 'interfaz\.leyenda\.llega_sub', textosLlega\(v\)\)\);/);
+  // La imagen, en cambio, sí avisa con «Tu ficha» antes de descargarse (pregunta abierta 23)
+  assert.match(cuerpo('async function exportar('), /formato === 'png' && vista\(\)\.modo === 'llega' && estado\.ficha === 'peon'/);
+  // El botón está en todos los modos: ninguna regla de sitio.css lo esconde
+  assert.doesNotMatch(leerTexto('web', 'estilo', 'sitio.css'), /(barra-tabla|#vista-tabla)[^{]*\{[^}]*display:\s*none/);
+});
