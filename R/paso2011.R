@@ -230,6 +230,171 @@ paso2011_reproyectar_censo <- function(censo, paso, secciones_2021) {
     select(seccion, principales, alquiler, valor, estado)
 }
 
+# Indicador 18 de 2011 por municipio del Censo 2021 (29-nov-2026): los recuentos del Censo 2011 llevados
+# a 2021 y sumados en cada municipio, como el de 2021 (regla 1: es un cociente de recuentos). Es
+# paso2011_reproyectar_censo() con la tabla de paso agregada a municipio de destino: las vías no cruzan
+# municipios salvo dentro de un grupo de grupos_2011 (cruce_permitido(), geo_pares_permitidos()), así que
+# un municipio cuyo término no cambió recibe enteras las secciones de 2011 de su código y su cifra es la
+# suma de ellas («dato»); en los de un grupo, «estimado» si alguna sección de 2011 se reparte entre dos
+# municipios. «secreto» si alguna de sus secciones de origen no trae los dos recuentos (celda vacía: menos
+# de 5 unidades muestrales; o sin fila en los indicadores); «ausente» sin secciones o sin viviendas
+# principales. Denominador: las viviendas principales (t17_1), el de las secciones de 2011 y el de la tabla
+# 02003; los indicadores por sección del Censo 2011 no separan las convencionales (en 2021, t20_1 + t20_2 +
+# t20_3). `paso`: paso_final_2011; `municipios_2021`: los códigos del seccionado de 2021.
+paso2011_tabla_municipios <- function(paso) {
+  paso |>
+    mutate(destino = substr(destino, 1, 5)) |>
+    group_by(origen, destino) |>
+    summarise(portales = sum(portales), fraccion = sum(fraccion), metodo = paste(sort(unique(metodo)), collapse = ";"),
+              .groups = "drop")
+}
+
+paso2011_municipios_censo <- function(censo, paso, municipios_2021) {
+  paso2011_reproyectar_censo(censo, paso2011_tabla_municipios(paso), municipios_2021) |>
+    rename(municipio = seccion)
+}
+
+# Tablas municipales del Censo 2011 (decisión del autor, 29-nov-2026, segunda tanda): viviendas principales
+# según régimen de tenencia de los municipios de más de 1.000 habitantes, en tres tablas nacionales por
+# tamaño (jaxi antiguo, CSV separado por «;»): 03003, los de más de 100.000 habitantes o capitales de
+# provincia (con el tamaño del municipio como dimensión: se toma su total); mun00_03, de 10.000 a 100.000 que
+# no son capitales; mun00_01, de 1.000 a 10.000. 3.230 municipios; el alquiler, en 1.681 («.» en los demás:
+# el INE no lo publica). Son estimaciones de la muestra sin redondear (las secciones, redondeadas a 5).
+TABLAS_CENSO2011_MUNICIPIOS <- c(grandes = "p03/l0/03003", medianos = "p04/l0/mun00_03", pequenos = "p05/l0/mun00_01")
+
+paso2011_descargar_tabla_municipios <- function(ruta, dir = file.path("datos", "brutos", "ine_censo2011"), forzar = FALSE) {
+  url <- sprintf("https://www.ine.es/jaxi/files/_px/es/csv_bdsc/t20/e244/viviendas/%s.csv_bdsc?nocab=1", ruta)
+  descargar_con_cache(url, file.path(dir, sprintf("municipios_%s.csv", gsub("/", "_", sub("/l0/", "/", ruta, fixed = TRUE)))),
+                      forzar)
+}
+
+# Una fila por municipio de las tres tablas: código de cinco dígitos, viviendas principales (total del régimen
+# de tenencia) y alquiladas (NA si la celda es «.» o «..»).
+paso2011_leer_tenencia_municipios <- function(rutas) {
+  t <- bind_rows(lapply(rutas, function(r) {
+    d <- readr::read_delim(r, delim = ";", col_types = readr::cols(.default = readr::col_character()),
+                           locale = readr::locale(encoding = "UTF-8"), progress = FALSE)
+    if (ncol(d) == 4L) d <- d[startsWith(d[[3]], "Total"), c(1, 2, 4)]
+    if (ncol(d) != 3L) stop("La tabla municipal del Censo 2011 no tiene la forma esperada: ", basename(r), call. = FALSE)
+    names(d) <- c("municipio", "tenencia", "valor")
+    d |>
+      filter(municipio != "Total", startsWith(tenencia, "Total") | tenencia == "Alquilada") |>
+      transmute(codigo = substr(municipio, 1, 5), medida = if_else(tenencia == "Alquilada", "alquiler", "principales"),
+                valor = if_else(trimws(valor) %in% c(".", ".."), NA_real_,
+                                suppressWarnings(as.numeric(gsub(".", "", valor, fixed = TRUE)))))
+  }))
+  mal <- unique(t$codigo[!grepl("^[0-9]{5}$", t$codigo)])
+  if (length(mal)) stop("Municipios del Censo 2011 sin c\u00f3digo de cinco d\u00edgitos: ", paste(utils::head(mal, 5), collapse = ", "),
+                        call. = FALSE)
+  t <- tidyr::pivot_wider(t, names_from = medida, values_from = valor)
+  if (anyDuplicated(t$codigo)) stop("Municipios repetidos en las tablas municipales del Censo 2011", call. = FALSE)
+  t |> select(codigo, principales, alquiler)
+}
+
+# 18 de 2011 por municipio con la cifra publicada (decisión del autor, opción D): en los municipios cuyo término
+# no cambió desde 2011 (fuera de `grupos`) con el alquiler en las tablas municipales (`tabla`), la cifra de
+# la tabla, «dato»; en los demás, la suma de las secciones llevada a 2021 (`municipios`,
+# paso2011_municipios_censo(), con su estado). Los de un grupo no toman la de la tabla: es la de su término
+# de 2011, y la tabla larga de 2011 va en el de 2021. `origen`: «tabla» o «secciones».
+paso2011_municipios_tabla <- function(municipios, tabla, grupos) {
+  pub <- tabla |>
+    filter(!is.na(principales), !is.na(alquiler), principales > 0, !codigo %in% unique(grupos$municipio)) |>
+    select(municipio = codigo, p_tabla = principales, a_tabla = alquiler)
+  municipios |>
+    left_join(pub, by = "municipio") |>
+    mutate(origen = if_else(is.na(p_tabla), "secciones", "tabla"),
+           principales = if_else(origen == "tabla", p_tabla, principales),
+           alquiler = if_else(origen == "tabla", a_tabla, alquiler),
+           estado = if_else(origen == "tabla", "dato", estado),
+           valor = if_else(origen == "tabla", 100 * a_tabla / p_tabla, valor)) |>
+    select(municipio, principales, alquiler, valor, estado, origen)
+}
+
+# Compuerta del 18 de 2011 por municipio (inventario/referencias_validacion.csv). `municipios`:
+# paso2011_municipios_censo(); `grupos`: grupos_2011.
+#   paso2011_municipios_secciones (bloqueo): municipios cuyo término no cambió desde 2011 (fuera de
+#     `grupos`) que no dan lo mismo que sus secciones del Censo 2011, las de su código: hogares u hogares
+#     en alquiler distintos de la suma de las que traen los dos recuentos, otro estado («dato» si todas los
+#     traen y la tabla las lleva a 2021, «secreto» si alguna no los trae) o «estimado». Comprueba la
+#     agregación sin depender de la tabla de paso: en esos municipios no se reparte nada.
+#   paso2011_municipios_grupos (bloqueo): por grupo de `grupos`, hogares y hogares en alquiler de sus
+#     municipios de 2021 sumados frente a los de sus secciones del Censo 2011 con los dos recuentos que la
+#     tabla lleva a 2021 (desviación en %): lo que la tabla reparte entre los municipios de un grupo no
+#     sale de él.
+#   paso2011_municipios_tabla (bloqueo), con `tabla` (paso2011_leer_tenencia_municipios()), como la
+#     censo2021_municipios de 2021: municipios de las tablas municipales sin cambio de término que no son del
+#     Censo 2011 o del seccionado de 2021; con todas sus secciones con el recuento, viviendas principales o
+#     alquiladas publicadas que se apartan de la suma de las secciones más que el redondeo de estas (2,5 por
+#     sección: van redondeadas a 5); y, con `final` (paso2011_municipios_tabla()), municipios con el alquiler
+#     publicado que no llevan la cifra de la tabla. Solo las provincias que trae `censo` (con PROVINCIA, una).
+paso2011_comprobar_municipios <- function(municipios, censo, paso, grupos, tabla = NULL, final = NULL) {
+  cambiados <- unique(grupos$municipio)
+  completa <- !is.na(censo$principales) & !is.na(censo$alquiler)
+  por_codigo <- censo |>
+    mutate(municipio = substr(seccion, 1, 5), completa = completa, con_paso = seccion %in% paso$origen) |>
+    group_by(municipio) |>
+    summarise(todas = all(completa & con_paso), alguna_incompleta = any(!completa),
+              p_secc = sum(principales[completa]), a_secc = sum(alquiler[completa]), .groups = "drop")
+  sin_fila <- unique(substr(setdiff(paso$origen, censo$seccion), 1, 5))   # origenes sin fila: secreto
+  fijos <- municipios |>
+    filter(!municipio %in% cambiados) |>
+    left_join(por_codigo, by = "municipio") |>
+    mutate(esperado = case_when(is.na(todas) & !municipio %in% sin_fila ~ "ausente",
+                                alguna_incompleta %in% TRUE | municipio %in% sin_fila ~ "secreto",
+                                p_secc == 0 ~ "ausente",
+                                todas ~ "dato",
+                                TRUE ~ "otro"),
+           mal = estado != esperado | estado == "estimado" |
+             (estado == "dato" & (abs(principales - p_secc) > 1e-6 | abs(alquiler - a_secc) > 1e-6)))
+  g <- distinct(grupos, municipio, grupo)
+  origen <- censo |>
+    filter(!is.na(principales), !is.na(alquiler), seccion %in% paso$origen) |>
+    mutate(municipio = substr(seccion, 1, 5)) |>
+    inner_join(g, by = "municipio") |>
+    group_by(grupo) |>
+    summarise(p0 = sum(principales), a0 = sum(alquiler), .groups = "drop")
+  llevado <- municipios |>
+    inner_join(g, by = "municipio") |>
+    group_by(grupo) |>
+    summarise(p1 = sum(principales, na.rm = TRUE), a1 = sum(alquiler, na.rm = TRUE), .groups = "drop")
+  # Un grupo sin ninguna seccion con los dos recuentos (15026, Oza-Cesuras) no tiene fila de origen: los dos lados, 0
+  grupos_cmp <- full_join(origen, llevado, by = "grupo") |>
+    mutate(across(c(p0, a0, p1, a1), ~ dplyr::coalesce(.x, 0)))
+  publicada <- NULL
+  if (!is.null(tabla)) {
+    tab <- tabla |> filter(substr(codigo, 1, 2) %in% unique(substr(censo$seccion, 1, 2)), !codigo %in% cambiados)
+    s <- censo |>
+      group_by(codigo = substr(seccion, 1, 5)) |>
+      summarise(n = n(), todas_p = all(!is.na(principales)), todas_a = all(!is.na(alquiler)),
+                p_secc = sum(principales, na.rm = TRUE), a_secc = sum(alquiler, na.rm = TRUE), .groups = "drop")
+    x <- left_join(tab, s, by = "codigo")
+    con_alquiler <- x$codigo[!is.na(x$principales) & !is.na(x$alquiler) & x$principales > 0 & x$codigo %in% municipios$municipio]
+    sin_tabla <- if (is.null(final)) 0 else sum(!con_alquiler %in% final$municipio[final$origen == "tabla"])
+    publicada <- tibble::tibble(
+      id = "paso2011_municipios_tabla", anio = 2011L,
+      detalle = c("municipios de las tablas fuera del Censo 2011 o del seccionado de 2021",
+                  "viviendas principales publicadas fuera del redondeo de sus secciones",
+                  "alquiladas publicadas fuera del redondeo de sus secciones",
+                  "con el alquiler publicado y sin la cifra de la tabla"),
+      calculado = as.numeric(c(
+        sum(is.na(x$n) | !x$codigo %in% municipios$municipio),
+        sum(x$todas_p %in% TRUE & !is.na(x$principales) & abs(x$principales - x$p_secc) > 2.5 * x$n),
+        sum(x$todas_a %in% TRUE & !is.na(x$alquiler) & abs(x$alquiler - x$a_secc) > 2.5 * x$n),
+        sin_tabla)),
+      referencia = 0)
+  }
+  bind_rows(
+    publicada,
+    tibble::tibble(id = "paso2011_municipios_secciones", anio = 2011L,
+                   detalle = "municipios sin cambio de termino que no dan lo mismo que sus secciones del Censo 2011",
+                   calculado = as.numeric(sum(fijos$mal)), referencia = 0),
+    grupos_cmp |> transmute(id = "paso2011_municipios_grupos", anio = 2011L, detalle = paste("hogares", grupo),
+                            calculado = if_else(p0 == 0 & p1 == 0, 0, 100 * (p1 - p0) / p0), referencia = 0),
+    grupos_cmp |> transmute(id = "paso2011_municipios_grupos", anio = 2011L, detalle = paste("alquiler", grupo),
+                            calculado = if_else(a0 == 0 & a1 == 0, 0, 100 * (a1 - a0) / a0), referencia = 0)
+  )
+}
+
 # Indicador 19 de agosto de 2020 a febrero de 2023 en el seccionado de 2021 (como reproyectar_ine_vut,
 # con las viviendas del Censo 2011, el denominador del INE en esos periodos):
 #   - si la sección de 2021 recibe una sola sección del Censo 2011, entera, se copia el porcentaje del INE;
@@ -272,12 +437,17 @@ paso2011_reproyectar_vut <- function(vut, paso, censo, secciones_2021, periodos 
 
 # Filas de la tabla larga: secciones de 2021 (geo_ref 2021) y las cifras publicadas de España, las
 # comunidades y las provincias (geo_ref vacío): del 18 en 2011 (tabla 02003) y del 19 en los periodos
-# de PERIODOS_VUT_2011 (tabla 39365, con territorios_ine_vut()).
+# de PERIODOS_VUT_2011 (tabla 39365, con territorios_ine_vut()). Con `censo_municipios`
+# (paso2011_municipios_censo(); 29-nov-2026), también el 18 de 2011 de los municipios del Censo 2021.
 paso2011_armonizar <- function(censo_2021, vut_2021, tenencia, vut_provincias, version_censo, version_vut,
-                               periodos = PERIODOS_VUT_2011) {
+                               periodos = PERIODOS_VUT_2011, censo_municipios = NULL) {
   bind_rows(
     censo_2021 |>
       transmute(geo_id = seccion, nivel = "sc", anio = 2011L, indicador = "hogares_alquiler", estado, valor) |>
+      sin_desglose() |>
+      mutate(fuente = "ine_censo2011", geo_ref = "2021", version = version_censo),
+    if (!is.null(censo_municipios)) censo_municipios |>
+      transmute(geo_id = municipio, nivel = "municipio", anio = 2011L, indicador = "hogares_alquiler", estado, valor) |>
       sin_desglose() |>
       mutate(fuente = "ine_censo2011", geo_ref = "2021", version = version_censo),
     tenencia |>

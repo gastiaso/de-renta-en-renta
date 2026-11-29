@@ -1193,9 +1193,9 @@
       "nombre": "Hogares en alquiler",
       "unidad": "% de los hogares",
       "definicion": "Hogares que viven de alquiler sobre el total de hogares (viviendas principales) de la sección.",
-      "calculo": "Cifra de los Censos de Población y Viviendas 2021 y 2011 del INE, en el seccionado de 2021; la de 2011, llevada desde las secciones del Censo 2011 con su tabla de paso.",
+      "calculo": "Cifra de los Censos de Población y Viviendas 2021 y 2011 del INE, en el seccionado de 2021; la de 2011, llevada desde las secciones del Censo 2011 con su tabla de paso. Por municipio, en 2021, la suma de los recuentos de sus secciones (viviendas principales convencionales, el denominador del INE); en 2011, la cifra de las tablas municipales del Censo 2011 donde la hay (municipios de más de 1.000 habitantes) y, en los demás, la suma de sus secciones llevadas a 2021 (viviendas principales).",
       "lectura": "Es una fotografía de dos fechas, no una serie anual. El Censo 2011 es muestral: sus cifras por sección son estimaciones.",
-      "sin_dato": "Sin cifra: el Censo 2021 no publica la tenencia de las secciones más pequeñas (secreto estadístico), y un municipio con alguna de ellas no se puede sumar; la cifra de 2011 va solo por sección."
+      "sin_dato": "Sin cifra: los Censos no publican la tenencia de las secciones más pequeñas (secreto estadístico; en 2011, con menos de 5 unidades en la muestra), y un municipio con alguna de ellas no se puede sumar si el INE no publica su cifra."
     },
     "viviendas_turisticas": {
       "nombre": "Viviendas de uso turístico sobre el total de viviendas",

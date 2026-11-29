@@ -388,7 +388,7 @@ The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Sources:** `ine_censo2021`, `ine_censo2011`
 - **Version:** v0.1
 - **Definition:** Households renting as a share of all households (main residences) in the tract.
-- **Calculation:** From INE’s 2021 and 2011 Population and Housing Censuses, on the 2021 tracts; 2011 is carried from the 2011 Census tracts with its conversion table.
+- **Calculation:** From INE’s 2021 and 2011 Population and Housing Censuses, on the 2021 tracts; 2011 is carried from the 2011 Census tracts with its conversion table. By municipality, in 2021, the sum of the counts of its tracts (conventional main dwellings, INE’s denominator); in 2011, the figure in the 2011 Census municipal tables where there is one (municipalities over 1,000 inhabitants) and, elsewhere, the sum of its tracts carried to 2021 (main dwellings).
 - **Reading:** A snapshot at two dates, not an annual series. The 2011 Census is sample-based: its tract figures are estimates.
 
 ### `viviendas_turisticas`

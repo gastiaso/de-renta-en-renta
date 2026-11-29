@@ -1193,9 +1193,9 @@
       "nombre": "Renting households",
       "unidad": "% of households",
       "definicion": "Households renting as a share of all households (main residences) in the tract.",
-      "calculo": "From INE’s 2021 and 2011 Population and Housing Censuses, on the 2021 tracts; 2011 is carried from the 2011 Census tracts with its conversion table.",
+      "calculo": "From INE’s 2021 and 2011 Population and Housing Censuses, on the 2021 tracts; 2011 is carried from the 2011 Census tracts with its conversion table. By municipality, in 2021, the sum of the counts of its tracts (conventional main dwellings, INE’s denominator); in 2011, the figure in the 2011 Census municipal tables where there is one (municipalities over 1,000 inhabitants) and, elsewhere, the sum of its tracts carried to 2021 (main dwellings).",
       "lectura": "A snapshot at two dates, not an annual series. The 2011 Census is sample-based: its tract figures are estimates.",
-      "sin_dato": "No figure: the 2021 Census does not publish tenure for the smallest tracts (statistical confidentiality), and a municipality with any of them cannot be added up; the 2011 figure is by tract only."
+      "sin_dato": "No figure: the Censuses do not publish tenure for the smallest tracts (statistical confidentiality; in 2011, fewer than 5 sample units), and a municipality with any of them cannot be added up unless INE publishes its figure."
     },
     "viviendas_turisticas": {
       "nombre": "Tourist dwellings as a share of all dwellings",

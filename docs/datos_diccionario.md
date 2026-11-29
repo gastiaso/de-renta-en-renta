@@ -388,7 +388,7 @@ Los 29 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 - **Fuentes:** `ine_censo2021`, `ine_censo2011`
 - **Versión:** v0.1
 - **Definición:** Hogares que viven de alquiler sobre el total de hogares (viviendas principales) de la sección.
-- **Cálculo:** Cifra de los Censos de Población y Viviendas 2021 y 2011 del INE, en el seccionado de 2021; la de 2011, llevada desde las secciones del Censo 2011 con su tabla de paso.
+- **Cálculo:** Cifra de los Censos de Población y Viviendas 2021 y 2011 del INE, en el seccionado de 2021; la de 2011, llevada desde las secciones del Censo 2011 con su tabla de paso. Por municipio, en 2021, la suma de los recuentos de sus secciones (viviendas principales convencionales, el denominador del INE); en 2011, la cifra de las tablas municipales del Censo 2011 donde la hay (municipios de más de 1.000 habitantes) y, en los demás, la suma de sus secciones llevadas a 2021 (viviendas principales).
 - **Lectura:** Es una fotografía de dos fechas, no una serie anual. El Censo 2011 es muestral: sus cifras por sección son estimaciones.
 
 ### `viviendas_turisticas`

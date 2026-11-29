@@ -518,10 +518,25 @@ bloque_paso2011 <- list(
     paso_final_2011, paso_final_2011_vut, edificios_censo2011, censo2011, censo2011_2021, censo2011_tenencia, vut,
     vut_2011_2021, vut_provincias, secciones_censo2011$seccion, secciones_2021$seccion, grupos_2011, excepciones_cobertura)),
   tar_target(validacion_paso2011, validar_referencias(comprobaciones_paso2011, referencias)),
+  # 18 de 2011 por municipio (29-nov-2026, segunda tanda; decisión del autor, opción D1): la cifra de las tablas
+  # municipales de tenencia del Censo 2011 (municipios de más de 1.000 habitantes) donde la hay y, en los demás
+  # (también donde la tabla trae «.»), la suma de las secciones llevada a 2021 con la regla de 2021: «secreto» si
+  # alguna sección no trae los recuentos. Denominador: viviendas principales (t17_1). Compuertas paso2011_municipios_*.
+  tar_target(ficheros_censo2011_municipios, vapply(TABLAS_CENSO2011_MUNICIPIOS, paso2011_descargar_tabla_municipios,
+                                                   character(1)), format = "file"),
+  tar_target(censo2011_tenencia_municipios, paso2011_leer_tenencia_municipios(ficheros_censo2011_municipios)),
+  tar_target(censo2011_municipios_secciones, paso2011_municipios_censo(
+    censo2011, paso_final_2011, territorios_2021$codigo[territorios_2021$nivel == "municipio"])),
+  tar_target(censo2011_municipios, paso2011_municipios_tabla(censo2011_municipios_secciones, censo2011_tenencia_municipios,
+                                                             grupos_2011)),
+  tar_target(validacion_paso2011_municipios, validar_referencias(
+    paso2011_comprobar_municipios(censo2011_municipios_secciones, censo2011, paso_final_2011, grupos_2011,
+                                  tabla = censo2011_tenencia_municipios, final = censo2011_municipios), referencias)),
   tar_target(larga_paso2011, {
-    validacion_paso2011   # la compuerta va antes que la armonización
+    validacion_paso2011; validacion_paso2011_municipios   # las compuertas van antes que la armonización
     paso2011_armonizar(censo2011_2021, vut_2011_2021, censo2011_tenencia, vut_provincias,
-                       version_censo = version_de(fichero_censo2011), version_vut = version_de(fichero_vut_FEB2023)) |>
+                       version_censo = version_de(fichero_censo2011), version_vut = version_de(fichero_vut_FEB2023),
+                       censo_municipios = censo2011_municipios) |>
       validar_tabla_larga(indicadores, fuentes, vocabulario)
   })
 )

@@ -105,6 +105,118 @@ test_that("el indicador 18 de 2011 se rehace en 2021 con su estado", {
   expect_true(all(is.na(r2$valor[2:4])))
 })
 
+test_that("el 18 de 2011 por municipio suma los recuentos llevados a 2021, con su estado y su compuerta (29-nov-2026)", {
+  # 28001 no cambia (una sección se reparte dentro del municipio); 28002 pierde parte de una sección
+  # con 28901, segregado después de 2011; 28003 tiene una sección en secreto; 28004 no recibe nada
+  censo <- tibble::tibble(seccion = c("2800101001", "2800101002", "2800201001", "2800201002", "2800301001", "2800301002"),
+                          poblacion = 100, viviendas = 100, principales = c(40, 80, 100, 50, 30, 20),
+                          alquiler = c(10, 20, 40, 5, NA, 2))
+  paso <- tibble::tibble(
+    origen = c("2800101001", "2800101002", "2800101002", "2800201001", "2800201001", "2800201002", "2800301001", "2800301002"),
+    destino = c("2800101001", "2800101002", "2800101003", "2800201001", "2890101001", "2800201002", "2800301001", "2800301002"),
+    portales = 10, metodo = "callejero", fraccion = c(1, 0.75, 0.25, 0.6, 0.4, 1, 1, 1))
+  grupos <- tibble::tibble(municipio = c("28002", "28901"), grupo = "28002")
+  m <- paso2011_municipios_censo(censo, paso, c("28001", "28002", "28003", "28004", "28901"))
+  de <- function(cod, col) m[[col]][m$municipio == cod]
+  expect_equal(m$estado, c("dato", "estimado", "secreto", "ausente", "estimado"))
+  expect_equal(de("28001", "valor"), 100 * 30 / 120)            # la suma de sus dos secciones, sin repartir
+  expect_equal(c(de("28002", "principales"), de("28002", "alquiler")), c(110, 29))
+  expect_equal(de("28901", "valor"), 100 * 16 / 40)
+  expect_true(is.na(de("28003", "valor")))
+  expect_equal(paso2011_comprobar_municipios(m, censo, paso, grupos)$calculado, c(0, 0, 0))
+  # Una cifra que no es la suma de las secciones, o un estado que no es el suyo: la compuerta lo ve
+  mal <- m
+  mal$principales[mal$municipio == "28001"] <- 121
+  expect_equal(paso2011_comprobar_municipios(mal, censo, paso, grupos)$calculado[1], 1)
+  mal <- m
+  mal$estado[mal$municipio == "28003"] <- "dato"
+  expect_equal(paso2011_comprobar_municipios(mal, censo, paso, grupos)$calculado[1], 1)
+  # Lo que sale del grupo
+  mal <- m
+  mal$alquiler[mal$municipio == "28901"] <- 20
+  expect_gt(paso2011_comprobar_municipios(mal, censo, paso, grupos)$calculado[3], 0)
+  # Un grupo sin ninguna sección con los dos recuentos (como Oza-Cesuras): los dos lados, 0
+  sin_recuentos <- censo
+  sin_recuentos$alquiler[substr(sin_recuentos$seccion, 1, 5) == "28002"] <- NA
+  m_sin <- paso2011_municipios_censo(sin_recuentos, paso, c("28001", "28002", "28003", "28004", "28901"))
+  expect_equal(paso2011_comprobar_municipios(m_sin, sin_recuentos, paso, grupos)$calculado, c(0, 0, 0))
+  # A la tabla larga, con el nivel de municipio
+  larga <- paso2011_armonizar(paso2011_reproyectar_censo(censo, paso, unique(paso$destino)),
+                              tibble::tibble(periodo = character(), anio = integer(), mes = character(), seccion = character(),
+                                             valor = numeric(), estado = character()),
+                              tibble::tibble(nivel = "nacional", codigo = "00", ccaa = NA_character_,
+                                             principales = 320, alquiler = 77),
+                              tibble::tibble(nivel = character(), codigo = character(), anio = integer(),
+                                             mes = character(), porcentaje = numeric()),
+                              version_censo = "2015-05-05", version_vut = "2026-11-08", periodos = "AGO2020",
+                              censo_municipios = m)
+  mun <- larga[larga$nivel == "municipio", ]
+  expect_equal(nrow(mun), 5L)
+  expect_true(all(mun$anio == 2011L & mun$indicador == "hogares_alquiler" & mun$geo_ref == "2021" &
+                    mun$fuente == "ine_censo2011"))
+  expect_silent(validar_tabla_larga(larga))
+})
+
+test_that("tablas municipales del Censo 2011: la cifra publicada donde la hay; en el resto, la suma de las secciones (29-nov-2026)", {
+  # Dos tablas inventadas con la forma de las del INE: la de los grandes, con el tamaño del municipio
+  grandes <- tempfile(fileext = ".csv")
+  writeLines(enc2utf8(c(
+    "﻿Municipios de más de 100.000 habitantes o capitales de provincia;Régimen de tenencia;Tamaño de municipio;Total",
+    "Total;Total (régimen de tenencia);Total (tamaño de municipio);1.000",
+    "28001 Uno;Total (régimen de tenencia);Total (tamaño de municipio);121",
+    "28001 Uno;Total (régimen de tenencia);Menos de 101 habitantes;..",
+    "28001 Uno;Alquilada;Total (tamaño de municipio);31",
+    "28001 Uno;Propia, por compra, totalmente pagada;Total (tamaño de municipio);90")), grandes, useBytes = TRUE)
+  pequenos <- tempfile(fileext = ".csv")
+  writeLines(enc2utf8(c(
+    "﻿Municipios entre 1.000 y 10.000 habitantes;Régimen de tenencia;Total",
+    "Total;Total (régimen de tenencia);2.000",
+    "28003 Tres;Total (régimen de tenencia);52",
+    "28003 Tres;Alquilada;.",
+    "28002 Dos;Total (régimen de tenencia);150",
+    "28002 Dos;Alquilada;45")), pequenos, useBytes = TRUE)
+  tabla <- paso2011_leer_tenencia_municipios(c(grandes, pequenos))
+  expect_equal(tabla$codigo, c("28001", "28003", "28002"))
+  expect_equal(tabla$principales, c(121, 52, 150))
+  expect_equal(tabla$alquiler, c(31, NA, 45))
+
+  censo <- tibble::tibble(seccion = c("2800101001", "2800101002", "2800201001", "2800201002", "2800301001", "2800301002"),
+                          poblacion = 100, viviendas = 100, principales = c(40, 80, 100, 50, 30, 20),
+                          alquiler = c(10, 20, 40, 5, 4, 2))
+  paso <- tibble::tibble(
+    origen = c("2800101001", "2800101002", "2800201001", "2800201001", "2800201002", "2800301001", "2800301002"),
+    destino = c("2800101001", "2800101002", "2800201001", "2890101001", "2800201002", "2800301001", "2800301002"),
+    portales = 10, metodo = "callejero", fraccion = c(1, 1, 0.6, 0.4, 1, 1, 1))
+  grupos <- tibble::tibble(municipio = c("28002", "28901"), grupo = "28002")
+  secc <- paso2011_municipios_censo(censo, paso, c("28001", "28002", "28003", "28901"))
+  final <- paso2011_municipios_tabla(secc, tabla, grupos)
+  de <- function(cod, col) final[[col]][final$municipio == cod]
+  # 28001: la de la tabla (31 de 121), no la suma de las secciones (30 de 120)
+  expect_equal(de("28001", "origen"), "tabla")
+  expect_equal(de("28001", "valor"), 100 * 31 / 121)
+  expect_equal(de("28001", "estado"), "dato")
+  # 28002 cambió de término: la suma llevada a 2021, aunque la tabla la traiga; 28003, «.» en la tabla: la suma
+  expect_equal(de("28002", "origen"), "secciones")
+  expect_equal(de("28002", "estado"), "estimado")
+  expect_equal(de("28003", "origen"), "secciones")
+  expect_equal(de("28003", "valor"), 100 * 6 / 50)
+  expect_equal(de("28901", "origen"), "secciones")
+
+  com <- function(t = tabla, f = final) {
+    r <- paso2011_comprobar_municipios(secc, censo, paso, grupos, tabla = t, final = f)
+    r$calculado[r$id == "paso2011_municipios_tabla"]
+  }
+  expect_equal(com(), c(0, 0, 0, 0))
+  expect_equal(sum(paso2011_comprobar_municipios(secc, censo, paso, grupos, tabla, final)$calculado), 0)
+  # Una cifra publicada fuera del redondeo de sus secciones (dos secciones: ±5), un municipio que no existe y uno
+  # con el alquiler publicado que no lo lleva
+  lejos <- dplyr::mutate(tabla, alquiler = dplyr::if_else(codigo == "28001", 36, alquiler))
+  expect_equal(com(t = lejos, f = paso2011_municipios_tabla(secc, lejos, grupos)), c(0, 0, 1, 0))
+  otro <- dplyr::bind_rows(tabla, tibble::tibble(codigo = "28099", principales = 10, alquiler = 1))
+  expect_equal(com(t = otro), c(1, 0, 0, 0))
+  expect_equal(com(f = secc |> dplyr::mutate(origen = "secciones")), c(0, 0, 0, 1))
+})
+
 test_that("las viviendas turísticas de 2020-2023 copian el porcentaje del INE en las 1:1 y lo rehacen en las demás", {
   censo <- tibble::tibble(seccion = c("2800101001", "2800101002"), poblacion = c(100, 200),
                           viviendas = c(60, 80), principales = c(40, 80), alquiler = c(10, 20))
