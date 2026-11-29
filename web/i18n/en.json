@@ -113,6 +113,7 @@
     "leyenda": {
       "sin_dato": "No data",
       "ampliar": "Show the full legend",
+      "cobertura": "With a figure: {con} of {total} {nivel}, home to {pct}% of the population (2021 Census).",
       "juego": "Bands for {escala}: they change as the map zooms in or out.",
       "juego_cambio": "Scale changed: bands now for {escala}.",
       "anclaje": "Bands set with the {anio} data: in other years, figures may gather in the outer bands.",
@@ -369,7 +370,7 @@
       "minimo": "Theoretical minimum for a {superficie} m² flat: €{cifra} net a month",
       "real_llega": "With the median monthly rent (€{alquiler}): {pct} of income",
       "sin_seccion": "Area without a census tract",
-      "sin_seccion_texto": "Common land that belongs to no municipality. The INE assigns it no section and it has no population, so there are no data.",
+      "sin_seccion_texto": "Common land that belongs to no municipality. The INE assigns it no census tract and it has no population, so there are no data.",
       "provincias": "Provinces",
       "superficie": "Area",
       "km2": "{superficie} km²",
@@ -383,6 +384,7 @@
       "contratos": "Median of {contratos} contracts · approximate 95% margin ±{margen}%",
       "contratos_sin_margen": "Median of {contratos} contracts",
       "contratos_secreto": "{contratos} contracts: with fewer than 10, the source does not publish the median",
+      "contratos_secreto_uno": "1 contract: with fewer than 10, the source does not publish the median",
       "pocos_contratos": "few contracts",
       "intervalo": "Between {desde} and {hasta} {unidad}, given the margin of the median",
       "en_limite": "On the edge between two bands: given the margin of the median, it could fall into the next one.",
@@ -428,6 +430,7 @@
         "nota": "List published every quarter in the BOE by the Ministry of Housing and Urban Agenda (Law 12/2023, art. 18): in force for three years from the day after publication. For declarations covering part of a municipality, the map paints the whole municipality with its own category; the exact area is the one in the declaration."
       },
       "superficie_tipica": "Typical size of rented flats: {superficie} m² in {anio} (median monthly rent / median rent per m², multi-family housing; SERPAVI).",
+      "foto_notariado_sin_umbral": "Sales notarised in the 12 months before the Notaries' Statistical Portal snapshot of {fecha}.",
       "foto_notariado": "Sales notarised in the 12 months before the Notaries' Statistical Portal snapshot of {fecha}. No price with fewer than {minimo} reported sales.",
       "periodo_foto": "Data for the 12 months to {fecha}",
       "secreto_notariado": "No price: fewer than {minimo} reported sales",

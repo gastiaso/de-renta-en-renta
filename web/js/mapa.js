@@ -190,6 +190,13 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
     // Cada nivel solo en su franja de zoom, para que no se tapen entre sí ni respondan dos al clic
     for (const { capa, desde, hasta } of RELLENOS.filter((r) => r.capa !== 'secciones')) {
       mapa.addLayer({ id: `${capa}-relleno`, type: 'fill', ...fuente(capa), minzoom: desde, maxzoom: hasta, paint: { 'fill-color': css('--color-placa') } });
+      // Trama del secreto estadístico también en comunidades, provincias y municipios (auditoría de la
+      // calidad del dato, F3; 29-nov-2026): antes solo en las secciones
+      mapa.addLayer({
+        id: `${capa}-secreto`, type: 'fill', ...fuente(capa), minzoom: desde, maxzoom: hasta,
+        filter: ['in', ['get', capas[capa].id], ['literal', []]],
+        paint: { 'fill-pattern': 'trama-secreto' },
+      });
     }
     // El suelo sin sección, encima de la tierra y de las provincias (que pueden incluirlo) y debajo de
     // las secciones, que mandan en sus bordes.
@@ -415,7 +422,7 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
         if (r.capa === 'secciones') return;
         r.hasta = nuevo !== 'sc' && i === corte ? 24 : r.franja;
         const visible = nuevo === 'sc' || i <= corte ? 'visible' : 'none';
-        for (const id of [`${r.capa}-relleno`, `${r.capa}-encima-halo`, `${r.capa}-encima`]) {
+        for (const id of [`${r.capa}-relleno`, `${r.capa}-secreto`, `${r.capa}-encima-halo`, `${r.capa}-encima`]) {
           if (!mapa.getLayer(id)) continue;
           mapa.setLayerZoomRange(id, r.desde, r.hasta);
           mapa.setLayoutProperty(id, 'visibility', visible);
@@ -442,7 +449,7 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
       franjaComunidades.hasta = nuevo;   // las comunidades nunca son el nivel más fino (ponerNivelMinimo)
       franjaProvincias.desde = nuevo;
       for (const r of [franjaComunidades, franjaProvincias]) {
-        for (const id of [`${r.capa}-relleno`, `${r.capa}-encima-halo`, `${r.capa}-encima`]) {
+        for (const id of [`${r.capa}-relleno`, `${r.capa}-secreto`, `${r.capa}-encima-halo`, `${r.capa}-encima`]) {
           if (mapa.getLayer(id)) mapa.setLayerZoomRange(id, r.desde, r.hasta);
         }
       }
@@ -476,14 +483,18 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
         mapa.setFeatureState(objetivoEn(capa, codigos[i]), estado);
       }
     },
-    // Color de una capa (expresión de sueldo.js); en las secciones, también el del contorno y la
-    // trama del secreto; en los municipios, su borde mientras no se ven las secciones.
+    // Color de una capa (expresión de sueldo.js) y la trama del secreto (`secretos`: sus códigos; en todas
+    // las capas desde el 29-nov-2026); en las secciones, también el del contorno; en los municipios, su
+    // borde mientras no se ven las secciones.
     colorear(capa, relleno, contorno, secretos) {
       mapa.setPaintProperty(`${capa}-relleno`, 'fill-color', relleno);
       if (capa === 'secciones') {
         mapa.setPaintProperty('secciones-contorno', 'line-color', contorno);
         mapa.setFilter('secciones-secreto', ['in', ['get', idSeccion], ['literal', secretos ?? []]]);
-      } else if (capa === 'municipios' && mapa.getLayer('municipios-borde')) {
+        return;
+      }
+      if (mapa.getLayer(`${capa}-secreto`)) mapa.setFilter(`${capa}-secreto`, ['in', ['get', capas[capa].id], ['literal', secretos ?? []]]);
+      if (capa === 'municipios' && mapa.getLayer('municipios-borde')) {
         mapa.setPaintProperty('municipios-borde', 'line-color', ['step', ['zoom'], contorno, 7, css('--color-tinta')]);
       }
     },

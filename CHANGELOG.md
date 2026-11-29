@@ -4,6 +4,20 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Añadido (noche del 29-nov-2026, auditoría de la calidad del dato: por qué sale en gris, en la web)
+
+- **La causa del gris**, cuando el pipeline la da (`indicadores.<código>.sin_dato`): en la leyenda sustituye a «Sin dato» junto a la muestra gris (en la leyenda compacta vuelve «Sin dato»); en la etiqueta del ratón, una línea más en los territorios sin dato, también en comunidades, provincias y municipios; en la ficha, una nota cuando la cifra sale sin dato (no con 0 contratos ni antes de la serie); en «Ver como tabla», bajo el resumen si alguna fila sale sin dato.
+- **Línea de cobertura** bajo la leyenda (`indicadores.<serie>.cobertura` del manifiesto), por ejemplo: «Con cifra: 2.555 de 8.131 municipios, donde vive el 94,0 % de la población (Censo 2021).». Es de la serie que da color, en la escala que se ve y su periodo, y cambia al acercar o alejar. Sin las cifras, o si no cuadran, no sale.
+- **Trama del secreto estadístico también en comunidades, provincias y municipios** (antes, solo en las secciones): una capa por nivel en `web/js/mapa.js`, con su franja de zoom.
+- La etiqueta del ratón va por encima del panel de la ficha. Lectura opcional: sin los campos nuevos, todo como antes. Pruebas: `sin_dato.test.mjs` (nueva) y `municipal.test.mjs`.
+
+### Corregido (noche del 29-nov-2026, web)
+
+- «1 contratos» → «1 contrato» («1 contract») en la ficha de una sección con un solo contrato.
+- La nota de la foto del Notariado no nombra el umbral de 20 compraventas en las series que no lo llevan (las compraventas, el 27; `foto_notariado_sin_umbral`).
+- Las viviendas turísticas y los hogares en alquiler, ya con capa municipal, dejan la lista de mapas «por sección» de la ficha: `MAPAS_POR_SECCION` queda vacía.
+- Inglés: «The INE assigns it no census tract» (no «no section») en la ficha del suelo sin sección.
+
 ### Añadido (noche del 29-nov-2026, datos del INE: los huecos del mapa y la causa del gris; decisiones del autor)
 
 - **Viviendas turísticas (19) por municipio:** el porcentaje que publica el INE (tablas 39366 y 39363 de la estadística experimental), en los 12 periodos de las secciones. De agosto de 2023 a agosto de 2024 el INE no lo da en los municipios con alguna sección en secreto en el Censo 2021, y hasta febrero de 2023 los 33 municipios cuyo término cambió desde 2011 van sin cifra (el INE los da con su territorio de 2011). En mayo de 2026, los 8.131 municipios tienen cifra; hasta ahora el mapa municipal salía entero en gris. Compuertas `vut_municipios_provincias` (España, comunidades y provincias de la 39366 frente a la 39365), `vut_municipios_viviendas`, `vut_municipios_secciones` y `vut_municipios_denominador` (bloqueo) y `vut_municipios_denominador_detalle` (alerta).

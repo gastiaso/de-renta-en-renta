@@ -100,7 +100,15 @@ test('viviendas turísticas y hogares en alquiler: en el municipio, la ficha no 
   // El INE publica las viviendas turísticas por municipio y los dos son cocientes de recuentos (se podrían
   // sumar): la nota genérica («la fuente no publica… no sería aritméticamente válido») era falsa en ellos
   const ficha = readFileSync(join(raiz, 'web', 'js', 'ficha.js'), 'utf8');
-  assert.match(ficha, /MAPAS_POR_SECCION = \['viviendas_turisticas', 'hogares_alquiler'\]/);
+  // 29-nov-2026: las viviendas turísticas (tablas 39363 y 39366) y los hogares en alquiler (suma de secciones, 2021)
+  // tienen ya capa municipal y salen de la lista; ningún mapa de la lista puede tener cifra por municipio
+  const lista = JSON.parse(/MAPAS_POR_SECCION = (\[[^\]]*\])/.exec(ficha)[1].replaceAll("'", '"'));
+  assert.deepEqual(lista, []);
+  const rutaManifiesto = join(raiz, 'web', 'datos', 'manifiesto.json');
+  if (existsSync(rutaManifiesto)) {
+    const m = JSON.parse(readFileSync(rutaManifiesto, 'utf8'));
+    for (const id of lista) assert.ok(!(m.indicadores[m.mapas[id]?.base]?.niveles ?? []).includes('municipio'), `${id}: con capa municipal, fuera de la lista`);
+  }
   assert.match(ficha, /MAPAS_POR_SECCION\.includes\(mapaId\) \? 'interfaz\.ficha\.sin_dato_nivel_nota_seccion'/);
   for (const idioma of ['es', 'en']) {
     const nota = leerJson('web', 'i18n', `${idioma}.json`).interfaz.ficha.sin_dato_nivel_nota_seccion;

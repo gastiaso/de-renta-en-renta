@@ -20,7 +20,10 @@ export function fechaLarga(fecha, idioma = 'es') {
 export function notaFoto(t, def) {
   const fecha = fechaLarga(def?.foto, t.idioma);
   if (!fecha) return null;
-  return t('interfaz.ficha.foto_notariado', { fecha, minimo: t.numero(def.minimo_informadas ?? 20) });
+  // Las compraventas (el 27) se publican siempre: sin umbral en el manifiesto, la nota no lo nombra (revisión del
+  // 23-nov, punto 4; contrato de datos-ine, 29-nov-2026). Las de precio lo llevan.
+  if (!Number.isFinite(def.minimo_informadas)) return t('interfaz.ficha.foto_notariado_sin_umbral', { fecha });
+  return t('interfaz.ficha.foto_notariado', { fecha, minimo: t.numero(def.minimo_informadas) });
 }
 
 // Rótulo del periodo de una serie con foto de 12 meses (lectura del sitio, 23-nov-2026): no es el año

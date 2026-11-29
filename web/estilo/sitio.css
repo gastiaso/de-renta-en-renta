@@ -266,12 +266,13 @@ body {
     linear-gradient(var(--color-tinta), var(--color-tinta)) center / 100% 2px no-repeat;
   filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);
 }
-/* Etiqueta con los nombres del territorio bajo el ratón (tarea 25); la mueve mapa.js. */
+/* Etiqueta con los nombres del territorio bajo el ratón (tarea 25); la mueve mapa.js. Por encima de la ficha
+   flotante (z-index 4): con la causa del gris (29-nov-2026) es más alta y, junto al panel, quedaba debajo. */
 .mapa-etiqueta {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 3;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   max-width: 260px;
@@ -580,6 +581,12 @@ body {
 .leyenda-escala button { min-height: 32px; padding: 0 8px; font-size: 0.8rem; }
 .leyenda-relativa { margin: 0 0 4px; padding: 1px 6px; background: var(--color-aviso); color: var(--color-tinta); border-radius: var(--radio-control); font-weight: 600; }
 .leyenda-fuera-municipio { background: var(--color-placa); border: 1px solid var(--color-tenue); }
+/* Causa del gris y línea de cobertura (29-nov-2026): la causa sustituye a «Sin dato» (en la compacta, vuelve
+   «Sin dato»); la cobertura, bajo las claves */
+.leyenda-claves .leyenda-con-causa { flex-basis: 100%; align-items: flex-start; }
+.leyenda-con-causa .leyenda-clave-corta { display: none; }
+.leyenda-con-causa .leyenda-muestra { margin-top: 2px; }
+.leyenda-cobertura { margin: 6px 0 0; color: var(--color-tenue); }
 /* Leyenda compacta (29-nov-2026): con la ficha flotante abierta y sin sitio para la leyenda entera
    (principal.js, formaLeyenda()), en vez de plegarse se queda con el título, la unidad, lo que no se
    puede callar (dato privado, año fuera de la serie, tramos de un municipio), la regla, los cortes y las
@@ -598,6 +605,9 @@ body {
   .leyenda-compacta .leyenda-regla { margin-top: 10px; }
   .leyenda-compacta :is(.leyenda-familia, .leyenda-juego, .leyenda-anclaje, .leyenda-escala, .leyenda-fichas, .leyenda-supuestos) { display: none; }
   .leyenda-compacta .leyenda-claves { gap: 2px 10px; margin-top: 4px; }
+  .leyenda-compacta .leyenda-claves .leyenda-con-causa { flex-basis: auto; align-items: center; }
+  .leyenda-compacta .leyenda-con-causa .leyenda-clave-corta { display: inline; }
+  .leyenda-compacta .leyenda-causa { display: none; }
   .leyenda-compacta .leyenda-ampliar {
     display: inline-block;
     margin-top: 4px;

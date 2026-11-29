@@ -189,7 +189,8 @@ function lineaFiabilidad(t, f) {
   if (!f || (f.tipo !== 'mediana' && f.tipo !== 'secreto')) return null;
   const p = crear('p', 'ficha-fiabilidad');
   if (f.tipo === 'secreto') {
-    p.textContent = t('interfaz.ficha.contratos_secreto', { contratos: t.numero(f.contratos) });
+    // «1 contrato», en singular (auditoría de la calidad del dato, 28-nov-2026)
+    p.textContent = t(f.contratos === 1 ? 'interfaz.ficha.contratos_secreto_uno' : 'interfaz.ficha.contratos_secreto', { contratos: t.numero(f.contratos) });
     return p;
   }
   p.textContent = f.margen === null
@@ -574,8 +575,10 @@ export const REGLA_DE_MAPA = { var_alquiler: 'zonas-tensionadas' };
 
 // Mapas que el atlas da por sección, provincia y comunidad, pero no por municipio, sin que la fuente lo
 // impida (auditoría de la calidad del dato, 28-nov-2026): en el municipio, su ficha no dice que «la fuente
-// no publica esta cifra», sino dónde verla (interfaz.ficha.sin_dato_nivel_nota_seccion).
-export const MAPAS_POR_SECCION = ['viviendas_turisticas', 'hogares_alquiler'];
+// no publica esta cifra», sino dónde verla (interfaz.ficha.sin_dato_nivel_nota_seccion). Desde el 29-nov-2026
+// ninguno: las viviendas turísticas tienen capa municipal (tablas 39363 y 39366 del INE) y los hogares en
+// alquiler también (suma de los recuentos de sus secciones, 2021). Se deja la lista para un mapa futuro así.
+export const MAPAS_POR_SECCION = [];
 
 // Párrafo con el enlace a un resumen de reglas.html, en el idioma de la página.
 export function enlaceRegla(t, ancla, clave) {

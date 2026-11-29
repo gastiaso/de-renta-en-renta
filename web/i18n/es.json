@@ -113,6 +113,7 @@
     "leyenda": {
       "sin_dato": "Sin dato",
       "ampliar": "Ver toda la leyenda",
+      "cobertura": "Con cifra: {con} de {total} {nivel}, donde vive el {pct} % de la población (Censo 2021).",
       "juego": "Tramos para {escala}: cambian al acercar o alejar el mapa.",
       "juego_cambio": "Cambio de escala: ahora, tramos para {escala}.",
       "anclaje": "Tramos fijados con los datos de {anio}: en los demás años, las cifras pueden acumularse en los tramos de los extremos.",
@@ -383,6 +384,7 @@
       "contratos": "Mediana de {contratos} contratos · margen aproximado al 95 % ±{margen} %",
       "contratos_sin_margen": "Mediana de {contratos} contratos",
       "contratos_secreto": "{contratos} contratos: con menos de 10, la fuente no publica la mediana",
+      "contratos_secreto_uno": "1 contrato: con menos de 10, la fuente no publica la mediana",
       "pocos_contratos": "pocos contratos",
       "intervalo": "Entre {desde} y {hasta} {unidad}, con el margen de la mediana",
       "en_limite": "En el límite entre dos tramos: con el margen de la mediana, podría caer en el de al lado.",
@@ -428,6 +430,7 @@
         "nota": "Relación que publica el Ministerio de Vivienda y Agenda Urbana en el BOE cada trimestre (Ley 12/2023, art. 18): tres años de vigencia desde el día siguiente a la publicación. En las declaraciones de una parte del municipio, el mapa pinta el municipio entero con su propia categoría; el ámbito exacto es el de la declaración."
       },
       "superficie_tipica": "Superficie típica de los pisos alquilados: {superficie} m² en {anio} (alquiler mensual mediano / alquiler por m² mediano, vivienda colectiva; SERPAVI).",
+      "foto_notariado_sin_umbral": "Compraventas escrituradas en los 12 meses anteriores a la foto del Portal Estadístico del Notariado del {fecha}.",
       "foto_notariado": "Compraventas escrituradas en los 12 meses anteriores a la foto del Portal Estadístico del Notariado del {fecha}. Sin precio con menos de {minimo} compraventas informadas.",
       "periodo_foto": "Datos de los 12 meses hasta el {fecha}",
       "secreto_notariado": "Sin precio: menos de {minimo} compraventas informadas",

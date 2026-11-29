@@ -18,7 +18,7 @@ import {
   sueldoConLinea, distanciaLinea, esInicioImv,
 } from './residual.js';
 import { crearMapa, coloresMapa, coloresContorno, prepararTeselas } from './mapa.js';
-import { pintarLeyenda, plegarLeyenda, ajustarCortes } from './leyenda.js';
+import { pintarLeyenda, plegarLeyenda, ajustarCortes, causaSinDato, textoCobertura } from './leyenda.js';
 import {
   fichaVacia, fichaSeccion, fichaSeries, fichaError, fichaSinSeccion, fichaContexto, fichaTerritorio, nombresTerritorio,
   fichaDeclaraciones, textoResto, fichaResidentes, textoLineaResidual, TEXTOS_RESIDUAL, celdaLinea,
@@ -125,6 +125,7 @@ let eligiendoComparada = false; // el siguiente clic en el mapa elige la secció
 let sinSeccion = null;          // suelo sin sección pulsado: atributosSinSeccion() (sin sección elegida)
 let turno = 0;                  // descarta cálculos superados por otro más reciente
 let ultimaLeyenda = null;       // tarea 51: datos de la última leyenda, para cambiar de juego al acercar o alejar
+let causaActual = null;         // { series, texto }: la causa del gris del mapa que se ve, para la etiqueta (29-nov-2026)
 let esperaCarga = null;
 let cargaInicial = true;        // tarea 51: el aviso de carga sigue hasta que el mapa queda pintado
 let turnoFicha = 0;
@@ -301,6 +302,7 @@ const necesitaSecciones = (v) => Boolean(estado.seccion) || esSeccion(estado.com
 // cambios de año seguidos no dejan pintado el primero bajo la barra del segundo, y si un fichero no
 // llega no queda apuntada como cargada ninguna serie que el mapa no tenga. Devuelve si ha volcado.
 const otrosNiveles = {};   // nivel → serie → clave cargada
+const estadosNivel = {};   // nivel → serie → { codigos, estados }: la trama del secreto y la causa del gris fuera de las secciones (29-nov-2026)
 async function cargarColumnas(series, referencia, yo) {
   const pedidos = await Promise.all(mapa.rellenos.map(async ({ capa, nivel }) => {
     const codigos = nivel === 'sc' ? secciones : await cargarIndice(m, nivel);
@@ -324,7 +326,10 @@ async function cargarColumnas(series, referencia, yo) {
     mapa.ponerSeries(capa, codigos, Object.fromEntries(cargadas.map((c) => [c.serie, c.datos.valores])));
     for (const { serie, datos, periodo, clave } of cargadas) {
       if (nivel === 'sc') columnas[serie] = { ...datos, periodo, clave };
-      else (otrosNiveles[nivel] ??= {})[serie] = clave;
+      else {
+        (otrosNiveles[nivel] ??= {})[serie] = clave;
+        (estadosNivel[nivel] ??= {})[serie] = { codigos, estados: datos.estados };
+      }
     }
   }
   return true;
@@ -528,13 +533,62 @@ function seguirCentro() {
 // leyenda cambia de regla y lo avisa (el mapa ya pinta cada escala con el suyo). Con la escala
 // relativa al municipio, también al entrar o salir de la escala de sección (su selector solo va en ella).
 function leyendaAEscala() {
-  if (!ultimaLeyenda || ultimaLeyenda.modo !== 'necesario') return;
+  if (!ultimaLeyenda) return;
   const nivel = mapa.nivelVisible();
+  // La línea de cobertura es de la escala que se ve (29-nov-2026), en los dos modos
+  const cobertura = coberturaLeyenda(ultimaLeyenda.origenCobertura, nivel);
+  const otraCobertura = cobertura !== ultimaLeyenda.cobertura;
+  if (ultimaLeyenda.modo !== 'necesario') {
+    ultimaLeyenda = { ...ultimaLeyenda, nivel, cobertura };
+    if (otraCobertura) pintarLeyenda(el.leyenda, t, ultimaLeyenda);
+    return;
+  }
   const antes = juegoDe(ultimaLeyenda.mapaDef, ultimaLeyenda.nivel).nombre;
   const cruzaSeccion = Boolean(ultimaLeyenda.relativa) && (ultimaLeyenda.nivel === 'sc') !== (nivel === 'sc');
-  ultimaLeyenda = { ...ultimaLeyenda, nivel };
-  if (juegoDe(ultimaLeyenda.mapaDef, nivel).nombre === antes && !cruzaSeccion) return;
+  ultimaLeyenda = { ...ultimaLeyenda, nivel, cobertura };
+  if (juegoDe(ultimaLeyenda.mapaDef, nivel).nombre === antes && !cruzaSeccion && !otraCobertura) return;
   pintarLeyenda(el.leyenda, t, { ...ultimaLeyenda, cambioJuego: juegoDe(ultimaLeyenda.mapaDef, nivel).nombre !== antes });
+}
+
+// --- Causa del gris, cobertura y trama del secreto fuera de las secciones (29-nov-2026) --------------------------
+
+// Indicador cuya causa del gris lleva el mapa (`indicadores.<id>.sin_dato`): el del mapa en «necesario»; en «¿te llega?»,
+// el de la vivienda (el alquiler), que es lo que falta cuando la sección sale en gris.
+const idCausa = (v) => (v.modo === 'necesario' ? idTextos(estado.mapa) : m.indicadores[v.seriesColor[0]]?.indicador ?? v.seriesColor[0]);
+
+// Línea de cobertura de la escala que se ve: `origen`, { def, periodo } de la serie que da color (null fuera de la serie).
+const coberturaLeyenda = (origen, nivel) => (origen ? textoCobertura(t, origen.def, nivel, origen.periodo) : null);
+
+// Estado de un territorio en las series que dan color, como el gris del mapa (secreto, ausente, estimado, dato), o null
+// si no se sabe (la serie no llega a ese nivel o aún no se ha cargado).
+const posicionesNivel = new WeakMap();   // códigos de un nivel → Map código → posición
+function estadoEn(nivel, codigo, series) {
+  const nombres = m.codificacion.estados;
+  if (nivel === 'sc') {
+    const i = indice?.get(codigo);
+    if (i === undefined || !series.every((s) => columnas[s])) return null;
+    return estadoDeFila(series.map((s) => nombres[columnas[s].estados[i]] ?? 'ausente'));
+  }
+  const datos = series.map((s) => estadosNivel[nivel]?.[s]);
+  if (!datos.length || datos.some((d) => !d)) return null;
+  if (!posicionesNivel.has(datos[0].codigos)) posicionesNivel.set(datos[0].codigos, new Map(datos[0].codigos.map((c, i) => [c, i])));
+  const i = posicionesNivel.get(datos[0].codigos).get(codigo);
+  return i === undefined ? null : estadoDeFila(datos.map((d) => nombres[d.estados[i]] ?? 'ausente'));
+}
+
+// Códigos en secreto de un nivel que no es el de las secciones, para su trama (antes, solo en las secciones: F3).
+function secretosNivel(nivel, series) {
+  const secreto = indiceEstado('secreto');
+  const datos = series.map((s) => estadosNivel[nivel]?.[s]).filter(Boolean);
+  if (!datos.length) return [];
+  return datos[0].codigos.filter((_, i) => datos.some((d) => d.estados[i] === secreto));
+}
+
+// La causa del gris en la ficha de lo que sale sin dato: no con 0 contratos (tiene su texto) ni fuera de la serie.
+function notaCausa(v, estadoIndice, fiabilidad) {
+  if (v.fuera || fiabilidad?.tipo === 'sin_contratos' || m.codificacion.estados[estadoIndice] !== 'ausente') return [];
+  const causa = causaSinDato(t, idCausa(v));
+  return causa ? [causa] : [];
 }
 
 // Aviso de error sobre el mapa, con un botón: los datos de una vista que no llegan («Reintentar») o
@@ -611,7 +665,7 @@ async function actualizar() {
           : colorLlega(v.calculo, id, paleta, nivel);
       return propia ? soloEnMunicipio(color, { municipio: propia.municipio, idSeccion: id, fueraColor }) : color;
     };
-    const ocultos = capa === 'secciones' ? secretos(v.seriesColor).filter((c) => !propia || c.startsWith(propia.municipio)) : null;
+    const ocultos = capa === 'secciones' ? secretos(v.seriesColor).filter((c) => !propia || c.startsWith(propia.municipio)) : secretosNivel(nivel, v.seriesColor);
     mapa.colorear(capa, pintura(colores, colorPlaca), pintura(contornos, contornos.fuera), ocultos);
   }
   avisarMapa(v);
@@ -625,7 +679,12 @@ async function actualizar() {
     supuestos: v.supuestos,   // tarea 40: con el mínimo al lado, el texto de los supuestos lo dice
     relativa, alCambiarEscala, tipica: textoTipica(v),   // decisiones del autor del 11-nov-2026
     periodoTexto: v.modo === 'necesario' && !v.fuera ? periodoFoto(t, m.indicadores[v.seriesColor[0]], 'interfaz.leyenda.periodo_foto') : null,
+    // La causa del gris y la línea de cobertura (contrato de datos-ine, 29-nov-2026; sin ellas, como antes)
+    sinDato: v.fuera ? null : causaSinDato(t, idCausa(v)),
+    origenCobertura: v.fuera ? null : { def: m.indicadores[v.seriesColor[0]], periodo: columnas[v.seriesColor[0]]?.periodo ?? v.periodo },
   };
+  leyenda.cobertura = coberturaLeyenda(leyenda.origenCobertura, leyenda.nivel);
+  causaActual = { series: v.seriesColor, texto: leyenda.sinDato };
   let resumen = null;
   let detalle = null;
   if (v.modo === 'necesario') {
@@ -767,13 +826,14 @@ function pintarFicha(v = vista()) {
   } else {
     ({ valor, enLimite } = valorLlega(v, v.calculo.calcular(codigo, x), margen));   // tarea 65: con la línea residual
   }
+  const estadoSeccion = estadoCifra(v, codigo, x, estadoDe);
   const { huecoContexto, huecoSerie, huecoComparador, huecoResidentes } = fichaSeccion(el.ficha, {
     t, codigo, territorios, modo: v.modo, mapaId: idTextos(estado.mapa), mapaDef: v.mapa, ficha: estado.ficha,
     supuestos, anio: v.fuera ? v.fuera.anio : columnas[v.seriesColor[0]]?.periodo ?? v.periodo,
-    tipologia: v.tipologia, valor, estado: estadoCifra(v, codigo, x, estadoDe), estados: m.codificacion.estados, ejemplo: m.ejemplo,
+    tipologia: v.tipologia, valor, estado: estadoSeccion, estados: m.codificacion.estados, ejemplo: m.ejemplo,
     aviso: [v.fuera && textoFuera(v.fuera), avisoAnios(v)].filter(Boolean).join(' ') || null, alCerrar: cerrarFicha(() => elegirSeccion(null)),
     fiabilidad, intervalo, enLimite, sueldo, minimo, conLinea,
-    notas: [...notaPercentil(v, valor, columnas[v.seriesColor[0]]?.periodo ?? v.periodo, 'sc', codigo), ...notaGastosFicha(v, supuestos)],
+    notas: [...notaCausa(v, estadoSeccion, fiabilidad), ...notaPercentil(v, valor, columnas[v.seriesColor[0]]?.periodo ?? v.periodo, 'sc', codigo), ...notaGastosFicha(v, supuestos)],
   });
   if (valor === null && !v.fuera) {
     contextoSinMediana(v, codigo, x)
@@ -1231,7 +1291,7 @@ async function pintarFichaTerritorio(v, { nivel, codigo }, yo) {
     ? estadoLlega(estadoDe(base), calculo.ingreso(codigo, x), indiceEstado('ausente'))
     : Math.max(...v.seriesColor.map(estadoDe));
   const periodoBase = periodoPara(m.indicadores[base], v.referencia);
-  if (tieneNivel) notas.push(...notaPercentil(v, valor, periodoBase ?? v.periodo, nivel, codigo), ...notaGastosFicha(v, supuestos));
+  if (tieneNivel) notas.push(...notaCausa(v, estadoCifraT, fiabilidad), ...notaPercentil(v, valor, periodoBase ?? v.periodo, nivel, codigo), ...notaGastosFicha(v, supuestos));
   // F5: en los mapas sin sección, cómo se lee el indicador (el 20: política pública, no mercado)
   if (nivelMinimoDe(v) !== 'sc') notas.push(t(`indicadores.${idTextos(estado.mapa)}.lectura`));
   // Notariado (19-nov-2026): de cuándo es la foto de 12 meses y el umbral del precio
@@ -1318,15 +1378,18 @@ function cajaTerritorio(cajas, { nivel, codigo }) {
 // municipios y las provincias, su nombre y el del territorio superior; en las comunidades, su nombre.
 function etiquetaDe(nivel, codigo, datos = null) {
   if (!t || !territorios) return [];
+  // Con el territorio en gris, la causa del mapa en una línea más (contrato de datos-ine, 29-nov-2026)
+  const causa = causaActual?.texto && estadoEn(nivel, codigo, causaActual.series) === 'ausente' ? [causaActual.texto] : [];
   if (nivel === 'sc') {
     return [
       ordenNatural(territorios.municipio?.[codigo.slice(0, 5)] ?? codigo.slice(0, 5)),
       t('interfaz.etiqueta.distrito', { distrito: codigo.slice(5, 7) }),
       t('interfaz.etiqueta.seccion', { codigo }),
+      ...causa,
     ];
   }
   if (nivel === 'sin_seccion') return datos?.nombre ? [datos.nombre, t('interfaz.ficha.sin_seccion')] : [t('interfaz.ficha.sin_seccion')];
-  return nombresTerritorio(nivel, codigo, territorios).slice(0, 2).map((x) => x.nombre);
+  return [...nombresTerritorio(nivel, codigo, territorios).slice(0, 2).map((x) => x.nombre), ...causa];
 }
 
 // --- Descargas ------------------------------------------------------------------------------
@@ -1599,7 +1662,7 @@ async function datosTabla(v) {
         : categorias ? { orden: valor, texto: t(`vocabulario.${categorias.vocabulario}.${valor}`) }
           : { orden: valor, texto: t.numero(valor, decimales) };
     }
-    return { codigo, celdas };
+    return { codigo, celdas, estado: estadoFila };
   });
   const periodo = v.fuera ? v.fuera.anio : v.periodo;
   const titulo = t('interfaz.tabla.titulo', {
@@ -1615,6 +1678,8 @@ async function datosTabla(v) {
   else if (formula) notas.push(textoSupuestos(t, v.mapa, v.supuestos));
   const etiqueta = etiquetaVista(v);   // dato privado de oferta (portales) o licencia propia (Notariado)
   if (etiqueta) notas.push(etiqueta);
+  const causa = v.fuera ? null : causaSinDato(t, idCausa(v));   // la causa del gris, si hay filas sin dato (29-nov-2026)
+  if (causa && filas.some((f) => f.estado === 'ausente')) notas.push(causa);
   // De entrada, por la cifra, de mayor a menor (dónde es más alto); en las categorías, por territorio
   const porCifra = !categorias;
   const orden = porCifra

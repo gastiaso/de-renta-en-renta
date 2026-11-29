@@ -64,13 +64,47 @@ export function plegarLeyenda(contenedor) {
   if (pliegue) pliegue.open = false;
 }
 
-function claves(t, relativa = null) {
+// --- Causa del «sin dato» y línea de cobertura (auditoría de la calidad del dato; contrato de datos-ine, 29-nov-2026) ---
+// Lectura opcional: sin el texto o sin las cifras, la leyenda, la etiqueta y la ficha quedan como antes.
+
+// Causa del gris de un mapa: `indicadores.<id>.sin_dato` de los diccionarios (columnas sin_dato_es y sin_dato_en de
+// inventario/indicadores.csv), una frase entera. `id`: el código del indicador (el del mapa, o el `indicador` de una
+// serie _vu). Sin ella, null.
+export function causaSinDato(t, id) {
+  const clave = `indicadores.${id}.sin_dato`;
+  return id && t?.existe?.(clave) ? t(clave) : null;
+}
+
+// Cobertura de una serie en un nivel y un periodo, del manifiesto (`indicadores.<serie>.cobertura`):
+// { "<nivel>": { "<año o periodo>": [con_cifra, total, pct_poblacion] } }. { con, total, pct } o null si falta o no cuadra.
+export function coberturaDe(def, nivel, periodo) {
+  const c = def?.cobertura?.[nivel]?.[String(periodo)];
+  if (!Array.isArray(c) || c.length < 3) return null;
+  const [con, total, pct] = c.map((x) => (x === null || x === '' ? NaN : Number(x)));
+  if (![con, total, pct].every(Number.isFinite) || total <= 0 || con < 0 || con > total || pct < 0 || pct > 100) return null;
+  return { con, total, pct };
+}
+
+// «Con cifra: 2.555 de 8.131 municipios, donde vive el 94,0 % de la población (Censo 2021).» Los niveles, en plural, los
+// de la tabla (interfaz.tabla.niveles). Sin cobertura o sin el nombre del nivel, null.
+export function textoCobertura(t, def, nivel, periodo) {
+  const c = coberturaDe(def, nivel, periodo);
+  if (!c || !t?.existe?.(`interfaz.tabla.niveles.${nivel}`)) return null;
+  return t('interfaz.leyenda.cobertura', {
+    con: t.numero(c.con), total: t.numero(c.total), nivel: t(`interfaz.tabla.niveles.${nivel}`), pct: t.numero(c.pct, 1),
+  });
+}
+
+// Claves de los huecos: «Sin dato» (con la causa del mapa, si la tiene: la forma compacta vuelve a «Sin dato»),
+// «Secreto estadístico» y, con la escala relativa, las secciones de fuera del municipio.
+function claves(t, relativa = null, causa = null) {
   const lista = crear('ul', 'leyenda-claves');
-  const filas = [['leyenda-sin-dato', t('interfaz.leyenda.sin_dato')], ['secreto', t('interfaz.leyenda.secreto')]];
+  const filas = [['leyenda-sin-dato', t('interfaz.leyenda.sin_dato'), causa], ['secreto', t('interfaz.leyenda.secreto')]];
   if (relativa?.activa) filas.push(['leyenda-fuera-municipio', t('interfaz.leyenda.relativa.fuera', { municipio: relativa.nombre })]);
-  for (const [clase, texto] of filas) {
-    const item = crear('li');
-    item.append(crear('span', `leyenda-muestra ${clase}`), crear('span', null, texto));
+  for (const [clase, texto, larga] of filas) {
+    const item = crear('li', larga ? 'leyenda-con-causa' : null);
+    item.append(crear('span', `leyenda-muestra ${clase}`), crear('span', 'leyenda-clave-corta', texto));
+    if (larga) item.append(crear('span', 'leyenda-causa', larga));
     lista.append(item);
   }
   return lista;
@@ -212,7 +246,8 @@ export function lineasJuego(t, { mapaDef, nivel = null, cambioJuego = false, rel
 }
 
 // `datos`: { modo, mapaId, mapaDef, nivel, cambioJuego, superficie, umbral, marcas, llave, ficha, vivienda, periodo,
-// tipologia, conSupuestos, fuera, relativa, alCambiarEscala, tipica, residual, avisoRegla }. `avisoRegla` (tarea 65):
+// tipologia, conSupuestos, fuera, relativa, alCambiarEscala, tipica, residual, avisoRegla, sinDato, cobertura }. `sinDato` y
+// `cobertura` (29-nov-2026): la causa del gris y la línea de cobertura, ya en texto (causaSinDato(), textoCobertura()), o null. `avisoRegla` (tarea 65):
 // con la llave y «Lo que queda», la nota de que el mapa va con la proporción. `conSupuestos`: el mapa usa la superficie y el umbral (el
 // sueldo necesario); `tipologia`: 'VC' | 'VU' si la serie la distingue; `fuera`: con un año
 // anterior a toda la serie, el texto que dice desde cuándo hay datos. La familia del mapa de
@@ -251,7 +286,8 @@ export function pintarLeyenda(contenedor, t, datos) {
       ? textoSupuestos(t, datos.mapaDef, datos.supuestos ?? { superficie_m2: datos.superficie, umbral: datos.umbral })
       : null;
   }
-  pliegue.append(...cuerpo, claves(t, relativaVisible(datos)));
+  pliegue.append(...cuerpo, claves(t, relativaVisible(datos), datos.sinDato ?? null));
+  if (datos.cobertura) pliegue.append(crear('p', 'leyenda-cobertura', datos.cobertura));   // 29-nov-2026
   // Tarea 65 (decisiones del 17-nov-2026): «Lo que queda» con la llave; el mapa va con la proporción
   if (!necesario && datos.avisoRegla) pliegue.append(crear('p', 'leyenda-supuestos leyenda-aviso-regla', datos.avisoRegla));
   if (supuestos) pliegue.append(crear('p', 'leyenda-supuestos', supuestos));
