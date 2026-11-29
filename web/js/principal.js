@@ -28,7 +28,7 @@ import {
   modoDe, superficieDe, umbralDe, calculoLlega, colorLlega, colorNecesario, resumenLlega, resumenLlegaReal,
   marcasRegla, tramoLlega, ingresoPeon, intervaloMargen, enLimiteLlega, fijoLlega, estadoLlega, perfilesDelAnio,
   eurosQueQuedan, superficieTipica, SUPERFICIE_TIPICA, gastosDelAnio, supuestosEn, otrosGastosEn, rangoOtrosGastos,
-  corteComunidadesLlega,
+  corteComunidadesLlega, limitesLlega, etiquetasTramosLlega,
 } from './sueldo.js';
 import {
   admiteRelativa, municipioQueManda, cortesRelativos, soloEnMunicipio, MINIMO_SECCIONES_RELATIVA,
@@ -45,7 +45,7 @@ import { ordenNatural } from './nombres.js';
 import { crearBarraVista } from './barra_vista.js';
 import { tablaCsv, textoCsv, nombreFichero, descargar, nivelParaExportar, decimalesDeEscala, descargaPermitida } from './exportar.js';
 import { imagenMapa } from './imagen.js';
-import { pasosDeRampa, decimalesDeCortes, juegoDe } from './colores.js';
+import { pasosDeRampa, decimalesDeCortes, juegoDe, coloresLlega } from './colores.js';
 import { crearAvisoImagen } from './aviso_imagen.js';
 import { opcionProximamente } from './familias.js';
 import { mostrarFicha, mostrarHistoria, esPantallaEstrecha, prepararPlegado } from './movil.js';
@@ -235,9 +235,10 @@ function valorLlega(v, r, margen) {
   const res = v.residual;
   const linea = res ? residualFicha(r, estado.ficha, res.datos) : null;
   const porResidual = Boolean(res?.activa) && Number.isFinite(linea?.tramo);
-  const valor = { ...r, tramo: porResidual ? linea.tramo : tramoLlega(r.ratio), residual: linea, reglaResidual: porResidual };
+  const limites = limitesLlega(estado.ficha);   // con la llave, cinco tramos (segunda tanda, 29-nov-2026)
+  const valor = { ...r, tramo: porResidual ? linea.tramo : tramoLlega(r.ratio, limites), limites, residual: linea, reglaResidual: porResidual };
   // El margen solo toca el alquiler: los otros gastos, fijos (fijoLlega())
-  const enLimite = porResidual ? enLimiteResidual(r, margen, linea.linea.valor) : enLimiteLlega(r.ratio, margen, fijoLlega(r));
+  const enLimite = porResidual ? enLimiteResidual(r, margen, linea.linea.valor) : enLimiteLlega(r.ratio, margen, fijoLlega(r), limites);
   return { valor, enLimite };
 }
 
@@ -698,6 +699,7 @@ async function actualizar() {
     const { vivienda, ingreso } = textosLlega(v);
     // Otros gastos de vivienda (12-nov-2026): el subtítulo y una línea de la leyenda lo dicen, con la cifra
     const conGastos = Boolean(v.gastos);
+    leyenda.limites = limitesLlega(estado.ficha);   // con la llave, cinco tramos (segunda tanda, 29-nov-2026)
     leyenda.vivienda = t(conGastos ? 'interfaz.leyenda.llega_sub_gastos' : 'interfaz.leyenda.llega_sub', { vivienda, ingreso });
     leyenda.otros = conGastos ? t('interfaz.leyenda.llega_gastos', { otros: textoOtrosGastos(t, v.supuestos) }) : null;
     // Decisión del autor (12-nov-2026): el resultado dice qué y cuánto («El alquiler de 50 m² no pasa
@@ -1536,7 +1538,13 @@ async function exportarPng(v) {
   const cortes = propia ? propia.cortes : juegoDe(v.mapa, mapa.nivelVisible()).cortes;   // tarea 51: los de la escala que se ve
   const cat = !llega && v.mapa.categorias;   // F5: mapa de categorías (indicador 20)
   const leyenda = llega
-    ? { tipo: 'lista', elementos: colores.llega.map((color, i) => ({ color, texto: t(residualPng ? TEXTOS_RESIDUAL[i] : `interfaz.leyenda.llega_${i + 1}`) })) }
+    ? residualPng
+      ? { tipo: 'lista', elementos: colores.llega.map((color, i) => ({ color, texto: t(TEXTOS_RESIDUAL[i]) })) }
+      : (() => {   // los tramos de la ficha (con la llave, cinco; segunda tanda, 29-nov-2026)
+        const textos = etiquetasTramosLlega(t, limitesLlega(estado.ficha));
+        const tonos = coloresLlega(colores, textos.length);
+        return { tipo: 'lista', elementos: textos.map((texto, i) => ({ color: tonos[i], texto })) };
+      })()
     : cat ? {
       tipo: 'lista',
       elementos: [...cat.valores].reverse().map((valor) => ({

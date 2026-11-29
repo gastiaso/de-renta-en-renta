@@ -142,6 +142,10 @@
       "llega_1": "Hasta el 30 % del ingreso",
       "llega_2": "Del 30 al 40 %",
       "llega_3": "Más del 40 %",
+      "llega_tramo_primero": "Hasta el {hasta} % del ingreso",
+      "llega_tramo_medio": "Del {desde} al {hasta} %",
+      "llega_tramo_ultimo": "Más del {desde} %",
+      "llega_partido": "Con «{ficha}», el tramo hasta el {corte} % va partido: con la renta media de todos los hogares de la sección, el alquiler mediano no pasa del {corte} % en casi todas.",
       "llega_nota": "Los tramos no cambian con el umbral; el umbral decide cuándo «cabe».",
       "llega_gastos": "Otros gastos de vivienda: {otros}.",
       "relativa": {

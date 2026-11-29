@@ -21,8 +21,8 @@
 // indicador 13), su etiqueta.
 
 import { ordenNatural } from './nombres.js';
-import { clasesTramos, rampaDeCss, TRAMOS_LLEGA } from './colores.js';
-import { eurosQueQuedan, SUPERFICIE_DOS_SUELDOS, SUPERFICIES } from './sueldo.js';
+import { clasesTramos, clasesLlega, rampaDeCss, TRAMOS_LLEGA } from './colores.js';
+import { eurosQueQuedan, SUPERFICIE_DOS_SUELDOS, SUPERFICIES, etiquetasTramosLlega, LIMITES_LLEGA } from './sueldo.js';
 import { claveLinea, esInicioImv } from './residual.js';
 import { daSueldo, textoSupuestos, factorOtrosGastos } from './formulas.js';
 import { lineaTransparencia } from './transparencia.js';
@@ -122,8 +122,7 @@ export function fichaError(contenedor, { t, error }) {
   marcarEstado(contenedor, 'error');
 }
 
-const TEXTOS_LLEGA = ['interfaz.leyenda.llega_1', 'interfaz.leyenda.llega_2', 'interfaz.leyenda.llega_3'];
-// Tarea 65: tramos de la regla residual (por encima de 1,25 × la línea, hasta 1,25 × y por debajo)
+// Los de la proporción, etiquetasTramosLlega() de sueldo.js. Tarea 65: tramos de la regla residual (por encima de 1,25 × la línea, hasta 1,25 × y por debajo)
 export const TEXTOS_RESIDUAL = ['interfaz.residual.tramo_1', 'interfaz.residual.tramo_2', 'interfaz.residual.tramo_3'];
 
 // Nombre de la línea de ingreso residual de lineaDelAnio() (residual.js), con la cifra («la renta
@@ -397,8 +396,10 @@ function bloqueValor({ t, modo, mapaId, mapaDef, ficha, supuestos, anio, valor, 
         })));
       }
       const tramo = crear('p', 'ficha-tramo');
-      const clase = clasesTramos(TRAMOS_LLEGA, rampaDeCss().length)[valor.tramo];
-      tramo.append(crear('span', `leyenda-muestra ${clase}`), crear('span', null, t((valor.reglaResidual ? TEXTOS_RESIDUAL : TEXTOS_LLEGA)[valor.tramo])));
+      // Con la proporción, los tramos de la ficha (`valor.limites`; con la llave, cinco: segunda tanda, 29-nov-2026)
+      const textos = valor.reglaResidual ? TEXTOS_RESIDUAL.map((c) => t(c)) : etiquetasTramosLlega(t, valor.limites ?? LIMITES_LLEGA);
+      const clases = valor.reglaResidual ? clasesTramos(TRAMOS_LLEGA, rampaDeCss().length) : clasesLlega(textos.length, rampaDeCss().length);
+      tramo.append(crear('span', `leyenda-muestra ${clases[valor.tramo]}`), crear('span', null, textos[valor.tramo]));
       bloque.append(
         crear('p', 'ficha-estado', t('interfaz.ficha.alquiler_ingreso', { alquiler: t.numero(valor.alquiler), ingreso: t.numero(valor.ingreso) })),
         tramo,

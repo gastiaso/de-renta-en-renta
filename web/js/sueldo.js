@@ -6,7 +6,8 @@
 //     no pase del umbral (indicador 21; decisión 4, tarea 40), en siete tramos con el juego de
 //     cortes de cada escala del manifiesto (tarea 51); la ficha da al lado el mínimo teórico con la superficie elegida (formulas.js);
 //   - «llega» («¿te llega?», al escribir un sueldo o elegir una ficha): alquiler / ingreso, en
-//     tres tramos (hasta el 30 %, del 30 al 40 % y más del 40 %), con la proporción de secciones
+//     tres tramos (hasta el 30 %, del 30 al 40 % y más del 40 %; con la llave, cinco, con el primero
+//     partido en tres: limitesLlega()), con la proporción de secciones
 //     donde el alquiler cabe por debajo del umbral; en la ficha, también los euros que quedan al
 //     mes (ingreso − alquiler; tarea 34). Las fichas de una persona pagan la superficie de la
 //     ficha (regla 8) y llevan al lado la cifra con el alquiler mensual mediano real (tarea 40).
@@ -16,7 +17,7 @@
 // del mapa, sin volver a descargar teselas) y la función en JS (ficha, resumen, leyenda).
 
 import { formulaDe, factorOtrosGastos } from './formulas.js';
-import { pasosDeRampa, juegoDe } from './colores.js';
+import { pasosDeRampa, juegoDe, coloresLlega } from './colores.js';
 import { SUPUESTOS } from './supuestos.js';
 
 export const FICHAS_PERFIL = ['mochila', 'tartera', 'transistor', 'llave'];
@@ -30,6 +31,19 @@ export const SUPERFICIE_UNA_PERSONA = SUPUESTOS.superficie_una_persona;
 export const SUPERFICIE_DOS_SUELDOS = SUPUESTOS.superficie_dos_sueldos;
 export const UMBRALES = SUPUESTOS.umbrales;
 export const LIMITES_LLEGA = SUPUESTOS.limites_llega;
+// Segunda tanda (29-nov-2026, «Hogar del barrio» con más tramos): con la llave, el alquiler mediano no
+// pasa del 30 % de la renta media del hogar en casi todas las secciones, y el primer tramo se parte en
+// tres (limites_llega_llave de inventario/supuestos.csv). Valen si crecen y acaban en los dos cortes de
+// siempre; si no, o sin la clave (un supuestos.js anterior), los tres tramos de siempre.
+export const LIMITES_LLEGA_LLAVE = limitesLlegaValidos(SUPUESTOS.limites_llega_llave);
+export function limitesLlegaValidos(limites) {
+  if (!Array.isArray(limites) || limites.length <= LIMITES_LLEGA.length) return null;
+  if (!limites.every((l, i) => Number.isFinite(l) && (i === 0 || l > limites[i - 1]))) return null;
+  const cola = limites.slice(-LIMITES_LLEGA.length);
+  return cola.every((l, i) => l === LIMITES_LLEGA[i]) ? Object.freeze([...limites]) : null;
+}
+// Cortes de los tramos de «¿te llega?» de una ficha.
+export const limitesLlega = (ficha) => (ficha === 'llave' && LIMITES_LLEGA_LLAVE ? LIMITES_LLEGA_LLAVE : LIMITES_LLEGA);
 
 const SUELDO_MAXIMO = SUPUESTOS.sueldo_maximo;
 
@@ -312,8 +326,29 @@ export function eurosQueQuedan(terminos) {
   return Math.round(ingreso) - Math.round(alquiler) - (Number.isFinite(otros) ? Math.round(otros) : 0);
 }
 
-// Tramo de «¿te llega?»: 0 hasta el 30 %, 1 del 30 al 40 %, 2 más del 40 %.
-export const tramoLlega = (ratio) => (ratio <= LIMITES_LLEGA[0] ? 0 : ratio <= LIMITES_LLEGA[1] ? 1 : 2);
+// Tramo de «¿te llega?»: 0 hasta el 30 %, 1 del 30 al 40 %, 2 más del 40 %; con otros `limites`
+// (limitesLlega() de la llave), cuántos cortes deja por debajo. Sin una lista (también como
+// función de `map()`, que pasa el índice), los de siempre.
+export const tramoLlega = (ratio, limites = LIMITES_LLEGA) => {
+  const cortes = Array.isArray(limites) ? limites : LIMITES_LLEGA;
+  let tramo = 0;
+  while (tramo < cortes.length && ratio > cortes[tramo]) tramo++;
+  return tramo;
+};
+
+// Textos de los tramos de «¿te llega?» (leyenda, ficha e imagen): los de siempre con los tres cortes
+// de siempre; con otros (la llave), los mismos textos con sus cifras.
+export function etiquetasTramosLlega(t, limites = LIMITES_LLEGA) {
+  const deSiempre = limites.length === LIMITES_LLEGA.length && limites.every((l, i) => l === LIMITES_LLEGA[i]);
+  if (deSiempre) return ['interfaz.leyenda.llega_1', 'interfaz.leyenda.llega_2', 'interfaz.leyenda.llega_3'].map((c) => t(c));
+  const pct = limites.map((l) => Math.round(l * 1000) / 10);
+  const cifra = (x) => t.numero(x, Number.isInteger(x) ? 0 : 1);
+  return [
+    t('interfaz.leyenda.llega_tramo_primero', { hasta: cifra(pct[0]) }),
+    ...pct.slice(1).map((hasta, i) => t('interfaz.leyenda.llega_tramo_medio', { desde: cifra(pct[i]), hasta: cifra(hasta) })),
+    t('interfaz.leyenda.llega_tramo_ultimo', { desde: cifra(pct.at(-1)) }),
+  ];
+}
 
 // Intervalo de una cifra con el margen aproximado de la mediana del alquiler (en %, el que
 // exporta R; plan §11, pregunta 15 ampliada). Vale para el alquiler, el sueldo necesario y la
@@ -331,11 +366,12 @@ export function intervaloMargen(valor, margenPct, fijo = 0) {
 }
 
 // «En el límite entre dos tramos» de «¿te llega?»: el intervalo de la proporción cruza el corte
-// del 30 o del 40 %. Los tramos son fijos: no cambian con el umbral elegido. `fijo`: la parte de
-// la proporción que no viene del alquiler (otros gastos / ingreso), que el margen no toca.
-export function enLimiteLlega(ratio, margenPct, fijo = 0) {
+// del 30 o del 40 % (con la llave, también el del 20 o el del 25 %: `limites`). Los tramos son fijos:
+// no cambian con el umbral elegido. `fijo`: la parte de la proporción que no viene del alquiler
+// (otros gastos / ingreso), que el margen no toca.
+export function enLimiteLlega(ratio, margenPct, fijo = 0, limites = LIMITES_LLEGA) {
   const i = intervaloMargen(ratio, margenPct, fijo);
-  return i !== null && tramoLlega(i.desde) !== tramoLlega(i.hasta);
+  return i !== null && tramoLlega(i.desde, limites) !== tramoLlega(i.hasta, limites);
 }
 
 // Parte fija de la proporción de «¿te llega?» (calcular() de calculoLlega()): otros gastos / ingreso,
@@ -346,13 +382,15 @@ export const fijoLlega = (r) => (Number.isFinite(r?.otros) && r.ingreso > 0 ? r.
 // «ausente» (pregunta 15 ampliada: la calidad del ingreso no rebaja cada cifra).
 export const estadoLlega = (estadoAlquiler, ingreso, ausente) => (ingreso === null || ingreso === undefined ? ausente : estadoAlquiler);
 
-// `nivel`: el de la capa que se pinta (en las comunidades, sin ingreso provincial).
+// `nivel`: el de la capa que se pinta (en las comunidades, sin ingreso provincial). Los tramos, los de
+// la ficha del cálculo (limitesLlega(): con la llave, cinco).
 export function colorLlega(calculo, idSeccion, colores, nivel = null) {
   const { valido, ratio } = calculo.expresion(idSeccion, nivel);
-  return ['case', ['!', valido], colores.fuera,
-    ['<=', ratio, LIMITES_LLEGA[0]], colores.llega[0],
-    ['<=', ratio, LIMITES_LLEGA[1]], colores.llega[1],
-    colores.llega[2]];
+  const limites = limitesLlega(calculo.ficha);
+  const tonos = coloresLlega(colores, limites.length + 1);
+  const casos = ['case', ['!', valido], colores.fuera];
+  limites.forEach((limite, i) => casos.push(['<=', ratio, limite], tonos[i]));
+  return [...casos, tonos.at(-1)];
 }
 
 // Sueldo necesario y demás mapas por tramos: un tramo más que cortes (siete con los juegos de la

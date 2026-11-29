@@ -4,7 +4,8 @@
 //
 // La rampa tiene un paso por tramo del mapa más detallado (siete desde la tarea 51, decisión 15).
 // Un mapa con menos tramos toma pasos repartidos de punta a punta, y «¿te llega?», con tres
-// tramos, el primero, el del medio y el último (con siete pasos, el 1, el 4 y el 7).
+// tramos, el primero, el del medio y el último (con siete pasos, el 1, el 4 y el 7); con la llave,
+// cinco: el 1, el 2, el 3, el 4 y el 7 (pasosLlega()).
 
 export const TRAMOS_LLEGA = 3;
 
@@ -35,6 +36,28 @@ export function pasosDeRampa(tramos, pasos) {
 
 // Clases .tramo-N de tokens.css de cada tramo de un mapa (N desde 1, como los pasos de la rampa).
 export const clasesTramos = (tramos, pasos) => pasosDeRampa(tramos, pasos).map((i) => `tramo-${i + 1}`);
+
+// Pasos de los tramos de «¿te llega?». Con tres, los de siempre (el primero, el del medio y el último).
+// Con más (la llave, que parte en tres el primero; segunda tanda, 29-nov-2026), los que se añaden
+// por debajo del primer corte toman los pasos que siguen al primero, y los dos de arriba conservan
+// los suyos: «del 30 al 40 %» y «más del 40 %» van del mismo color con cualquier ficha. Si no caben
+// entre el primero y el del medio, pasos repartidos de punta a punta.
+export function pasosLlega(tramos, pasos) {
+  const base = pasosDeRampa(TRAMOS_LLEGA, pasos);
+  const bajo = tramos - TRAMOS_LLEGA + 1;   // tramos por debajo del primer corte de siempre
+  if (bajo <= 1) return base;
+  if (bajo > base[1]) return pasosDeRampa(tramos, pasos);
+  return [...Array.from({ length: bajo }, (_, i) => base[0] + i), base[1], base[2]];
+}
+
+export const clasesLlega = (tramos, pasos) => pasosLlega(tramos, pasos).map((i) => `tramo-${i + 1}`);
+
+// Colores de `tramos` tramos de «¿te llega?» en una paleta (paletaDe() o paletaContorno()): con tres,
+// los de `llega`; con más, los pasos de pasosLlega() en la rampa.
+export function coloresLlega(paleta, tramos) {
+  if (tramos === TRAMOS_LLEGA || !paleta.rampa) return paleta.llega;
+  return pasosLlega(tramos, paleta.rampa.length).map((i) => paleta.rampa[i]);
+}
 
 // Decimales de las etiquetas de los cortes (leyenda e imagen): los que necesiten los cortes, sin
 // pasar de los del mapa y, si el mapa lleva decimales, al menos uno. Con dos decimales (las

@@ -23,9 +23,9 @@
 // con otros municipios y una clave más, las secciones de fuera, sin color. `relativa`: { ofrecida,
 // elegida, activa, municipio, nombre, n, cortes, anio, motivo }; `alCambiarEscala('municipio' | null)`.
 
-import { posicionEnRegla } from './sueldo.js';
+import { posicionEnRegla, etiquetasTramosLlega, LIMITES_LLEGA } from './sueldo.js';
 import { textoSupuestos } from './formulas.js';
-import { clasesTramos, rampaDeCss, TRAMOS_LLEGA, decimalesDeCortes, juegoDe, cambiaConLaEscala, anclado } from './colores.js';
+import { clasesTramos, clasesLlega, rampaDeCss, TRAMOS_LLEGA, decimalesDeCortes, juegoDe, cambiaConLaEscala, anclado } from './colores.js';
 import { familiaDe, textoFamilia } from './familias.js';
 
 const crear = (etiqueta, clase, texto) => {
@@ -215,17 +215,21 @@ export function listaCategorias(t, mapaDef) {
 }
 
 // Con la regla residual (tarea 65), sus tres tramos: por encima de 1,25 × la línea, hasta 1,25 × y por debajo.
-const CLAVES_LLEGA = ['interfaz.leyenda.llega_1', 'interfaz.leyenda.llega_2', 'interfaz.leyenda.llega_3'];
+// Con la proporción, los de `limites` (limitesLlega(): con la llave, cinco, y una nota que lo dice).
 const CLAVES_RESIDUAL = ['interfaz.residual.tramo_1', 'interfaz.residual.tramo_2', 'interfaz.residual.tramo_3'];
-function tramosLlega(t, residual = false) {
+function tramosLlega(t, residual = false, limites = LIMITES_LLEGA) {
   const lista = crear('ul', 'leyenda-llega');
-  const clases = clasesTramos(TRAMOS_LLEGA, rampaDeCss().length);
-  (residual ? CLAVES_RESIDUAL : CLAVES_LLEGA).forEach((clave, i) => {
+  const textos = residual ? CLAVES_RESIDUAL.map((clave) => t(clave)) : etiquetasTramosLlega(t, limites);
+  const clases = residual ? clasesTramos(TRAMOS_LLEGA, rampaDeCss().length) : clasesLlega(textos.length, rampaDeCss().length);
+  textos.forEach((texto, i) => {
     const item = crear('li');
-    item.append(crear('span', `leyenda-muestra ${clases[i]}`), crear('span', null, t(clave)));
+    item.append(crear('span', `leyenda-muestra ${clases[i]}`), crear('span', null, texto));
     lista.append(item);
   });
-  return [lista];
+  const partido = !residual && textos.length > TRAMOS_LLEGA
+    ? [crear('p', 'leyenda-supuestos leyenda-tramos-partidos', t('interfaz.leyenda.llega_partido', { ficha: t('fichas.llave'), corte: t.numero(Math.round(LIMITES_LLEGA[0] * 1000) / 10, 0) }))]
+    : [];
+  return [lista, ...partido];
 }
 
 // Tarea 51: de qué escala son los tramos (con varios juegos), con aviso al cambiar de juego, y el año
@@ -246,7 +250,8 @@ export function lineasJuego(t, { mapaDef, nivel = null, cambioJuego = false, rel
 }
 
 // `datos`: { modo, mapaId, mapaDef, nivel, cambioJuego, superficie, umbral, marcas, llave, ficha, vivienda, periodo,
-// tipologia, conSupuestos, fuera, relativa, alCambiarEscala, tipica, residual, avisoRegla, sinDato, cobertura }. `sinDato` y
+// tipologia, conSupuestos, fuera, relativa, alCambiarEscala, tipica, residual, avisoRegla, sinDato, cobertura, limites }.
+// `limites` (segunda tanda, 29-nov-2026): los cortes de los tramos de «¿te llega?» de la ficha (limitesLlega()). `sinDato` y
 // `cobertura` (29-nov-2026): la causa del gris y la línea de cobertura, ya en texto (causaSinDato(), textoCobertura()), o null. `avisoRegla` (tarea 65):
 // con la llave y «Lo que queda», la nota de que el mapa va con la proporción. `conSupuestos`: el mapa usa la superficie y el umbral (el
 // sueldo necesario); `tipologia`: 'VC' | 'VU' si la serie la distingue; `fuera`: con un año
@@ -277,7 +282,8 @@ export function pintarLeyenda(contenedor, t, datos) {
   if (datos.fuera) cuerpo.push(crear('p', 'leyenda-fuera', datos.fuera));
   const categorias = necesario && datos.mapaDef?.categorias;   // F5: mapa de categorías (indicador 20)
   if (necesario && !categorias) cuerpo.push(...controlRelativa(t, datos), ...lineasJuego(t, datos));   // tarea 51
-  cuerpo.push(...(categorias ? listaCategorias(t, datos.mapaDef) : necesario ? reglaNecesario(t, datos) : tramosLlega(t, Boolean(datos.residual))));
+  cuerpo.push(...(categorias ? listaCategorias(t, datos.mapaDef) : necesario ? reglaNecesario(t, datos)
+    : tramosLlega(t, Boolean(datos.residual), datos.limites ?? LIMITES_LLEGA)));
   // Tarea 65: con la regla residual, la línea con su cifra en lugar de la nota del umbral
   let supuestos = datos.residual ? datos.residual.texto : t('interfaz.leyenda.llega_nota');
   if (necesario) {

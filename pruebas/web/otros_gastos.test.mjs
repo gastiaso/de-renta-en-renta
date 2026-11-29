@@ -387,10 +387,10 @@ test('principal.js: el margen de la ficha, de «en el límite» y de la evoluci�
   const intervalos = js.match(/intervaloMargen\([^;]*\);/g) ?? [];
   assert.ok(intervalos.length >= 2, 'los dos intervalos (ficha y comparador o ficha de territorio)');
   for (const i of intervalos) assert.match(i, /intervaloMargen\(valor, margen, fijoDe\(v\.mapa, supuestos\)\)/);
-  // «En el límite» de «¿te llega?», con fijoLlega
+  // «En el límite» de «¿te llega?», con fijoLlega (y los tramos de la ficha: segunda tanda, 29-nov-2026)
   const limites = js.match(/enLimiteLlega\([^;]*?\)\s*[;:]/g) ?? [];
   assert.ok(limites.length >= 1);
-  for (const l of limites) assert.match(l, /enLimiteLlega\(r\.ratio, margen, fijoLlega\(r\)\)/);
+  for (const l of limites) assert.match(l, /enLimiteLlega\(r\.ratio, margen, fijoLlega\(r\), limites\)/);
   // La evolución guarda la parte fija de cada año (sueldo necesario y «¿te llega?») y la banda la recibe
   assert.match(js, /fijo = fijoDe\(v\.mapa, s\);/);
   assert.match(js, /fijo = fijoLlega\(r\);/);

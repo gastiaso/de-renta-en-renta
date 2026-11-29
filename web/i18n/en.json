@@ -142,6 +142,10 @@
       "llega_1": "Up to 30% of income",
       "llega_2": "30 to 40%",
       "llega_3": "Over 40%",
+      "llega_tramo_primero": "Up to {hasta}% of income",
+      "llega_tramo_medio": "{desde} to {hasta}%",
+      "llega_tramo_ultimo": "Over {desde}%",
+      "llega_partido": "With “{ficha}”, the band up to {corte}% is split: with the mean income of all households in the tract, median rent stays within {corte}% almost everywhere.",
       "llega_nota": "Bands do not change with the threshold; the threshold decides what “fits”.",
       "llega_gastos": "Other housing costs: {otros}.",
       "relativa": {
