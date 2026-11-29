@@ -49,7 +49,7 @@ import { pasosDeRampa, decimalesDeCortes, juegoDe } from './colores.js';
 import { crearAvisoImagen } from './aviso_imagen.js';
 import { opcionProximamente } from './familias.js';
 import { mostrarFicha, mostrarHistoria, esPantallaEstrecha, prepararPlegado } from './movil.js';
-import { crearFichaFlotante, huecoSobreMapa, formaLeyenda } from './ficha_flotante.js';   // la ficha sobre el mapa (28-nov-2026)
+import { crearFichaFlotante, huecoSobreMapa, formaLeyenda, desplazamientoCentro } from './ficha_flotante.js';   // la ficha sobre el mapa (28-nov-2026)
 import {
   ANCLA_SUELDO, modoDeDireccion, entradaDelMenu, apartarSueldo, devolverSueldo, tieneClavesSueldo, fragmentoDelModo,
   MAPAS_POR_DEFECTO, mapaPorDefecto, mapaAlCambiarModo,
@@ -1584,10 +1584,21 @@ function irAPaso(n) {
   ponerPaso(n);
   const terr = leerTerritorio(estado.territorio);
   elegirTerritorio(terr?.nivel, terr?.codigo, { pintar: false });
-  mapa.mapa.flyTo(textoAVista(estado.vista));   // sin animación con «reducir movimiento» (MapLibre)
+  encuadrarPaso();
   actualizar();
   pintarHistoria();
   mostrarHistoria(el.barra);
+}
+
+// Encuadre del paso (29-nov-2026): su vista, con el centro en medio de lo que deja libre la ficha flotante
+// cuando el paso elige un territorio (a 1280 px el panel tapa algo más de un tercio del mapa); sin ficha o en
+// pantallas estrechas, la vista tal cual. Con `animar: false`, al abrir la página en un paso.
+function encuadrarPaso({ animar = true } = {}) {
+  if (!estado.vista) return;
+  dejarSitioFicha();   // la leyenda, ya en la forma que tendrá con la ficha abierta (compacta o plegada)
+  const camara = { ...textoAVista(estado.vista), offset: desplazamientoCentro(huecoFicha()) };
+  if (animar) mapa.mapa.flyTo(camara);   // sin animación con «reducir movimiento» (MapLibre)
+  else mapa.mapa.easeTo({ ...camara, duration: 0 });
 }
 
 function pintarHistoria() {
@@ -2114,7 +2125,10 @@ async function iniciar() {
     // En una pantalla estrecha, con recorrido, la leyenda empieza plegada (deja sitio al paso)
     if (historiaActiva && esPantallaEstrecha()) plegarLeyenda(el.leyenda);
     pintarHistoria();   // tarea 49: el panel, antes de esperar a los datos del mapa
-    if (historiaActiva) mostrarHistoria(el.barra);
+    if (historiaActiva) {
+      mostrarHistoria(el.barra);
+      encuadrarPaso({ animar: false });   // la vista del paso, a un lado de la ficha (29-nov-2026)
+    }
     await actualizar();
     mapa.mapa.once('idle', () => { cargaInicial = false; mostrarCarga(false); seguirCentro(); });   // tarea 51: ya pintado
     // Sin vista en el enlace (desde la portada: el dado o el buscador), el mapa va a lo elegido

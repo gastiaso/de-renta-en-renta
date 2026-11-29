@@ -4,6 +4,11 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Cambiado (noche del 29-nov-2026, revisión de la web: el modo historia a 1280 px)
+
+- **El paso, a un lado de la ficha:** en escritorio, un paso que elige un territorio se encuadra con su centro en medio de lo que deja libre la ficha flotante (177 px a la izquierda a 1280 px; 199 a 1920), con el `offset` de MapLibre, también al abrir la página en un paso. Sin territorio o en pantallas estrechas, como antes. A zoom de España se recorta un poco el oeste de Galicia, porque el paso se desplaza sin alejarse.
+- Pruebas: `ficha_flotante.test.mjs`.
+
 ### Cambiado (noche del 29-nov-2026, revisión de la web: la leyenda compacta)
 
 - **Leyenda compacta en lugar de plegarla:** en escritorio, con la ficha abierta, si entre la leyenda y la ficha no quedan 200 px de mapa o la leyenda tapa los controles, pasa a una forma compacta (unos 250 px: la regla, los cortes y las claves), con «Ver toda la leyenda» («Show the whole legend») para ampliarla hasta que se cierre la ficha. Solo si ni así cabe (a 1024 px), se pliega como antes. A 1440 y 1920 px va entera. Se recalcula al cambiar el ancho de la ventana.

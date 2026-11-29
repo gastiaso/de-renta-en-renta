@@ -324,3 +324,28 @@ test('con la ficha abierta, el zoom, los avisos y la leyenda se apartan solo en 
     assert.equal(fuera, 0, `${destino}: no fuera del bloque de escritorio`);
   }
 });
+
+// --- Modo historia a 1280 px (decisión del autor, 29-nov-2026: el paso, desplazado a la izquierda) ---
+
+test('modo historia: el centro del paso, en medio de lo que deja libre la ficha (y la leyenda alta)', () => {
+  // 1280 × 800: mapa de 836 px y panel desde x = 526; el hueco de la derecha, 354 px; el centro, 177 px a la izquierda
+  const hueco = F.huecoSobreMapa(MAPA, FICHA);
+  assert.deepEqual(hueco, { izquierda: 0, derecha: 354 });
+  assert.deepEqual(F.desplazamientoCentro(hueco), [-177, 0]);
+  // Con la leyenda abierta y alta a la izquierda, en medio de las dos
+  assert.deepEqual(F.desplazamientoCentro({ izquierda: 340, derecha: 354 }), [-7, 0]);
+  // Sin ficha o en el móvil (sin hueco), la vista tal cual
+  assert.deepEqual(F.desplazamientoCentro(null), [0, 0]);
+});
+
+test('modo historia: el paso se encuadra con el desplazamiento al abrir la página y al pasar de paso, con la leyenda ya en su forma', () => {
+  const js = leerTexto('web', 'js', 'principal.js');
+  const cuerpo = (nombre) => js.split(nombre)[1].split('\n}\n')[0];
+  const encuadrar = cuerpo('function encuadrarPaso(');
+  assert.match(encuadrar, /dejarSitioFicha\(\);[\s\S]*const camara = \{ \.\.\.textoAVista\(estado\.vista\), offset: desplazamientoCentro\(huecoFicha\(\)\) \};/);
+  assert.match(encuadrar, /if \(animar\) mapa\.mapa\.flyTo\(camara\);[\s\S]*else mapa\.mapa\.easeTo\(\{ \.\.\.camara, duration: 0 \}\);/);
+  assert.doesNotMatch(encuadrar, /padding/, 'el offset no se queda en el mapa; el padding sí');
+  assert.match(cuerpo('function irAPaso('), /elegirTerritorio\(terr\?\.nivel, terr\?\.codigo, \{ pintar: false \}\);\s*encuadrarPaso\(\);/);
+  assert.doesNotMatch(cuerpo('function irAPaso('), /flyTo\(/);
+  assert.match(cuerpo('async function iniciar('), /if \(historiaActiva\) \{\s*mostrarHistoria\(el\.barra\);\s*encuadrarPaso\(\{ animar: false \}\);/);
+});

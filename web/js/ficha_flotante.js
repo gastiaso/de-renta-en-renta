@@ -47,6 +47,12 @@ export function desplazamientoApartar(punto, hueco, ancho) {
   return Math.round(punto.x - (hueco.izquierda + libre) / 2);
 }
 
+// Modo historia (29-nov-2026): cuánto correr el centro de un paso, en px, para el `offset` de flyTo() y
+// easeTo() de MapLibre, para que quede en medio de la parte del mapa que deja libre la ficha flotante (y la
+// leyenda abierta y alta), y no debajo del panel. Sin hueco (sin ficha, en el móvil), [0, 0]. El offset no se
+// queda en el mapa, a diferencia del `padding`: lo que se toque después va como siempre.
+export const desplazamientoCentro = (hueco) => (hueco ? [Math.round((hueco.izquierda - hueco.derecha) / 2), 0] : [0, 0]);
+
 // Lo que espera el foco a que se pinte la ficha elegida (sus datos pueden tardar en llegar).
 export const PLAZO_FOCO = 4000;
 
