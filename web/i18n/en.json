@@ -467,6 +467,7 @@
     "titulo_pagina": "De renta en renta · Housing costs and wages, tract by tract",
     "descripcion": "What renting costs in each census tract in Spain and whose pay covers it: map, tokens and housing cost overburden.",
     "proximamente": "coming soon",
+    "ayuda_proximamente": "Coming soon.",
     "te_llega": "Can you make rent?",
     "privacidad": "What you type never leaves this device: the sum is done in the browser and it goes to the map after “#”, which the browser does not send.",
     "sueldo_error": "Type a net monthly income in euros, for example 1500.",

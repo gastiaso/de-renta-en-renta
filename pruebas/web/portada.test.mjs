@@ -523,3 +523,142 @@ test('decisiones del 23-nov-2026: desde la portada, el resumen del mapa abre con
     assert.ok(d.interfaz.sueldo.resumen_real_primero.includes('{pct}') && d.interfaz.sueldo.resumen_minimo_despues.includes('{vivienda}'));
   }
 });
+
+// --- Casillas de una capa apagada (revisión del 23-nov, B6; decisión del autor, 29-nov-2026, opción A) ---
+
+// DOM mínimo para apagarCasillasSinMapa(): elementos con clases, dataset, atributos e hijos, y los
+// selectores «:scope > etiqueta|.clase», con «:not(.clase)» y «[data-x]» opcionales.
+class Elemento {
+  constructor(etiqueta, { clases = [], dataset = {}, atributos = {}, texto = '' } = {}) {
+    this.etiqueta = etiqueta;
+    this.clases = new Set(clases);
+    this.dataset = { ...dataset };
+    this.atributos = { ...atributos };
+    this.hijos = texto ? [texto] : [];
+    this.padre = null;
+    this.ownerDocument = { createElement: (e) => new Elemento(e) };
+    this.classList = { add: (c) => this.clases.add(c), contains: (c) => this.clases.has(c) };
+  }
+  get className() { return [...this.clases].join(' '); }
+  set className(v) { this.clases = new Set(String(v).split(/\s+/).filter(Boolean)); }
+  get textContent() { return this.hijos.map((h) => (typeof h === 'string' ? h : h.textContent)).join(''); }
+  set textContent(v) { this.hijos = [String(v)]; }
+  get childNodes() { return [...this.hijos]; }
+  getAttribute(a) { return this.atributos[a] ?? null; }
+  append(...nodos) { for (const n of nodos) { if (typeof n !== 'string') n.padre = this; this.hijos.push(n); } }
+  replaceWith(...nodos) {
+    const i = this.padre.hijos.indexOf(this);
+    for (const n of nodos) if (typeof n !== 'string') n.padre = this.padre;
+    this.padre.hijos.splice(i, 1, ...nodos);
+  }
+  querySelectorAll(selector) {
+    const p = /^:scope > (\.?[a-z-]+)(?::not\(\.([a-z-]+)\))?(?:\[data-([a-z-]+)\])?$/.exec(selector);
+    if (!p) throw new Error(`selector sin soporte: ${selector}`);
+    const [, base, sin, dato] = p;
+    const clave = dato?.replace(/-([a-z])/g, (_, l) => l.toUpperCase());
+    return this.hijos.filter((h) => typeof h !== 'string'
+      && (base.startsWith('.') ? h.clases.has(base.slice(1)) : h.etiqueta === base)
+      && (!sin || !h.clases.has(sin)) && (!clave || clave in h.dataset));
+  }
+  querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
+}
+
+// El tablero de index.html con el DOM mínimo
+function tableroFalso() {
+  const html = leerTexto('web', 'index.html');
+  const bloque = html.split('<!-- casillas:inicio')[1].split('<!-- casillas:fin -->')[0];
+  const tablero = new Elemento('ol', { clases: ['casillas'] });
+  for (const [, clases, id, atributos, cuerpo] of bloque.matchAll(/<li class="([^"]+)" data-casilla="([^"]+)"([^>]*)>(.*?)<\/li>/g)) {
+    const ayuda = (l) => new RegExp(`data-ayuda-${l}="([^"]*)"`).exec(atributos)?.[1];
+    const li = new Elemento('li', { clases: clases.split(' '), dataset: { casilla: id, ayudaEs: ayuda('es'), ayudaEn: ayuda('en') } });
+    const texto = /data-texto-es="([^"]+)"/.exec(cuerpo)?.[1] ?? '';
+    const span = new Elemento('span', { clases: ['casilla-texto'], texto });
+    const href = /<a href="([^"]+)"/.exec(cuerpo)?.[1];
+    if (href) {
+      const a = new Elemento('a', { atributos: { href } });
+      a.append(span);
+      li.append(a);
+    } else li.append(span);
+    tablero.append(li);
+  }
+  return tablero;
+}
+
+const tFalso = (idioma = 'es') => {
+  const d = leerJson('web', 'i18n', `${idioma}.json`);
+  return (clave) => clave.split('.').reduce((o, k) => o?.[k], d) ?? clave;
+};
+
+test('casillas de una capa apagada: el mapa de cada enlace', () => {
+  assert.equal(portada.mapaDeEnlace('mapa.html?mapa=precio_escriturado_m2'), 'precio_escriturado_m2');
+  assert.equal(portada.mapaDeEnlace('mapa.html?mapa=zona_tensionada&amp;vista=5.20/40.20000/-3.70000'), 'zona_tensionada');
+  assert.equal(portada.mapaDeEnlace('mapa.html?idioma=en&mapa=alquiler_mes#tu-sueldo'), 'alquiler_mes');
+  assert.equal(portada.mapaDeEnlace('mapa.html?ficha=llave'), null);
+  assert.equal(portada.mapaDeEnlace('mapa.html#tu-sueldo'), null);
+  assert.equal(portada.mapaDeEnlace('reglas.html'), null);
+  assert.equal(portada.mapaDeEnlace(null), null);
+});
+
+test('casillas de una capa apagada: sin su mapa en el manifiesto, «próximamente» sin enlace y con la ayuda «Próximamente.»', () => {
+  const t = tFalso('es');
+  const todos = new Set(casillasHtml().map((c) => portada.mapaDeEnlace(c.href)).filter(Boolean));
+  assert.ok(todos.has('precio_escriturado_m2'), 'la casilla «Notaría» enlaza con el mapa del Notariado');
+  const conTodos = Object.fromEntries([...todos].map((id) => [id, {}]));
+  // Con todos los mapas, ninguna cambia
+  let tablero = tableroFalso();
+  const antes = tablero.querySelectorAll(':scope > .casilla:not(.casilla-inactiva)').length;
+  assert.deepEqual(portada.apagarCasillasSinMapa(tablero, conTodos, t), []);
+  assert.equal(tablero.querySelectorAll(':scope > .casilla:not(.casilla-inactiva)').length, antes);
+  // Sin el mapa del Notariado (la capa apagada), «Notaría» pasa a «próximamente»; las demás, igual
+  const { precio_escriturado_m2: _, ...sinNotariado } = conTodos;
+  tablero = tableroFalso();
+  assert.deepEqual(portada.apagarCasillasSinMapa(tablero, sinNotariado, t), ['notaria']);
+  const notaria = tablero.hijos.find((li) => li.dataset.casilla === 'notaria');
+  assert.ok(notaria.classList.contains('casilla-inactiva'));
+  assert.equal(notaria.querySelector(':scope > a'), null, 'sin enlace');
+  assert.equal(notaria.querySelector(':scope > .casilla-texto')?.textContent, 'Notaría', 'el nombre se queda');
+  const pronto = notaria.querySelector(':scope > .casilla-pronto');
+  assert.equal(pronto?.textContent, 'próximamente');
+  assert.equal(pronto.dataset.i18n, 'portada.proximamente');   // traducirPagina() lo cambia de idioma
+  assert.equal(notaria.dataset.capaApagada, 'precio_escriturado_m2');
+  assert.equal(notaria.dataset.ayudaEs, 'Próximamente.');
+  assert.equal(tablero.querySelectorAll(':scope > .casilla:not(.casilla-inactiva)').length, antes - 1);
+  // Las que ya eran inactivas no se tocan, y las que no llevan `mapa=` (fichas, anclas, otras páginas) tampoco
+  const fichaLlave = tablero.hijos.find((li) => li.querySelector(':scope > a')?.getAttribute('href') === 'mapa.html?ficha=llave');
+  assert.ok(fichaLlave && !fichaLlave.classList.contains('casilla-inactiva'));
+  // Una segunda pasada no la vuelve a convertir
+  assert.deepEqual(portada.apagarCasillasSinMapa(tablero, sinNotariado, t), []);
+  // Genérico: sin el de los pisos turísticos, esa casilla también
+  const { viviendas_turisticas: __, ...sinVut } = conTodos;
+  assert.deepEqual(portada.apagarCasillasSinMapa(tableroFalso(), sinVut, t), ['pisos_turisticos']);
+  // Sin manifiesto (no cargó), nada
+  assert.deepEqual(portada.apagarCasillasSinMapa(tableroFalso(), null, t), []);
+});
+
+test('casillas de una capa apagada: la ayuda en inglés, «Coming soon.»; en el código, tras el manifiesto y en cada pintado', () => {
+  const t = tFalso('en');
+  const { precio_escriturado_m2: _, ...mapas } = Object.fromEntries(casillasHtml().map((c) => [portada.mapaDeEnlace(c.href), {}]));
+  const tablero = tableroFalso();
+  portada.apagarCasillasSinMapa(tablero, mapas, t);
+  const notaria = tablero.hijos.find((li) => li.dataset.casilla === 'notaria');
+  assert.equal(notaria.dataset.ayudaEn, 'Coming soon.');
+  assert.equal(notaria.querySelector(':scope > .casilla-pronto').textContent, 'coming soon');
+  for (const idioma of ['es', 'en']) assert.ok(leerJson('web', 'i18n', `${idioma}.json`).portada.ayuda_proximamente, idioma);
+  const js = leerTexto('web', 'js', 'portada.js');
+  const iniciar = js.split('async function iniciar(')[1];
+  assert.match(iniciar, /m = await cargarManifiesto\(\);[\s\S]*apagarCasillasSinMapa\(document\.querySelector\('\.casillas'\), m\.mapas, t\);[\s\S]*pintar\(\);/);
+  assert.match(js.split('function pintar(')[1].split('\n}\n')[0], /pintarCasillasApagadas\(document\.querySelector\('\.casillas'\), t\);/);
+});
+
+test('casillas de una capa apagada: con la capa del Notariado apagada, el manifiesto unido no trae el mapa de «Notaría»', async () => {
+  const { unirCapas } = await modulo('web/js/datos.js');
+  const ruta = join(raiz, 'web', 'datos', 'notariado', 'manifiesto.json');
+  if (!existsSync(ruta) || !existsSync(join(raiz, 'web', 'datos', 'manifiesto.json'))) return;
+  const base = leerJson('web', 'datos', 'manifiesto.json');
+  const capa = leerJson('web', 'datos', 'notariado', 'manifiesto.json');
+  const t = tFalso('es');
+  if (capa.activa && capa.mapas?.precio_escriturado_m2) {
+    assert.deepEqual(portada.apagarCasillasSinMapa(tableroFalso(), unirCapas(base, [capa]).mapas, t), []);
+  }
+  assert.ok(portada.apagarCasillasSinMapa(tableroFalso(), unirCapas(base, [{ ...capa, activa: false }]).mapas, t).includes('notaria'));
+});

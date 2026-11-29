@@ -328,6 +328,49 @@ function pintarHistorias() {
   }));
 }
 
+// --- Casillas de una capa apagada -----------------------------------------------------------
+
+// Mapa al que lleva un enlace a mapa.html («mapa.html?mapa=alquiler_mes&amp;idioma=en» → «alquiler_mes»),
+// o null si no lleva `mapa=`.
+export function mapaDeEnlace(href) {
+  const consulta = String(href ?? '').replace(/&amp;/g, '&').split('#')[0].split('?')[1] ?? '';
+  return new URLSearchParams(consulta).get('mapa') || null;
+}
+
+// Revisión del 23-nov (B6) y decisión del autor (29-nov-2026, opción A): una casilla activa cuyo `mapa=` no
+// está en el manifiesto unido con sus capas (la del Notariado o la de portales apagadas, o la muestra de
+// ejemplo) pasa a «próximamente», con la ayuda «Próximamente.»: sin enlace, con la marca y la clase de
+// las inactivas que escribe R. Es genérico: hoy le toca a «Notaría» cuando la capa del Notariado no llega.
+// `tablero`: la lista de casillas; `mapas`: los del manifiesto. Devuelve los ids de las casillas apagadas.
+export function apagarCasillasSinMapa(tablero, mapas, t) {
+  if (!tablero || !mapas) return [];
+  const apagadas = [];
+  for (const li of tablero.querySelectorAll(':scope > .casilla:not(.casilla-inactiva)')) {
+    const a = li.querySelector(':scope > a');
+    const id = mapaDeEnlace(a?.getAttribute('href'));
+    if (!id || mapas[id]) continue;
+    a.replaceWith(...a.childNodes);
+    li.classList.add('casilla-inactiva');
+    li.dataset.capaApagada = id;
+    const pronto = li.ownerDocument.createElement('span');
+    pronto.className = 'casilla-pronto';
+    pronto.dataset.i18n = 'portada.proximamente';
+    pronto.textContent = t('portada.proximamente');
+    li.append(' ', pronto);
+    apagadas.push(li.dataset.casilla);
+  }
+  pintarCasillasApagadas(tablero, t);
+  return apagadas;
+}
+
+// La ayuda de las casillas apagadas, en el idioma de la página (ayuda_casillas.js la lee de data-ayuda-<idioma>)
+function pintarCasillasApagadas(tablero, t) {
+  for (const li of tablero?.querySelectorAll(':scope > .casilla[data-capa-apagada]') ?? []) {
+    li.dataset.ayudaEs = t('portada.ayuda_proximamente');
+    li.dataset.ayudaEn = t('portada.ayuda_proximamente');
+  }
+}
+
 // --- Fichas, dado y pie ---------------------------------------------------------------------
 
 // Las fichas de perfil sin ingreso en perfiles.json quedan desactivadas y rotuladas «próximamente».
@@ -415,6 +458,7 @@ function pintar() {
   pintarCifra();
   pintarCuenta();
   pintarFichas();
+  pintarCasillasApagadas(document.querySelector('.casillas'), t);
   pintarHistorias();
   pintarCartas();
   pintarNotaDado();
@@ -495,6 +539,7 @@ async function iniciar() {
     return;
   }
   $('aviso-ejemplo').hidden = !m.ejemplo;
+  apagarCasillasSinMapa(document.querySelector('.casillas'), m.mapas, t);   // capas apagadas: «próximamente»
   // Las historias llevan cifras reales: con la muestra de ejemplo, como las cartas, no salen
   const [territorios, perf, port, ver, hist] = await Promise.all([
     cargarTerritorios(m).catch(() => ({})),

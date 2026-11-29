@@ -4,6 +4,11 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Cambiado (noche del 29-nov-2026, revisión del 23-nov, B6; decisión del autor: opción A)
+
+- **Casillas de una capa apagada, a «próximamente»:** la portada, tras unir el manifiesto con sus capas, pasa a «próximamente» toda casilla cuyo `mapa=` no está entre los mapas (`apagarCasillasSinMapa()`, `web/js/portada.js`): sin enlace, con la banda rayada de las inactivas y la ayuda «Próximamente.» («Coming soon.»; `portada.ayuda_proximamente`). Es genérico, para cualquier capa solo web y para la muestra de ejemplo; hoy le toca a «Notaría» cuando el sitio se monta sin la capa del Notariado. Con la capa encendida, nada cambia.
+- Pruebas: cuatro nuevas en `portada.test.mjs`, sobre las casillas reales de `index.html`.
+
 ### Cambiado (noche del 29-nov-2026, decisión del autor: «Mapa» abre con el alquiler mensual)
 
 - **Mapa por defecto de cada modo** (`MAPAS_POR_DEFECTO`, `web/js/modos.js`): sin `mapa=` en la dirección, «Mapa» abre con el alquiler mensual mediano (indicador 8), sin nada que dependa del sueldo; «Tu sueldo» y los recorridos, con el sueldo neto necesario, como hasta ahora. Una dirección con `mapa=` manda como antes. Al cambiar de modo, un mapa que no eligió nadie pasa al del modo nuevo; uno elegido (por la dirección, la barra o un paso) se queda.
