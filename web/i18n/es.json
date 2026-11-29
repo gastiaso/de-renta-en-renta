@@ -72,6 +72,32 @@
       "fuera": "Sin datos de {anio}: la serie empieza en {desde}.",
       "desde": "serie desde {desde}"
     },
+    "tabla": {
+      "boton": "Ver como tabla",
+      "titulo": "{mapa} · {periodo}",
+      "resumen_vista": "{n} {nivel} de la parte del mapa que se ve. Cada fila, la cifra que da color al mapa.",
+      "resumen_secciones": "{n} {nivel} de los municipios que se ven en el mapa. Cada fila, la cifra que da color al mapa.",
+      "resumen_todos": "{n} {nivel}, el mapa entero. Cada fila, la cifra que da color al mapa.",
+      "niveles": { "ccaa": "comunidades", "provincia": "provincias", "municipio": "municipios", "sc": "secciones", "nacional": "territorios" },
+      "niveles_uno": { "ccaa": "comunidad", "provincia": "provincia", "municipio": "municipio", "sc": "sección", "nacional": "territorio" },
+      "columnas": {
+        "territorio": "Territorio",
+        "codigo": "Código",
+        "valor": "Cifra ({unidad})",
+        "categoria": "Categoría",
+        "del_ingreso": "Del ingreso",
+        "quedan": "Quedan al mes (€)",
+        "estado": "Estado"
+      },
+      "ordenada": "Ordenada por «{columna}», {sentido}.",
+      "de_mayor": "de mayor a menor",
+      "de_menor": "de menor a mayor",
+      "a_z": "de la A a la Z",
+      "z_a": "de la Z a la A",
+      "limite": "Se ven las {n} primeras de {total} filas, en el orden elegido. Para verlas todas, acerca el mapa o descarga los datos (CSV).",
+      "sin_filas": "No hay territorios de este nivel en la parte del mapa que se ve.",
+      "error": "No se ha podido preparar la tabla."
+    },
     "leyenda": {
       "sin_dato": "Sin dato",
       "ampliar": "Ver toda la leyenda",

@@ -62,6 +62,7 @@ import {
 } from './evolucion.js';
 import { cargarHistorias, buscarHistoria, pasoDe, cambiosDePaso } from './historias.js';
 import { crearPanelHistoria } from './panel_historia.js';
+import { crearTablaVista, codigosEnVista, estadoDeFila } from './tabla_vista.js';   // «Ver como tabla» (29-nov-2026)
 import { notaFoto, avisoSinDescarga, periodoFoto, textoSecretoNotariado, esNotariado } from './notariado.js';   // capa del Notariado (19-nov-2026)
 
 const estado = { idioma: 'es', ...leerEstado() };
@@ -113,6 +114,7 @@ let panel;         // tarjeta «Tu sueldo»
 let barra;         // barra de la vista
 let plegado;       // botón que pliega la barra en pantallas estrechas (tarea 50)
 let compartir;     // diálogo «Compartir»
+let tablaVista;    // diálogo «Ver como tabla» (tabla_vista.js; 29-nov-2026)
 let flotante;      // ficha flotante en escritorio: foco, Escape y hueco sobre el mapa (ficha_flotante.js)
 let modoPagina;    // «mapa», «sueldo» o «historia» (modos.js; decisión del autor, 28-nov-2026)
 let leyendaEntera = false;  // «Ver toda la leyenda»: no se compacta hasta que se cierre la ficha (29-nov-2026)
@@ -1532,6 +1534,109 @@ async function exportar(formato) {
   }
 }
 
+// --- «Ver como tabla» (29-nov-2026; tabla_vista.js) -------------------------------------------
+
+// Columnas y filas de la tabla: los territorios del nivel que se ve (el del CSV), los de la parte de España a la
+// vista en los municipios y las secciones, con la cifra que da color al mapa. En «¿te llega?», la parte del
+// ingreso que se iría en la vivienda y lo que queda al mes, como la ficha (con «Tu ficha» la tabla no sale de la
+// página: no es una descarga).
+async function datosTabla(v) {
+  const serie = v.seriesColor[0];
+  const llega = v.modo === 'llega' && v.calculo;
+  const nivel = nivelParaExportar(mapa.nivelVisible(), nivelesDe(serie));
+  const codigos = await cargarIndice(m, nivel);
+  if (!codigos) throw new Error(`Sin índice de ${nivel}`);
+  const b = mapa.mapa.getBounds();
+  const enVista = ['municipio', 'sc'].includes(nivel);
+  const cajas = enVista ? (await cargarCajas(m).catch(() => null))?.municipio ?? null : null;
+  const posiciones = codigosEnVista(nivel, codigos, { limites: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()], cajas });
+  // Las series de la cifra (en «¿te llega?», las del cálculo), cada una en su periodo, como cargarColumnas()
+  const series = llega ? v.calculo.series : [serie];
+  const cargadas = {};
+  for (const s of series) {
+    const periodo = v.fuera ? null : periodoPara(m.indicadores[s], v.referencia);
+    cargadas[s] = periodo === null ? vacia(s, nivel, codigos.length) : await cargarValores(m, s, nivel, periodo);
+  }
+  const nombresEstado = m.codificacion.estados;
+  const textoEstado = (e) => (v.fuera ? t('interfaz.exportar.estados.fuera', { desde: t.periodo(v.fuera.desde) }) : t(`interfaz.exportar.estados.${e}`));
+  const idMapa = v.modo === 'necesario' ? estado.mapa : null;
+  const id = idMapa ? idTextos(idMapa) : null;
+  const categorias = v.modo === 'necesario' ? v.mapa.categorias : null;
+  const formula = v.modo === 'necesario' && usaSupuestos(v.mapa) ? formulaDe(v.mapa) : null;
+  const decimales = v.mapa.decimales ?? 0;
+  const calculo = llega
+    ? calculoLlega({ ficha: estado.ficha, perfiles: v.perfiles, sueldo, superficie: v.superficie, serie: serieTipo, nivel, gastos: v.gastos })
+    : null;
+  const columnasTabla = [
+    { id: 'territorio', titulo: t('interfaz.tabla.columnas.territorio'), tipo: 'texto' },
+    ...(llega
+      ? [{ id: 'del_ingreso', titulo: t('interfaz.tabla.columnas.del_ingreso'), tipo: 'numero' },
+        { id: 'quedan', titulo: t('interfaz.tabla.columnas.quedan'), tipo: 'numero' }]
+      : categorias
+        ? [{ id: 'valor', titulo: t('interfaz.tabla.columnas.categoria'), tipo: 'numero' }]
+        : [{ id: 'valor', titulo: t('interfaz.tabla.columnas.valor', { unidad: t(`indicadores.${id}.unidad`) }), tipo: 'numero' }]),
+    { id: 'estado', titulo: t('interfaz.tabla.columnas.estado'), tipo: 'texto' },
+    { id: 'codigo', titulo: t('interfaz.tabla.columnas.codigo'), tipo: 'texto' },
+  ];
+  const filas = posiciones.map((i) => {
+    const codigo = codigos[i];
+    const x = (s) => cargadas[s]?.valores[i] ?? null;
+    const estadoFila = estadoDeFila(series.map((s) => nombresEstado[cargadas[s]?.estados[i]] ?? 'ausente'));
+    const celdas = {
+      territorio: { texto: nombreParaExportar(nivel, codigo) },
+      estado: { texto: textoEstado(estadoFila) },
+      codigo: { texto: String(codigo) },
+    };
+    if (llega) {
+      const r = v.fuera ? null : calculo.calcular(codigo, x);
+      const queda = r ? r.ingreso - r.alquiler - (r.otros ?? 0) : null;
+      celdas.del_ingreso = r ? { orden: r.ratio, texto: t.porcentaje(r.ratio) } : { orden: null, texto: '—' };
+      celdas.quedan = Number.isFinite(queda) ? { orden: queda, texto: t.numero(Math.round(queda)) } : { orden: null, texto: '—' };
+    } else {
+      const base = v.fuera ? null : x(serie);
+      const valor = base === null ? null : formula ? formula.calcular(base, supuestosDe(v, codigo, nivel)) : base;
+      celdas.valor = !Number.isFinite(valor) ? { orden: null, texto: '—' }
+        : categorias ? { orden: valor, texto: t(`vocabulario.${categorias.vocabulario}.${valor}`) }
+          : { orden: valor, texto: t.numero(valor, decimales) };
+    }
+    return { codigo, celdas };
+  });
+  const periodo = v.fuera ? v.fuera.anio : v.periodo;
+  const titulo = t('interfaz.tabla.titulo', {
+    mapa: llega ? `${t('interfaz.leyenda.llega_titulo')} · ${t(`fichas.${estado.ficha}`)}` : nombreMapa(estado.mapa),
+    periodo: t.periodo(periodo),
+  });
+  const nombreNivel = t(`interfaz.tabla.${filas.length === 1 ? 'niveles_uno' : 'niveles'}.${nivel}`);
+  const claveResumen = nivel === 'sc' ? 'resumen_secciones' : enVista ? 'resumen_vista' : 'resumen_todos';
+  const resumen = t(`interfaz.tabla.${claveResumen}`, { n: t.numero(filas.length), nivel: nombreNivel });
+  const notas = [];
+  if (v.tipologia) notas.push(t(`vocabulario.tipologia.${v.tipologia}`));
+  if (llega) notas.push(t(v.gastos ? 'interfaz.leyenda.llega_sub_gastos' : 'interfaz.leyenda.llega_sub', textosLlega(v)));
+  else if (formula) notas.push(textoSupuestos(t, v.mapa, v.supuestos));
+  const etiqueta = etiquetaVista(v);   // dato privado de oferta (portales) o licencia propia (Notariado)
+  if (etiqueta) notas.push(etiqueta);
+  // De entrada, por la cifra, de mayor a menor (dónde es más alto); en las categorías, por territorio
+  const porCifra = !categorias;
+  const orden = porCifra
+    ? { columna: llega ? 'del_ingreso' : 'valor', tipo: 'numero', sentido: 'desc' }
+    : { columna: 'territorio', tipo: 'texto', sentido: 'asc' };
+  return { titulo, resumen, notas, columnas: columnasTabla, filas, orden };
+}
+
+let preparandoTabla = false;
+async function abrirTabla() {
+  if (!mapa || !m || preparandoTabla) return;
+  preparandoTabla = true;   // sin desactivar el botón: conserva el foco, al que vuelve al cerrar la tabla
+  try {
+    tablaVista.abrir({ t, ...(await datosTabla(vista())) });
+  } catch (error) {
+    console.error(error);
+    barra.avisar(t('interfaz.tabla.error'), true);
+  } finally {
+    preparandoTabla = false;
+  }
+}
+
 // --- Acciones -------------------------------------------------------------------------------
 
 // `hueco`: el suelo sin sección pulsado (atributosSinSeccion), que ocupa la ficha sin elegir sección.
@@ -2029,6 +2134,8 @@ async function iniciar() {
   plegado = prepararPlegado(document.getElementById('barra-vista'), document.getElementById('vista-plegar'), t);   // tarea 50
   pintarPie();
   compartir = crearCompartir();
+  tablaVista = crearTablaVista({ dialogo: document.getElementById('tabla-vista'), origen: document.getElementById('vista-tabla') });
+  document.getElementById('vista-tabla')?.addEventListener('click', abrirTabla);
   avisoImagen = crearAvisoImagen();
 
   try {

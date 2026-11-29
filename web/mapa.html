@@ -83,6 +83,7 @@
   <link rel="modulepreload" href="js/panel_historia.js">
   <link rel="modulepreload" href="js/cis_ccaa.js">
   <link rel="modulepreload" href="js/notariado.js">
+  <link rel="modulepreload" href="js/tabla_vista.js">
   <script src="vendor/pmtiles/pmtiles.js" defer></script>
   <script type="module" src="js/principal.js"></script>
 </head>
@@ -151,6 +152,8 @@
                       data-i18n-aria="interfaz.exportar.png_largo" data-i18n-title="interfaz.exportar.png_largo">Imagen (PNG)</button>
             </span>
           </div>
+          <!-- «Ver como tabla» (29-nov-2026): la alternativa en texto al mapa, en un diálogo (js/tabla_vista.js) -->
+          <button id="vista-tabla" type="button" class="boton barra-tabla" aria-haspopup="dialog" data-i18n="interfaz.tabla.boton">Ver como tabla</button>
           <p id="exportar-estado" class="barra-estado oculto" aria-live="polite"></p>
         </div>
 
@@ -302,6 +305,16 @@
       <button id="compartir-cerrar" type="button" class="boton" data-i18n="interfaz.compartir.cerrar">Cerrar</button>
     </div>
     <p id="compartir-hecho" class="nota" aria-live="polite"></p>
+  </dialog>
+
+  <dialog id="tabla-vista" class="dialogo dialogo-tabla" aria-labelledby="tabla-vista-titulo" aria-describedby="tabla-vista-resumen">
+    <div class="dialogo-cabecera">
+      <h2 id="tabla-vista-titulo" class="tarjeta-titulo" data-i18n="interfaz.tabla.boton">Ver como tabla</h2>
+      <button id="tabla-vista-cerrar" type="button" class="boton" data-i18n="interfaz.compartir.cerrar">Cerrar</button>
+    </div>
+    <div id="tabla-vista-resumen" class="nota tabla-vista-resumen"></div>
+    <div id="tabla-vista-marco" class="tabla-vista-marco" tabindex="0" role="region" aria-labelledby="tabla-vista-titulo"></div>
+    <p id="tabla-vista-estado" class="oculto" aria-live="polite"></p>
   </dialog>
 
   <dialog id="aviso-imagen" class="dialogo" aria-labelledby="aviso-imagen-titulo" aria-describedby="aviso-imagen-texto">

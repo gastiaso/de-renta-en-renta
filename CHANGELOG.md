@@ -4,6 +4,11 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Añadido (noche del 29-nov-2026, revisión de la web: «Ver como tabla»)
+
+- **«Ver como tabla»** («View as table»), en la barra de la vista: una alternativa en texto al mapa (accesibilidad). Abre un diálogo con los territorios del nivel que se ve (todas las comunidades o provincias; de municipios y secciones, los de la parte del mapa que se ve), con la cifra que da color al mapa (en «¿te llega?», la parte del ingreso y lo que queda), su estado y su código. Se ordena por cualquier columna con el teclado (`aria-sort`, con aviso en una región viva) y, al cerrar, el foco vuelve al botón. Pinta como mucho 5.000 filas y lo dice.
+- `web/js/tabla_vista.js` (nuevo), con sus textos en las dos lenguas (`interfaz.tabla`). Pruebas: `tabla_vista.test.mjs` (nueva).
+
 ### Cambiado (noche del 29-nov-2026, revisión de la web: el modo historia a 1280 px)
 
 - **El paso, a un lado de la ficha:** en escritorio, un paso que elige un territorio se encuadra con su centro en medio de lo que deja libre la ficha flotante (177 px a la izquierda a 1280 px; 199 a 1920), con el `offset` de MapLibre, también al abrir la página en un paso. Sin territorio o en pantallas estrechas, como antes. A zoom de España se recorta un poco el oeste de Galicia, porque el paso se desplaza sin alejarse.

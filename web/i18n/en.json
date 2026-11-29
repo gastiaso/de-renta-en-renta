@@ -72,6 +72,32 @@
       "fuera": "No data for {anio}: the series starts in {desde}.",
       "desde": "series from {desde}"
     },
+    "tabla": {
+      "boton": "View as table",
+      "titulo": "{mapa} · {periodo}",
+      "resumen_vista": "{n} {nivel} in the part of the map in view. Each row gives the figure that colours the map.",
+      "resumen_secciones": "{n} {nivel} in the municipalities in view on the map. Each row gives the figure that colours the map.",
+      "resumen_todos": "{n} {nivel}, the whole map. Each row gives the figure that colours the map.",
+      "niveles": { "ccaa": "regions", "provincia": "provinces", "municipio": "municipalities", "sc": "census tracts", "nacional": "areas" },
+      "niveles_uno": { "ccaa": "region", "provincia": "province", "municipio": "municipality", "sc": "census tract", "nacional": "area" },
+      "columnas": {
+        "territorio": "Area",
+        "codigo": "Code",
+        "valor": "Figure ({unidad})",
+        "categoria": "Category",
+        "del_ingreso": "Share of income",
+        "quedan": "Left each month (€)",
+        "estado": "Status"
+      },
+      "ordenada": "Sorted by “{columna}”, {sentido}.",
+      "de_mayor": "highest first",
+      "de_menor": "lowest first",
+      "a_z": "A to Z",
+      "z_a": "Z to A",
+      "limite": "Showing the first {n} of {total} rows, in the chosen order. To see them all, zoom in or download the data (CSV).",
+      "sin_filas": "There are no areas at this level in the part of the map in view.",
+      "error": "The table could not be prepared."
+    },
     "leyenda": {
       "sin_dato": "No data",
       "ampliar": "Show the full legend",

@@ -819,6 +819,28 @@ body {
   color: var(--color-tinta);
 }
 .dialogo::backdrop { background: rgb(43 43 43 / 0.5); }
+
+/* «Ver como tabla» (29-nov-2026; js/tabla_vista.js): el botón, en la barra de la vista, y el diálogo con la tabla
+   de los territorios del nivel que se ve, que se desplaza en su marco con la cabecera fija */
+.barra-tabla { align-self: end; }
+.dialogo-tabla[open] { display: flex; flex-direction: column; width: min(880px, calc(100vw - 32px)); max-height: min(85vh, 900px); }
+.dialogo-cabecera { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.dialogo-cabecera .tarjeta-titulo { margin: 0; }
+.tabla-vista-resumen p { margin: 4px 0 0; }
+.tabla-vista-marco { flex: 1 1 auto; min-height: 0; margin-top: 10px; overflow: auto; border: 1px solid var(--color-tenue); border-radius: var(--radio-control); }
+.tabla-vista-marco:focus-visible { outline: 3px solid var(--color-rojo); outline-offset: 2px; }
+.tabla-vista-tabla { width: 100%; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.tabla-vista-tabla th, .tabla-vista-tabla td { padding: 4px 8px; border-bottom: 1px solid var(--color-tenue); text-align: left; vertical-align: top; }
+.tabla-vista-tabla tbody th { font-weight: 400; }
+.tabla-vista-tabla thead th { position: sticky; top: 0; z-index: 1; padding: 0; background: var(--color-placa); border-bottom: 2px solid var(--color-tinta); }
+.tabla-vista-tabla .tabla-vista-numero { text-align: right; white-space: nowrap; }
+.tabla-vista-ordenar {
+  display: flex; align-items: center; gap: 4px; width: 100%; min-height: 36px; padding: 4px 8px;
+  border: 0; background: none; color: inherit; font: 600 0.85rem var(--fuente-tablero); text-align: inherit; cursor: pointer;
+}
+.tabla-vista-numero .tabla-vista-ordenar { justify-content: flex-end; }
+.tabla-vista-ordenar:focus-visible { outline: 3px solid var(--color-rojo); outline-offset: -3px; }
+.tabla-vista-flecha { min-width: 0.8em; font-size: 0.7rem; }
 .dialogo-enlace { width: 100%; min-height: 40px; padding: 0 8px; border: 1px solid var(--color-tenue); border-radius: var(--radio-control); font: 0.85rem var(--fuente-carta); }
 
 /* Controles de MapLibre con las formas del tablero */
