@@ -218,3 +218,27 @@ test('mapa.js y principal.js: lo pulsado llega con su punto; todo lo que abre la
   assert.doesNotMatch(js.split('function irAPaso(')[1].split('\n}\n')[0], /verFicha|enfocar/);
   assert.doesNotMatch(js.split('async function iniciar(')[1], /verFicha\(/);
 });
+
+// «Hogar del barrio» en el sitio publicado (v1.2.0; revisado el 29-nov-2026): a 1280 × 800 la ficha iba al pie de la
+// columna lateral (y = 1.541 px, fuera de la vista) y lo que se veía al pulsar secciones era el resumen de «Tu
+// sueldo», que es de toda España. La cifra de la ficha sí cambiaba. Desde ca92bf6 la ficha flota sobre el mapa
+// también en «Tu sueldo», que es donde vive la llave; esta prueba fija las dos cosas.
+test('«Hogar del barrio»: la cifra de la ficha es la de cada sección, y en «Tu sueldo» la ficha va sobre el mapa', async () => {
+  const { calculoLlega } = await import(pathToFileURL(join(raiz, 'web', 'js', 'sueldo.js')).href);
+  const perfiles = { llave: { ingreso: { serie: 'renta_hogar', divisor: 12 }, vivienda: { serie: 'alquiler_mes' } } };
+  const calc = calculoLlega({ ficha: 'llave', perfiles });
+  // Dos secciones del centro de Madrid con su alquiler y la renta media de sus hogares (inventadas, redondas)
+  const valores = { a: { alquiler_mes: 1200, renta_hogar: 60000 }, b: { alquiler_mes: 1500, renta_hogar: 60000 } };
+  const de = (s) => (serie) => valores[s][serie];
+  const a = calc.calcular('a', de('a'));
+  const b = calc.calcular('b', de('b'));
+  assert.equal(a.ratio, 0.24);
+  assert.equal(b.ratio, 0.3);
+  assert.equal(calc.ingreso('a', de('a')), 5000);
+  // La ficha no se aparta en «Tu sueldo»: ninguna regla del modo la mueve ni la esconde
+  const css = leerTexto('web', 'estilo', 'sitio.css');
+  assert.doesNotMatch(css, /data-modo="sueldo"\][^{]*(#ficha|\.ficha)/);
+  assert.doesNotMatch(css, /data-modo="historia"\][^{]*(#ficha|\.ficha)\b/);
+  const html = leerTexto('web', 'mapa.html');
+  assert.ok(html.indexOf('id="ficha"') < html.indexOf('class="lateral"'), 'la ficha, antes de la columna lateral (en la del mapa)');
+});

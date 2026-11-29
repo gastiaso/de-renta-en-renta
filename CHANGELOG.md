@@ -4,6 +4,11 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Comprobado (noche del 29-nov-2026: «Hogar del barrio» en el sitio publicado)
+
+- El autor veía en el sitio publicado (v1.2.0) que, con «Hogar del barrio», la cifra no cambiaba al ir clicando secciones. No es un fallo del cálculo: la ficha sí cambiaba (por ejemplo, del 23,9 al 21 %), pero quedaba al pie de la columna lateral, fuera de la vista a 1280 × 800, y lo que se veía era el resumen de «Tu sueldo», que es de toda España. Desde la ficha flotante sobre el mapa (28-nov-2026) se ve cambiar en cada clic: comprobado desde la portada, con un enlace compartido, en «Tu sueldo» y en el modo historia. En el centro de Madrid el color tampoco cambia, porque casi todas las secciones caen en el primer tramo («más tramos», por decidir en el backlog).
+- Prueba nueva en `ficha_flotante.test.mjs`, que falla con el `mapa.html` de la v1.2.0.
+
 ### Cambiado (noche del 29-nov-2026, revisión del 23-nov, B6; decisión del autor: opción A)
 
 - **Casillas de una capa apagada, a «próximamente»:** la portada, tras unir el manifiesto con sus capas, pasa a «próximamente» toda casilla cuyo `mapa=` no está entre los mapas (`apagarCasillasSinMapa()`, `web/js/portada.js`): sin enlace, con la banda rayada de las inactivas y la ayuda «Próximamente.» («Coming soon.»; `portada.ayuda_proximamente`). Es genérico, para cualquier capa solo web y para la muestra de ejemplo; hoy le toca a «Notaría» cuando el sitio se monta sin la capa del Notariado. Con la capa encendida, nada cambia.
