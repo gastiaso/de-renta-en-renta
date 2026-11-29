@@ -421,8 +421,12 @@ function bloqueValor({ t, modo, mapaId, mapaDef, ficha, supuestos, anio, valor, 
     // Las viviendas turísticas y los hogares en alquiler (cocientes de recuentos) no son cifras que la
     // fuente niegue al municipio ni que no se puedan sumar: el atlas las da por sección, provincia y
     // comunidad (auditoría de la calidad del dato, 28-nov-2026), y la nota lo dice así
-    const clave = MAPAS_POR_SECCION.includes(mapaId) ? 'interfaz.ficha.sin_dato_nivel_nota_seccion' : 'interfaz.ficha.sin_dato_nivel_nota';
-    bloque.append(crear('p', 'nota', t(clave, { nivel: sinNivel })));
+    // Segunda tanda (29-nov-2026): el texto propio del mapa, si lo tiene (`indicadores.<id>.sin_dato_nivel`, de
+    // sin_dato_nivel_es y sin_dato_nivel_en de inventario/indicadores.csv): el genérico no le va, por ejemplo, a
+    // la zona tensionada por provincia, que no es una cifra que la fuente niegue. Sin él, el de siempre.
+    const propia = textoSinNivel(t, modo, mapaId);
+    const clave = propia ?? (MAPAS_POR_SECCION.includes(mapaId) ? 'interfaz.ficha.sin_dato_nivel_nota_seccion' : 'interfaz.ficha.sin_dato_nivel_nota');
+    bloque.append(crear('p', 'nota ficha-sin-nivel-nota', t(clave, { nivel: sinNivel })));
     for (const nota of notas) bloque.append(crear('p', 'nota', nota));
     if (modo === 'necesario' && REGLA_DE_MAPA[mapaId]) bloque.append(enlaceRegla(t, REGLA_DE_MAPA[mapaId], 'interfaz.ficha.zonas.regla_tope'));   // tarea 64
     if (ejemplo) bloque.append(crear('p', 'etiqueta-ejemplo', t('avisos.ejemplo')));
@@ -580,6 +584,15 @@ export const REGLA_DE_MAPA = { var_alquiler: 'zonas-tensionadas' };
 // ninguno: las viviendas turísticas tienen capa municipal (tablas 39363 y 39366 del INE) y los hogares en
 // alquiler también (suma de los recuentos de sus secciones, 2021). Se deja la lista para un mapa futuro así.
 export const MAPAS_POR_SECCION = [];
+
+// Clave del texto propio de «sin dato en este nivel» de un mapa (segunda tanda, 29-nov-2026), o null: solo en el
+// modo del mapa (en «¿te llega?» el que no llega es el cálculo, no el mapa de la barra) y si el diccionario lo
+// trae (exportar_i18n(), desde sin_dato_nivel_es y sin_dato_nivel_en de inventario/indicadores.csv).
+export function textoSinNivel(t, modo, mapaId) {
+  if (modo !== 'necesario' || !mapaId) return null;
+  const clave = `indicadores.${mapaId}.sin_dato_nivel`;
+  return t?.existe?.(clave) ? clave : null;
+}
 
 // Párrafo con el enlace a un resumen de reglas.html, en el idioma de la página.
 export function enlaceRegla(t, ancla, clave) {

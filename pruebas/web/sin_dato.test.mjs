@@ -149,3 +149,58 @@ test('inglés: «no census tract» en el suelo sin sección (no «no section»)'
   assert.match(en.interfaz.ficha.sin_seccion_texto, /assigns it no census tract/);
   assert.doesNotMatch(textos, /no section\b/);
 });
+
+// --- «Sin dato en este nivel», con un texto propio por mapa (segunda tanda, 29-nov-2026) -------------------
+// `indicadores.<id>.sin_dato_nivel` (de sin_dato_nivel_es y sin_dato_nivel_en de inventario/indicadores.csv, que
+// exporta exportar_i18n()). Lectura opcional: sin él, la nota genérica de siempre.
+
+const F = await modulo('web/js/ficha.js');
+// Territorios mínimos (los de web/datos/territorios.json no están en un clon sin la exportación)
+const territorios = { provincia: { 28: 'Madrid' }, ccaa: { 13: 'Comunidad de Madrid' }, ccaa_de_provincia: { 28: '13' } };
+// Como conTextos(), pero rellenando las marcas ({nivel}) como el traductor de la página
+function conTextosRellenos(base, extra) {
+  const f = (clave, valores = {}) => (clave in extra
+    ? extra[clave].replace(/\{(\w+)\}/g, (marca, nombre) => (nombre in valores ? valores[nombre] : marca))
+    : base(clave, valores));
+  return Object.assign(f, base, { existe: (clave) => clave in extra || base.existe(clave) });
+}
+const PROPIA_ZT = 'Las zonas de mercado residencial tensionado se declaran por municipio o por parte de un municipio (Ley 12/2023): el atlas no las resume por {nivel}; cada municipio lleva su categoría en el mapa y en su ficha.';
+
+test('sin dato en este nivel: el texto propio del mapa si el diccionario lo trae, solo en el modo del mapa', () => {
+  const tt = conTextos(t.es, { 'indicadores.zona_tensionada.sin_dato_nivel': PROPIA_ZT });
+  assert.equal(F.textoSinNivel(tt, 'necesario', 'zona_tensionada'), 'indicadores.zona_tensionada.sin_dato_nivel');
+  assert.equal(F.textoSinNivel(tt, 'llega', 'zona_tensionada'), null);   // en «¿te llega?» no es el mapa el que falta
+  assert.equal(F.textoSinNivel(tt, 'necesario', 'precio_compra_m2'), null);
+  assert.equal(F.textoSinNivel(tt, 'necesario', null), null);
+  assert.equal(F.textoSinNivel(null, 'necesario', 'zona_tensionada'), null);
+  assert.equal(F.textoSinNivel((c) => c, 'necesario', 'zona_tensionada'), null);   // un traductor sin existe()
+});
+
+test('ficha de territorio sin dato en este nivel: el texto propio con el nivel; sin él, el genérico', () => {
+  const pintar = (tt, extra = {}) => {
+    const con = new Nodo('aside');
+    F.fichaTerritorio(con, {
+      t: tt, nivel: 'provincia', codigo: '28', territorios, sinNivel: true, modo: 'necesario', mapaId: 'zona_tensionada',
+      mapaDef: { base: 'zona_tensionada', formula: 'directo', categorias: { vocabulario: 'zona_tensionada', valores: [0, 1, 2] }, cortes: [1, 2] },
+      anio: 2025, valor: null, estado: 'ausente', estados: ['dato', 'estimado', 'secreto', 'ausente'], ...extra,
+    });
+    return {
+      cifra: con.conClase('ficha-sin-nivel')[0]?.textContent ?? null,
+      nota: con.conClase('ficha-sin-nivel-nota')[0]?.textContent ?? null,
+    };
+  };
+  const propia = pintar(conTextosRellenos(t.es, { 'indicadores.zona_tensionada.sin_dato_nivel': PROPIA_ZT }));
+  assert.equal(propia.cifra, 'Sin dato en este nivel');
+  assert.equal(propia.nota, PROPIA_ZT.replace('{nivel}', 'provincia'));
+  const generica = pintar(t.es);
+  assert.equal(generica.nota, t.es('interfaz.ficha.sin_dato_nivel_nota', { nivel: 'provincia' }));
+  assert.match(generica.nota, /^La fuente no publica esta cifra para provincia/);
+  // En «¿te llega?», aunque el mapa de la barra tenga texto propio, el genérico
+  const llega = pintar(conTextosRellenos(t.es, { 'indicadores.zona_tensionada.sin_dato_nivel': PROPIA_ZT }), { modo: 'llega', ficha: 'tartera' });
+  assert.equal(llega.nota, t.es('interfaz.ficha.sin_dato_nivel_nota', { nivel: 'provincia' }));
+  // Con el diccionario de ahora: si exportar_i18n() ya trae los textos, cada uno lleva {nivel} en los dos idiomas
+  for (const idioma of ['es', 'en']) {
+    const ind = leerJson('web', 'i18n', `${idioma}.json`).indicadores;
+    for (const [id, e] of Object.entries(ind)) if (e.sin_dato_nivel) assert.match(e.sin_dato_nivel, /\{nivel\}/, `${idioma}: ${id}`);
+  }
+});
