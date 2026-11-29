@@ -128,6 +128,13 @@ test_that("el inventario real se lee y tiene las columnas de la especificación"
   # que la prueba no dependa del reloj ni se rompa al renovar la consulta)
   x <- reglas_comprobar_completo(reglas, normas, hoy = max(as.Date(reglas$texto_consultado)))
   expect_equal(sum(x$calculado[x$id == "reglas_completo"]), 0)
+  # La casilla 17, «Aval de tus padres», ya no lleva a la fianza (decisión del autor, 29-nov-2026): el
+  # resumen no la cita, y su literal queda como constancia de la etiqueta, sin que la compuerta lo pida
+  expect_false("aval_padres" %in% unlist(lapply(reglas$casillas, reglas_lista)))
+  casillas <- leer_casillas_portada(file.path(raiz, RUTA_CASILLAS_PORTADA))
+  a_reglas <- casillas$id[casillas$activa & startsWith(casillas$destino, "reglas.html")]
+  expect_setequal(a_reglas, c("fianza", "ley_vivienda", "actualizacion_renta", "derramas"))
+  expect_true(all(a_reglas %in% literales$objeto[literales$ambito == "casilla"]))
 })
 
 # --- BOE -----------------------------------------------------------------------------------------------

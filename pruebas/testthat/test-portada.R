@@ -49,6 +49,18 @@ test_that("las casillas del CSV cumplen las reglas de la especificación", {
   expect_true("Fianza: un mes" %in% cs$texto_es)
   # La fianza lleva a su regla (decisión del autor, 28-nov-2026), no a la nota metodológica
   expect_equal(cs$destino[cs$id == "fianza"], "reglas.html#fianza-garantias")
+  # «Aval de tus padres», «próximamente» y sin enlace (decisión del autor, 29-nov-2026): es de la
+  # familia «compra», y la fianza y las garantías del alquiler (LAU, art. 36.5) no regulan el aval de
+  # una hipoteca
+  aval <- cs[cs$id == "aval_padres", ]
+  expect_false(aval$activa)
+  expect_equal(c(aval$destino, aval$destino_en), c("", ""))
+  expect_equal(aval$familia, "compra")
+  expect_match(aval$ayuda_es, "^Próximamente")
+  expect_match(aval$ayuda_en, "^Coming soon")
+  li <- html_casillas_portada(cs)[aval$orden]
+  expect_match(li, "casilla-inactiva", fixed = TRUE)
+  expect_false(grepl("<a ", li, fixed = TRUE))
 })
 
 test_that("cada casilla lleva su ayuda en los dos idiomas, y las inactivas la de «próximamente» (28-nov-2026)", {

@@ -175,9 +175,14 @@ test('portada y ficha del 20: llevan a anclas que existen en el inventario', () 
   assert.equal(reglas.length, 7);
   const casillas = leerCsv(leerTexto('inventario', 'casillas_portada.csv'));
   const aReglas = casillas.filter((c) => c.activa === 'TRUE' && c.destino.startsWith('reglas.html'));
-  // Decisión del autor (13-nov-2026): la 7, la 10, la 17 y la 22, a sus anclas; la 8, sin cambios. Y la 3,
-  // «Fianza: un mes», a la suya desde el 28-nov-2026 (antes, a la nota metodológica)
-  assert.deepEqual(aReglas.map((c) => Number(c.orden)).sort((a, b) => a - b), [3, 7, 10, 17, 22]);
+  // Decisión del autor (13-nov-2026): la 7, la 10 y la 22, a sus anclas; la 8, sin cambios. Y la 3,
+  // «Fianza: un mes», a la suya desde el 28-nov-2026 (antes, a la nota metodológica). La 17, «Aval de
+  // tus padres», «próximamente» y sin enlace desde el 29-nov-2026: es de la compra, y el art. 36.5 de la
+  // LAU regula la garantía del alquiler, no el aval de una hipoteca
+  assert.deepEqual(aReglas.map((c) => Number(c.orden)).sort((a, b) => a - b), [3, 7, 10, 22]);
+  const aval = casillas.find((c) => c.id === 'aval_padres');
+  assert.equal(aval.activa, 'FALSE');
+  assert.equal(aval.destino, '');
   for (const c of aReglas) {
     const marca = c.destino.split('#')[1];
     if (marca) assert.ok(anclas.has(marca), `${c.id}: #${marca}`);

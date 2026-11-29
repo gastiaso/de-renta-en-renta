@@ -4,6 +4,11 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Cambiado (noche del 29-nov-2026, decisión del autor: la casilla 17 a «próximamente»)
+
+- Portada: la casilla 17, «Aval de tus padres», pasa a «próximamente», sin enlace. Es de la familia «compra», y la fianza y las garantías adicionales del alquiler (LAU, art. 36.5), adonde llevaba, no regulan el aval de una hipoteca. Su ayuda lo dice, el resumen «Fianza y garantías adicionales» ya no la cita y su literal (`casilla_aval`) queda como constancia de la etiqueta. Las casillas que llevan a «Reglas del juego» son ahora la 3, la 7, la 10 y la 22.
+- Pruebas: `test-portada.R`, `test-reglas.R` y `pruebas/web/reglas.test.mjs`.
+
 ### Cambiado (29-nov-2026, rendimiento del mapa; decisión del autor: los dos cambios de la web, en la v1.3.0)
 
 - Encargo del autor (28-nov-2026): «El mapa carga bastante lento. Estudia mejoras». Se aplican los dos cambios que solo tocan la web y no cambian lo que se ve; datos y teselas, igual.
