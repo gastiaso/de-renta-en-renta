@@ -107,7 +107,7 @@ One row per area, year, indicator, breakdown and source. The key is `geo_id`, `n
 | `valor` | decimal (`double`) | Figure with the precision of the source, in the unit of the indicator; empty when `estado` is `secreto` or `ausente`. |
 | `estado` | text (`string`) | `dato`, `estimado`, `secreto` or `ausente`. |
 | `fuente` | text (`string`) | Source of the figure; `calculo_propio` for derived figures. |
-| `geo_ref` | text (`string`) | Reference tract map (`2021`) of the figures built from tracts; empty for those the source already publishes for provinces, autonomous communities or Spain. |
+| `geo_ref` | text (`string`) | Reference tract map (`2021`) of the figures built from tracts; empty for those the source already publishes for provinces, autonomous communities or Spain. `2011` for the municipal tourist-dwelling figures that INE gives for the 2011 boundaries (up to February 2023, the municipalities whose boundaries changed later). |
 | `version` | text (`string`) | Source version: date of the source file (YYYY-MM-DD). |
 
 To read it:

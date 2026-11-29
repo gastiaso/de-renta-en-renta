@@ -273,25 +273,57 @@ leer_ine_vut_municipios <- function(ruta_viviendas, ruta_porcentaje) {
 
 # Indicador 19 de los municipios del Censo 2021 (`municipios_2021`, sus códigos): el porcentaje
 # publicado en la tabla 39366, con dos decimales, en `periodos` y con el mes en `corte` y `grupo`.
-# Estado, el de la marca de la celda (sin fila, «ausente») y, hasta febrero de 2023 (los periodos de PERIODOS_VUT_2011), «ausente» en
-# los municipios cuyo territorio cambió entre 2011 y 2021 (`grupos`, geo_grupos_municipio() del
-# seccionado de 2011 y el de 2021: segregaciones y fusiones, con sus municipios de origen), porque
-# esa cifra es la del territorio de 2011 (regla 2). Los códigos que no son del Censo 2021 no entran.
+# Estado, el de la marca de la celda (sin fila, «ausente»). Hasta febrero de 2023 (los periodos de
+# PERIODOS_VUT_2011) el INE da los municipios con su término de 2011: en los que cambiaron entre 2011 y
+# 2021 (`grupos`, geo_grupos_municipio() del seccionado de 2011 y el de 2021: segregaciones, fusiones
+# y cambios de límites, con sus municipios de origen) la cifra es la de ese término. Decisión del autor
+# (29-nov-2026): llevan la cifra del INE, con geo_ref «2011» (GEO_REF_VUT_TERMINO_2011), que la web
+# muestra como nota (geo_ref_web()); los que la tabla no trae en esos periodos (los creados después),
+# «ausente». Antes iban todos «ausente». Los códigos que no son del Censo 2021 no entran.
 # `municipios`: leer_ine_vut_municipios().
+GEO_REF_VUT_TERMINO_2011 <- "2011"
 municipios_ine_vut <- function(municipios, municipios_2021, grupos, version, periodos = PERIODOS_VUT_MUNICIPIOS) {
   cambiados <- unique(grupos$municipio)
-  periodos_2011 <- paste0(periodo_vut(intersect(periodos, PERIODOS_VUT_2011))$anio,
-                          periodo_vut(intersect(periodos, PERIODOS_VUT_2011))$mes)
+  p11 <- periodo_vut(intersect(periodos, PERIODOS_VUT_2011))
   tidyr::expand_grid(codigo = unique(municipios_2021), periodo_vut(periodos)) |>
     left_join(select(filter(municipios, nivel == "municipio"), codigo, anio, mes, porcentaje, estado),
               by = c("codigo", "anio", "mes")) |>
-    mutate(estado = case_when(paste0(anio, mes) %in% periodos_2011 & codigo %in% cambiados ~ "ausente",
-                              is.na(estado) ~ "ausente",
-                              TRUE ~ estado)) |>
+    mutate(estado = if_else(is.na(estado), "ausente", estado),
+           termino_2011 = paste0(anio, mes) %in% paste0(p11$anio, p11$mes) & codigo %in% cambiados & estado == "dato") |>
     transmute(geo_id = codigo, nivel = "municipio", anio, indicador = "viviendas_turisticas",
               corte = "mes", grupo = mes, valor = if_else(estado == "dato", porcentaje, NA_real_), estado,
-              fuente = "ine_vut", geo_ref = "2021", version = version) |>
+              fuente = "ine_vut", geo_ref = if_else(termino_2011, GEO_REF_VUT_TERMINO_2011, "2021"),
+              version = version) |>
     select(all_of(COLUMNAS_TABLA_LARGA))
+}
+
+# Compuerta vut_municipios_termino_2011 (bloqueo), sobre las filas de municipios_ine_vut(): hasta
+# febrero de 2023, (1) los municipios cuyo término cambió desde 2011 (`grupos`) con cifra en la tabla
+# 39366 la llevan tal cual, como «dato» y con geo_ref «2011»; (2) los que la tabla no trae siguen sin
+# valor y sin esa marca; (3) ninguna otra fila lleva geo_ref «2011». `municipios`: leer_ine_vut_municipios().
+comprobar_vut_termino_2011 <- function(larga, municipios, grupos, periodos = PERIODOS_VUT_MUNICIPIOS) {
+  p11 <- periodo_vut(intersect(periodos, PERIODOS_VUT_2011))
+  fuente <- municipios |>
+    filter(nivel == "municipio") |>
+    select(geo_id = codigo, anio, grupo = mes, porcentaje, estado_fuente = estado)
+  l <- larga |>
+    filter(nivel == "municipio", indicador == "viviendas_turisticas") |>
+    left_join(fuente, by = c("geo_id", "anio", "grupo")) |>
+    mutate(en_2011 = paste0(anio, grupo) %in% paste0(p11$anio, p11$mes), cambiado = geo_id %in% unique(grupos$municipio),
+           marca = geo_ref %in% GEO_REF_VUT_TERMINO_2011)
+  con <- filter(l, en_2011, cambiado, estado_fuente %in% "dato")
+  sin <- filter(l, en_2011, cambiado, !estado_fuente %in% "dato")
+  tibble::tibble(
+    id = "vut_municipios_termino_2011", anio = NA_integer_,
+    detalle = c("termino cambiado con cifra en la tabla 39366: sin ella, con otro estado o sin geo_ref 2011",
+                "termino cambiado sin cifra en la tabla 39366: con valor o con geo_ref 2011",
+                "geo_ref 2011 fuera de esos municipios y periodos"),
+    calculado = as.numeric(c(
+      sum(con$estado != "dato" | is.na(con$valor) | abs(con$valor - con$porcentaje) > 1e-9 | !con$marca),
+      sum(!is.na(sin$valor) | sin$marca),
+      sum(l$marca & !(l$en_2011 & l$cambiado)))),
+    referencia = 0
+  )
 }
 
 # Compuerta de los municipios (inventario/referencias_validacion.csv):

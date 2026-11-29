@@ -450,8 +450,9 @@ bloque_vut <- list(
       validar_tabla_larga(indicadores, fuentes, vocabulario)
   }),
   # Municipios (29-nov-2026): el porcentaje publicado en la tabla 39366, en los periodos de las
-  # secciones (PERIODOS_VUT_MUNICIPIOS); hasta febrero de 2023, «ausente» en los municipios cuyo
-  # territorio cambió desde 2011 (grupos_2011). Compuerta: vut_municipios_*.
+  # secciones (PERIODOS_VUT_MUNICIPIOS); hasta febrero de 2023, en los municipios cuyo término cambió
+  # desde 2011 (grupos_2011), la cifra del término de 2011 que da el INE, con geo_ref «2011» (decisión del
+  # autor, segunda tanda; antes, «ausente»). Compuertas: vut_municipios_* y vut_municipios_termino_2011.
   tar_target(ficheros_vut_municipios, vapply(TABLAS_VUT_MUNICIPIOS, descargar_ine_vut_provincias, ""),
              format = "file"),
   tar_target(vut_municipios, leer_ine_vut_municipios(ficheros_vut_municipios[1], ficheros_vut_municipios[2])),
@@ -460,9 +461,11 @@ bloque_vut <- list(
   tar_target(validacion_vut_municipios, validar_referencias(comprobaciones_vut_municipios, referencias)),
   tar_target(larga_vut_municipios, {
     validacion_vut_municipios   # la compuerta va antes que la armonización
-    municipios_ine_vut(vut_municipios, territorios_2021$codigo[territorios_2021$nivel == "municipio"], grupos_2011,
-                       version = version_de(ficheros_vut_municipios)) |>
+    x <- municipios_ine_vut(vut_municipios, territorios_2021$codigo[territorios_2021$nivel == "municipio"], grupos_2011,
+                            version = version_de(ficheros_vut_municipios)) |>
       validar_tabla_larga(indicadores, fuentes, vocabulario)
+    validar_referencias(comprobar_vut_termino_2011(x, vut_municipios, grupos_2011), referencias)
+    x
   })
 )
 

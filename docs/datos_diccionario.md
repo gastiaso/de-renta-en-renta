@@ -400,7 +400,7 @@ Los 29 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 - **Fuentes:** `ine_vut`
 - **Versión:** v0.1
 - **Definición:** Viviendas de uso turístico sobre el total de viviendas de la sección.
-- **Cálculo:** Viviendas turísticas de la estadística experimental del INE (anuncios de plataformas) sobre el total de viviendas del Censo, el denominador que usa el INE: el de 2011 hasta febrero de 2023 y el de 2021 desde agosto de 2023. De agosto de 2020 a febrero de 2023, en las secciones del Censo 2011, y desde febrero de 2024, en el seccionado de 2024, llevados al de 2021 con su tabla de paso; semestral. Por municipio, el porcentaje que publica el INE, en los mismos periodos; hasta febrero de 2023, sin cifra en los municipios cuyo término cambió desde 2011.
+- **Cálculo:** Viviendas turísticas de la estadística experimental del INE (anuncios de plataformas) sobre el total de viviendas del Censo, el denominador que usa el INE: el de 2011 hasta febrero de 2023 y el de 2021 desde agosto de 2023. De agosto de 2020 a febrero de 2023, en las secciones del Censo 2011, y desde febrero de 2024, en el seccionado de 2024, llevados al de 2021 con su tabla de paso; semestral. Por municipio, el porcentaje que publica el INE, en los mismos periodos; hasta febrero de 2023, el INE da los municipios con su término de 2011: en los que cambiaron después, la cifra es la de ese término (con una nota), y los creados después van sin cifra.
 - **Lectura:** Mide la presión del uso turístico. Numerador y denominador no son del mismo año: las viviendas son las del Censo 2011 hasta febrero de 2023 y las del Censo 2021 desde febrero de 2024. Los meses de referencia cambiaron en 2024 (de febrero y agosto a mayo y noviembre).
 
 ### `zona_tensionada`

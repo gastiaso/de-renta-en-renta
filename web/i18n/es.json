@@ -1201,9 +1201,9 @@
       "nombre": "Viviendas de uso turístico sobre el total de viviendas",
       "unidad": "% de las viviendas",
       "definicion": "Viviendas de uso turístico sobre el total de viviendas de la sección.",
-      "calculo": "Viviendas turísticas de la estadística experimental del INE (anuncios de plataformas) sobre el total de viviendas del Censo, el denominador que usa el INE: el de 2011 hasta febrero de 2023 y el de 2021 desde agosto de 2023. De agosto de 2020 a febrero de 2023, en las secciones del Censo 2011, y desde febrero de 2024, en el seccionado de 2024, llevados al de 2021 con su tabla de paso; semestral. Por municipio, el porcentaje que publica el INE, en los mismos periodos; hasta febrero de 2023, sin cifra en los municipios cuyo término cambió desde 2011.",
+      "calculo": "Viviendas turísticas de la estadística experimental del INE (anuncios de plataformas) sobre el total de viviendas del Censo, el denominador que usa el INE: el de 2011 hasta febrero de 2023 y el de 2021 desde agosto de 2023. De agosto de 2020 a febrero de 2023, en las secciones del Censo 2011, y desde febrero de 2024, en el seccionado de 2024, llevados al de 2021 con su tabla de paso; semestral. Por municipio, el porcentaje que publica el INE, en los mismos periodos; hasta febrero de 2023, el INE da los municipios con su término de 2011: en los que cambiaron después, la cifra es la de ese término (con una nota), y los creados después van sin cifra.",
       "lectura": "Mide la presión del uso turístico. Numerador y denominador no son del mismo año: las viviendas son las del Censo 2011 hasta febrero de 2023 y las del Censo 2021 desde febrero de 2024. Los meses de referencia cambiaron en 2024 (de febrero y agosto a mayo y noviembre).",
-      "sin_dato": "Sin cifra: el INE no publica el porcentaje de las secciones con pocas viviendas (secreto estadístico) ni, en febrero y agosto de 2024, el de los municipios que tienen alguna; hasta febrero de 2023, los municipios cuyo término cambió desde 2011 van sin cifra."
+      "sin_dato": "Sin cifra: el INE no publica el porcentaje de las secciones con pocas viviendas (secreto estadístico) ni, en febrero y agosto de 2024, el de los municipios que tienen alguna; hasta febrero de 2023, los municipios creados después de 2011 van sin cifra (el INE da los municipios con su término de 2011)."
     },
     "zona_tensionada": {
       "nombre": "Zona de mercado residencial tensionado declarada",
@@ -1425,6 +1425,9 @@
       "tartera": "Salario mínimo",
       "mochila": "Joven de 26 a 35",
       "transistor": "Pensionista"
+    },
+    "geo_ref": {
+      "2011": "Cifra del término municipal de 2011: la fuente da el municipio con los límites que tenía entonces, que cambiaron después (segregación, fusión o ajuste de límites)."
     },
     "hogar": {
       "una_persona": "Una persona",

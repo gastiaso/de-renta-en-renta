@@ -568,7 +568,7 @@ test_that("la compuerta de los municipios de VUT mira las provincias, la suma de
   expect_error(validar_referencias(c95, referencias_vut_municipios), "compuerta")
 })
 
-test_that("el 19 municipal es el porcentaje publicado, sin los municipios que cambiaron desde 2011 en los periodos del Censo 2011", {
+test_that("el 19 municipal es el porcentaje publicado; hasta febrero de 2023, el del término de 2011 con geo_ref 2011", {
   r <- vut_municipios_csv()
   m <- leer_ine_vut_municipios(r[1], r[2])
   m <- bind_rows(m, mutate(filter(m, nivel == "municipio"), periodo_ine = "2022M02", anio = 2022L, mes = "M02"))
@@ -579,12 +579,33 @@ test_that("el 19 municipal es el porcentaje publicado, sin los municipios que ca
   expect_equal(nrow(l), 8L)                                   # el código antiguo 07999 no entra
   expect_equal(de("04013", "M11", "valor"), 2.75)
   expect_equal(de("04013", "M11", "estado"), "dato")
-  expect_equal(de("04013", "M02", "estado"), "ausente")      # territorio de 2011
+  expect_equal(de("04013", "M11", "geo_ref"), "2021")
+  # Territorio de 2011 (decisión del autor, 29-nov-2026): la cifra del INE, con geo_ref 2011
+  expect_equal(de("04013", "M02", "valor"), 2.75)
+  expect_equal(de("04013", "M02", "estado"), "dato")
+  expect_equal(de("04013", "M02", "geo_ref"), "2011")
+  # El municipio del grupo sin cifra en la tabla (creado después) sigue ausente, sin la marca
+  expect_equal(de("04904", "M02", "estado"), "ausente")
+  expect_equal(de("04904", "M02", "geo_ref"), "2021")
   expect_equal(de("07040", "M02", "valor"), 10.91)
+  expect_equal(de("07040", "M02", "geo_ref"), "2021")        # no cambió: sin la marca
   expect_equal(de("04904", "M11", "estado"), "ausente")
   expect_equal(de("07041", "M11", "estado"), "ausente")      # sin fila en la tabla
-  expect_true(all(l$nivel == "municipio" & l$corte == "mes" & l$geo_ref == "2021" & l$fuente == "ine_vut"))
+  expect_true(all(l$nivel == "municipio" & l$corte == "mes" & l$fuente == "ine_vut"))
+  expect_equal(sum(l$geo_ref == "2011"), 1L)
   expect_silent(validar_tabla_larga(l, vocabulario = vocabulario_prueba))
+
+  # Compuerta vut_municipios_termino_2011: pasa, y ve la marca de más, la que falta y la cifra tocada
+  com <- function(x) comprobar_vut_termino_2011(x, m, grupos, periodos = c("FEB2022", "NOV2024"))$calculado
+  expect_equal(com(l), c(0, 0, 0))
+  sin_marca <- mutate(l, geo_ref = "2021")
+  expect_equal(com(sin_marca), c(1, 0, 0))
+  de_mas <- mutate(l, geo_ref = if_else(geo_id == "07040", "2011", geo_ref))
+  expect_equal(com(de_mas), c(0, 0, 2))
+  otra_cifra <- mutate(l, valor = if_else(geo_id == "04013" & grupo == "M02", 3, valor))
+  expect_equal(com(otra_cifra), c(1, 0, 0))
+  marca_ausente <- mutate(l, geo_ref = if_else(geo_id == "04904" & grupo == "M02", "2011", geo_ref))
+  expect_equal(com(marca_ausente), c(0, 1, 0))
 })
 
 # --- Indicador 18 por municipio (29-nov-2026) ---------------------------------------------------

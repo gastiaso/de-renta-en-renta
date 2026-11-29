@@ -107,7 +107,7 @@ Una fila por territorio, año, indicador, desglose y fuente. La clave es `geo_id
 | `valor` | decimal (`double`) | Cifra con la precisión de la fuente, en la unidad del indicador; vacía si `estado` es `secreto` o `ausente`. |
 | `estado` | texto (`string`) | `dato`, `estimado`, `secreto` o `ausente`. |
 | `fuente` | texto (`string`) | Fuente de la cifra; `calculo_propio` en los derivados. |
-| `geo_ref` | texto (`string`) | Seccionado de referencia (`2021`) de las cifras que salen de secciones; vacío en las que la fuente publica ya para provincias, comunidades o España. |
+| `geo_ref` | texto (`string`) | Seccionado de referencia (`2021`) de las cifras que salen de secciones; vacío en las que la fuente publica ya para provincias, comunidades o España. `2011` en las cifras municipales de viviendas turísticas que el INE da con el término de 2011 (hasta febrero de 2023, los municipios que cambiaron de límites después). |
 | `version` | texto (`string`) | Versión de la fuente: fecha del fichero de origen (AAAA-MM-DD). |
 
 Para leerla:

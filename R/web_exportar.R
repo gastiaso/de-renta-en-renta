@@ -176,9 +176,10 @@ series_web <- function(larga, indicadores) {
   nucleo <- union(indicadores$codigo[indicadores$nucleo_v01 %in% c(TRUE, "TRUE")], con_mapa)
   aux <- auxiliares_web(indicadores)
   aux <- aux$codigo[vapply(aux$de, function(d) any(d %in% nucleo), TRUE)]
+  if (!"geo_ref" %in% names(larga)) larga$geo_ref <- NA_character_   # geo_ref_web() (29-nov-2026)
   x <- larga |>
     filter(indicador %in% c(nucleo, aux), nivel %in% NIVELES_WEB, corte %in% CORTES_WEB) |>
-    select(geo_id, nivel, anio, indicador, corte, grupo, valor, estado, fuente, version)
+    select(geo_id, nivel, anio, indicador, corte, grupo, valor, estado, fuente, geo_ref, version)
   por_defecto <- unname(GRUPO_POR_DEFECTO_WEB[x$corte])
   sin_grupo <- x$corte %in% c("total", "mes")
   x |>
@@ -712,6 +713,22 @@ poblacion_niveles_web <- function(poblacion, territorios) {
   lapply(claves, function(k) tapply(poblacion$poblacion, k, sum, na.rm = TRUE))
 }
 
+# Territorios cuya cifra no es la del seccionado de referencia (29-nov-2026): las filas con un geo_ref
+# que no es «2021» ni vacío, por serie, nivel y periodo: {nivel: {periodo: {geo_ref: [códigos]}}}, solo
+# en las series que las tienen. Hoy, los municipios que el INE da con su término de 2011 en las
+# viviendas turísticas hasta febrero de 2023 (GEO_REF_VUT_TERMINO_2011). Va al manifiesto como
+# `indicadores.<serie>.geo_ref` (exportar_web()); la web pone la nota vocabulario.geo_ref.<geo_ref>
+# (inventario/vocabulario.csv).
+geo_ref_web <- function(series) {
+  x <- series[!is.na(series$geo_ref) & series$geo_ref != "2021", c("clave", "nivel", "periodo", "geo_ref", "geo_id")]
+  if (!nrow(x)) return(list())
+  lapply(split(x, x$clave), function(d) {
+    lapply(split(d, d$nivel), function(dn) {
+      lapply(split(dn, dn$periodo), function(dp) lapply(split(dp$geo_id, dp$geo_ref), function(g) I(sort(g))))
+    })
+  })
+}
+
 cobertura_web <- function(series, catalogo, indices, poblacion, territorios) {
   pobs <- poblacion_niveles_web(poblacion, territorios)
   con_cifra <- series[series$estado %in% c("dato", "estimado"), c("clave", "nivel", "periodo", "geo_id")]
@@ -825,6 +842,11 @@ exportar_web <- function(larga, indicadores, jerarquia, territorios, pmtiles = N
     cobertura <- cobertura_web(series, catalogo, indices, poblacion, territorios)
     for (clave in names(cobertura)) manifiesto$indicadores[[clave]]$cobertura <- cobertura[[clave]]
   }
+  # Cifras de otro término (29-nov-2026): las series con filas de otro geo_ref lo llevan (geo_ref_web())
+  geo_ref <- geo_ref_web(series)
+  for (clave in intersect(names(geo_ref), names(manifiesto$indicadores))) {
+    manifiesto$indicadores[[clave]]$geo_ref <- geo_ref[[clave]]
+  }
   # F5: declaraciones del indicador 20 para la ficha (ruta en su mapa)
   if (!is.null(zonas) && !is.null(manifiesto$mapas[[CODIGO_ZONAS_WEB]])) {
     manifiesto$mapas[[CODIGO_ZONAS_WEB]]$detalle <- "datos/zonas_tensionadas.json"
@@ -891,6 +913,24 @@ comprobar_web <- function(larga, indicadores, jerarquia, territorios, dir_web = 
     if (!is.null(pobs)) filas[[length(filas) + 1L]] <- tibble::tibble(id = "web_cobertura", detalle = clave,
                                                                       calculado = cob_mal)
   }
+  # web_geo_ref (29-nov-2026): los territorios de otro término de cada serie, los de la tabla larga
+  esperado_geo_ref <- geo_ref_web(series)
+  plano_geo_ref <- function(x) {
+    unlist(lapply(names(x), function(n) unlist(lapply(names(x[[n]]), function(p) {
+      unlist(lapply(names(x[[n]][[p]]), function(g) paste(n, p, g, unlist(x[[n]][[p]][[g]]))))
+    }))))
+  }
+  for (clave in union(names(manifiesto$indicadores), names(esperado_geo_ref))) {
+    leido <- plano_geo_ref(manifiesto$indicadores[[clave]]$geo_ref)
+    esperado <- plano_geo_ref(esperado_geo_ref[[clave]])
+    if (length(leido) || length(esperado)) {
+      filas[[length(filas) + 1L]] <- tibble::tibble(
+        id = "web_geo_ref", detalle = clave,
+        calculado = as.numeric(length(setdiff(leido, esperado)) + length(setdiff(esperado, leido))))
+    }
+  }
+  if (!length(esperado_geo_ref)) filas[[length(filas) + 1L]] <- tibble::tibble(id = "web_geo_ref", detalle = "ninguna serie",
+                                                                                calculado = 0)
   en_manifiesto <- unlist(lapply(names(manifiesto$indicadores), function(cl) {
     def <- manifiesto$indicadores[[cl]]
     as.vector(outer(paste(cl, unlist(def$niveles)), as.character(unlist(c(def$anios, def$periodos))), paste))

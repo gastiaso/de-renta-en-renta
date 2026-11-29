@@ -151,7 +151,7 @@ test_that("la exportación escribe el contrato de la web y pasa la compuerta de 
   expect_equal(p$llave$ingreso$serie, "renta_hogar")
 
   c1 <- comprobar_web(larga_web, ind_web, jer_web, ter_web, dir_web = dir, perfiles = perfiles_prueba)
-  expect_setequal(unique(c1$id), c("web_valores", "web_fichas", "web_fuera_indice"))
+  expect_setequal(unique(c1$id), c("web_valores", "web_geo_ref", "web_fichas", "web_fuera_indice"))
   expect_true(all(c1$calculado == 0))
 
   # Un valor tocado, una serie de dos decimales escrita con una (× 10) y una sección borrada de su
@@ -221,6 +221,34 @@ test_that("línea de cobertura: por serie, nivel y periodo, territorios con cifr
   exportar_web(larga_web, ind_web, jer_web, ter_web, dir_web = dir, fecha = "2026-11-29")
   expect_null(jsonlite::fromJSON(file.path(dir, "datos", "manifiesto.json"))$indicadores$renta_persona$cobertura)
   expect_false("web_cobertura" %in% comprobar_web(larga_web, ind_web, jer_web, ter_web, dir_web = dir)$id)
+})
+
+test_that("cifras de otro término: geo_ref en el manifiesto por serie, nivel y periodo, con su compuerta (29-nov-2026)", {
+  dir <- tempfile("web_")
+  otro <- bind_rows(larga_web,
+                    fila_web(c("28001", "28002"), "municipio", 2022, "viviendas_turisticas", c(0.5, 1), corte = "mes", grupo = "M02"),
+                    fila_web("28001", "municipio", 2024, "viviendas_turisticas", 0.7, corte = "mes", grupo = "M11"))
+  otro$geo_ref[otro$nivel == "municipio" & otro$geo_id == "28001" & otro$anio == 2022] <- "2011"
+  exportar_web(otro, ind_web, jer_web, ter_web, dir_web = dir, fecha = "2026-11-29")
+  m <- jsonlite::fromJSON(file.path(dir, "datos", "manifiesto.json"), simplifyVector = FALSE)
+  expect_equal(unlist(m$indicadores$viviendas_turisticas$geo_ref$municipio$`2022-02`$`2011`), "28001")
+  expect_null(m$indicadores$viviendas_turisticas$geo_ref$municipio$`2024-11`)   # solo los periodos con alguno
+  expect_null(m$indicadores$renta_persona$geo_ref)                              # ni las series sin ninguno
+  # Un solo código sigue siendo una lista en el JSON
+  expect_match(paste(readLines(file.path(dir, "datos", "manifiesto.json")), collapse = ""), '"2011": \\[\\s*"28001"\\s*\\]')
+  c1 <- comprobar_web(otro, ind_web, jer_web, ter_web, dir_web = dir)
+  expect_equal(c1$calculado[c1$id == "web_geo_ref"], 0)
+  expect_equal(c1$detalle[c1$id == "web_geo_ref"], "viviendas_turisticas")
+  # La tabla larga con otro municipio marcado: la compuerta lo ve
+  otro$geo_ref[otro$nivel == "municipio" & otro$geo_id == "28002"] <- "2011"
+  c2 <- comprobar_web(otro, ind_web, jer_web, ter_web, dir_web = dir)
+  expect_equal(c2$calculado[c2$id == "web_geo_ref"], 1)
+  # Sin ninguna, una fila a cero
+  expect_equal(geo_ref_web(series_web(larga_web, ind_web)), list())
+  exportar_web(larga_web, ind_web, jer_web, ter_web, dir_web = dir, fecha = "2026-11-29")
+  c3 <- comprobar_web(larga_web, ind_web, jer_web, ter_web, dir_web = dir)
+  expect_equal(c3$detalle[c3$id == "web_geo_ref"], "ninguna serie")
+  expect_equal(c3$calculado[c3$id == "web_geo_ref"], 0)
 })
 
 test_that("cortes de los mapas: de uno a seis valores crecientes (siete tramos como mucho; tarea 51)", {

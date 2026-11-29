@@ -400,7 +400,7 @@ The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Sources:** `ine_vut`
 - **Version:** v0.1
 - **Definition:** Tourist dwellings as a share of all dwellings in the tract.
-- **Calculation:** Tourist dwellings from INE’s experimental statistics (platform listings) over all dwellings in the Census, the denominator used by INE: the 2011 Census up to February 2023 and the 2021 Census from August 2023. From August 2020 to February 2023 on the 2011 Census tracts, and from February 2024 on the 2024 tracts, carried to the 2021 tracts with their conversion tables; twice a year. By municipality, the share published by INE, for the same periods; up to February 2023, no figure for municipalities whose boundaries changed after 2011.
+- **Calculation:** Tourist dwellings from INE’s experimental statistics (platform listings) over all dwellings in the Census, the denominator used by INE: the 2011 Census up to February 2023 and the 2021 Census from August 2023. From August 2020 to February 2023 on the 2011 Census tracts, and from February 2024 on the 2024 tracts, carried to the 2021 tracts with their conversion tables; twice a year. By municipality, the share published by INE, for the same periods; up to February 2023, INE gives municipalities with their 2011 boundaries: for those that changed later, the figure is for those boundaries (with a note), and those created later have no figure.
 - **Reading:** Measures pressure from tourist use. Numerator and denominator are not from the same year: dwellings are those of the 2011 Census up to February 2023 and of the 2021 Census from February 2024. Reference months changed in 2024 (from February and August to May and November).
 
 ### `zona_tensionada`

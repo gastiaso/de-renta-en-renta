@@ -17,6 +17,7 @@ estado,dato,Dato publicado o calculado sin estimar,Published or computed value
 estado,estimado,"Estimado: la sección cambió de límites y hubo que repartir","Estimated: the tract boundaries changed and values had to be split"
 estado,secreto,Sin dato por secreto estadístico,No data (statistical confidentiality)
 estado,ausente,Sin dato,No data
+geo_ref,2011,"Cifra del término municipal de 2011: la fuente da el municipio con los límites que tenía entonces, que cambiaron después (segregación, fusión o ajuste de límites).","Figure for the 2011 municipal boundaries: the source gives the municipality as it was then, and its boundaries changed later (split, merger or boundary adjustment)."
 fiabilidad,normal,Muestra suficiente,Sufficient sample
 fiabilidad,baja,"Muestra pequeña (20 a 49 observaciones): leer con cautela","Small sample (20 to 49 observations): read with caution"
 fiabilidad,no publicable,Muestra insuficiente (menos de 20 observaciones),Insufficient sample (fewer than 20 observations)
