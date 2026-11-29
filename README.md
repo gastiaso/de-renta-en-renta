@@ -112,7 +112,7 @@ La llave mide otra cosa que las demás: el peso del alquiler en la renta de quie
 
 1. **Coloca tu ficha.** Abre el [tablero](https://gastiaso.github.io/de-renta-en-renta/) y escribe tus ingresos netos al mes en el centro. La portada hace la cuenta sin salir de la página.
 2. **Pregunta «¿Te llega?».** El mapa pinta cada sección en tres tramos: el alquiler se lleva hasta el 30 % de tus ingresos, del 30 al 40 % o más del 40 %.
-3. **Cambia de ficha.** En «¿Para quién?», o en la tarjeta «Tu sueldo» del mapa, mira el mismo mapa con el ingreso de otra persona.
+3. **Cambia de ficha.** En «¿Para quién?», o en la tarjeta «Tu sueldo» del mapa, mira el mismo mapa con el ingreso de otra persona. Con «Hogar del barrio» (la renta media de todos los hogares de la sección), el primer tramo se parte en tres (hasta el 20 %, del 20 al 25 % y del 25 al 30 %): con esa renta, el alquiler casi nunca pasa del 30 %.
 4. **Cae en una casilla.** Acércate y pulsa una sección: su ficha da la cifra, cuántos contratos hay detrás, cómo ha cambiado desde 2015 y con qué se compara.
 5. **Guarda la jugada.** Comparte la vista con un enlace o descarga el mapa en CSV o PNG.
 

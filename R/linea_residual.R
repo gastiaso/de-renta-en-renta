@@ -434,7 +434,17 @@ comprobar_residual_navegador <- function(b, evaluar, url, espera = 60, seccion =
   p <- abrir(sprintf("?ficha=llave&anio=%d&regla=residual&seccion=%s", anio, seccion), leer_llave)
   trozos <- strsplit(dic$es$interfaz$residual$llave_proporcion, "{umbral}", fixed = TRUE)[[1]]
   aviso_bien <- !is.null(p$aviso) && all(vapply(trozos, function(x) grepl(x, p$aviso, fixed = TRUE), TRUE))
-  mal <- is.null(p) || !identical(p$frase, dic$es$interfaz$residual$no_aplica) || !identical(p$leyenda, unname(llega)) ||
+  # Con la llave, los tramos de limites_llega_llave (segunda tanda, 29-nov-2026: el primero de limites_llega,
+  # partido en tres), con los textos de la leyenda por tramo
+  pct <- formatC(100 * supuesto("limites_llega_llave"), format = "fg", decimal.mark = ",")
+  ley <- dic$es$interfaz$leyenda
+  k <- length(pct)
+  llega_llave <- c(sub("{hasta}", pct[1], ley$llega_tramo_primero, fixed = TRUE),
+                   vapply(seq_len(k - 1), function(i) {
+                     sub("{hasta}", pct[i + 1], sub("{desde}", pct[i], ley$llega_tramo_medio, fixed = TRUE), fixed = TRUE)
+                   }, ""),
+                   sub("{desde}", pct[k], ley$llega_tramo_ultimo, fixed = TRUE))
+  mal <- is.null(p) || !identical(p$frase, dic$es$interfaz$residual$no_aplica) || !identical(p$leyenda, unname(llega_llave)) ||
     !aviso_bien || !identical(p$regla, c("false", "true")) || !grepl("regla=residual", p$busqueda, fixed = TRUE)
   filas[[length(filas) + 1L]] <- fila(sprintf("la llave con \u00abLo que queda\u00bb: \u00abno se aplica\u00bb, tramos de la proporci\u00f3n y la nota (%s)",
                                               if (is.null(p$aviso)) "sin nota" else p$aviso), mal)

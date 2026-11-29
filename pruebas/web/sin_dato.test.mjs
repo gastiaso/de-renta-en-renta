@@ -164,6 +164,12 @@ function conTextosRellenos(base, extra) {
     : base(clave, valores));
   return Object.assign(f, base, { existe: (clave) => clave in extra || base.existe(clave) });
 }
+// El traductor sin unas claves (como un diccionario anterior a exportar_i18n() que no las trae)
+function sinTextos(base, claves) {
+  const fuera = new Set(claves);
+  const f = (clave, valores = {}) => (fuera.has(clave) ? clave : base(clave, valores));
+  return Object.assign(f, base, { existe: (clave) => !fuera.has(clave) && base.existe(clave) });
+}
 const PROPIA_ZT = 'Las zonas de mercado residencial tensionado se declaran por municipio o por parte de un municipio (Ley 12/2023): el atlas no las resume por {nivel}; cada municipio lleva su categoría en el mapa y en su ficha.';
 
 test('sin dato en este nivel: el texto propio del mapa si el diccionario lo trae, solo en el modo del mapa', () => {
@@ -192,9 +198,16 @@ test('ficha de territorio sin dato en este nivel: el texto propio con el nivel; 
   const propia = pintar(conTextosRellenos(t.es, { 'indicadores.zona_tensionada.sin_dato_nivel': PROPIA_ZT }));
   assert.equal(propia.cifra, 'Sin dato en este nivel');
   assert.equal(propia.nota, PROPIA_ZT.replace('{nivel}', 'provincia'));
-  const generica = pintar(t.es);
+  const generica = pintar(sinTextos(t.es, ['indicadores.zona_tensionada.sin_dato_nivel']));
   assert.equal(generica.nota, t.es('interfaz.ficha.sin_dato_nivel_nota', { nivel: 'provincia' }));
   assert.match(generica.nota, /^La fuente no publica esta cifra para provincia/);
+  // Con el diccionario de ahora: si ya trae el texto propio (exportar_i18n()), es el que sale, con el nivel
+  for (const idioma of ['es', 'en']) {
+    if (!t[idioma].existe('indicadores.zona_tensionada.sin_dato_nivel')) continue;
+    const real = pintar(t[idioma]);
+    assert.equal(real.nota, t[idioma]('indicadores.zona_tensionada.sin_dato_nivel', { nivel: t[idioma]('vocabulario.nivel.provincia').toLowerCase() }), idioma);
+    assert.doesNotMatch(real.nota, /\{nivel\}/, idioma);
+  }
   // En «¿te llega?», aunque el mapa de la barra tenga texto propio, el genérico
   const llega = pintar(conTextosRellenos(t.es, { 'indicadores.zona_tensionada.sin_dato_nivel': PROPIA_ZT }), { modo: 'llega', ficha: 'tartera' });
   assert.equal(llega.nota, t.es('interfaz.ficha.sin_dato_nivel_nota', { nivel: 'provincia' }));

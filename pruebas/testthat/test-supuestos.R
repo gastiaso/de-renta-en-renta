@@ -54,6 +54,10 @@ test_that("las constantes de R salen del CSV, con el mismo valor y tipo que ten√
   expect_identical(PLAZO_HIPOTECA, 25)
   expect_identical(SUPUESTOS_WEB, list(superficie_m2 = 50, umbral = 0.3))
   expect_identical(eval(formals(entrar_tramo_llega)$limites), LIMITES_LLEGA)
+  # Tramos de la llave (29-nov-2026): el primero de limites_llega partido en tres; los dos √∫ltimos cortes, los suyos
+  expect_identical(tail(supuesto("limites_llega_llave"), 2), LIMITES_LLEGA)
+  expect_identical(supuesto("limites_llega_llave"), c(0.20, 0.25, 0.30, 0.40))
+  expect_match(texto_supuestos_js(), "limites_llega_llave: Object.freeze([0.20, 0.25, 0.30, 0.40]),", fixed = TRUE, all = FALSE)
 })
 
 test_that("web/js/supuestos.js es el que genera R desde el CSV", {

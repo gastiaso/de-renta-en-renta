@@ -112,7 +112,7 @@ The key measures something different from the others: the weight of rent in the 
 
 1. **Place your token.** Open the [board](https://gastiaso.github.io/de-renta-en-renta/?idioma=en) and type your net monthly income in the centre. The home page does the sum without leaving the page.
 2. **Ask «Can you make rent?».** The map colours each tract in three bands: rent takes up to 30% of your income, 30 to 40%, or more than 40%.
-3. **Switch tokens.** In «For whom?», or in the «Your pay» card on the map, see the same map with someone else's income.
+3. **Switch tokens.** In «For whom?», or in the «Your pay» card on the map, see the same map with someone else's income. With «Neighbourhood household» (the mean income of all households in the tract), the first band is split in three (up to 20%, 20 to 25% and 25 to 30%): with that income, rent hardly ever goes over 30%.
 4. **Land on a square.** Zoom in and click a tract: its profile gives the figure, how many leases are behind it, how it has changed since 2015 and what it compares with.
 5. **Save your move.** Share the view with a link or download the map as CSV or PNG.
 

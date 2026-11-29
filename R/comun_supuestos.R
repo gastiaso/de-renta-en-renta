@@ -200,7 +200,7 @@ texto_supuestos_js <- function(supuestos = SUPUESTOS_INVENTARIO) {
   textos <- function(x) paste0("[", paste0("'", x, "'", collapse = ", "), "]")
   c("// Generado por generar_supuestos_js() (R/comun_supuestos.R) desde inventario/supuestos.csv: no se",
     "// edita a mano. Supuestos de \u00abTu sueldo\u00bb (backlog, tarea 48): superficies en m\u00b2, umbrales en %,",
-    "// tramos de \u00ab\u00bfte llega?\u00bb como proporci\u00f3n del ingreso, pagas al a\u00f1o y sueldo m\u00e1ximo en euros;",
+    "// tramos de \u00ab\u00bfte llega?\u00bb (y los de la llave) como proporci\u00f3n del ingreso, pagas al a\u00f1o y sueldo m\u00e1ximo en euros;",
     "// regla de \u00ab\u00bfte llega?\u00bb, l\u00edneas de ingreso residual y sus tramos en m\u00faltiplos de la l\u00ednea (tarea 65);",
     "// parte de los otros gastos de vivienda ligada a la superficie y superficie con la que se suman tal cual.",
     "export const SUPUESTOS = Object.freeze({",
@@ -210,6 +210,7 @@ texto_supuestos_js <- function(supuestos = SUPUESTOS_INVENTARIO) {
     sprintf("  umbrales: Object.freeze(%s),", lista(round(100 * supuesto_opciones("umbral_sueldo", supuestos)))),
     sprintf("  umbral_sueldo: %s,", num(round(100 * supuesto("umbral_sueldo", supuestos)))),
     sprintf("  limites_llega: Object.freeze(%s),", lista(supuesto("limites_llega", supuestos))),
+    sprintf("  limites_llega_llave: Object.freeze(%s),", lista(supuesto("limites_llega_llave", supuestos))),
     sprintf("  pagas: Object.freeze(%s),", lista(supuesto_opciones("pagas", supuestos))),
     sprintf("  pagas_defecto: %s,", num(supuesto("pagas", supuestos))),
     sprintf("  divisor_llave: %s,", num(supuesto("divisor_llave", supuestos))),

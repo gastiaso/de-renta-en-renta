@@ -160,6 +160,27 @@ test_that("la causa del «sin dato» va a los diccionarios solo en los indicador
   # Sin las columnas, como antes
   rutas2 <- exportar_i18n(ind[, setdiff(names(ind), c("sin_dato_es", "sin_dato_en"))], fue, voc, tempfile("i18n_"))
   expect_null(jsonlite::read_json(rutas2[1])$indicadores$alquiler_mes$sin_dato)
+  # Texto propio de «sin dato en este nivel» (segunda tanda, 29-nov-2026): solo en el que lo lleva
+  ind$sin_dato_nivel_es <- c(NA, "No se resume por {nivel}.")
+  ind$sin_dato_nivel_en <- c(NA, "Not summarised by {nivel}.")
+  rutas3 <- exportar_i18n(ind, fue, voc, tempfile("i18n_"))
+  es3 <- jsonlite::read_json(rutas3[1]); en3 <- jsonlite::read_json(rutas3[2])
+  expect_equal(es3$indicadores$zona_tensionada$sin_dato_nivel, "No se resume por {nivel}.")
+  expect_equal(en3$indicadores$zona_tensionada$sin_dato_nivel, "Not summarised by {nivel}.")
+  expect_null(es3$indicadores$alquiler_mes$sin_dato_nivel)
+  expect_true(all(comprobar_i18n(rutas3)$calculado == 0))
+})
+
+test_that("el «sin dato en este nivel» del inventario va en los dos idiomas, con {nivel}, solo en los mapas (29-nov-2026)", {
+  ind <- readr::read_csv(file.path("..", "..", "inventario", "indicadores.csv"), show_col_types = FALSE,
+                         col_types = readr::cols(.default = "c"))
+  lleno <- function(x) !is.na(x) & nzchar(trimws(x))
+  expect_true(all(c("sin_dato_nivel_es", "sin_dato_nivel_en") %in% names(ind)))
+  expect_equal(ind$codigo[lleno(ind$sin_dato_nivel_es) != lleno(ind$sin_dato_nivel_en)], character(0))
+  con <- lleno(ind$sin_dato_nivel_es)
+  expect_true("zona_tensionada" %in% ind$codigo[con])
+  expect_true(all(grepl("{nivel}", ind$sin_dato_nivel_es[con], fixed = TRUE) & grepl("{nivel}", ind$sin_dato_nivel_en[con], fixed = TRUE)))
+  expect_true(all(lleno(ind$cortes_web[con])))
 })
 
 test_that("las causas del «sin dato» del inventario van en los dos idiomas a la vez", {

@@ -1210,7 +1210,8 @@
       "unidad": "category (2 whole municipality, 1 part of it, 0 none)",
       "definicion": "Municipality or area declared a stressed residential market zone under Law 12/2023, in force on 31 December of each year.",
       "calculo": "Quarterly Housing Ministry resolutions in the BOE listing the zones declared by the autonomous communities (art. 18.2.d): in force for three years from the day after publication. 2 if the declaration covers the whole municipality; 1 if it covers part of it (villages, neighbourhoods or districts), painted on the whole municipality with its own category; 0 with no declaration in force.",
-      "lectura": "A public policy layer, not a market measure: it shows where the measures of Law 12/2023 apply (caps on new-contract rents and a local definition of large landlord), not how much housing costs."
+      "lectura": "A public policy layer, not a market measure: it shows where the measures of Law 12/2023 apply (caps on new-contract rents and a local definition of large landlord), not how much housing costs.",
+      "sin_dato_nivel": "Stressed housing market areas are declared by municipality or part of a municipality (Law 12/2023): the atlas does not summarise them by {nivel}; each municipality carries its own category on the map and in its card."
     },
     "sueldo_necesario": {
       "nombre": "Net monthly pay needed to stay under the threshold",

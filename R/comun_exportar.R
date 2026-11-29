@@ -48,11 +48,16 @@ exportar_i18n <- function(indicadores, fuentes, vocabulario, dir = file.path("we
     col <- function(base) indicadores[[paste0(base, "_", idioma)]]
     dic <- if (file.exists(rutas[i])) jsonlite::read_json(rutas[i]) else list()
     sin_dato <- col("sin_dato")
+    sin_dato_nivel <- col("sin_dato_nivel")
     dic$indicadores <- stats::setNames(lapply(seq_len(nrow(indicadores)), function(k) {
       e <- list(nombre = col("nombre")[k], unidad = col("unidad")[k], definicion = col("definicion")[k],
                 calculo = col("calculo")[k], lectura = col("lectura")[k])
       # Causa del gris de su mapa (29-nov-2026): solo si el indicador la tiene
       if (!is.null(sin_dato) && !is.na(sin_dato[k]) && nzchar(sin_dato[k])) e$sin_dato <- sin_dato[k]
+      # Texto propio de «sin dato en este nivel» de su mapa, con {nivel} (segunda tanda, 29-nov-2026): solo si lo tiene
+      if (!is.null(sin_dato_nivel) && !is.na(sin_dato_nivel[k]) && nzchar(sin_dato_nivel[k])) {
+        e$sin_dato_nivel <- sin_dato_nivel[k]
+      }
       e
     }), indicadores$codigo)
     dic$fuentes <- stats::setNames(as.list(if (idioma == "es") fuentes$nombre else fuentes$nombre_en), fuentes$id)
