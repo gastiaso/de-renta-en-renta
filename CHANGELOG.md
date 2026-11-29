@@ -4,11 +4,39 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Cambiado (segunda tanda del 29-nov-2026, decisiones del autor: web)
+
+- **«Hogar del barrio» con cinco tramos en «¿te llega?»:** con la renta media de todos los hogares de la sección, el alquiler mediano no pasa del 30 % en el 99,6 % de las secciones con cifra de 2024, y el mapa salía de un solo color en el centro de las ciudades. Con la llave, el primer tramo se parte en tres: hasta el 20 %, del 20 al 25 % y del 25 al 30 % (pasos 1, 2 y 3 de la rampa); del 30 al 40 % y más del 40 % conservan sus cortes y sus colores. La leyenda lo dice en una nota; la ficha da el tramo de la sección, «en el límite» cruza también los cortes nuevos y la imagen PNG lleva los cinco. Cortes en `inventario/supuestos.csv` (`limites_llega_llave`), que `generar_supuestos_js()` lleva a `web/js/supuestos.js`; sin ellos, los tres de siempre. La comprobación de la llave en el navegador (`R/linea_residual.R`) espera los cinco. Pruebas: `tramos_llave.test.mjs` (nueva).
+- **«Sin dato en este nivel», con el texto de cada mapa:** la ficha de provincia o de comunidad de la zona tensionada dice que las zonas se declaran por municipio (o parte de él) y que el atlas no las resume por ese nivel, en lugar de la nota genérica («la fuente no publica esta cifra…»). Texto en `inventario/indicadores.csv` (`sin_dato_nivel_es`, `sin_dato_nivel_en`), que `exportar_i18n()` pasa a los diccionarios; sin él, la genérica. Pruebas en `sin_dato.test.mjs`.
+- **Portada: la ayuda de la fila de arriba, sobre el tablero, debajo de su casilla:** cuando no cabe encima del tablero (a 1280 × 800 hay 80 px), va justo debajo de su casilla, sobre el hueco del centro y sin tapar otras casillas, en lugar de irse a un costado, lejos de ella (decisión del autor: «Sobre el centro, bajo su casilla»). A 1024 px cabe encima y va encima, como antes. Las demás filas, igual.
+- «Ver como tabla» sale también con «Tu ficha» (ya era así; no es una descarga). Una prueba lo fija.
+
+### Cambiado (segunda tanda del 29-nov-2026, rendimiento del mapa; decisión del autor: el contorno de las secciones)
+
+- El contorno de las secciones es de tinta hasta el zoom 11, en una capa que no depende del estado; desde el 11, del color de su tramo, como antes. Al poner los valores de las 36.000 secciones se recalcula una capa en lugar de dos: buscar «Madrid», de 8,0 a 7,7 s en un móvil con 4G. Entre el zoom 9 y el 11, las secciones de los tramos oscuros dejan de verse separadas. `CONTORNO_DE_TRAMO_DESDE` en `web/js/mapa.js`; pruebas de `resaltes.test.mjs` al día. El alojamiento sigue en GitHub Pages, sin dominio propio (decisión del autor).
+
+### Corregido (segunda tanda del 29-nov-2026, datos: las filas sin cifra de municipios que ya no existen)
+
+- La tabla larga ya no lleva las 304 filas sin cifra que las marcas del ADRH (28-nov-2026) dejaban para ocho municipios que no están en el seccionado de 2021 (04039, 12066, 15026, 15063, 17122, 36011, 36012 y 48916): las de la renta (1–3) y las del 14 que colgaban de ellas. No tenían hueco en la web. Ninguna cifra cambia: la tabla larga pasa de 12.432.176 a 12.431.872 filas y nada más. La alerta `web_fuera_indice` vuelve a 28 (dio 332 del 28 al 29-nov-2026). La compuerta `adrh_municipio_marcas` pide solo las marcas de los municipios del seccionado de 2021 y comprueba además que no queda ninguna fila de municipio sin cifra fuera de él.
+
+### Cambiado (segunda tanda del 29-nov-2026, «Reglas del juego»: dos redacciones más y el inglés de los borradores)
+
+- Siguen **sin publicarse** hasta la revisión jurídica del autor (alerta `reglas_borrador`, 7).
+  - Tema 5: el IRAV desde 2025, con la redacción literal y sin tomar partido (decisión del autor). En los cambios, tras el art. 18.1 en la redacción del Real Decreto-ley 7/2019: «Desde el 26-may-2023, la disposición adicional undécima encarga al INE un índice que «se fijará como límite de referencia» a efectos del art. 18». El tema sigue tratando la elevación por obras de mejora (art. 19).
+  - Tema 6: en la garantía adicional, «La ley no enumera las formas de esa garantía» (art. 36.5).
+  - Textos en inglés: los nombres actuales de la web, “Can you make rent?” y “Your pay”, comillas inglesas en las citas que llevaban «» y «tract» y «census tracts» por «section» y «census sections». `test-reglas.R` lo comprueba.
+  - Quedan fuera de los resúmenes, hasta la revisión del autor, cuatro puntos de interpretación: el límite del sistema de índices fuera de las zonas tensionadas, si un nuevo pacto de la disposición final sexta puede pasar del IRAV, las actualizaciones del periodo de vigencia del Real Decreto-ley 8/2026 y los gastos de los contratos firmados entre el 26-may-2023 y el 7-oct-2026.
+- **Literales de una redacción anterior:** en `inventario/reglas_literales.csv`, un bloque «a18@2026-10-07» se contrasta con la versión del BOE vigente ese día, de la misma caché (`reglas_literal`; `R/reglas.R`). Así se comprueban el Índice de Garantía de Competitividad y el tope del IPC del art. 18.1 en la redacción del Real Decreto-ley 7/2019, que ya no es el texto vigente. Literales: de 106 a 110.
+
+### Cambiado (segunda tanda del 29-nov-2026, inglés: % y € en los documentos)
+
+- El formato de la web también en los documentos en inglés: «30%» sin espacio y «€1,237» con el euro delante, también en los intervalos («from €100 to €10,000»), en `docs/methodology.md` (69 cifras en euros y 11 porcentajes) y `docs/short_method.md` (6 porcentajes); `README.en.md` ya lo seguía. Los documentos en castellano siguen con «30 %» y «1.237 €». `test-metodologia.R` lo comprueba en los tres documentos en inglés.
+
 ### Documentación (noche del 29-nov-2026)
 
 - README (las dos lenguas), tabla de las casillas: «Aval de tus padres» pasa a «próximamente»; «Notaría», a su propia fila (el precio escriturado por m² de la capa del Notariado; «próximamente» si el sitio se monta sin ella); «Fianza: un mes» lleva a «Reglas del juego».
 - `inventario/referencias_validacion.csv`, nota de `portada_casillas`: 24 casillas, 21 activas.
-- Guía: las compuertas nuevas en la lista de las que se pueden leer y la alerta `web_fuera_indice`, que da 332 desde el 28-nov-2026 (304 filas sin cifra de las marcas del ADRH de ocho municipios que ya no existen en el seccionado de 2021).
+- Guía: las compuertas nuevas en la lista de las que se pueden leer y la alerta `web_fuera_indice` (332 del 28 al 29-nov-2026, por 304 filas sin cifra de las marcas del ADRH de ocho municipios que ya no existen en el seccionado de 2021; desde la segunda tanda del 29-nov-2026, otra vez 28).
 - Backlog: «Decisiones del 29-nov-2026», con lo decidido, lo hecho y lo que queda por decidir.
 
 ### Cambiado (noche del 29-nov-2026, rendimiento del mapa; decisión del autor: bajar a las secciones)
