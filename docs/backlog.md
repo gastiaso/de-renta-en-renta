@@ -573,6 +573,7 @@ Respuestas del autor a lo que dejaron por decidir la revisión independiente des
 - **«Reglas del juego»:** el tema 5 lleva la redacción literal del IRAV, sin tomar partido (P8, variante a), y sigue tratando la elevación por obras de mejora (art. 19). El tema 6 lleva la frase literal del art. 36.5 sobre la garantía adicional (P11). Los cuatro puntos de interpretación (el límite del sistema fuera de las zonas tensionadas, la DF 6ª, letra b, frente al art. 18.1, las actualizaciones durante el RDL 8/2026 y los gastos de los contratos de 26-may-2023 a 7-oct-2026) quedan fuera de los resúmenes hasta la revisión jurídica del autor. El depósito de fianzas por comunidad, no por ahora.
 - **Durante la tanda:** la ayuda de las casillas de arriba, sobre el centro del tablero y debajo de su casilla cuando no cabe encima (la cabecera no deja sitio); el 18 municipal de 2011, con las tablas municipales del Censo 2011 del INE donde las haya y, en el resto, la suma de las secciones con la regla de 2021, también donde la tabla trae «.»; los restos del inglés viejo en los borradores de «Reglas del juego», corregidos.
 - **Queda por decidir:** las comillas «» en el texto inglés de `docs/methodology.md` y `README.en.md`; la ayuda de las columnas de la portada a 1024 px (126 px de ancho).
+- **Seguimiento posible:** los 18 municipios de `grupos_2011` con cifra en las tablas municipales del Censo 2011 llevan en el 18 de 2011 la suma de sus secciones llevada a 2021, no la cifra publicada (que es la de su término de 2011).
 
 ## Por decidir
 
