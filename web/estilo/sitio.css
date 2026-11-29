@@ -526,6 +526,9 @@ body {
 .leyenda-regla .leyenda-tramo { outline: 0; }   /* el borde de la regla hace de contorno */
 .leyenda-cortes { position: relative; height: 1.3em; font-family: var(--fuente-tablero); font-variant-numeric: tabular-nums; }
 .leyenda-corte { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; }
+/* Cortes que se pisan (leyenda.js, ajustarCortes(); 29-nov-2026): uno sí y uno no, en una segunda línea */
+.leyenda-cortes-alternos { height: 2.85em; }
+.leyenda-cortes-alternos .leyenda-corte:nth-child(even) { top: calc(2px + 1.45em); }
 
 /* Fichas en la regla: un trazo con un punto del color de la ficha; la llave, una banda. */
 .leyenda-marca {
@@ -577,6 +580,36 @@ body {
 .leyenda-escala button { min-height: 32px; padding: 0 8px; font-size: 0.8rem; }
 .leyenda-relativa { margin: 0 0 4px; padding: 1px 6px; background: var(--color-aviso); color: var(--color-tinta); border-radius: var(--radio-control); font-weight: 600; }
 .leyenda-fuera-municipio { background: var(--color-placa); border: 1px solid var(--color-tenue); }
+/* Leyenda compacta (29-nov-2026): con la ficha flotante abierta y sin sitio para la leyenda entera
+   (principal.js, formaLeyenda()), en vez de plegarse se queda con el título, la unidad, lo que no se
+   puede callar (dato privado, año fuera de la serie, tramos de un municipio), la regla, los cortes y las
+   claves, más estrecha; «Ver toda la leyenda» la vuelve entera. Solo en escritorio. */
+.leyenda-ampliar { display: none; }
+@media (min-width: 761px) {
+  .mapa-marco > .leyenda.leyenda-compacta,
+  .mapa-columna:has(> .ficha:not([data-estado="vacia"])) .leyenda.leyenda-compacta {
+    width: 250px;
+    padding: 4px 8px 6px;
+    font-size: 0.78rem;
+  }
+  .leyenda-compacta .leyenda-cortes { font-size: 0.68rem; letter-spacing: -0.01em; }
+  .leyenda-compacta .leyenda-titulo { font-size: 0.85rem; }
+  .leyenda-compacta .leyenda-unidad { margin-bottom: 2px; }
+  .leyenda-compacta .leyenda-regla { margin-top: 10px; }
+  .leyenda-compacta :is(.leyenda-familia, .leyenda-juego, .leyenda-anclaje, .leyenda-escala, .leyenda-fichas, .leyenda-supuestos) { display: none; }
+  .leyenda-compacta .leyenda-claves { gap: 2px 10px; margin-top: 4px; }
+  .leyenda-compacta .leyenda-ampliar {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}
 
 /* Tarea 51: indicador de carga, en el centro del mapa hasta que queda pintado */
 .mapa-cargando {
@@ -618,16 +651,20 @@ body {
 .mapa-columna > .ficha > .ficha-cabecera { position: sticky; top: 0; z-index: 1; background: var(--color-placa); }
 /* Con el panel abierto, los botones de zoom se apartan a su izquierda; la escala y las fuentes se
    quedan en su esquina, debajo del panel, que les deja --pie-controles de hueco; los avisos se
-   centran y la leyenda se estrecha en la parte que queda libre */
-.mapa-columna:has(> .ficha:not([data-estado="vacia"])) .maplibregl-ctrl-top-right {
-  right: calc(var(--ancho-ficha) + 2 * var(--margen-ficha) - 4px);
-}
-.mapa-columna:has(> .ficha:not([data-estado="vacia"])) .aviso-escala {
-  left: calc((100% - var(--ancho-ficha) - 2 * var(--margen-ficha)) / 2);
-  max-width: calc(100% - var(--ancho-ficha) - 4 * var(--margen-ficha));
-}
-.mapa-columna:has(> .ficha:not([data-estado="vacia"])) .leyenda {
-  width: min(320px, max(220px, calc(100% - var(--ancho-ficha) - 4 * var(--margen-ficha))));
+   centran y la leyenda se estrecha en la parte que queda libre. Solo en escritorio: en el móvil la
+   ficha va debajo del mapa y no tapa nada (29-nov-2026: el zoom saltaba al borde izquierdo y la leyenda
+   se quedaba en 220 px con una ficha abierta). */
+@media (min-width: 761px) {
+  .mapa-columna:has(> .ficha:not([data-estado="vacia"])) .maplibregl-ctrl-top-right {
+    right: calc(var(--ancho-ficha) + 2 * var(--margen-ficha) - 4px);
+  }
+  .mapa-columna:has(> .ficha:not([data-estado="vacia"])) .aviso-escala {
+    left: calc((100% - var(--ancho-ficha) - 2 * var(--margen-ficha)) / 2);
+    max-width: calc(100% - var(--ancho-ficha) - 4 * var(--margen-ficha));
+  }
+  .mapa-columna:has(> .ficha:not([data-estado="vacia"])) .leyenda {
+    width: min(320px, max(220px, calc(100% - var(--ancho-ficha) - 4 * var(--margen-ficha))));
+  }
 }
 
 /* Ficha de sección: escritura */

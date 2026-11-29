@@ -67,10 +67,21 @@ export function hayQuePlegarLeyenda(marco, ficha, leyenda, controles = null, min
   return Boolean(controles && controles.width > 0 && leyenda.right > controles.left && leyenda.top < controles.bottom);
 }
 
+// Cómo va la leyenda abierta con el panel abierto (29-nov-2026: compacta en lugar de plegarla): «completa» si
+// cabe (deja `minimo` px de mapa hasta el panel y no tapa los controles); si no, «compacta» (título, unidad,
+// regla, cortes y claves, más estrecha; sitio.css) si así cabe; y si tampoco, «plegada», como antes.
+// `completa` y `compacta`: los rectángulos de la leyenda en cada forma (la compacta, o null si no se midió).
+export function formaLeyenda(marco, ficha, completa, compacta = null, controles = null, minimo = LIBRE_MINIMO) {
+  if (!hayQuePlegarLeyenda(marco, ficha, completa, controles, minimo)) return 'completa';
+  if (compacta && !hayQuePlegarLeyenda(marco, ficha, compacta, controles, minimo)) return 'compacta';
+  return 'plegada';
+}
+
 // `ficha`: el panel (#ficha, con tabindex="-1"); `mapa`: el contenedor del mapa (#mapa), donde
 // Escape también cierra; `abierta()`: si hay ficha que cerrar (un territorio elegido); `alAbrir()`:
-// cuando el panel pasa de vacío a tener algo que enseñar (en escritorio).
-export function crearFichaFlotante({ ficha, mapa = null, abierta = () => true, alAbrir = null, ventana = globalThis }) {
+// cuando el panel pasa de vacío a tener algo que enseñar (en escritorio); `alCerrar()`: cuando vuelve a
+// quedar vacío (la leyenda recupera su forma entera; 29-nov-2026).
+export function crearFichaFlotante({ ficha, mapa = null, abierta = () => true, alAbrir = null, alCerrar = null, ventana = globalThis }) {
   let vuelta = null;   // donde estaba el foco antes de abrir el panel
   let pendiente = 0;   // hasta cuándo (ms) hay que llevar el foco al panel en cuanto se pinte
   const flotante = () => Boolean(ficha) && !esPantallaEstrecha(ventana);
@@ -88,6 +99,7 @@ export function crearFichaFlotante({ ficha, mapa = null, abierta = () => true, a
   const alCambiarEstado = () => {
     const ahora = ficha.dataset.estado ?? 'vacia';
     if (antes === 'vacia' && ahora !== 'vacia' && flotante()) alAbrir?.();
+    if (antes !== 'vacia' && ahora === 'vacia') alCerrar?.();
     antes = ahora;
     enfocarSiToca();
   };

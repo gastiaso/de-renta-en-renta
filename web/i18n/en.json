@@ -74,6 +74,7 @@
     },
     "leyenda": {
       "sin_dato": "No data",
+      "ampliar": "Show the full legend",
       "juego": "Bands for {escala}: they change as the map zooms in or out.",
       "juego_cambio": "Scale changed: bands now for {escala}.",
       "anclaje": "Bands set with the {anio} data: in other years, figures may gather in the outer bands.",

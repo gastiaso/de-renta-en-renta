@@ -210,7 +210,7 @@ test('mapa.js y principal.js: lo pulsado llega con su punto; todo lo que abre la
   const js = leerTexto('web', 'js', 'principal.js');
   assert.equal((js.match(/alCerrar: cerrarFicha\(/g) ?? []).length, 3);
   assert.doesNotMatch(js, /alCerrar: \(\) =>/);
-  assert.match(js, /flotante = crearFichaFlotante\(\{ ficha: el\.ficha, mapa: el\.mapa, abierta: hayFicha, alAbrir: dejarSitioFicha \}\)/);
+  assert.match(js, /flotante = crearFichaFlotante\(\{ ficha: el\.ficha, mapa: el\.mapa, abierta: hayFicha, alAbrir: dejarSitioFicha, alCerrar: alCerrarFicha \}\)/);
   assert.match(js, /mapa\.ponerHueco\(huecoFicha\);/);
   const ver = js.split('function verFicha(')[1].split('\n}\n')[0];
   for (const x of [/mostrarFicha\(el\.ficha\);/, /flotante\?\.enfocar\(\);/, /dejarSitioFicha\(\);/, /mapa\.apartar\(punto\)/]) assert.match(ver, x);
@@ -241,4 +241,86 @@ test('«Hogar del barrio»: la cifra de la ficha es la de cada sección, y en «
   assert.doesNotMatch(css, /data-modo="historia"\][^{]*(#ficha|\.ficha)\b/);
   const html = leerTexto('web', 'mapa.html');
   assert.ok(html.indexOf('id="ficha"') < html.indexOf('class="lateral"'), 'la ficha, antes de la columna lateral (en la del mapa)');
+});
+
+// --- Leyenda compacta (decisión del autor, 29-nov-2026: compacta en lugar de plegarla cuando no cabe) ---
+
+test('leyenda compacta: entera si cabe; si no, compacta si así cabe; y si tampoco, plegada', () => {
+  // 1280 × 800 con la columna lateral: la entera (320 px) deja 162 px hasta el panel; la compacta (250 px), 232
+  const compacta = rect(44, 577, 250, 151);
+  assert.equal(F.formaLeyenda(MAPA, FICHA, LEYENDA, compacta), 'compacta');
+  // 1440: la entera cabe
+  assert.equal(F.formaLeyenda(rect(34, 229, 996, 509), rect(626, 237, 380, 493), LEYENDA, compacta), 'completa');
+  // 1024 × 768: mapa de 580 px y panel de 280; ni la compacta deja 200 px
+  const mapa1024 = rect(34, 229, 580, 355);
+  const ficha1024 = rect(324, 237, 280, 265);
+  assert.equal(F.formaLeyenda(mapa1024, ficha1024, rect(44, 200, 320, 380), rect(44, 420, 240, 160)), 'plegada');
+  // Sin la compacta medida, como antes: plegada
+  assert.equal(F.formaLeyenda(MAPA, FICHA, LEYENDA, null), 'plegada');
+  // La compacta tampoco puede tapar los controles del mapa
+  const controles = rect(250, 231, 43, 72);
+  assert.equal(F.formaLeyenda(MAPA, FICHA, LEYENDA, rect(44, 200, 240, 500), controles), 'plegada');
+});
+
+test('leyenda compacta: al cerrar la ficha (vuelve a vacía), alCerrar(); al abrirla, alAbrir()', () => {
+  const s = escena();
+  let abiertos = 0;
+  let cerrados = 0;
+  F.crearFichaFlotante({ ficha: s.ficha, mapa: s.mapa, alAbrir: () => { abiertos += 1; }, alCerrar: () => { cerrados += 1; }, ventana: s.ventana });
+  s.pintar('abierta');
+  assert.deepEqual([abiertos, cerrados], [1, 0]);
+  s.pintar('abierta');   // otra sección: ni abre ni cierra
+  assert.deepEqual([abiertos, cerrados], [1, 0]);
+  s.pintar('vacia');
+  assert.deepEqual([abiertos, cerrados], [1, 1]);
+  s.pintar('vacia');
+  assert.equal(cerrados, 1);
+});
+
+test('leyenda compacta: el botón «Ver toda la leyenda», sus textos, el CSS (solo en escritorio) y dejarSitioFicha()', () => {
+  const leyenda = leerTexto('web', 'js', 'leyenda.js');
+  assert.match(leyenda, /crear\('button', 'leyenda-ampliar', t\('interfaz\.leyenda\.ampliar'\)\)/);
+  for (const idioma of ['es', 'en']) {
+    const d = JSON.parse(leerTexto('web', 'i18n', `${idioma}.json`));
+    assert.ok(d.interfaz.leyenda.ampliar, idioma);
+  }
+  const css = leerTexto('web', 'estilo', 'sitio.css');
+  assert.match(css, /\.leyenda-ampliar \{ display: none; \}/);
+  const escritorio = css.split('@media (min-width: 761px) {').slice(1).find((b) => b.includes('.leyenda-compacta')) ?? '';
+  assert.match(escritorio, /\.leyenda\.leyenda-compacta \{\s*width: 250px;/);
+  // Lo que se calla en la compacta, y lo que no: la regla, los cortes, las claves, la unidad, el dato privado
+  const oculto = /\.leyenda-compacta :is\(([^)]*)\) \{ display: none; \}/.exec(escritorio)?.[1] ?? '';
+  for (const c of ['leyenda-familia', 'leyenda-juego', 'leyenda-anclaje', 'leyenda-escala', 'leyenda-fichas', 'leyenda-supuestos']) assert.match(oculto, new RegExp(`\\.${c}\\b`), c);
+  for (const c of ['leyenda-regla', 'leyenda-cortes', 'leyenda-claves', 'leyenda-unidad', 'leyenda-etiqueta', 'leyenda-fuera', 'leyenda-relativa', 'leyenda-llega']) {
+    assert.doesNotMatch(oculto, new RegExp(`\\.${c}\\b`), c);
+  }
+  assert.match(escritorio, /\.leyenda-compacta \.leyenda-ampliar \{\s*display: inline-block;/);
+  const js = leerTexto('web', 'js', 'principal.js');
+  const cuerpo = (nombre) => js.split(nombre)[1].split('\n}\n')[0];
+  const dejar = cuerpo('function dejarSitioFicha(');
+  assert.match(dejar, /if \(!flotante\?\.flotante\(\) \|\| !hayFicha\(\) \|\| leyendaEntera\) \{ ley\.classList\.remove\('leyenda-compacta'\); return; \}/);
+  assert.match(dejar, /const forma = formaLeyenda\(rect\(el\.mapa\), rect\(el\.ficha\), completa, rect\(ley\), controles\);/);
+  assert.match(dejar, /ley\.classList\.toggle\('leyenda-compacta', forma === 'compacta'\);\s*if \(forma === 'plegada'\) plegarLeyenda\(ley\);/);
+  assert.match(cuerpo('function prepararLeyenda('), /closest\?\.\('\.leyenda-ampliar'\)[\s\S]*leyendaEntera = true;[\s\S]*addEventListener\('resize'/);
+  assert.match(js, /const alCerrarFicha = \(\) => \{\s*leyendaEntera = false;\s*el\.leyenda\.classList\.remove\('leyenda-compacta'\);/);
+  assert.doesNotMatch(js, /hayQuePlegarLeyenda/);
+});
+
+test('con la ficha abierta, el zoom, los avisos y la leyenda se apartan solo en escritorio (en el móvil la ficha va debajo)', () => {
+  const css = leerTexto('web', 'estilo', 'sitio.css');
+  // Bloques de @media (min-width: 761px) con sus llaves equilibradas
+  const bloques = [];
+  for (const m of css.matchAll(/@media \(min-width: 761px\) \{/g)) {
+    let nivel = 1;
+    let i = m.index + m[0].length;
+    for (; i < css.length && nivel > 0; i++) nivel += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0;
+    bloques.push(css.slice(m.index, i));
+  }
+  const escritorio = bloques.join('\n');
+  for (const destino of ['.maplibregl-ctrl-top-right', '.aviso-escala', '.leyenda']) {
+    const sel = `.mapa-columna:has(> .ficha:not([data-estado="vacia"])) ${destino} {`;
+    assert.ok(escritorio.includes(sel), `${destino}: dentro del bloque de escritorio`);
+    const fuera = css.split(sel).length - 1 - (escritorio.split(sel).length - 1);
+    assert.equal(fuera, 0, `${destino}: no fuera del bloque de escritorio`);
+  }
 });

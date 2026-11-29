@@ -74,6 +74,7 @@
     },
     "leyenda": {
       "sin_dato": "Sin dato",
+      "ampliar": "Ver toda la leyenda",
       "juego": "Tramos para {escala}: cambian al acercar o alejar el mapa.",
       "juego_cambio": "Cambio de escala: ahora, tramos para {escala}.",
       "anclaje": "Tramos fijados con los datos de {anio}: en los demás años, las cifras pueden acumularse en los tramos de los extremos.",

@@ -14,6 +14,9 @@
 // con varios juegos, una línea dice de qué escala son los tramos y, al cambiar de juego por acercar
 // o alejar el mapa, avisa (`cambioJuego`); en los juegos anclados, la nota «tramos fijados con el
 // último año». Abierta al entrar, también en el móvil (allí va bajo el mapa, sin taparlo).
+// Leyenda compacta (29-nov-2026): con la ficha flotante abierta y sin sitio para la leyenda entera, el
+// contenedor lleva .leyenda-compacta (principal.js, formaLeyenda() de ficha_flotante.js): se queda con el
+// título, la unidad, la regla, los cortes y las claves, y un botón «Ver toda la leyenda» la vuelve entera.
 // Escala relativa al municipio (decisión del autor, 11-nov-2026; escala_municipio.js): a escala de
 // sección y en los mapas con juego de cortes de la sección, un selector «Tramos: de España · de
 // <municipio>»; con el municipio, la regla lleva sus septiles, una línea dice que no son comparables
@@ -34,6 +37,24 @@ const crear = (etiqueta, clase, texto) => {
 
 // Abierta al entrar (tarea 51); luego, como la deje el usuario.
 let abierta = true;
+
+// Cortes que se pisan (cifras largas, como las de la renta por hogar a 1440 px, o la leyenda compacta;
+// 29-nov-2026): ¿alguna etiqueta empieza antes de que acabe la anterior, con `hueco` px de aire?
+// `rects`: los de getBoundingClientRect() de cada etiqueta, de izquierda a derecha.
+export function cortesSeSolapan(rects, hueco = 2) {
+  for (let i = 1; i < rects.length; i++) if (rects[i].left < rects[i - 1].right + hueco) return true;
+  return false;
+}
+
+// Si se pisan, uno sí y uno no bajan a una segunda línea (sitio.css, .leyenda-cortes-alternos). Mide en la
+// página: con la leyenda plegada u oculta (sin medidas), no cambia nada.
+export function ajustarCortes(contenedor) {
+  for (const fila of contenedor?.querySelectorAll?.('.leyenda-cortes') ?? []) {
+    fila.classList.remove('leyenda-cortes-alternos');
+    const rects = [...fila.querySelectorAll('.leyenda-corte')].map((x) => x.getBoundingClientRect());
+    if (rects.length > 1 && rects.every((r) => r.width > 0) && cortesSeSolapan(rects)) fila.classList.add('leyenda-cortes-alternos');
+  }
+}
 
 // Pliega la leyenda desde fuera (un recorrido en una pantalla estrecha: deja sitio al texto del
 // paso). Quien la abra después, la conserva abierta.
@@ -199,7 +220,10 @@ export function lineasJuego(t, { mapaDef, nivel = null, cambioJuego = false, rel
 export function pintarLeyenda(contenedor, t, datos) {
   const pliegue = crear('details', 'leyenda-pliegue');
   pliegue.open = abierta;
-  pliegue.addEventListener('toggle', () => { abierta = pliegue.open; });
+  pliegue.addEventListener('toggle', () => {
+    abierta = pliegue.open;
+    if (pliegue.open) ajustarCortes(contenedor);
+  });
   const necesario = datos.modo === 'necesario';
   const titulo = necesario ? t(`indicadores.${datos.mapaId}.nombre`) : t('interfaz.leyenda.llega_titulo');
   pliegue.append(crear('summary', 'leyenda-titulo', titulo));
@@ -238,7 +262,13 @@ export function pintarLeyenda(contenedor, t, datos) {
     pliegue.append(crear('p', 'leyenda-supuestos', t('interfaz.leyenda.minimo_ficha', { superficie: t.numero(datos.superficie) })));
   }
   if (datos.tipica) pliegue.append(crear('p', 'leyenda-supuestos', datos.tipica));   // superficie típica elegida
+  // Leyenda compacta (29-nov-2026; sitio.css, .leyenda-compacta): el botón que la vuelve entera; principal.js
+  // lo atiende. Fuera de la forma compacta no se ve.
+  const ampliar = crear('button', 'leyenda-ampliar', t('interfaz.leyenda.ampliar'));
+  ampliar.type = 'button';
+  pliegue.append(ampliar);
 
   contenedor.replaceChildren(pliegue);
   contenedor.hidden = false;
+  ajustarCortes(contenedor);
 }

@@ -18,7 +18,7 @@ import {
   sueldoConLinea, distanciaLinea, esInicioImv,
 } from './residual.js';
 import { crearMapa, coloresMapa, coloresContorno, prepararTeselas } from './mapa.js';
-import { pintarLeyenda, plegarLeyenda } from './leyenda.js';
+import { pintarLeyenda, plegarLeyenda, ajustarCortes } from './leyenda.js';
 import {
   fichaVacia, fichaSeccion, fichaSeries, fichaError, fichaSinSeccion, fichaContexto, fichaTerritorio, nombresTerritorio,
   fichaDeclaraciones, textoResto, fichaResidentes, textoLineaResidual, TEXTOS_RESIDUAL, celdaLinea,
@@ -49,7 +49,7 @@ import { pasosDeRampa, decimalesDeCortes, juegoDe } from './colores.js';
 import { crearAvisoImagen } from './aviso_imagen.js';
 import { opcionProximamente } from './familias.js';
 import { mostrarFicha, mostrarHistoria, esPantallaEstrecha, prepararPlegado } from './movil.js';
-import { crearFichaFlotante, huecoSobreMapa, hayQuePlegarLeyenda } from './ficha_flotante.js';   // la ficha sobre el mapa (28-nov-2026)
+import { crearFichaFlotante, huecoSobreMapa, formaLeyenda } from './ficha_flotante.js';   // la ficha sobre el mapa (28-nov-2026)
 import {
   ANCLA_SUELDO, modoDeDireccion, entradaDelMenu, apartarSueldo, devolverSueldo, tieneClavesSueldo, fragmentoDelModo,
   MAPAS_POR_DEFECTO, mapaPorDefecto, mapaAlCambiarModo,
@@ -115,6 +115,7 @@ let plegado;       // botón que pliega la barra en pantallas estrechas (tarea 5
 let compartir;     // diálogo «Compartir»
 let flotante;      // ficha flotante en escritorio: foco, Escape y hueco sobre el mapa (ficha_flotante.js)
 let modoPagina;    // «mapa», «sueldo» o «historia» (modos.js; decisión del autor, 28-nov-2026)
+let leyendaEntera = false;  // «Ver toda la leyenda»: no se compacta hasta que se cierre la ficha (29-nov-2026)
 let sueldoApartado = null;   // en «Mapa», lo del sueldo que se deja a un lado para volver a «Tu sueldo» como estaba
 let avisoImagen;   // aviso antes de la imagen de «¿te llega?» con «Tu ficha»
 const columnas = {};            // serie → { valores, estados, periodo, clave } del periodo activo
@@ -1707,16 +1708,45 @@ function verFicha(punto = null) {
   if (punto && mapa) mapa.apartar(punto);
 }
 
-// En escritorio, al abrirse la ficha: si entre la leyenda abierta y el panel no quedan 200 px de mapa
-// (a 1280 px de ancho, o menos) o la leyenda tapa los controles, la leyenda se pliega; quien la quiera,
-// la vuelve a abrir (28-nov-2026).
+// En escritorio, al abrirse la ficha (y al cambiar el ancho de la ventana): si entre la leyenda abierta y
+// el panel no quedan 200 px de mapa (a 1280 px de ancho, o menos) o la leyenda tapa los controles, pasa a
+// compacta (29-nov-2026; antes se plegaba: 28-nov-2026); si ni así cabe, se pliega, y quien la quiera la
+// vuelve a abrir. Sin ficha, en pantallas estrechas o tras «Ver toda la leyenda», entera.
 function dejarSitioFicha() {
-  if (!flotante?.flotante() || !hayFicha() || el.leyenda.hidden || !el.leyenda.querySelector('details[open]')) return;
+  const ley = el.leyenda;
+  if (!flotante?.flotante() || !hayFicha() || leyendaEntera) { ley.classList.remove('leyenda-compacta'); return; }
+  if (ley.hidden || !ley.querySelector('details[open]')) return;
   const rect = (x) => x?.getBoundingClientRect() ?? null;
-  if (hayQuePlegarLeyenda(rect(el.mapa), rect(el.ficha), rect(el.leyenda), rect(el.mapa.querySelector('.maplibregl-ctrl-top-right')))) {
-    plegarLeyenda(el.leyenda);
-  }
+  const controles = rect(el.mapa.querySelector('.maplibregl-ctrl-top-right'));
+  ley.classList.remove('leyenda-compacta');
+  const completa = rect(ley);
+  ley.classList.add('leyenda-compacta');
+  const forma = formaLeyenda(rect(el.mapa), rect(el.ficha), completa, rect(ley), controles);
+  ley.classList.toggle('leyenda-compacta', forma === 'compacta');
+  if (forma === 'plegada') plegarLeyenda(ley);
+  ajustarCortes(ley);   // más estrecha, los cortes pueden pisarse
 }
+
+// Al cerrar la ficha, la leyenda vuelve a ser entera; «Ver toda la leyenda» la amplía hasta entonces.
+function prepararLeyenda() {
+  el.leyenda.addEventListener('click', (e) => {
+    if (!e.target.closest?.('.leyenda-ampliar')) return;
+    leyendaEntera = true;
+    el.leyenda.classList.remove('leyenda-compacta');
+    ajustarCortes(el.leyenda);
+    el.leyenda.querySelector('.leyenda-titulo')?.focus?.();
+  });
+  let espera = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(espera);
+    espera = setTimeout(dejarSitioFicha, 150);
+  });
+}
+const alCerrarFicha = () => {
+  leyendaEntera = false;
+  el.leyenda.classList.remove('leyenda-compacta');
+  ajustarCortes(el.leyenda);
+};
 
 // Cierre de la ficha (× o Escape): la acción y, en escritorio, el foco de vuelta a donde estaba.
 const cerrarFicha = (accion) => () => {
@@ -1974,7 +2004,8 @@ async function iniciar() {
     esperaAnuncio = setTimeout(anunciarFicha, 400);
   }).observe(el.ficha, { childList: true, subtree: true });
   for (const boton of el.idiomas) boton.addEventListener('click', () => cambiarIdioma(boton.dataset.idioma));
-  flotante = crearFichaFlotante({ ficha: el.ficha, mapa: el.mapa, abierta: hayFicha, alAbrir: dejarSitioFicha });   // 28-nov-2026
+  flotante = crearFichaFlotante({ ficha: el.ficha, mapa: el.mapa, abierta: hayFicha, alAbrir: dejarSitioFicha, alCerrar: alCerrarFicha });   // 28-nov-2026
+  prepararLeyenda();   // leyenda compacta (29-nov-2026)
   panel = crearPanelSueldo({ alCambiar: alCambiarSueldo, alCompartir: abrirCompartir });
   panel.ponerSueldo(sueldo);
   barra = crearBarraVista({ alCambiar: alCambiarVista, alExportar: exportar });

@@ -4,6 +4,13 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Cambiado (noche del 29-nov-2026, revisión de la web: la leyenda compacta)
+
+- **Leyenda compacta en lugar de plegarla:** en escritorio, con la ficha abierta, si entre la leyenda y la ficha no quedan 200 px de mapa o la leyenda tapa los controles, pasa a una forma compacta (unos 250 px: la regla, los cortes y las claves), con «Ver toda la leyenda» («Show the whole legend») para ampliarla hasta que se cierre la ficha. Solo si ni así cabe (a 1024 px), se pliega como antes. A 1440 y 1920 px va entera. Se recalcula al cambiar el ancho de la ventana.
+- **Cortes que se pisaban** (la leyenda de la renta a 1440 px): pasan a dos filas cuando no caben en una.
+- **Corregido, del 28-nov:** en el móvil con la ficha abierta, los botones de zoom saltaban al borde izquierdo y la leyenda se quedaba en 220 px. Las reglas de la ficha flotante, ahora solo en escritorio.
+- Pruebas: `ficha_flotante.test.mjs`.
+
 ### Comprobado (noche del 29-nov-2026: «Hogar del barrio» en el sitio publicado)
 
 - El autor veía en el sitio publicado (v1.2.0) que, con «Hogar del barrio», la cifra no cambiaba al ir clicando secciones. No es un fallo del cálculo: la ficha sí cambiaba (por ejemplo, del 23,9 al 21 %), pero quedaba al pie de la columna lateral, fuera de la vista a 1280 × 800, y lo que se veía era el resumen de «Tu sueldo», que es de toda España. Desde la ficha flotante sobre el mapa (28-nov-2026) se ve cambiar en cada clic: comprobado desde la portada, con un enlace compartido, en «Tu sueldo» y en el modo historia. En el centro de Madrid el color tampoco cambia, porque casi todas las secciones caen en el primer tramo («más tramos», por decidir en el backlog).
