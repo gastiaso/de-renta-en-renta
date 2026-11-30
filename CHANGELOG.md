@@ -4,6 +4,19 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+## [1.3.0] · 29-nov-2026
+
+Lo hecho desde la v1.2.0 (decisión del autor, 29-nov-2026: la v1.3.0 lleva también la noche y la segunda tanda del 29-nov). Novedades principales:
+- «Mapa» y «Tu sueldo», dos modos del mapa, con la ficha flotante sobre él; «Mapa» abre con el alquiler mensual;
+- el mapa municipal sin huecos: viviendas turísticas y hogares en alquiler (2021 y 2011) por municipio, y la renta de España, comunidades y provincias (110.339 cifras nuevas; ninguna de la v1.2.0 cambia);
+- por qué sale en gris: la causa de cada «sin dato», la línea de cobertura, la trama del secreto en todos los niveles y el secreto del ADRH en los municipios;
+- «Ver como tabla», la leyenda compacta, «Hogar del barrio» con cinco tramos y la portada que explica sus casillas;
+- el mapa carga antes: arranque en paralelo, la portada que lo deja en la caché, los resaltes en su propia fuente, las secciones desde el zoom 8 y su contorno de tinta hasta el 11;
+- «Reglas del juego», con las redacciones comprobadas contra el BOE en los resúmenes, que siguen en borrador hasta su revisión jurídica;
+- el inglés de la web y de los documentos, y la accesibilidad.
+
+Release `v1.3.0` (datos y código del commit `e0ec90e`, sin cambios sin commit), publicada el 30-nov-2026. Contra el sitio publicado, la prueba en el navegador (`comprobar_web_navegador()`, 300 secciones) da 0 en sus 73 comprobaciones de 20 tipos y el PMTiles se sirve por rangos.
+
 ### Cambiado (segunda tanda del 29-nov-2026, decisiones del autor: web)
 
 - **«Hogar del barrio» con cinco tramos en «¿te llega?»:** con la renta media de todos los hogares de la sección, el alquiler mediano no pasa del 30 % en el 99,6 % de las secciones con cifra de 2024, y el mapa salía de un solo color en el centro de las ciudades. Con la llave, el primer tramo se parte en tres: hasta el 20 %, del 20 al 25 % y del 25 al 30 % (pasos 1, 2 y 3 de la rampa); del 30 al 40 % y más del 40 % conservan sus cortes y sus colores. La leyenda lo dice en una nota; la ficha da el tramo de la sección, «en el límite» cruza también los cortes nuevos y la imagen PNG lleva los cinco. Cortes en `inventario/supuestos.csv` (`limites_llega_llave`), que `generar_supuestos_js()` lleva a `web/js/supuestos.js`; sin ellos, los tres de siempre. La comprobación de la llave en el navegador (`R/linea_residual.R`) espera los cinco. Pruebas: `tramos_llave.test.mjs` (nueva).
