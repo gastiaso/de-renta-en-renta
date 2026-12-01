@@ -327,16 +327,15 @@ test('colores: pasos de la rampa, contraste WCAG y contorno de las secciones', (
   assert.throws(() => colores.pasosDeRampa(8, 7), /7 pasos/);
   assert.equal(colores.contraste('#000000', '#ffffff'), 21);
   assert.equal(colores.contraste('#777777', '#777777'), 1);
-  // La rampa de tokens.json: tinta sobre los tres pasos claros (contraste ≥ 3:1), placa sobre los oscuros
+  // La rampa de tokens.json; el contorno, de tinta en todos los pasos (1-dic-2026: ninguna línea blanca)
   const tokens = leer('diseno', 'tokens.json');
   const rampa = tokens.rampa_secuencial.pasos.map((p) => p.hex);
   assert.equal(rampa.length, 7);
   rampa.forEach((hex, i) => assert.ok(Math.abs(colores.contraste(hex, tokens.colores.crema.hex) - tokens.rampa_secuencial.pasos[i].contraste_crema) <= 0.05, hex));
   const tinta = tokens.colores.tinta.hex;
-  const placa = tokens.colores.placa.hex;
-  const contorno = colores.paletaContorno(colores.paletaDe(rampa, '#cccccc'), tinta, placa);
-  assert.deepEqual(contorno.rampa, [tinta, tinta, tinta, placa, placa, placa, placa]);
-  assert.deepEqual(contorno.llega, [tinta, placa, placa]);
+  const contorno = colores.paletaContorno(colores.paletaDe(rampa, '#cccccc'), tinta);
+  assert.deepEqual(contorno.rampa, Array(7).fill(tinta));
+  assert.deepEqual(contorno.llega, [tinta, tinta, tinta]);
   assert.equal(contorno.fuera, tinta);
 });
 

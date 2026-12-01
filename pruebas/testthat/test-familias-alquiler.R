@@ -90,3 +90,23 @@ test_that("la nota no llama acceso ni barrera a una cifra del SERPAVI", {
     expect_equal(which(del_parque & grepl(PALABRA_ACCESO, sin_codigo, perl = TRUE)), integer(0), info = nota)
   }
 })
+
+# Desplegable de mapas agrupado (decisión del autor, 1-dic-2026): columna `menu` del inventario
+test_that("cada indicador con mapa lleva un grupo del desplegable (menu) del vocabulario", {
+  ind <- leer_csv_inventario("indicadores.csv")
+  voc <- leer_csv_inventario("vocabulario.csv")
+  expect_true("menu" %in% names(ind))
+  claves <- voc$clave[voc$grupo == "menu"]
+  expect_equal(claves, c("alquiler", "compra", "renta", "turismo"))
+  # Los de la familia E (22 y 24) tienen mapa en «Sobrecarga», no en el desplegable del mapa
+  con_mapa <- !is.na(ind$cortes_web) & nzchar(ind$cortes_web) & !startsWith(ind$familia, "E")
+  expect_equal(ind$codigo[con_mapa & (is.na(ind$menu) | !nzchar(ind$menu))], character(0))
+  general <- sub("[|].*$", "", ind$menu[!is.na(ind$menu)])
+  expect_equal(setdiff(general, claves), character(0))
+  expect_equal(menu_web(ind, "alquiler_mes"), "alquiler")
+  expect_equal(menu_web(ind, "precio_oferta", "venta_idealista"), "compra")
+  expect_equal(menu_web(ind, "precio_oferta", "alquiler_idealista"), "alquiler")
+  expect_null(menu_web(ind, "sobrecarga"))
+  expect_error(menu_web(data.frame(codigo = "x", menu = "alquiler|venta"), "x"), "grupo=menu")
+  expect_equal(as.character(menus_web(voc)), claves)
+})

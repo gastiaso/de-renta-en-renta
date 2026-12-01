@@ -114,6 +114,7 @@ Sources cited by the indicator inventory; `calculo_propio` marks derived figures
 | `notariado_cien` | Notaries’ CIEN: “Full statistics” (home-purchase mortgages) |
 | `registradores` | Land Registry Real Estate Statistics: residential property sales by province (Spanish Land Registrars' Association; database under the ODbL) |
 | `mivau_valor_tasado` | Appraised value of open-market housing |
+| `mivau_transacciones` | Real estate transactions (sales): number and value of home sales |
 | `portales` | Asking-price reports (Idealista and Fotocasa press rooms) |
 | `aeat_mercado_trabajo` | Labour market and pensions in tax sources |
 | `inss_pensiones` | Social Security contributory pensions (in payment) |
@@ -136,7 +137,7 @@ Sources cited by the indicator inventory; `calculo_propio` marks derived figures
 
 ## Indicator dictionary
 
-The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
+The 31 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
 
 | No. | Code | Name | Unit | Version |
 | --- | --- | --- | --- | --- |
@@ -169,6 +170,8 @@ The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 | 27 | [`compraventas_notariado`](#compraventas_notariado) | Home sales notarised over 12 months | sales | Website only |
 | 28 | [`hipotecas_compra_vivienda`](#hipotecas_compra_vivienda) | Mortgages for home purchase | mortgages per year | Website only |
 | 29 | [`cuantia_hipoteca_vivienda`](#cuantia_hipoteca_vivienda) | Average amount of home-purchase mortgages | € per mortgage | Website only |
+| 30 | [`valor_escriturado_vivienda`](#valor_escriturado_vivienda) | Average notarised value of open-market home sales | € per home | v1.4 |
+| 31 | [`compraventas_vivienda`](#compraventas_vivienda) | Home sales notarised in the year | sales | v1.4 |
 | Auxiliary | [`contratos_alquiler`](#contratos_alquiler) | Rental contracts behind the median | contracts | v0.1 |
 | Auxiliary | [`margen_alquiler_mes`](#margen_alquiler_mes) | Approximate margin of the median monthly rent | % of the median | v0.1 |
 | Auxiliary | [`margen_alquiler_m2`](#margen_alquiler_m2) | Approximate margin of the median rent per m² | % of the median | v0.1 |
@@ -522,6 +525,30 @@ The 29 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Definition:** Average loan amount of home-purchase mortgages signed before a notary in the year.
 - **Calculation:** Annual figure published by the General Council of Notaries' CIEN (same series as 28, average amount). Andalusia, without Ceuta and Melilla: mean of its eight provinces weighted by mortgages with a reported amount, which reproduces each region's published mean (check notariado\_cien\_cuantia).
 - **Reading:** It is the loan amount, not the price of the home. © Consejo General del Notariado, non-commercial use only: shown on the map and in the profile, not downloadable.
+
+### `valor_escriturado_vivienda`
+
+**30 · Average notarised value of open-market home sales**
+
+- **Unit:** € per home
+- **Family:** Housing cost
+- **Sources:** `mivau_transacciones`
+- **Version:** v1.4
+- **Definition:** Average value declared in the deeds of open-market home sales signed before a notary in the year.
+- **Calculation:** Quarterly figures from the Housing Ministry, based on deeds from the General Council of Notaries: the year is the total value of its four quarters divided by the number of open-market home sales in those quarters (a weighted average); without all four, no data. The gate checks that total value divided by number reproduces the quarterly average value the Ministry publishes.
+- **Reading:** Price declared in the deed per home, whatever its size (not per m²), and for open-market housing only. Series since 2004, in euros of each year. Not compared with 26 (12-month snapshot of the Notaries’ Statistical Portal, all homes) or with 11 (Land Registry, registration date).
+
+### `compraventas_vivienda`
+
+**31 · Home sales notarised in the year**
+
+- **Unit:** sales
+- **Family:** Structure and pressure
+- **Sources:** `mivau_transacciones`
+- **Version:** v1.4
+- **Definition:** Number of home sales (open-market and subsidised, new and second-hand) notarised in the year.
+- **Calculation:** Sum of the four quarterly figures from the Housing Ministry, based on deeds from the General Council of Notaries; without all four quarters, no data. Spain, regions and provinces come from its territorial table; municipalities, from its municipal table, which covers all of them. For municipalities split off since 2004 (inventario/mivau\_segregaciones.csv), years with boundaries other than those of 2021 have no data, both in the new municipality and in the one it came from.
+- **Reading:** Size of the purchase market and its cycle since 2004. Counted by the date the deed is signed, not registered: it is not the Land Registry figure, nor the 12-month snapshot of the Notaries’ Statistical Portal (27).
 
 ### `contratos_alquiler`
 

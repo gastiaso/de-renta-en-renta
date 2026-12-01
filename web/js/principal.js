@@ -41,8 +41,8 @@ import {
   codigoComparado, nombreTerritorio, filasComparador, pintarComparador, nivelesSuperiores, territorioEnNivel,
 } from './comparador.js';
 import { crearBuscador, formasDeNombre, hayCifras, etiquetaMunicipio } from './buscador.js';
-import { ordenNatural } from './nombres.js';
-import { crearBarraVista } from './barra_vista.js';
+import { ordenNatural, distritoConNombre } from './nombres.js';
+import { crearBarraVista, ordenarPorMenu } from './barra_vista.js';
 import { tablaCsv, textoCsv, nombreFichero, descargar, nivelParaExportar, decimalesDeEscala, descargaPermitida } from './exportar.js';
 import { imagenMapa } from './imagen.js';
 import { pasosDeRampa, decimalesDeCortes, juegoDe, coloresLlega } from './colores.js';
@@ -383,10 +383,13 @@ function avisoAnios(v) {
 // la serie que da color (y, delante, el año elegido si es anterior a la serie) y tipología.
 function pintarBarra(v) {
   const llega = v.modo === 'llega';
-  const mapas = Object.keys(m.mapas).map((id) => ({ valor: id, texto: nombreMapa(id) }));   // F5: con el grupo
+  // F5: con el grupo; 1-dic-2026: agrupados por su `menu` (alquiler, compra…), en el orden del manifiesto
+  const rotuloMenu = (menu) => (menu && t.existe(`vocabulario.menu.${menu}`) ? t(`vocabulario.menu.${menu}`) : null);
+  let mapas = Object.keys(m.mapas).map((id) => ({ valor: id, texto: nombreMapa(id), menu: m.mapas[id].menu ?? null }));
   if (llega) mapas.unshift({ valor: '', texto: t('interfaz.vista.llega_opcion', { ficha: t(`fichas.${estado.ficha}`) }) });
   const proximamente = opcionProximamente(t, m.mapas);   // la oferta de Idealista, sin su capa
   if (proximamente) mapas.push(proximamente);
+  mapas = ordenarPorMenu(mapas, m.menus ?? []).map(({ menu, ...o }) => (rotuloMenu(menu) ? { ...o, grupo: rotuloMenu(menu) } : o));
   const periodos = periodosDe(m.indicadores[v.seriesColor[0]]).map((p) => ({ valor: String(p), texto: t.periodo(p) }));
   if (v.fuera) periodos.unshift({ valor: String(v.fuera.anio), texto: t('interfaz.vista.anio_fuera', { anio: t.periodo(v.fuera.anio) }) });
   barra.pintar({
@@ -696,7 +699,9 @@ async function actualizar() {
       return propia ? soloEnMunicipio(color, { municipio: propia.municipio, idSeccion: id, fueraColor }) : color;
     };
     const ocultos = capa === 'secciones' ? secretos(v.seriesColor).filter((c) => !propia || c.startsWith(propia.municipio)) : secretosNivel(nivel, v.seriesColor);
-    mapa.colorear(capa, pintura(colores, colorPlaca), pintura(contornos, contornos.fuera), ocultos);
+    // Contorno: tinta fija, sin depender del estado (1-dic-2026: ninguna línea blanca; el de cada tramo
+    // daba placa sobre los oscuros), así que poner los valores ya no recalcula la capa del contorno.
+    mapa.colorear(capa, pintura(colores, colorPlaca), contornos.fuera, ocultos);
   }
   avisarMapa(v);
 
@@ -1151,7 +1156,7 @@ async function pintarComparadorFicha(hueco, seriesA, v, codigo, yo) {
   // Solo los niveles que tiene alguna serie del manifiesto.
   const hay = (nivel) => Object.values(m.indicadores).some((d) => d.niveles?.includes(nivel));
   const opciones = [
-    hay('distrito') && { valor: 'distrito', texto: t('interfaz.comparador.su_distrito', { nombre: codigo.slice(5, 7) }) },
+    hay('distrito') && { valor: 'distrito', texto: t('interfaz.comparador.su_distrito', { nombre: distritoConNombre(codigo, territorios) }) },
     hay('municipio') && { valor: 'municipio', texto: t('interfaz.comparador.su_municipio', { nombre: nombreTerritorio(t, 'municipio', municipio, territorios) }) },
     hay('provincia') && { valor: 'provincia', texto: t('interfaz.comparador.su_provincia', { nombre: nombreTerritorio(t, 'provincia', provincia, territorios) }) },
     hay('ccaa') && ccaa && { valor: 'ccaa', texto: t('interfaz.comparador.su_ccaa', { nombre: nombreTerritorio(t, 'ccaa', ccaa, territorios) }) },
@@ -1406,7 +1411,7 @@ function cajaTerritorio(cajas, { nivel, codigo }) {
 }
 
 // Etiqueta del mapa al pasar el ratón (tarea 25): lo mismo que dice la ficha. En las secciones, el
-// municipio, el distrito (su número; el INE no publica nombres de distrito) y el código; en los
+// municipio, el distrito (su número y, donde el atlas lo tiene, su nombre: distritoConNombre()) y el código; en los
 // municipios y las provincias, su nombre y el del territorio superior; en las comunidades, su nombre.
 function etiquetaDe(nivel, codigo, datos = null) {
   if (!t || !territorios) return [];
@@ -1415,7 +1420,7 @@ function etiquetaDe(nivel, codigo, datos = null) {
   if (nivel === 'sc') {
     return [
       ordenNatural(territorios.municipio?.[codigo.slice(0, 5)] ?? codigo.slice(0, 5)),
-      t('interfaz.etiqueta.distrito', { distrito: codigo.slice(5, 7) }),
+      t('interfaz.etiqueta.distrito', { distrito: distritoConNombre(codigo, territorios) }),
       t('interfaz.etiqueta.seccion', { codigo }),
       ...causa,
     ];
@@ -1431,8 +1436,8 @@ function nombreParaExportar(nivel, codigo) {
   if (nivel === 'sc' || nivel === 'distrito') {
     const municipio = ordenNatural(territorios.municipio?.[codigo.slice(0, 5)] ?? codigo.slice(0, 5));
     return nivel === 'sc'
-      ? t('interfaz.exportar.nombre_seccion', { municipio, distrito: codigo.slice(5, 7), seccion: codigo.slice(7) })
-      : t('interfaz.exportar.nombre_distrito', { municipio, distrito: codigo.slice(5, 7) });
+      ? t('interfaz.exportar.nombre_seccion', { municipio, distrito: distritoConNombre(codigo, territorios), seccion: codigo.slice(7) })
+      : t('interfaz.exportar.nombre_distrito', { municipio, distrito: distritoConNombre(codigo, territorios) });
   }
   return nombreTerritorio(t, nivel, codigo, territorios);
 }

@@ -6,6 +6,10 @@ familia,D,Estructura y presión,Structure and pressure
 familia,E,Sobrecarga y acceso (encuesta),Overburden and access (survey)
 familia_alquiler,quedarse,Quedarse,Staying
 familia_alquiler,entrar,Entrar,Moving in
+menu,alquiler,Alquiler,Renting
+menu,compra,Compra,Buying
+menu,renta,Renta y salarios,Income and wages
+menu,turismo,Turismo y regulación,Tourism and regulation
 nivel,sc,Sección censal,Census tract
 nivel,distrito,Distrito,District
 nivel,municipio,Municipio,Municipality

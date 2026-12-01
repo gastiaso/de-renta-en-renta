@@ -90,9 +90,11 @@ export function paletaDe(rampa, fuera) {
   return { rampa, llega: pasosDeRampa(TRAMOS_LLEGA, rampa.length).map((i) => rampa[i]), fuera };
 }
 
-// La misma paleta con el color del contorno de cada paso; fuera del ámbito, tinta.
-export function paletaContorno(paleta, tinta, placa) {
-  const de = (color) => contornoDe(color, tinta, placa);
+// La misma paleta con el color del contorno de cada paso: tinta en todos, también fuera del ámbito
+// (decisión del autor, 1-dic-2026: ninguna línea blanca en los mapas). Hasta entonces, contornoDe():
+// placa sobre los pasos oscuros, donde la tinta no llega a 3:1.
+export function paletaContorno(paleta, tinta) {
+  const de = () => tinta;
   return { rampa: paleta.rampa.map(de), llega: paleta.llega.map(de), fuera: tinta };
 }
 

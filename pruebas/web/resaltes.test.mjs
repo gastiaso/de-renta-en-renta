@@ -190,7 +190,11 @@ test('contorno de las secciones: de tinta y sin estado hasta el zoom 11, del tra
   assert.deepEqual(tinta.paint['line-opacity'], tramo.paint['line-opacity']);
   assert.deepEqual(tinta.paint['line-width'], tramo.paint['line-width']);
   assert.deepEqual(tinta.paint['line-opacity'], ['interpolate', ['linear'], ['zoom'], 9, 0, 11, 0.6]);
-  const relleno = ['coalesce', ['feature-state', 'alquiler_mes'], '#ccc'];
+  // Ninguna línea de placa (1-dic-2026): contornos, bordes y halos de los resaltes, de tinta
+  for (const capa of mapa.capas.filter((c) => c.type === 'line')) {
+    assert.equal(capa.paint['line-color'], '#1d1d1b', capa.id);
+  }
+  const relleno =['coalesce', ['feature-state', 'alquiler_mes'], '#ccc'];
   const contorno = ['case', ['>', ['feature-state', 'alquiler_mes'], 900], '#f4efe3', '#1d1d1b'];
   api.colorear('secciones', relleno, contorno, ['2807901004']);
   assert.deepEqual(mapa.getLayer('secciones-relleno').paint['fill-color'], relleno);

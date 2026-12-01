@@ -9,17 +9,50 @@
 
 const $ = (id) => document.getElementById(id);
 
+// Opciones del desplegable de mapas en el orden de sus grupos (`menu` de cada mapa; decisión del
+// autor, 1-dic-2026: alquiler, compra, renta y salarios, turismo y regulación): primero las que no
+// tienen grupo (la de «¿te llega?»), después cada grupo en el orden de `orden` (los `menus` del
+// manifiesto) y, al final, los grupos que no están en la lista. Dentro de cada grupo, el orden de
+// llegada. Las «próximamente», sin grupo, siempre al final.
+export function ordenarPorMenu(opciones, orden = []) {
+  const puesto = (o) => {
+    if (o.desactivada && !o.menu) return Infinity;
+    if (!o.menu) return -1;
+    const i = orden.indexOf(o.menu);
+    return i < 0 ? orden.length : i;
+  };
+  return opciones.map((o, i) => ({ o, i, p: puesto(o) })).sort((a, b) => a.p - b.p || a.i - b.i).map(({ o }) => o);
+}
+
+// Nodos de un <select>: las opciones seguidas con el mismo `grupo` van juntas en un <optgroup>.
+export function nodosOpciones(opciones, documento = document) {
+  const nodos = [];
+  let grupo = null;
+  for (const { valor: v, texto, desactivada, grupo: rotulo } of opciones) {
+    const opcion = documento.createElement('option');
+    opcion.value = v;
+    opcion.textContent = texto;
+    if (desactivada) opcion.disabled = true;   // «próximamente» (familias.js)
+    if (!rotulo) {
+      grupo = null;
+      nodos.push(opcion);
+      continue;
+    }
+    if (!grupo || grupo.label !== rotulo) {
+      grupo = documento.createElement('optgroup');
+      grupo.label = rotulo;
+      nodos.push(grupo);
+    }
+    grupo.append(opcion);
+  }
+  return nodos;
+}
+
 // Rellena un <select> solo si cambian sus opciones (rehacerlas con el foco dentro lo descoloca).
 function rellenar(select, opciones, valor) {
   const clave = JSON.stringify(opciones);
   if (select.dataset.opciones !== clave) {
-    select.replaceChildren(...opciones.map(({ valor: v, texto, desactivada }) => {
-      const opcion = document.createElement('option');
-      opcion.value = v;
-      opcion.textContent = texto;
-      if (desactivada) opcion.disabled = true;   // «próximamente» (familias.js)
-      return opcion;
-    }));
+    select.replaceChildren(...nodosOpciones(opciones));
     select.dataset.opciones = clave;
   }
   select.value = valor;

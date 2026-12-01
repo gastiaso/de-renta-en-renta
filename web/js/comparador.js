@@ -6,7 +6,7 @@
 
 import { periodoPara, inicioSerie, valorDe, cargarSeries, tipologiaDe } from './datos.js';
 import { formulaDe, textoSupuestos, textoOtrosGastos } from './formulas.js';
-import { ordenNatural } from './nombres.js';
+import { ordenNatural, distritoConNombre } from './nombres.js';
 
 // Indicadores de la v0.1 (plan, §7, F2) y los de distribución de la renta de F3 (4–6), en el
 // orden de la tabla. El 21 se calcula con el 9.
@@ -59,7 +59,7 @@ export function codigoComparado(seccion, comparar, territorios, nivel = 'sc') {
 export function nombreTerritorio(t, nivel, codigo, territorios) {
   if (nivel === 'sc') return t('interfaz.ficha.seccion', { codigo });
   if (nivel === 'nacional') return t('vocabulario.nivel.nacional');
-  if (nivel === 'distrito') return `${t('vocabulario.nivel.distrito')} ${codigo.slice(5, 7)}`;
+  if (nivel === 'distrito') return `${t('vocabulario.nivel.distrito')} ${distritoConNombre(codigo, territorios)}`;
   return ordenNatural(territorios?.[nivel]?.[codigo] ?? codigo);
 }
 

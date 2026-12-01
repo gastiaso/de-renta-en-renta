@@ -62,9 +62,9 @@ test('colores: con tres tramos, los pasos de siempre; con la llave, el 1, 2, 3, 
   const cinco = colores.coloresLlega(paleta, 5);
   assert.deepEqual(cinco, ['#r1', '#r2', '#r3', '#r4', '#r7']);
   assert.deepEqual([cinco[0], ...cinco.slice(-2)], paleta.llega);
-  // También en la paleta del contorno (tinta sobre los claros, placa sobre los oscuros)
-  const contorno = colores.paletaContorno(colores.paletaDe(['#ffffff', '#eeeeee', '#dddddd', '#888888', '#444444', '#222222', '#000000'], '#fuera'), '#000000', '#ffffff');
-  assert.deepEqual(colores.coloresLlega(contorno, 5), ['#000000', '#000000', '#000000', '#000000', '#ffffff']);
+  // También en la paleta del contorno (tinta en todos los pasos desde el 1-dic-2026)
+  const contorno = colores.paletaContorno(colores.paletaDe(['#ffffff', '#eeeeee', '#dddddd', '#888888', '#444444', '#222222', '#000000'], '#fuera'), '#000000');
+  assert.deepEqual(colores.coloresLlega(contorno, 5), Array(5).fill('#000000'));
 });
 
 test('tramoLlega: con los cortes de la llave, cinco tramos; sin lista (también en map()), los de siempre', () => {

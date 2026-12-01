@@ -879,9 +879,47 @@ bloque_compraventa <- if (AMBITO != "") list(tar_target(larga_compraventa, NULL)
     registradores_armonizar(registradores, version = version_de(fichero_registradores)) |>
       validar_tabla_larga(indicadores, fuentes, vocabulario)
   }),
+  # Transacciones inmobiliarias del MIVAU (escrituras ante notario): indicadores 30 y 31, de 2004 a
+  # 2025 (decisión del autor, 1-dic-2026: la serie histórica del precio escriturado; R/fuente_mivau_transacciones.R).
+  # El valor medio publicado (34020150) es fichero_transacciones, arriba; el número total (34010110)
+  # se baja también en bloque_notariado, para el aviso de coherencia (el mismo fichero).
+  tar_target(ficheros_mivau_transacciones, vapply(
+    FICHEROS_MIVAU_TRANSACCIONES[c("numero", "numero_libre", "valor_total", "numero_municipios")],
+    descargar_mivau_boletin, character(1), dir = DIR_MIVAU_TRANSACCIONES), format = "file"),
+  tar_target(fichero_mivau_segregaciones, "inventario/mivau_segregaciones.csv", format = "file"),
+  tar_target(mivau_segregaciones, readr::read_csv(fichero_mivau_segregaciones, col_types = "ccccc")),
+  tar_target(compraventas_territorios, leer_mivau_trimestral(ficheros_mivau_transacciones[1], 0L)),
+  tar_target(compraventas_libre_territorios, leer_mivau_trimestral(ficheros_mivau_transacciones[2], 0L)),
+  tar_target(valor_total_territorios, leer_mivau_trimestral(ficheros_mivau_transacciones[3], 0L)),
+  tar_target(compraventas_municipios, leer_mivau_transacciones_municipios(ficheros_mivau_transacciones[4])),
+  tar_target(nombres_casados_transacciones, casar_nombres_mivau(
+    unique(c(compraventas_territorios$nombre, compraventas_libre_territorios$nombre, valor_total_territorios$nombre,
+             transacciones_territorios$nombre)),
+    compraventas_municipios, territorios_2021, nombres_mivau)),
+  tar_target(niveles_casados_transacciones, niveles_mivau(nombres_casados_transacciones, territorios_2021)),
+  tar_target(transacciones_mivau_trim, list(
+    numero = codificar_mivau_trimestral(compraventas_territorios, niveles_casados_transacciones),
+    numero_libre = codificar_mivau_trimestral(compraventas_libre_territorios, niveles_casados_transacciones),
+    valor_total = codificar_mivau_trimestral(valor_total_territorios, niveles_casados_transacciones),
+    valor_medio = codificar_mivau_trimestral(transacciones_territorios, niveles_casados_transacciones),
+    municipios = codificar_mivau_municipios(compraventas_municipios, niveles_casados_transacciones))),
+  tar_target(validacion_mivau_transacciones, validar_referencias(with(transacciones_mivau_trim,
+    comprobar_mivau_transacciones(numero, numero_libre, valor_total, valor_medio, municipios, nombres_casados_transacciones,
+                                  mivau_segregaciones, territorios_2021)), referencias)),
+  tar_target(larga_mivau_transacciones, {
+    validacion_mivau_transacciones   # la compuerta va antes que la tabla larga
+    t <- transacciones_mivau_trim
+    municipios_2021 <- territorios_2021$codigo[territorios_2021$nivel == "municipio"]
+    anual_municipios <- mivau_suma_anual(t$municipios)
+    armonizar_mivau_transacciones(mivau_valor_medio_anual(t$valor_total, t$numero_libre),
+                                  bind_rows(mivau_suma_anual(t$numero), anual_municipios),
+                                  mivau_anios_otro_termino(anual_municipios, mivau_segregaciones, municipios_2021),
+                                  municipios_2021, version = version_de(ficheros_mivau_transacciones)) |>
+      validar_tabla_larga(indicadores, fuentes, vocabulario)
+  }),
   tar_target(larga_compraventa, {
     validacion_derivados_compraventa   # la compuerta va antes que la tabla larga
-    bind_rows(larga_ipva, larga_registradores, larga_valor_tasado, derivados_compraventa) |>
+    bind_rows(larga_ipva, larga_registradores, larga_valor_tasado, derivados_compraventa, larga_mivau_transacciones) |>
       validar_tabla_larga(indicadores, fuentes, vocabulario)
   }),
   # Tabla de paso código postal ↔ municipio (R/geo_codigos_postales.R), en git como la jerarquía
@@ -1053,7 +1091,7 @@ bloque_tabla_larga <- list(
       larga_vut_municipios,   # 19 de los municipios (tablas 39363 y 39366), en los mismos periodos
       larga_paso2011,     # tarea 47: 18 de 2011 y 19 de 2020-2023, desde las secciones del Censo 2011
       larga_salarios,    # 7 (F3): el total sin desglose; de 26 a 35 años, con corte de edad
-      larga_compraventa,  # 10, 11, 12, 16 y 17 (F4); en PROVINCIA, nada
+      larga_compraventa,  # 10, 11, 12, 16 y 17 (F4), 30 y 31 (MIVAU, 1-dic-2026); en PROVINCIA, nada
       larga_zonas_tensionadas,   # 20 (F5): municipios, situación a 31 de diciembre; en PROVINCIA, nada
       # 13 (portales): no entra; solo web (decisión 3), en bloque_portales
       larga_derivados,    # 14 y 21 sin desglose (el mínimo de 50 m² del 21, con el corte superficie); 15 con la ficha como corte
@@ -1076,15 +1114,23 @@ bloque_tabla_larga <- list(
 DIR_WEB <- if (AMBITO == "") "web" else file.path("datos", "intermedios", paste0("web", SUFIJO_AMBITO))
 bloque_web <- list(
   tar_target(cajas_municipios, cajas_web(secciones_2021, jerarquia_2021)),   # buscador de municipios
+  # Nombres de los distritos donde el distrito censal es el municipal (decisión del autor, 1-dic-2026;
+  # R/geo_nombres_distritos.R): a territorios.json, para la etiqueta, la ficha, el comparador y el CSV
+  tar_target(fichero_nombres_distritos, "inventario/nombres_distritos.csv", format = "file"),
+  tar_target(nombres_distritos, leer_nombres_distritos(fichero_nombres_distritos)),
+  tar_target(validacion_nombres_distritos, validar_referencias(
+    comprobar_nombres_distritos(nombres_distritos, jerarquia_2021), referencias)),
   tar_target(ficheros_web, {
     validacion_jerarquia; validacion_mapa_base; validacion_derivados; validacion_percentil    # con sus compuertas pasadas
+    validacion_nombres_distritos
     exportar_web(tabla_larga, indicadores, jerarquia_2021, territorios_2021, pmtiles = fichero_mapa_base,
                  perfiles = perfiles, cajas = cajas_municipios, salarios = salarios_web(curvas_salariales_aeat),
                  dir_web = DIR_WEB,
                  vocabulario = vocabulario, zonas = zonas_tensionadas,   # F5: categorías y declaraciones del 20
                  cortes_niveles = cortes_niveles,                        # tarea 51: juegos de cortes por escala
                  cp = cp_buscador,                                       # buscador por código postal (12-nov-2026)
-                 poblacion = poblacion_censo2021)                        # línea de cobertura (29-nov-2026)
+                 poblacion = poblacion_censo2021,                        # línea de cobertura (29-nov-2026)
+                 distritos = nombres_distritos)                          # nombres de los distritos (1-dic-2026)
   }, format = "file"),
   # Buscador por código postal (datos/cp.json): ida y vuelta con la tabla cp_municipio
   if (AMBITO == "") tar_target(validacion_web_cp, {

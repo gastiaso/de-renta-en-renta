@@ -20,7 +20,7 @@
 // ficha del municipio, sus declaraciones (fichaDeclaraciones); en los de un dato privado (portales,
 // indicador 13), su etiqueta.
 
-import { ordenNatural } from './nombres.js';
+import { ordenNatural, distritoConNombre } from './nombres.js';
 import { clasesTramos, clasesLlega, rampaDeCss, TRAMOS_LLEGA } from './colores.js';
 import { eurosQueQuedan, SUPERFICIE_DOS_SUELDOS, SUPERFICIES, etiquetasTramosLlega, LIMITES_LLEGA } from './sueldo.js';
 import { claveLinea, esInicioImv } from './residual.js';
@@ -453,7 +453,7 @@ export function fichaSeccion(contenedor, { t, codigo, territorios, alCerrar, ...
   const provincia = codigo.slice(0, 2);
   const lineas = [
     ['vocabulario.nivel.municipio', ordenNatural(territorios.municipio?.[municipio] ?? municipio)],
-    ['vocabulario.nivel.distrito', codigo.slice(5, 7)],
+    ['vocabulario.nivel.distrito', distritoConNombre(codigo, territorios)],   // con nombre si lo hay (1-dic-2026)
     ['vocabulario.nivel.provincia', ordenNatural(territorios.provincia?.[provincia] ?? provincia)],
   ];
   const datos = crear('dl', 'ficha-territorios');

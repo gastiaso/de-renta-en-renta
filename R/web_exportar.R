@@ -347,14 +347,20 @@ cuartiles_sc_web <- function(series, clave, indice_sc) {
   if (length(out)) lapply(out, I) else NULL
 }
 
-# Nombres por nivel y comunidad de cada provincia.
-territorios_web <- function(territorios) {
+# Nombres por nivel y comunidad de cada provincia. Con `distritos` (leer_nombres_distritos()), también
+# los nombres de los distritos que el atlas tiene (decisión del autor, 1-dic-2026), por su código de
+# siete cifras.
+territorios_web <- function(territorios, distritos = NULL) {
   de <- function(nivel, campo = "nombre") {
     t <- territorios[territorios$nivel == nivel, ]
     stats::setNames(as.list(t[[campo]]), t$codigo)
   }
-  list(ccaa = de("ccaa"), provincia = de("provincia"), municipio = de("municipio"),
-       ccaa_de_provincia = de("provincia", "superior"))
+  out <- list(ccaa = de("ccaa"), provincia = de("provincia"), municipio = de("municipio"),
+              ccaa_de_provincia = de("provincia", "superior"))
+  if (!is.null(distritos) && nrow(distritos)) {
+    out$distrito <- stats::setNames(as.list(distritos$nombre), paste0(distritos$municipio, distritos$distrito))
+  }
+  out
 }
 
 # Rectángulo de cada municipio (oeste, sur, este, norte; grados, cinco decimales), para el buscador.
@@ -496,6 +502,33 @@ familia_web <- function(indicadores, codigo) {
   if (is.na(f) || !nzchar(f)) NULL else f
 }
 
+# Grupo del desplegable de mapas (decisión del autor, 1-dic-2026: alquiler, compra, renta y salarios,
+# turismo y regulación): columna `menu` de inventario/indicadores.csv, con los textos en el grupo
+# `menu` del vocabulario. Como cortes_web, «general|grupo=menú» da a un grupo del indicador otro
+# menú (la oferta de venta de los portales, en «compra»). Sin columna o vacía, NULL.
+menu_web <- function(indicadores, codigo, grupo = NULL) {
+  if (!"menu" %in% names(indicadores)) return(NULL)
+  texto <- indicadores$menu[match(codigo, indicadores$codigo)]
+  if (is.na(texto) || !nzchar(texto)) return(NULL)
+  partes <- trimws(strsplit(texto, "|", fixed = TRUE)[[1]])
+  propios <- partes[-1]
+  if (length(propios) && !all(grepl("^[A-Za-z0-9_-]+=[a-z_]+$", propios))) {
+    stop("menu: cada grupo va como grupo=menu: ", texto, call. = FALSE)
+  }
+  if (!is.null(grupo)) {
+    propio <- sub("^[^=]+=", "", propios[sub("=.*$", "", propios) == grupo])
+    if (length(propio)) return(propio[1])
+  }
+  partes[1]
+}
+
+# Orden de los grupos del desplegable: el del vocabulario.
+menus_web <- function(vocabulario) {
+  if (is.null(vocabulario)) return(NULL)
+  claves <- vocabulario$clave[vocabulario$grupo == "menu"]
+  if (length(claves)) I(claves) else NULL
+}
+
 mapas_web <- function(catalogo, indicadores, vocabulario = NULL, cortes_niveles = NULL) {
   con_seccion <- catalogo$clave[vapply(catalogo$niveles, function(n) any(NIVELES_MAPA_WEB %in% n), TRUE)]
   nivel_minimo <- function(clave) {
@@ -521,6 +554,7 @@ mapas_web <- function(catalogo, indicadores, vocabulario = NULL, cortes_niveles 
         if (!is.null(de_grupo)) def$juegos <- de_grupo
         if (!identical(nivel_minimo(g$clave), "sc")) def$nivel_minimo <- nivel_minimo(g$clave)
         def$familia <- familia_web(indicadores, codigo)
+        def$menu <- menu_web(indicadores, codigo, g$grupo_web)
         mapas[[g$clave]] <- def
       }
       next
@@ -542,6 +576,7 @@ mapas_web <- function(catalogo, indicadores, vocabulario = NULL, cortes_niveles 
     categorias <- categorias_web(vocabulario, codigo)
     if (!is.null(categorias)) mapas[[codigo]]$categorias <- categorias
     mapas[[codigo]]$familia <- familia_web(indicadores, codigo)
+    mapas[[codigo]]$menu <- menu_web(indicadores, codigo)
   }
   mapas
 }
@@ -764,7 +799,7 @@ cobertura_web <- function(series, catalogo, indices, poblacion, territorios) {
 exportar_web <- function(larga, indicadores, jerarquia, territorios, pmtiles = NULL, perfiles = NULL, cajas = NULL,
                          salarios = NULL, dir_web = "web", fecha = format(Sys.Date()), vocabulario = NULL, zonas = NULL,
                          cortes_niveles = NULL, cp = NULL, umbral_partir_fichas = UMBRAL_PARTIR_FICHAS_WEB,
-                         poblacion = NULL) {
+                         poblacion = NULL, distritos = NULL) {
   datos <- file.path(dir_web, "datos")
   dir.create(datos, recursive = TRUE, showWarnings = FALSE)
   unlink(file.path(datos, c("manifiesto.json", "territorios.json", "cajas.json", "cp.json", "perfiles.json", "salarios.json", "indices", "fichas",
@@ -785,7 +820,7 @@ exportar_web <- function(larga, indicadores, jerarquia, territorios, pmtiles = N
     jsonlite::write_json(x, ruta, auto_unbox = TRUE, digits = NA, na = "null")
     ruta
   }
-  otros <- c(escribir_json(territorios_web(territorios), "territorios.json"),
+  otros <- c(escribir_json(territorios_web(territorios, distritos), "territorios.json"),
              if (!is.null(cajas)) escribir_json(cajas, "cajas.json"),
              if (!is.null(cp)) escribir_json(cp_web(cp), "cp.json"),   # buscador por código postal
              if (!is.null(perfiles)) escribir_json(perfiles_web(perfiles), "perfiles.json"),
@@ -829,6 +864,7 @@ exportar_web <- function(larga, indicadores, jerarquia, territorios, pmtiles = N
     umbral_pocos_contratos = UMBRAL_POCOS_CONTRATOS,
     indicadores = indicadores_manifiesto_web(catalogo, indicadores),
     mapas = mapas_web(catalogo, indicadores, vocabulario, cortes_niveles),   # tarea 51: juegos por escala
+    menus = menus_web(vocabulario),   # orden de los grupos del desplegable (1-dic-2026)
     vista_inicial = list(limites = I(LIMITES_INICIALES_WEB))
   )
   # Tarea 62: cuartiles de la serie del ingreso de la llave en las secciones, por periodo (la banda de

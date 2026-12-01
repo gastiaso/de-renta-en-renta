@@ -1277,6 +1277,21 @@
       "calculo": "Annual figure published by the General Council of Notaries' CIEN (same series as 28, average amount). Andalusia, without Ceuta and Melilla: mean of its eight provinces weighted by mortgages with a reported amount, which reproduces each region's published mean (check notariado_cien_cuantia).",
       "lectura": "It is the loan amount, not the price of the home. © Consejo General del Notariado, non-commercial use only: shown on the map and in the profile, not downloadable."
     },
+    "valor_escriturado_vivienda": {
+      "nombre": "Average notarised value of open-market home sales",
+      "unidad": "€ per home",
+      "definicion": "Average value declared in the deeds of open-market home sales signed before a notary in the year.",
+      "calculo": "Quarterly figures from the Housing Ministry, based on deeds from the General Council of Notaries: the year is the total value of its four quarters divided by the number of open-market home sales in those quarters (a weighted average); without all four, no data. The gate checks that total value divided by number reproduces the quarterly average value the Ministry publishes.",
+      "lectura": "Price declared in the deed per home, whatever its size (not per m²), and for open-market housing only. Series since 2004, in euros of each year. Not compared with 26 (12-month snapshot of the Notaries’ Statistical Portal, all homes) or with 11 (Land Registry, registration date).",
+      "sin_dato": "No figure: the Ministry publishes the average sale value by province, not by municipality."
+    },
+    "compraventas_vivienda": {
+      "nombre": "Home sales notarised in the year",
+      "unidad": "sales",
+      "definicion": "Number of home sales (open-market and subsidised, new and second-hand) notarised in the year.",
+      "calculo": "Sum of the four quarterly figures from the Housing Ministry, based on deeds from the General Council of Notaries; without all four quarters, no data. Spain, regions and provinces come from its territorial table; municipalities, from its municipal table, which covers all of them. For municipalities split off since 2004 (inventario/mivau_segregaciones.csv), years with boundaries other than those of 2021 have no data, both in the new municipality and in the one it came from.",
+      "lectura": "Size of the purchase market and its cycle since 2004. Counted by the date the deed is signed, not registered: it is not the Land Registry figure, nor the 12-month snapshot of the Notaries’ Statistical Portal (27)."
+    },
     "contratos_alquiler": {
       "nombre": "Rental contracts behind the median",
       "unidad": "contracts",
@@ -1323,7 +1338,7 @@
     "notariado_cien": "Notaries’ CIEN: “Full statistics” (home-purchase mortgages)",
     "registradores": "Land Registry Real Estate Statistics: residential property sales by province (Spanish Land Registrars' Association; database under the ODbL)",
     "mivau_valor_tasado": "Appraised value of open-market housing",
-    "mivau_transacciones": "Real estate transactions (sales): average value of open-market housing sales",
+    "mivau_transacciones": "Real estate transactions (sales): number and value of home sales",
     "ine_hipotecas": "Mortgage Statistics (H): average initial interest rate",
     "portales": "Asking-price reports (Idealista and Fotocasa press rooms)",
     "aeat_mercado_trabajo": "Labour market and pensions in tax sources",
@@ -1432,6 +1447,12 @@
     "hogar": {
       "una_persona": "One person",
       "dos_adultos": "Two adults without children"
+    },
+    "menu": {
+      "alquiler": "Renting",
+      "compra": "Buying",
+      "renta": "Income and wages",
+      "turismo": "Tourism and regulation"
     },
     "mes": {
       "M02": "February",

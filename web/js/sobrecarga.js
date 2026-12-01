@@ -11,7 +11,7 @@
 
 import * as maplibregl from 'maplibre-gl';
 import { cargarIdioma, traducirPagina } from './i18n.js';
-import { rampaDeCss, contornoDe, pasosDeRampa } from './colores.js';
+import { rampaDeCss, pasosDeRampa } from './colores.js';
 import { ordenNatural } from './nombres.js';
 import * as S from './sobrecarga_datos.js';
 
@@ -365,7 +365,6 @@ function coloresTramos(tramos) {
 
 function anadirCapas() {
   const tinta = css('--color-tinta');
-  const placa = css('--color-placa');
   const fuera = css('--color-fuera');
   mapa.addSource('nuts', { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, promoteId: 'id' });
   mapa.addImage('trama-grueso', trama(false), { pixelRatio: 2 });
@@ -383,14 +382,14 @@ function anadirCapas() {
   mapa.addLayer({ id: 'trama-muestra', type: 'fill', source: 'nuts', filter: ninguno, paint: { 'fill-pattern': 'trama-muestra' } });
   mapa.addLayer({
     id: 'contorno', type: 'line', source: 'nuts', filter: ninguno,
-    paint: { 'line-color': porTramo(colores.map((c) => contornoDe(c, tinta, placa)), tinta), 'line-width': 0.5 },
+    paint: { 'line-color': tinta, 'line-width': 0.5 },   // tinta en todos los tramos (1-dic-2026: ninguna línea blanca)
   });
   mapa.addLayer({ id: 'fronteras', type: 'line', source: 'nuts', filter: paises, paint: { 'line-color': tinta, 'line-width': 0.9 } });
   mapa.addLayer({
     id: 'recuadros', type: 'line', source: 'nuts', filter: ['==', ['get', 'tipo'], 'recuadro'],
     paint: { 'line-color': tinta, 'line-width': 1.2 },
   });
-  mapa.addLayer({ id: 'seleccion-halo', type: 'line', source: 'nuts', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': placa, 'line-width': 5 } });
+  mapa.addLayer({ id: 'seleccion-halo', type: 'line', source: 'nuts', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': tinta, 'line-width': 5, 'line-opacity': 0.45 } });
   mapa.addLayer({ id: 'seleccion', type: 'line', source: 'nuts', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': tinta, 'line-width': 2 } });
 
   mapa.on('mousemove', 'relleno', (e) => {

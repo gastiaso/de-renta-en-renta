@@ -158,10 +158,10 @@ export function coloresMapa() {
   return paletaDe(rampaDeCss(), css('--color-fuera'));
 }
 
-// Colores del contorno de cada tramo: tinta sobre los tramos claros (los dos primeros no llegan
-// a 3:1 sobre la crema) y placa sobre los oscuros, donde la tinta no se ve (colores.js).
+// Colores del contorno de cada tramo: tinta en todos (decisión del autor, 1-dic-2026: ninguna
+// línea blanca en el mapa; antes, placa sobre los tramos oscuros). colores.js.
 export function coloresContorno() {
-  return paletaContorno(coloresMapa(), css('--color-tinta'), css('--color-placa'));
+  return paletaContorno(coloresMapa(), css('--color-tinta'));
 }
 
 // Trama del secreto estadístico (como la clase .secreto de tokens.css).
@@ -319,15 +319,18 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
     for (const [capa, ancho] of [['municipios', 1], ['provincias', 1.5], ['comunidades', 2]]) {
       if (capas[capa]) mapa.addLayer({ id: `${capa}-borde`, type: 'line', ...fuente(capa), paint: { 'line-color': tinta, 'line-width': ancho } });
     }
-    // Resaltes: un halo de placa debajo de la línea de tinta, para que se vean sobre cualquier tramo.
+    // Resaltes: una línea de tinta, y debajo otra de tinta más ancha y medio transparente que la
+    // engorda sin cambiarle el color (decisión del autor, 1-dic-2026: ninguna línea blanca; hasta
+    // entonces el halo era de placa, para que el resalte se viera sobre los tramos oscuros).
     // `capa`: la de las secciones o la de un territorio (municipios, provincias y comunidades:
     // el que está bajo el ratón, en su franja de zoom, y el elegido, a todas las escalas). En su
     // propia fuente: su estado (encima, sel, cmp) no es el de los valores.
     const resalte = (id, estado, ancho, discontinua, capa = 'secciones', zoom = {}) => {
       const visible = ['case', ['boolean', ['feature-state', estado], false], 1, 0];
+      const halo = ['case', ['boolean', ['feature-state', estado], false], 0.45, 0];
       mapa.addLayer({
         id: `${id}-halo`, type: 'line', ...fuenteResalte(capa), ...zoom,
-        paint: { 'line-color': css('--color-placa'), 'line-width': ancho + 3, 'line-opacity': visible },
+        paint: { 'line-color': tinta, 'line-width': ancho + 3, 'line-opacity': halo },
       });
       mapa.addLayer({
         id, type: 'line', ...fuenteResalte(capa), ...zoom,

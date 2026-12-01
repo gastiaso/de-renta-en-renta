@@ -114,6 +114,7 @@ Fuentes que cita el inventario de indicadores; `calculo_propio` marca los deriva
 | `notariado_cien` | CIEN del Notariado: «Estadísticas al completo» (hipotecas para compra de vivienda) |
 | `registradores` | Estadística Registral Inmobiliaria: compraventas de inmuebles de uso residencial por provincia (Colegio de Registradores; base de datos con licencia ODbL) |
 | `mivau_valor_tasado` | Valor tasado de la vivienda libre |
+| `mivau_transacciones` | Transacciones inmobiliarias (compraventa): número y valor de las compraventas de vivienda |
 | `portales` | Informes de precios de oferta (salas de prensa de Idealista y Fotocasa) |
 | `aeat_mercado_trabajo` | Mercado de trabajo y pensiones en las fuentes tributarias |
 | `inss_pensiones` | Pensiones contributivas del Sistema de la Seguridad Social (en vigor) |
@@ -136,7 +137,7 @@ Fuentes que cita el inventario de indicadores; `calculo_propio` marca los deriva
 
 ## Diccionario de indicadores
 
-Los 29 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
+Los 31 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
 
 | Nº | Código | Nombre | Unidad | Versión |
 | --- | --- | --- | --- | --- |
@@ -169,6 +170,8 @@ Los 29 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 | 27 | [`compraventas_notariado`](#compraventas_notariado) | Compraventas de vivienda escrituradas en 12 meses | compraventas | Solo web |
 | 28 | [`hipotecas_compra_vivienda`](#hipotecas_compra_vivienda) | Hipotecas para compra de vivienda | hipotecas al año | Solo web |
 | 29 | [`cuantia_hipoteca_vivienda`](#cuantia_hipoteca_vivienda) | Cuantía media de las hipotecas para compra de vivienda | € por hipoteca | Solo web |
+| 30 | [`valor_escriturado_vivienda`](#valor_escriturado_vivienda) | Valor escriturado medio de la compraventa de vivienda libre | € por vivienda | v1.4 |
+| 31 | [`compraventas_vivienda`](#compraventas_vivienda) | Compraventas de vivienda escrituradas en el año | compraventas | v1.4 |
 | Auxiliar | [`contratos_alquiler`](#contratos_alquiler) | Contratos de alquiler de la mediana | contratos | v0.1 |
 | Auxiliar | [`margen_alquiler_mes`](#margen_alquiler_mes) | Margen aproximado de la mediana del alquiler mensual | % de la mediana | v0.1 |
 | Auxiliar | [`margen_alquiler_m2`](#margen_alquiler_m2) | Margen aproximado de la mediana del alquiler por m² | % de la mediana | v0.1 |
@@ -522,6 +525,30 @@ Los 29 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 - **Definición:** Importe medio del préstamo de las hipotecas para la adquisición de vivienda firmadas ante notario en el año.
 - **Cálculo:** Cifra anual publicada por el CIEN del Consejo General del Notariado (la misma serie que el 28, cuantía promedio). Andalucía, sin Ceuta y Melilla: media de sus ocho provincias ponderada por las hipotecas con cuantía informada, que reproduce la media publicada de cada comunidad (compuerta notariado\_cien\_cuantia).
 - **Lectura:** Es el importe del préstamo, no el precio de la vivienda. © Consejo General del Notariado, solo uso no comercial: se ve en el mapa y en la ficha, sin descarga.
+
+### `valor_escriturado_vivienda`
+
+**30 · Valor escriturado medio de la compraventa de vivienda libre**
+
+- **Unidad:** € por vivienda
+- **Familia:** Coste de la vivienda
+- **Fuentes:** `mivau_transacciones`
+- **Versión:** v1.4
+- **Definición:** Valor medio declarado en las escrituras de compraventa de vivienda libre firmadas ante notario en el año.
+- **Cálculo:** Cifras trimestrales del MIVAU a partir de las escrituras del Consejo General del Notariado: el año es el valor total de sus cuatro trimestres entre el número de compraventas de vivienda libre de esos trimestres (una media ponderada); sin los cuatro, sin dato. La compuerta comprueba que el valor total entre el número reproduce el valor medio trimestral que publica el Ministerio.
+- **Lectura:** Precio declarado en la escritura por vivienda, sea cual sea su tamaño (no por m²), y solo de la vivienda libre. Serie desde 2004, en euros de cada año. No se compara con el 26 (foto de 12 meses del Portal Estadístico del Notariado, todas las viviendas) ni con el 11 (Registradores, fecha de inscripción).
+
+### `compraventas_vivienda`
+
+**31 · Compraventas de vivienda escrituradas en el año**
+
+- **Unidad:** compraventas
+- **Familia:** Estructura y presión
+- **Fuentes:** `mivau_transacciones`
+- **Versión:** v1.4
+- **Definición:** Número de compraventas de vivienda (libre y protegida, nueva y usada) escrituradas ante notario en el año.
+- **Cálculo:** Suma de las cuatro cifras trimestrales del MIVAU, a partir de las escrituras del Consejo General del Notariado; sin los cuatro trimestres, sin dato. España, comunidades y provincias, de su tabla territorial; los municipios, de su tabla municipal, que los trae todos. En los municipios segregados desde 2004 (inventario/mivau\_segregaciones.csv), los años con un término distinto del de 2021 quedan sin dato, en el municipio nuevo y en el de origen.
+- **Lectura:** Tamaño del mercado de compra y su ciclo desde 2004. Cuenta por fecha de firma de la escritura, no de inscripción: no es la cifra de Registradores, ni la foto de 12 meses del Portal Estadístico del Notariado (27).
 
 ### `contratos_alquiler`
 
