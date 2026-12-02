@@ -202,7 +202,8 @@ texto_supuestos_js <- function(supuestos = SUPUESTOS_INVENTARIO) {
     "// edita a mano. Supuestos de \u00abTu sueldo\u00bb (backlog, tarea 48): superficies en m\u00b2, umbrales en %,",
     "// tramos de \u00ab\u00bfte llega?\u00bb (y los de la llave) como proporci\u00f3n del ingreso, pagas al a\u00f1o y sueldo m\u00e1ximo en euros;",
     "// regla de \u00ab\u00bfte llega?\u00bb, l\u00edneas de ingreso residual y sus tramos en m\u00faltiplos de la l\u00ednea (tarea 65);",
-    "// parte de los otros gastos de vivienda ligada a la superficie y superficie con la que se suman tal cual.",
+    "// parte de los otros gastos de vivienda ligada a la superficie y superficie con la que se suman tal cual;",
+    "// ahorro del hogar para la entrada (indicador 33), en % de la renta, con sus opciones, y entrada y gastos de compra.",
     "export const SUPUESTOS = Object.freeze({",
     sprintf("  superficies: Object.freeze(%s),", lista(supuesto_opciones("superficie_una_persona", supuestos))),
     sprintf("  superficie_una_persona: %s,", num(supuesto("superficie_una_persona", supuestos))),
@@ -222,6 +223,10 @@ texto_supuestos_js <- function(supuestos = SUPUESTOS_INVENTARIO) {
     sprintf("  limites_residual: Object.freeze(%s),", lista(supuesto("limites_residual", supuestos))),
     sprintf("  otros_parte_superficie: %s,", num(supuesto("otros_gastos_parte_superficie", supuestos))),
     sprintf("  otros_superficie_referencia: %s,", num(supuesto("otros_gastos_superficie_referencia", supuestos))),
+    sprintf("  ahorros: Object.freeze(%s),", lista(round(100 * supuesto_opciones("ahorro_hogar", supuestos)))),
+    sprintf("  ahorro_hogar: %s,", num(round(100 * supuesto("ahorro_hogar", supuestos)))),
+    sprintf("  entrada_compra: %s,", num(supuesto("entrada_compra", supuestos))),
+    sprintf("  gastos_compra: %s,", num(supuesto("gastos_compra", supuestos))),
     "});")
 }
 
@@ -265,7 +270,7 @@ comprobar_supuestos <- function(supuestos, terminos, larga_derivados, superficie
   obligatorios <- c("superficie_una_persona", "superficie_dos_sueldos", "umbral_sueldo", "limites_llega", "pagas",
                     "segundo_sueldo", "sueldo_maximo", "divisor_llave", "superficie_tipica", "superficie_compra",
                     "financiacion_compra", "plazo_hipoteca", "otros_gastos_parte_superficie",
-                    "otros_gastos_superficie_referencia")
+                    "otros_gastos_superficie_referencia", "ahorro_hogar", "entrada_compra", "gastos_compra")
   con_opciones <- supuestos[nzchar(supuestos$opciones), ]
   # Como texto: los de la tarea 65 (regla, linea y hogar) no son numeros
   fuera <- sum(!vapply(seq_len(nrow(con_opciones)), function(i) {
@@ -285,7 +290,10 @@ comprobar_supuestos <- function(supuestos, terminos, larga_derivados, superficie
                                                   umbral = supuesto("umbral_sueldo", supuestos))),
     SUPERFICIE_COMPRA = c(SUPERFICIE_COMPRA, supuesto("superficie_compra", supuestos)),
     FINANCIACION_COMPRA = c(FINANCIACION_COMPRA, supuesto("financiacion_compra", supuestos)),
-    PLAZO_HIPOTECA = c(PLAZO_HIPOTECA, supuesto("plazo_hipoteca", supuestos))
+    PLAZO_HIPOTECA = c(PLAZO_HIPOTECA, supuesto("plazo_hipoteca", supuestos)),
+    AHORRO_HOGAR = c(AHORRO_HOGAR, supuesto("ahorro_hogar", supuestos)),
+    ENTRADA_COMPRA = c(ENTRADA_COMPRA, supuesto("entrada_compra", supuestos)),
+    GASTOS_COMPRA = c(GASTOS_COMPRA, supuesto("gastos_compra", supuestos))
   )
   distintas <- names(r)[!vapply(r, function(p) isTRUE(all.equal(unname(unlist(p[1])), unname(unlist(p[2])))), logical(1))]
   constantes <- fila("supuestos_r", paste(c("constantes distintas del CSV:", distintas), collapse = " "), length(distintas), 0)
@@ -302,7 +310,8 @@ comprobar_supuestos <- function(supuestos, terminos, larga_derivados, superficie
     superficie = !setequal(botones("superficie"), supuesto_opciones("superficie_una_persona", supuestos)),
     tipica = !grepl("data-superficie=\"tipica\"", mapa, fixed = TRUE),   # opcion "tipica" de Tu ficha
     umbral = !setequal(botones("umbral"), round(100 * supuesto_opciones("umbral_sueldo", supuestos))),
-    pagas = !setequal(botones("pagas"), supuesto_opciones("pagas", supuestos))
+    pagas = !setequal(botones("pagas"), supuesto_opciones("pagas", supuestos)),
+    ahorro = !setequal(botones("ahorro"), round(100 * supuesto_opciones("ahorro_hogar", supuestos)))   # 33 (1-dic-2026)
   )
   web <- fila("supuestos_web", paste(c("distintos del CSV:", names(web_fallos)[web_fallos]), collapse = " "), sum(web_fallos), 0)
   # 4 y 5. Muestra: con los supuestos por defecto, las cuentas de la pagina reproducen el

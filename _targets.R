@@ -917,9 +917,26 @@ bloque_compraventa <- if (AMBITO != "") list(tar_target(larga_compraventa, NULL)
                                   municipios_2021, version = version_de(ficheros_mivau_transacciones)) |>
       validar_tabla_larga(indicadores, fuentes, vocabulario)
   }),
+  # Indicador 32 (decisiones del autor, 1-dic-2026): renovar o mudarse, el alquiler mediano de 2021 del
+  # SERPAVI con el IPVA de su provincia por antigüedad del contrato, de 2022 a 2024 (R/derivados_renovar.R)
+  tar_target(renovar_mudarse, {
+    validacion_ipva   # la compuerta del IPVA va antes
+    armonizar_renovar_mudarse(larga_serpavi, ipva, version = max(version_de(fichero_serpavi), version_de(ficheros_ipva)))
+  }),
+  tar_target(validacion_renovar_mudarse, validar_referencias(
+    comprobar_renovar_mudarse(renovar_mudarse, larga_serpavi, ipva), referencias)),
+  tar_target(resumen_renovar, resumen_renovar_mudarse(renovar_mudarse, ipva)),
+  # Indicador 33: años de ahorro para la entrada, con el valor escriturado medio (30) y la renta por
+  # hogar del 17, de 2015 a 2024 (R/derivados_compraventa.R)
+  tar_target(anios_ahorro, armonizar_anios_ahorro(larga_mivau_transacciones, renta_hogar_17,
+                                                  version_renta = max(version_de(fichero_adrh_renta),
+                                                                      version_de(fichero_adrh_renta_totales)))),
+  tar_target(validacion_anios_ahorro, validar_referencias(
+    comprobar_anios_ahorro(anios_ahorro, larga_mivau_transacciones, renta_hogar_17), referencias)),
   tar_target(larga_compraventa, {
-    validacion_derivados_compraventa   # la compuerta va antes que la tabla larga
-    bind_rows(larga_ipva, larga_registradores, larga_valor_tasado, derivados_compraventa, larga_mivau_transacciones) |>
+    validacion_derivados_compraventa; validacion_renovar_mudarse; validacion_anios_ahorro   # las compuertas van antes
+    bind_rows(larga_ipva, larga_registradores, larga_valor_tasado, derivados_compraventa, larga_mivau_transacciones,
+              renovar_mudarse, anios_ahorro) |>
       validar_tabla_larga(indicadores, fuentes, vocabulario)
   }),
   # Tabla de paso código postal ↔ municipio (R/geo_codigos_postales.R), en git como la jerarquía
@@ -1091,7 +1108,7 @@ bloque_tabla_larga <- list(
       larga_vut_municipios,   # 19 de los municipios (tablas 39363 y 39366), en los mismos periodos
       larga_paso2011,     # tarea 47: 18 de 2011 y 19 de 2020-2023, desde las secciones del Censo 2011
       larga_salarios,    # 7 (F3): el total sin desglose; de 26 a 35 años, con corte de edad
-      larga_compraventa,  # 10, 11, 12, 16 y 17 (F4), 30 y 31 (MIVAU, 1-dic-2026); en PROVINCIA, nada
+      larga_compraventa,  # 10, 11, 12, 16 y 17 (F4), 30 y 31 (MIVAU), 32 y 33 (1-dic-2026); en PROVINCIA, nada
       larga_zonas_tensionadas,   # 20 (F5): municipios, situación a 31 de diciembre; en PROVINCIA, nada
       # 13 (portales): no entra; solo web (decisión 3), en bloque_portales
       larga_derivados,    # 14 y 21 sin desglose (el mínimo de 50 m² del 21, con el corte superficie); 15 con la ficha como corte

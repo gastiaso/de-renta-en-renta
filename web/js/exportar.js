@@ -44,6 +44,8 @@ const COLUMNAS = ['codigo', 'nombre', 'nivel', 'indicador', 'tipologia', 'period
 //   transformar(x, codigo): la fórmula del mapa (sueldo necesario) o nada; recibe el código para los
 //   otros gastos de vivienda de su comunidad;
 //   supuestos: { superficie_m2, umbral } si la fórmula los usa (dos columnas más);
+//   ahorro: en los años de ahorro para la entrada (el 33; 1-dic-2026), el ahorro elegido, como proporción
+//   de la renta, en la columna ahorro;
 //   desde: con un año anterior a toda la serie (`periodo`), su primer periodo; las filas van sin
 //   valor y el estado dice desde cuándo hay serie (pregunta abierta 32);
 //   fiabilidad: { contratos, margen }, los valores de las series auxiliares del alquiler en el
@@ -66,8 +68,9 @@ const COLUMNAS = ['codigo', 'nombre', 'nivel', 'indicador', 'tipologia', 'period
 //   fichas de una persona: con «Tu ficha» despejaría el sueldo escrito), lo que queda tras pagar la
 //   vivienda menos la línea, al céntimo, en la columna queda_menos_linea.
 // Los textos (cabecera, nivel, indicador…) llegan ya traducidos, salvo los que pide `t`.
-export function tablaCsv({ t, codigos, valores, estados, nombresEstado, nivel, nombreDe, indicador, unidad, tipologia, periodo, fuente, transformar, decimales, supuestos, desde = null, fiabilidad = null, etiqueta = null, categoria = null, minimo = null, otros = null, otrosMinimo = null, linea = null }) {
+export function tablaCsv({ t, codigos, valores, estados, nombresEstado, nivel, nombreDe, indicador, unidad, tipologia, periodo, fuente, transformar, decimales, supuestos, desde = null, fiabilidad = null, etiqueta = null, categoria = null, minimo = null, otros = null, otrosMinimo = null, linea = null, ahorro = null }) {
   const columnas = [...COLUMNAS, ...(fiabilidad ? ['contratos', 'margen_pct'] : []), ...(supuestos ? ['superficie_m2', 'umbral'] : []),
+    ...(ahorro === null ? [] : ['ahorro']),   // el 33 (1-dic-2026)
     ...(otros ? ['otros_gastos'] : []), ...(otrosMinimo ? ['otros_gastos_minimo'] : []),
     ...(linea ? ['linea_residual', 'linea_residual_euros', ...(linea.distancia ? ['queda_menos_linea'] : [])] : []),   // tarea 65
     ...(minimo ? ['valor_minimo'] : []), ...(categoria ? ['categoria'] : []), ...(etiqueta ? ['etiqueta'] : [])];   // F5
@@ -86,6 +89,7 @@ export function tablaCsv({ t, codigos, valores, estados, nombresEstado, nivel, n
       fila.push(n === null ? null : Math.round(n), margen === null ? null : redondear(margen, 1));
     }
     if (supuestos) fila.push(supuestos.superficie_m2, supuestos.umbral);
+    if (ahorro !== null) fila.push(ahorro);
     if (otros) {   // otros gastos de vivienda (12-nov-2026)
       const o = otros(codigo);
       fila.push(Number.isFinite(o) ? redondear(o, 1) : null);

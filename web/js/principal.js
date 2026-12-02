@@ -23,7 +23,7 @@ import {
   fichaVacia, fichaSeccion, fichaSeries, fichaError, fichaSinSeccion, fichaContexto, fichaTerritorio, nombresTerritorio,
   fichaDeclaraciones, textoResto, fichaResidentes, textoLineaResidual, TEXTOS_RESIDUAL, celdaLinea,
 } from './ficha.js';
-import { formulaDe, daSueldo, minimoDe, textoSupuestos, textoOtrosGastos, fijoDe, otrosConFactor } from './formulas.js';
+import { formulaDe, daSueldo, minimoDe, textoSupuestos, textoOtrosGastos, fijoDe, otrosConFactor, usaAhorro, ahorroDe, AHORRO_DEFECTO } from './formulas.js';
 import {
   modoDe, superficieDe, umbralDe, calculoLlega, colorLlega, colorNecesario, resumenLlega, resumenLlegaReal,
   marcasRegla, tramoLlega, ingresoPeon, intervaloMargen, enLimiteLlega, fijoLlega, estadoLlega, perfilesDelAnio,
@@ -140,8 +140,11 @@ let panelHistoria;              // panel del recorrido (panel_historia.js)
 const mapaDef = () => m.mapas[estado.mapa];
 const indiceEstado = (nombre) => m.codificacion.estados.indexOf(nombre);
 const esSeccion = (x) => /^\d{10}$/.test(x ?? '');
-// ¿Usa el mapa la superficie y el umbral? (el sueldo necesario; los «directo», no).
+// ¿Usa el mapa sus supuestos? (el sueldo necesario, con la superficie y el umbral, y los años de ahorro
+// para la entrada, con el ahorro de la barra; los «directo», no). La superficie y el umbral de «Tu
+// sueldo», solo los del sueldo necesario (usaSueldo).
 const usaSupuestos = (def) => (def.formula ?? 'directo') !== 'directo';
+const usaSueldo = (def) => usaSupuestos(def) && !usaAhorro(def);
 // Serie de la tipología elegida (vivienda colectiva por defecto; decisión 12).
 const serieTipo = (serie) => serieDeTipologia(m, serie, estado.tipologia);
 const nivelesDe = (serie) => m.indicadores[serie]?.niveles ?? ['sc'];
@@ -183,7 +186,7 @@ function vista() {
   // Otros gastos de vivienda (decisión del autor, 12-nov-2026): los de la ola de la ECV del año del
   // alquiler que se ve (o la más cercana), si el selector está encendido; van en los supuestos
   const gastos = gastosEnAnio(periodo ?? fuera?.anio ?? estado.anio);
-  const supuestos = { superficie_m2: superficie ?? m.supuestos.superficie_m2, umbral, gastos };
+  const supuestos = { superficie_m2: superficie ?? m.supuestos.superficie_m2, umbral, gastos, ahorro: ahorroDe(estado) };   // ahorro: el 33 (1-dic-2026)
   if (calculo) calculo = calculoLlega({ ficha: estado.ficha, perfiles: perfilesAnio, sueldo, superficie, serie: serieTipo, gastos });
   // En el sueldo necesario, las fichas de una persona y la llave van en la regla de la leyenda.
   const enSueldo = !calculo && daSueldo(def);
@@ -199,6 +202,9 @@ function vista() {
   // el alquiler mensual real), para la ficha y el resumen
   const segunda = calculo ? calculo.serieReal : !calculo && def.minimo ? serieTipo(def.minimo.base) : null;
   if (segunda && m.indicadores[segunda]) series.push(segunda);
+  // Indicador 32 (1-dic-2026): las dos cifras de al lado (renovar y mudarse; `al_lado` del manifiesto),
+  // para la ficha. Son series propias, sin tipología: no pasan por serieTipo()
+  series.push(...seriesAlLado(def, modo));
   // Contratos y margen de la mediana de la serie que da color, para la ficha (preguntas 12 y 15 ampliadas)
   const fiabilidad = seriesFiabilidad(m, seriesColor[0]);
   if (fiabilidad) series.push(...Object.values(fiabilidad).filter((s) => m.indicadores[s]));
@@ -398,6 +404,7 @@ function pintarBarra(v) {
     periodos,
     periodo: String(v.periodo ?? v.fuera?.anio ?? ''),
     tipologia: v.tipologia,
+    ahorro: !llega && usaAhorro(v.mapa) ? Math.round(100 * (v.supuestos.ahorro ?? AHORRO_DEFECTO)) : null,   // el 33 (1-dic-2026)
   });
 }
 
@@ -449,7 +456,7 @@ async function prepararTipica(referencia) {
 // se usa (las fichas de perfil y la llave tienen la suya).
 function textoTipica(v) {
   if (estado.superficie !== SUPERFICIE_TIPICA || !tipica) return null;
-  const usa = v.modo === 'llega' ? estado.ficha === 'peon' : usaSupuestos(v.mapa);
+  const usa = v.modo === 'llega' ? estado.ficha === 'peon' : usaSueldo(v.mapa);
   if (!usa) return null;
   const superficie = t.numero(v.superficie);
   if (!tipica.nombre) return t('interfaz.sueldo.tipica_elegir', { superficie });
@@ -775,7 +782,7 @@ async function actualizar() {
   ultimaLeyenda = leyenda;
   panel.pintar({
     t, estado, sueldo, perfiles, modo: v.modo, superficie: v.superficie, umbral: v.umbral, resumen, detalle,
-    sinEfecto: v.modo === 'necesario' && !usaSupuestos(v.mapa),
+    sinEfecto: v.modo === 'necesario' && !usaSueldo(v.mapa),
     soloMinimo: v.modo === 'necesario' && Boolean(v.mapa.minimo),   // tarea 40: la superficie solo cambia el mínimo
     tipica: textoTipica(v),
     gastos: { activo: Boolean(v.gastos), disponible: Boolean(otrosGastos), nota: notaGastos(v) },
@@ -869,7 +876,7 @@ function pintarFicha(v = vista()) {
     tipologia: v.tipologia, valor, estado: estadoSeccion, estados: m.codificacion.estados, ejemplo: m.ejemplo,
     aviso: [v.fuera && textoFuera(v.fuera), avisoAnios(v)].filter(Boolean).join(' ') || null, alCerrar: cerrarFicha(() => elegirSeccion(null)),
     fiabilidad, intervalo, enLimite, sueldo, minimo, conLinea,
-    notas: [...notaCausa(v, estadoSeccion, fiabilidad), ...notaGeoRef(v, 'sc', codigo), ...notaPercentil(v, valor, columnas[v.seriesColor[0]]?.periodo ?? v.periodo, 'sc', codigo), ...notaGastosFicha(v, supuestos)],
+    notas: [...notaCausa(v, estadoSeccion, fiabilidad), ...notaGeoRef(v, 'sc', codigo), ...notaPercentil(v, valor, columnas[v.seriesColor[0]]?.periodo ?? v.periodo, 'sc', codigo), ...notaGastosFicha(v, supuestos), ...notaAlLado(v, x)],
   });
   if (valor === null && !v.fuera) {
     contextoSinMediana(v, codigo, x)
@@ -1261,6 +1268,21 @@ function notaLinea(v) {
 // (decisión del autor, 12-nov-2026; supuestosDeColumnas() de comparador.js).
 const supuestosComparador = (v) => (codigo, nivel, periodo) => supuestosDe(v, codigo, nivel, periodo);
 
+// Indicador 32 (decisiones del autor, 1-dic-2026): series de las cifras que el mapa da al lado de la suya
+// (`al_lado` del manifiesto: {renovar, mudarse}), las que existen en el manifiesto; en «¿te llega?», ninguna.
+const seriesAlLado = (def, modo) => (modo === 'necesario' && def?.al_lado ? Object.values(def.al_lado).filter((s) => m.indicadores[s]) : []);
+
+// Nota de la ficha con las dos cifras de al lado: «Con el contrato de 2021 renovado, 820 € al mes; con
+// uno nuevo para una vivienda parecida, 914 € al mes». Sin las dos cifras, o fuera de la serie, nada.
+function notaAlLado(v, x) {
+  const al = v.modo === 'necesario' && !v.fuera ? v.mapa.al_lado : null;
+  if (!al) return [];
+  const renovar = x(al.renovar);
+  const mudarse = x(al.mudarse);
+  if (!Number.isFinite(renovar) || !Number.isFinite(mudarse)) return [];
+  return [t('interfaz.ficha.renovar_mudarse', { renovar: t.numero(renovar), mudarse: t.numero(mudarse) })];
+}
+
 // Percentil salarial del sueldo necesario (F3; web/js/percentil.js): una nota de la ficha, solo en el
 // mapa del sueldo necesario, con la curva de los salarios de la comunidad del territorio y del año
 // del alquiler (País Vasco y Navarra, que la AEAT no cubre, y España, con la de España).
@@ -1292,6 +1314,7 @@ async function pintarFichaTerritorio(v, { nivel, codigo }, yo) {
   // Tarea 40: la serie de la segunda cifra (mínimo de 50 m² o alquiler mensual real), si llega al nivel
   const segunda = (calculo ? calculo.serieReal : v.mapa.minimo ? serieTipo(v.mapa.minimo.base) : null);
   if (segunda && m.indicadores[segunda] && nivelesDe(segunda).includes(nivel)) auxiliares.push(segunda);
+  if (!v.fuera) auxiliares.push(...seriesAlLado(v.mapa, v.modo).filter((s) => nivelesDe(s).includes(nivel)));   // el 32 (1-dic-2026)
   // Decisión del autor (11-nov-2026): en la ficha de municipio, su superficie típica (SERPAVI)
   // Fuera de las fichas del Notariado (decisión del autor, 23-nov-2026): junto al precio escriturado por
   // m² invitaba a multiplicarlos, y son fuentes y viviendas distintas
@@ -1328,7 +1351,7 @@ async function pintarFichaTerritorio(v, { nivel, codigo }, yo) {
     ? estadoLlega(estadoDe(base), calculo.ingreso(codigo, x), indiceEstado('ausente'))
     : Math.max(...v.seriesColor.map(estadoDe));
   const periodoBase = periodoPara(m.indicadores[base], v.referencia);
-  if (tieneNivel) notas.push(...notaCausa(v, estadoCifraT, fiabilidad), ...notaGeoRef(v, nivel, codigo), ...notaPercentil(v, valor, periodoBase ?? v.periodo, nivel, codigo), ...notaGastosFicha(v, supuestos));
+  if (tieneNivel) notas.push(...notaCausa(v, estadoCifraT, fiabilidad), ...notaGeoRef(v, nivel, codigo), ...notaPercentil(v, valor, periodoBase ?? v.periodo, nivel, codigo), ...notaGastosFicha(v, supuestos), ...notaAlLado(v, x));
   // F5: en los mapas sin sección, cómo se lee el indicador (el 20: política pública, no mercado)
   if (nivelMinimoDe(v) !== 'sc') notas.push(t(`indicadores.${idTextos(estado.mapa)}.lectura`));
   // Notariado (19-nov-2026): de cuándo es la foto de 12 meses y el umbral del precio
@@ -1512,7 +1535,8 @@ async function exportarCsv(v) {
     fuente: fuentesDe([serie], derivado),
     transformar: formula ? (x, codigo) => formula.calcular(x, supuestosDe(v, codigo, nivel)) : null,
     decimales: decimalesDeEscala(m.indicadores[serie]?.escala ?? m.codificacion.escala),
-    supuestos: derivado ? v.supuestos : null,
+    supuestos: derivado && !usaAhorro(v.mapa) ? v.supuestos : null,
+    ahorro: derivado && usaAhorro(v.mapa) ? v.supuestos.ahorro : null,   // el 33 (1-dic-2026): el ahorro elegido
     desde: v.fuera ? v.fuera.desde : null,
     fiabilidad,
     minimo,
@@ -1520,7 +1544,7 @@ async function exportarCsv(v) {
     // usa el mapa con el alquiler de la columna valor: con «Tu ficha» y otra superficie, × el factor,
     // como calculoLlega(); la llave, tal cual). En el sueldo necesario, la de la cifra con el alquiler
     // real (tal cual) y, en otra columna, la del mínimo teórico, con el factor (19-nov-2026)
-    otros: v.gastos && (derivado || v.modo === 'llega')
+    otros: v.gastos && ((derivado && !usaAhorro(v.mapa)) || v.modo === 'llega')
       ? (codigo) => otrosConFactor(otrosGastosEn(v.gastos, codigo, nivel)?.valor, v.modo === 'llega' && estado.ficha !== 'llave' ? v.superficie : null)
       : null,
     otrosMinimo: v.gastos && derivado && defMinimo
@@ -2032,7 +2056,7 @@ function alCambiarSueldo(cambio) {
   actualizar();
 }
 
-// Cambios de la barra: mapa (sale de «¿te llega?»), año o periodo, y tipología.
+// Cambios de la barra: mapa (sale de «¿te llega?»), año o periodo, tipología y ahorro (el 33).
 function alCambiarVista(cambio) {
   if ('mapa' in cambio && m.mapas[cambio.mapa]) {
     estado.mapa = cambio.mapa;
@@ -2041,6 +2065,8 @@ function alCambiarVista(cambio) {
   }
   if ('anio' in cambio) estado.anio = /^\d{4}$/.test(cambio.anio) ? Number(cambio.anio) : cambio.anio;
   if ('tipologia' in cambio) estado.tipologia = cambio.tipologia === 'VU' ? 'VU' : undefined;
+  // Indicador 33: el ahorro de la barra; el de por defecto no va en la dirección (1-dic-2026)
+  if ('ahorro' in cambio) estado.ahorro = Math.round(100 * AHORRO_DEFECTO) === cambio.ahorro ? undefined : cambio.ahorro;
   actualizar();
 }
 

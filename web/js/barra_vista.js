@@ -64,6 +64,7 @@ export function crearBarraVista({ alCambiar, alExportar }) {
     mapa: $('vista-mapa'),
     anio: $('vista-anio'),
     tipologia: $('vista-tipologia'),
+    ahorro: $('vista-ahorro'),   // indicador 33 (1-dic-2026); sin él en la página, nada
     csv: $('exportar-csv'),
     png: $('exportar-png'),
     estado: $('exportar-estado'),
@@ -74,17 +75,28 @@ export function crearBarraVista({ alCambiar, alExportar }) {
     const boton = e.target.closest('button[data-tipologia]');
     if (boton && boton.getAttribute('aria-pressed') !== 'true') alCambiar({ tipologia: boton.dataset.tipologia });
   });
+  el.ahorro?.addEventListener('click', (e) => {
+    const boton = e.target.closest('button[data-ahorro]');
+    if (boton && boton.getAttribute('aria-pressed') !== 'true') alCambiar({ ahorro: Number(boton.dataset.ahorro) });
+  });
   el.csv.addEventListener('click', () => alExportar('csv'));
   el.png.addEventListener('click', () => alExportar('png'));
 
   return {
-    // mapas y periodos: [{ valor, texto }]; tipologia: 'VC' | 'VU' | null (la serie no tiene).
-    pintar({ mapas, mapa, periodos, periodo, tipologia }) {
+    // mapas y periodos: [{ valor, texto }]; tipologia: 'VC' | 'VU' | null (la serie no tiene);
+    // ahorro: el % elegido en los mapas que lo usan (el 33) o null (el selector se oculta).
+    pintar({ mapas, mapa, periodos, periodo, tipologia, ahorro = null }) {
       rellenar(el.mapa, mapas, mapa);
       rellenar(el.anio, periodos, periodo);
       el.tipologia.hidden = !tipologia;
       for (const b of el.tipologia.querySelectorAll('button[data-tipologia]')) {
         b.setAttribute('aria-pressed', String(b.dataset.tipologia === tipologia));
+      }
+      if (el.ahorro) {
+        el.ahorro.hidden = ahorro === null;
+        for (const b of el.ahorro.querySelectorAll('button[data-ahorro]')) {
+          b.setAttribute('aria-pressed', String(Number(b.dataset.ahorro) === ahorro));
+        }
       }
     },
     // Botón de descarga ocupado mientras se prepara el fichero.

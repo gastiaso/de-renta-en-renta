@@ -33,11 +33,28 @@ const otrosConSuperficie = (s, superficie) => {
 };
 const masOtros = (valor, s, superficie = null) => (sinOtros(s) ? valor : ['+', valor, otrosConSuperficie(s, superficie)]);
 
+// Indicador 33 (decisiones del autor, 1-dic-2026): ahorro del hogar para la entrada, como proporción de
+// la renta. La serie del manifiesto lleva el ahorro por defecto (SUPUESTOS.ahorro_hogar, en %) y la
+// cifra es proporcional a 1 / ahorro. `ahorroDe(estado)`: el elegido en la barra (clave ahorro de la
+// dirección) o el de por defecto.
+export const AHORROS = SUPUESTOS.ahorros;
+export const AHORRO_DEFECTO = SUPUESTOS.ahorro_hogar / 100;
+export const ahorroDe = (estado) => (AHORROS.includes(estado?.ahorro) ? estado.ahorro : SUPUESTOS.ahorro_hogar) / 100;
+const factorAhorro = (s) => AHORRO_DEFECTO / (Number.isFinite(s?.ahorro) && s.ahorro > 0 ? s.ahorro : AHORRO_DEFECTO);
+
 export const FORMULAS = {
   // El indicador tal cual.
   directo: {
     expresion: (valor) => valor,
     calcular: (x) => x,
+    fijo: () => 0,
+  },
+  // Indicador 33, años de ahorro para la entrada con el ahorro elegido (`s.ahorro`, proporción de la
+  // renta). Base: el propio indicador, con el ahorro por defecto. No usa la superficie ni el umbral.
+  ahorro_a_anios: {
+    ahorro: true,
+    expresion: (valor, s) => (factorAhorro(s) === 1 ? valor : ['*', valor, factorAhorro(s)]),
+    calcular: (x, s) => x * factorAhorro(s),
     fijo: () => 0,
   },
   // Indicador 21, cifra principal (decisión 4; tarea 40): sueldo neto mensual necesario para que el
@@ -75,6 +92,10 @@ export const fijoDe = (mapaDef, s) => formulaDe(mapaDef).fijo?.(s) ?? 0;
 // ¿Da el mapa un sueldo (el indicador 21, con cualquiera de sus dos cifras)?
 export const daSueldo = (mapaDef) => Boolean(mapaDef && formulaDe(mapaDef).sueldo);
 
+// ¿Usa el mapa el ahorro elegido (el indicador 33)? Entonces la barra muestra el selector «Ahorro» y
+// la superficie y el umbral de «Tu sueldo» no le afectan.
+export const usaAhorro = (mapaDef) => Boolean(mapaDef && formulaDe(mapaDef).ahorro);
+
 // Tarea 40: el mínimo teórico de un mapa (`minimo` del manifiesto: { base, formula }), calculado con
 // la superficie y el umbral elegidos. `x(serie)` da el valor de una serie; `serie(nombre)`, la de la
 // tipología elegida. null sin `minimo` o sin dato.
@@ -95,6 +116,13 @@ export function minimoDe(mapaDef, x, supuestos, serie = (s) => s) {
 // suma los otros gastos tal cual, y el texto lo dice (textoOtrosGastos(), `minimo`; 19-nov-2026).
 export function textoSupuestos(t, mapaDef, supuestos, otros = textoOtrosGastos(t, supuestos, { minimo: Boolean(mapaDef?.minimo) })) {
   if ((mapaDef?.formula ?? 'directo') === 'directo') return null;
+  // Indicador 33: el ahorro elegido, la entrada y los gastos de compra (1-dic-2026)
+  if (usaAhorro(mapaDef)) {
+    return t('interfaz.leyenda.supuestos_ahorro', {
+      ahorro: t.porcentaje(Number.isFinite(supuestos?.ahorro) ? supuestos.ahorro : AHORRO_DEFECTO),
+      entrada: t.porcentaje(SUPUESTOS.entrada_compra), gastos: t.porcentaje(SUPUESTOS.gastos_compra),
+    });
+  }
   const umbral = t.porcentaje(supuestos.umbral);
   const sufijo = otros ? '_gastos' : '';
   if (mapaDef.minimo) return t(`interfaz.leyenda.supuestos_real${sufijo}`, { umbral, superficie: t.numero(supuestos.superficie_m2), otros });

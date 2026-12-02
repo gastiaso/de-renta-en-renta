@@ -9,7 +9,8 @@
 // típica del territorio que manda; escala = «municipio», tramos de las secciones relativos a su
 // municipio, escala_municipio.js; decisiones del autor del 11-nov-2026; gastos = 1, otros gastos de
 // vivienda sumados al alquiler en «Tu sueldo», decisión del autor del 12-nov-2026; historia y paso = recorrido
-// guiado de datos/historias.json y su paso, de 1 a 20, historias.js: tarea 49). Solo entran estas claves,
+// guiado de datos/historias.json y su paso, de 1 a 20, historias.js: tarea 49; ahorro = 10, 20 o 30, el % de la
+// renta que ahorra el hogar en los años de ahorro para la entrada, indicador 33). Solo entran estas claves,
 // validadas al leer y al escribir. El mapa está en mapa.html; la raíz (la portada) manda a mapa.html los enlaces que
 // traen alguna de estas claves salvo el idioma (js/redireccion.js).
 //
@@ -33,6 +34,7 @@ const VALIDAS = {
   gastos: (v) => v === '1',   // «Añadir otros gastos de vivienda» encendido (12-nov-2026)
   regla: (v) => v !== SUPUESTOS.regla_llega && SUPUESTOS.reglas_llega.includes(v),          // tarea 65: «Lo que queda»
   linea: (v) => v !== SUPUESTOS.linea_residual && SUPUESTOS.lineas_residual.includes(v),    // tarea 65: línea de ingreso residual
+  ahorro: (v) => SUPUESTOS.ahorros.map(String).includes(v),   // indicador 33: ahorro del hogar para la entrada, en % (1-dic-2026)
   seccion: (v) => /^\d{10}$/.test(v),
   comparar: (v) => /^\d{10}$/.test(v) || NIVELES_COMPARAR.includes(v),
   // zoom/latitud/longitud, dentro de lo que admite el mapa (una latitud de 95 lo haría fallar)
@@ -48,7 +50,7 @@ const VALIDAS = {
 export const CLAVES = Object.keys(VALIDAS);
 // ¿Vale `valor` para la clave? (historias.js valida con esto el estado de cada paso)
 export const esValida = (clave, valor) => Boolean(VALIDAS[clave]?.(String(valor)));
-const NUMERICAS = ['anio', 'superficie', 'umbral', 'gastos', 'paso'];
+const NUMERICAS = ['anio', 'superficie', 'umbral', 'gastos', 'ahorro', 'paso'];
 // Número si lo es («2024» → 2024); los periodos con mes («2025-05») quedan como texto.
 const leerValor = (clave, valor) => (NUMERICAS.includes(clave) && /^\d+$/.test(valor) ? Number(valor) : valor);
 

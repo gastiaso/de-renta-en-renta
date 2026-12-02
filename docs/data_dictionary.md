@@ -137,7 +137,7 @@ Sources cited by the indicator inventory; `calculo_propio` marks derived figures
 
 ## Indicator dictionary
 
-The 31 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
+The 33 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
 
 | No. | Code | Name | Unit | Version |
 | --- | --- | --- | --- | --- |
@@ -172,6 +172,8 @@ The 31 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 | 29 | [`cuantia_hipoteca_vivienda`](#cuantia_hipoteca_vivienda) | Average amount of home-purchase mortgages | € per mortgage | Website only |
 | 30 | [`valor_escriturado_vivienda`](#valor_escriturado_vivienda) | Average notarised value of open-market home sales | € per home | v1.4 |
 | 31 | [`compraventas_vivienda`](#compraventas_vivienda) | Home sales notarised in the year | sales | v1.4 |
+| 32 | [`renovar_mudarse`](#renovar_mudarse) | Gap between moving and renewing a tenancy | € per month difference | v1.4 |
+| 33 | [`anios_ahorro_entrada`](#anios_ahorro_entrada) | Years of saving for the deposit | years | v1.4 |
 | Auxiliary | [`contratos_alquiler`](#contratos_alquiler) | Rental contracts behind the median | contracts | v0.1 |
 | Auxiliary | [`margen_alquiler_mes`](#margen_alquiler_mes) | Approximate margin of the median monthly rent | % of the median | v0.1 |
 | Auxiliary | [`margen_alquiler_m2`](#margen_alquiler_m2) | Approximate margin of the median rent per m² | % of the median | v0.1 |
@@ -549,6 +551,30 @@ The 31 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Definition:** Number of home sales (open-market and subsidised, new and second-hand) notarised in the year.
 - **Calculation:** Sum of the four quarterly figures from the Housing Ministry, based on deeds from the General Council of Notaries; without all four quarters, no data. Spain, regions and provinces come from its territorial table; municipalities, from its municipal table, which covers all of them. For municipalities split off since 2004 (inventario/mivau\_segregaciones.csv), years with boundaries other than those of 2021 have no data, both in the new municipality and in the one it came from.
 - **Reading:** Size of the purchase market and its cycle since 2004. Counted by the date the deed is signed, not registered: it is not the Land Registry figure, nor the 12-month snapshot of the Notaries’ Statistical Portal (27).
+
+### `renovar_mudarse`
+
+**32 · Gap between moving and renewing a tenancy**
+
+- **Unit:** € per month difference
+- **Family:** Housing cost · Staying
+- **Sources:** `mivau_serpavi`, `ine_ipva`
+- **Version:** v1.4
+- **Definition:** How much more per month, in the year, a tenant who leaves a lease signed in 2021 and signs a new one for a similar home would pay, compared with one who renews it, for a home with the tract’s median rent in 2021.
+- **Calculation:** Median monthly rent of apartments in 2021 (SERPAVI) × (IPVA index of new leases in the year / that of 2021 − index of existing leases in the year / that of 2021), with the indices of the area’s province (for a region, its own). Shown alongside, the two figures: renewing, the 2021 rent × the rise of existing leases; moving, × that of new ones. From 2022 to 2024: the IPVA splits leases from 2021.
+- **Reading:** It assumes the 2021 lease was signed at the tract’s median rent that year, which mixes leases of all ages and is below that of leases signed in 2021: both figures and their difference fall short. Renewing is how much continuing leases rose on average, not the maximum the law allowed at each update; moving, how much rents of leases signed each year rose for comparable homes. The indices are provincial: within a province the percentage difference is the same and only the rent level changes. No figures for the Basque Country or Navarre, which the IPVA does not cover.
+
+### `anios_ahorro_entrada`
+
+**33 · Years of saving for the deposit**
+
+- **Unit:** years
+- **Family:** Burden
+- **Sources:** `mivau_transacciones`, `ine_adrh`
+- **Version:** v1.4
+- **Definition:** Years the average household in the area takes to save the deposit (20% of the price) and the purchase costs (10%) of the average open-market home sold in the year, saving 20% of its net income.
+- **Calculation:** (0.20 + 0.10) × average notarised value of open-market home sales (30) / (0.20 × average net household income from the ADRH), same year and area. On the website the saving rate can be set to 10 or 30% (the figure is multiplied by 2 or by 2/3). Income is the one published at each level; where INE does not publish it, as in the mortgage payment (17): no figure for the province or region and, for Spain until 2020, the household-weighted average of municipalities, estimated.
+- **Reading:** A theoretical calculation: no interest on savings and no price rises while saving, with price and income of the same year. The home is the average of those sold in the year (open-market, any size), not a standard home, and income is the average of all households, owners included, which is higher than that of first-time buyers. Purchase costs vary by region and by whether the home is new or second-hand. It complements the mortgage payment over household income (17), which assumes the deposit has already been saved.
 
 ### `contratos_alquiler`
 

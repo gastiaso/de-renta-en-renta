@@ -369,3 +369,81 @@ comprobar_coherencia_compraventa <- function(tasado_trimestral, transacciones_tr
                      detalle = sprintf("provincia %s: %.1f m\u00b2", geo_id, m2), calculado = 1, referencia = 0)
   dplyr::bind_rows(espana, provincias, detalle)
 }
+
+# Indicador 33, anios_ahorro_entrada (decisiones del autor, 1-dic-2026): años que tarda el hogar medio
+# del territorio en ahorrar la entrada y los gastos de compra de la vivienda media escriturada:
+#   (entrada + gastos) × valor escriturado medio de la compraventa de vivienda libre (30, MIVAU) /
+#   (ahorro × renta neta media por hogar del ADRH), del mismo año y territorio (regla 4).
+# Supuestos (inventario/supuestos.csv): entrada del 20 % (la parte que la cuota hipotecaria, 17, deja sin
+# financiar), gastos del 10 % y ahorro del 20 % de la renta, que la web cambia al 10 y al 30 % (la cifra
+# es proporcional a 1 / ahorro: formula ahorro_a_anios de web/js/formulas.js). Provincia, comunidad y
+# España, en los años con renta (el ADRH, desde 2015); la renta es la del 17 (renta_hogar_17: la
+# publicada en cada nivel y, sin ella, provincia y comunidad «ausente» y España estimada). Términos
+# redondeados como se publican (termino_publicado()); estado, el peor de los dos. Cuenta sin intereses ni
+# subida de precios mientras se ahorra.
+ENTRADA_COMPRA <- supuesto("entrada_compra")
+GASTOS_COMPRA <- supuesto("gastos_compra")
+AHORRO_HOGAR <- supuesto("ahorro_hogar")
+AHORRO_INDICADOR <- "anios_ahorro_entrada"
+
+terminos_anios_ahorro <- function(larga_mivau_transacciones, renta_hogar) {
+  precio <- larga_mivau_transacciones |>
+    dplyr::filter(indicador == "valor_escriturado_vivienda", corte == "total") |>
+    dplyr::transmute(geo_id, nivel, anio, precio = termino_publicado(valor), e_precio = estado)
+  renta <- renta_hogar |>
+    dplyr::filter(nivel %in% c("nacional", "ccaa", "provincia")) |>
+    dplyr::transmute(geo_id, nivel, anio, renta = termino_publicado(renta), e_renta)
+  dplyr::inner_join(precio, renta, by = c("geo_id", "nivel", "anio")) |>
+    dplyr::mutate(estado = peor_estado(e_precio, e_renta))
+}
+
+armonizar_anios_ahorro <- function(larga_mivau_transacciones, renta_hogar, version_renta = NULL,
+                                   entrada = ENTRADA_COMPRA, gastos = GASTOS_COMPRA, ahorro = AHORRO_HOGAR) {
+  version <- max(c(unique(larga_mivau_transacciones$version), version_renta))
+  terminos_anios_ahorro(larga_mivau_transacciones, renta_hogar) |>
+    dplyr::transmute(geo_id, nivel, anio, indicador = AHORRO_INDICADOR, corte = "total", grupo = "total",
+                     valor = dplyr::if_else(con_valor(estado), (entrada + gastos) * precio / (ahorro * renta), NA_real_),
+                     estado, fuente = "calculo_propio", geo_ref = "2021", version = version) |>
+    dplyr::select(dplyr::all_of(COLUMNAS_TABLA_LARGA))
+}
+
+# Rango de la compuerta (con el ahorro por defecto): fuera de [minimo, maximo], bloqueo; fuera de
+# [aviso_min, aviso_max], alerta.
+RANGO_AHORRO <- c(minimo = 1, maximo = 60, aviso_min = 3, aviso_max = 20)
+
+# Compuerta del indicador 33 (inventario/referencias_validacion.csv):
+#   ahorro_supuestos (bloqueo): la entrada no es lo que el 17 deja sin financiar (1 − financiacion_compra),
+#     o el ahorro por defecto no está entre sus opciones;
+#   ahorro_terminos (bloqueo): desviación máxima (%) por año entre cada cifra y la recalculada;
+#   ahorro_estado (bloqueo): estado distinto del peor de sus términos, o valor y estado que no casan;
+#   ahorro_rango (bloqueo) y ahorro_rango_detalle (alerta): RANGO_AHORRO.
+comprobar_anios_ahorro <- function(ahorro_larga, larga_mivau_transacciones, renta_hogar, entrada = ENTRADA_COMPRA,
+                                   gastos = GASTOS_COMPRA, ahorro = AHORRO_HOGAR, rango = RANGO_AHORRO) {
+  fila <- function(id, detalle, calculado, anio = NA_integer_) {
+    tibble::tibble(id = id, anio = as.integer(anio), detalle = detalle, calculado = as.numeric(calculado), referencia = 0)
+  }
+  supuestos <- fila("ahorro_supuestos", "entrada distinta de 1 - financiaci\u00f3n del 17, o ahorro fuera de sus opciones",
+                    as.numeric(abs(entrada + supuesto("financiacion_compra") - 1) > 1e-9) +
+                      as.numeric(!any(abs(supuesto_opciones("ahorro_hogar") - ahorro) < 1e-9)))
+  t <- terminos_anios_ahorro(larga_mivau_transacciones, renta_hogar)
+  x <- ahorro_larga |>
+    dplyr::filter(indicador == AHORRO_INDICADOR) |>
+    dplyr::left_join(dplyr::select(t, geo_id, nivel, anio, precio, renta, esperado = estado), by = c("geo_id", "nivel", "anio")) |>
+    dplyr::mutate(recalculado = precio * (entrada + gastos) / renta / ahorro,
+                  desviacion = 100 * abs(valor - recalculado) / abs(recalculado))
+  terminos <- x |> dplyr::filter(!is.na(valor)) |> dplyr::group_by(anio) |>
+    dplyr::summarise(calculado = max(desviacion), .groups = "drop")
+  estado <- x |> dplyr::group_by(anio) |>
+    dplyr::summarise(calculado = sum(is.na(esperado) | estado != esperado | is.na(valor) == con_valor(estado)), .groups = "drop")
+  con <- x |> dplyr::filter(!is.na(valor))
+  fuera <- con |> dplyr::group_by(anio) |>
+    dplyr::summarise(calculado = sum(valor < rango[["minimo"]] | valor > rango[["maximo"]]), .groups = "drop")
+  aviso <- con |> dplyr::filter(valor < rango[["aviso_min"]] | valor > rango[["aviso_max"]])
+  dplyr::bind_rows(
+    supuestos,
+    fila("ahorro_terminos", "desviaci\u00f3n m\u00e1xima (%) frente a la cifra recalculada", terminos$calculado, terminos$anio),
+    fila("ahorro_estado", "estado distinto del peor de sus t\u00e9rminos, o valor y estado que no casan", estado$calculado, estado$anio),
+    fila("ahorro_rango", sprintf("a\u00f1os fuera de %g a %g", rango[["minimo"]], rango[["maximo"]]), fuera$calculado, fuera$anio),
+    if (nrow(aviso)) fila("ahorro_rango_detalle", sprintf("%s %s: %.1f a\u00f1os", aviso$nivel, aviso$geo_id, aviso$valor), 1, aviso$anio)
+  )
+}

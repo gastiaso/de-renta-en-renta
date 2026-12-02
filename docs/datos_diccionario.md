@@ -137,7 +137,7 @@ Fuentes que cita el inventario de indicadores; `calculo_propio` marca los deriva
 
 ## Diccionario de indicadores
 
-Los 31 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
+Los 33 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
 
 | Nº | Código | Nombre | Unidad | Versión |
 | --- | --- | --- | --- | --- |
@@ -172,6 +172,8 @@ Los 31 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 | 29 | [`cuantia_hipoteca_vivienda`](#cuantia_hipoteca_vivienda) | Cuantía media de las hipotecas para compra de vivienda | € por hipoteca | Solo web |
 | 30 | [`valor_escriturado_vivienda`](#valor_escriturado_vivienda) | Valor escriturado medio de la compraventa de vivienda libre | € por vivienda | v1.4 |
 | 31 | [`compraventas_vivienda`](#compraventas_vivienda) | Compraventas de vivienda escrituradas en el año | compraventas | v1.4 |
+| 32 | [`renovar_mudarse`](#renovar_mudarse) | Diferencia entre mudarse y renovar el alquiler | € al mes de diferencia | v1.4 |
+| 33 | [`anios_ahorro_entrada`](#anios_ahorro_entrada) | Años de ahorro para la entrada | años | v1.4 |
 | Auxiliar | [`contratos_alquiler`](#contratos_alquiler) | Contratos de alquiler de la mediana | contratos | v0.1 |
 | Auxiliar | [`margen_alquiler_mes`](#margen_alquiler_mes) | Margen aproximado de la mediana del alquiler mensual | % de la mediana | v0.1 |
 | Auxiliar | [`margen_alquiler_m2`](#margen_alquiler_m2) | Margen aproximado de la mediana del alquiler por m² | % de la mediana | v0.1 |
@@ -549,6 +551,30 @@ Los 31 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 - **Definición:** Número de compraventas de vivienda (libre y protegida, nueva y usada) escrituradas ante notario en el año.
 - **Cálculo:** Suma de las cuatro cifras trimestrales del MIVAU, a partir de las escrituras del Consejo General del Notariado; sin los cuatro trimestres, sin dato. España, comunidades y provincias, de su tabla territorial; los municipios, de su tabla municipal, que los trae todos. En los municipios segregados desde 2004 (inventario/mivau\_segregaciones.csv), los años con un término distinto del de 2021 quedan sin dato, en el municipio nuevo y en el de origen.
 - **Lectura:** Tamaño del mercado de compra y su ciclo desde 2004. Cuenta por fecha de firma de la escritura, no de inscripción: no es la cifra de Registradores, ni la foto de 12 meses del Portal Estadístico del Notariado (27).
+
+### `renovar_mudarse`
+
+**32 · Diferencia entre mudarse y renovar el alquiler**
+
+- **Unidad:** € al mes de diferencia
+- **Familia:** Coste de la vivienda · Quedarse
+- **Fuentes:** `mivau_serpavi`, `ine_ipva`
+- **Versión:** v1.4
+- **Definición:** Cuánto más pagaría al mes, en el año, quien deja un contrato de alquiler firmado en 2021 y firma uno nuevo por una vivienda parecida, frente a quien lo renueva, para una vivienda con el alquiler mediano de la sección en 2021.
+- **Cálculo:** Alquiler mensual mediano de la vivienda colectiva en 2021 (SERPAVI) × (índice del IPVA de los contratos nuevos del año / el de 2021 − índice de los contratos existentes del año / el de 2021), con los índices de la provincia del territorio (en la comunidad, los suyos). Al lado, las dos cifras: renovar, el alquiler de 2021 × la subida de los contratos existentes; mudarse, × la de los nuevos. De 2022 a 2024: el IPVA separa los contratos desde 2021.
+- **Lectura:** Supone que el contrato de 2021 se firmó al alquiler mediano de la sección ese año, que mezcla contratos de todas las edades y queda por debajo del de los firmados en 2021: las dos cifras y su diferencia se quedan cortas. Renovar es lo que subieron de media los contratos que siguen, no el máximo que permitía la ley en cada actualización; mudarse, lo que subieron los alquileres de los contratos firmados cada año en viviendas comparables. Los índices son provinciales: dentro de una provincia, la diferencia en porcentaje es la misma y solo cambia el nivel del alquiler. Sin País Vasco ni Navarra, que el IPVA no cubre.
+
+### `anios_ahorro_entrada`
+
+**33 · Años de ahorro para la entrada**
+
+- **Unidad:** años
+- **Familia:** Esfuerzo
+- **Fuentes:** `mivau_transacciones`, `ine_adrh`
+- **Versión:** v1.4
+- **Definición:** Años que tarda el hogar medio del territorio en ahorrar la entrada (20 % del precio) y los gastos de compra (10 %) de la vivienda libre media escriturada en el año, si ahorra el 20 % de su renta neta.
+- **Cálculo:** (0,20 + 0,10) × valor escriturado medio de la compraventa de vivienda libre (30) / (0,20 × renta neta media por hogar del ADRH), del mismo año y territorio. En la web, el ahorro se cambia al 10 o al 30 % (la cifra se multiplica por 2 o por 2/3). La renta es la publicada en cada nivel; donde el INE no la publica, como en la cuota hipotecaria (17): sin dato en la provincia y la comunidad y, en España hasta 2020, la media de los municipios ponderada por hogares, estimada.
+- **Lectura:** Cuenta teórica: sin intereses del ahorro ni subida de los precios mientras se ahorra, con el precio y la renta del mismo año. La vivienda es la media de las escrituradas en el año (vivienda libre, de cualquier tamaño), no una vivienda tipo, y la renta, la media de todos los hogares, propietarios incluidos, más alta que la de quien compra su primera vivienda. Los gastos de compra cambian con la comunidad y con que la vivienda sea nueva o usada. Complementa la cuota hipotecaria sobre la renta del hogar (17), que da la entrada por ahorrada.
 
 ### `contratos_alquiler`
 

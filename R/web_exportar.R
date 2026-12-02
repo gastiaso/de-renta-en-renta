@@ -47,6 +47,13 @@ GRUPO_POR_DEFECTO_WEB <- c(tipologia = "VC")                     # pregunta abie
 # serie: «indicador_grupo».
 CORTES_POR_GRUPO_WEB <- c("oferta_privada")
 CORTES_WEB <- c("total", "mes", names(GRUPO_POR_DEFECTO_WEB), CORTES_POR_GRUPO_WEB)
+# Indicador 32 (decisiones del autor, 1-dic-2026): cifras que un mapa da al lado de la suya, en la ficha.
+# CORTES_AL_LADO_WEB: el corte de cada indicador cuyos grupos se exportan como series propias (clave
+# «indicador_grupo»), sin serie por defecto ni variante; AL_LADO_WEB: el papel de cada una en el mapa,
+# que lo lleva en `al_lado` ({"renovar": clave, "mudarse": clave}).
+CORTES_AL_LADO_WEB <- c(renovar_mudarse = "contrato")
+AL_LADO_WEB <- list(renovar_mudarse = list(renovar = "renovar_mudarse_existente", mudarse = "renovar_mudarse_nuevo"))
+es_al_lado_web <- function(indicador, corte) dplyr::coalesce(unname(CORTES_AL_LADO_WEB[indicador]) == corte, FALSE)
 # F5: niveles más finos con que un indicador con cortes_web tiene mapa: la sección y, si no la tiene,
 # el municipio (indicador 20); entonces el mapa lleva `nivel_minimo` y la web pinta los municipios a
 # toda escala, con las secciones apagadas. Tarea 46: sin municipio, la provincia (indicador 11, de
@@ -57,8 +64,11 @@ NIVELES_MAPA_WEB <- c("sc", "municipio", "provincia")
 # necesario pinta la cifra principal, con el alquiler mensual mediano real, y lleva `minimo`, la
 # serie y la fórmula del mínimo teórico con la superficie elegida (50 m² por defecto), que la ficha,
 # el CSV y la leyenda dan al lado.
+# Indicador 33 (decisiones del autor, 1-dic-2026): los años de ahorro para la entrada, con el ahorro que
+# se elige en la barra (10, 20 o 30 % de la renta); la serie lleva el de por defecto.
 FORMULAS_WEB <- list(sueldo_necesario = list(base = "alquiler_mes", formula = "alquiler_mes_a_sueldo",
-                                             minimo = list(base = "alquiler_m2", formula = "alquiler_m2_a_sueldo")))
+                                             minimo = list(base = "alquiler_m2", formula = "alquiler_m2_a_sueldo")),
+                     anios_ahorro_entrada = list(base = "anios_ahorro_entrada", formula = "ahorro_a_anios"))
 MAPA_POR_DEFECTO_WEB <- "sueldo_necesario"                        # plan §6.6, «Tu sueldo»
 SUPUESTOS_WEB <- list(superficie_m2 = supuesto("superficie_una_persona"),   # plan §3.1 y §6.6;
                       umbral = supuesto("umbral_sueldo"))               # inventario/supuestos.csv
@@ -178,7 +188,7 @@ series_web <- function(larga, indicadores) {
   aux <- aux$codigo[vapply(aux$de, function(d) any(d %in% nucleo), TRUE)]
   if (!"geo_ref" %in% names(larga)) larga$geo_ref <- NA_character_   # geo_ref_web() (29-nov-2026)
   x <- larga |>
-    filter(indicador %in% c(nucleo, aux), nivel %in% NIVELES_WEB, corte %in% CORTES_WEB) |>
+    filter(indicador %in% c(nucleo, aux), nivel %in% NIVELES_WEB, corte %in% CORTES_WEB | es_al_lado_web(indicador, corte)) |>
     select(geo_id, nivel, anio, indicador, corte, grupo, valor, estado, fuente, geo_ref, version)
   por_defecto <- unname(GRUPO_POR_DEFECTO_WEB[x$corte])
   sin_grupo <- x$corte %in% c("total", "mes")
@@ -577,6 +587,8 @@ mapas_web <- function(catalogo, indicadores, vocabulario = NULL, cortes_niveles 
     if (!is.null(categorias)) mapas[[codigo]]$categorias <- categorias
     mapas[[codigo]]$familia <- familia_web(indicadores, codigo)
     mapas[[codigo]]$menu <- menu_web(indicadores, codigo)
+    al_lado <- AL_LADO_WEB[[codigo]]   # el 32 (1-dic-2026): solo si sus series se exportan
+    if (!is.null(al_lado) && all(unlist(al_lado) %in% catalogo$clave)) mapas[[codigo]]$al_lado <- al_lado
   }
   mapas
 }
@@ -722,9 +734,9 @@ indicadores_manifiesto_web <- function(catalogo, indicadores) {
     e <- c(e, list(decimales = decimales_web(indicadores$unidad_es[fila], c_k$escala), ruta = c_k$ruta,
                    fuente = c_k$fuente, version = c_k$version))
     if (c_k$clave == ind) {
-      otras <- catalogo[catalogo$indicador == ind & catalogo$clave != ind, ]
+      otras <- catalogo[catalogo$indicador == ind & catalogo$clave != ind & !es_al_lado_web(catalogo$indicador, catalogo$corte), ]
       if (nrow(otras)) e$variantes <- stats::setNames(as.list(otras$clave), otras$grupo_web)
-    } else if (!c_k$corte %in% CORTES_POR_GRUPO_WEB) {   # F5: los mapas por grupo no tienen serie por defecto
+    } else if (!c_k$corte %in% CORTES_POR_GRUPO_WEB && !es_al_lado_web(ind, c_k$corte)) {   # F5: los mapas por grupo (y las cifras de al lado, el 32) no tienen serie por defecto
       e$por_defecto <- ind
     }
     if (!is.null(fiabilidad[[c_k$clave]])) e$fiabilidad <- fiabilidad[[c_k$clave]]

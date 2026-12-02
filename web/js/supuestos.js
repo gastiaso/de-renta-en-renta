@@ -2,7 +2,8 @@
 // edita a mano. Supuestos de «Tu sueldo» (backlog, tarea 48): superficies en m², umbrales en %,
 // tramos de «¿te llega?» (y los de la llave) como proporción del ingreso, pagas al año y sueldo máximo en euros;
 // regla de «¿te llega?», líneas de ingreso residual y sus tramos en múltiplos de la línea (tarea 65);
-// parte de los otros gastos de vivienda ligada a la superficie y superficie con la que se suman tal cual.
+// parte de los otros gastos de vivienda ligada a la superficie y superficie con la que se suman tal cual;
+// ahorro del hogar para la entrada (indicador 33), en % de la renta, con sus opciones, y entrada y gastos de compra.
 export const SUPUESTOS = Object.freeze({
   superficies: Object.freeze([50, 70, 90]),
   superficie_una_persona: 50,
@@ -22,4 +23,8 @@ export const SUPUESTOS = Object.freeze({
   limites_residual: Object.freeze([1.00, 1.25]),
   otros_parte_superficie: 0.5,
   otros_superficie_referencia: 50,
+  ahorros: Object.freeze([10, 20, 30]),
+  ahorro_hogar: 20,
+  entrada_compra: 0.2,
+  gastos_compra: 0.1,
 });
