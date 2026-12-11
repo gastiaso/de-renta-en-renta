@@ -137,7 +137,7 @@ Fuentes que cita el inventario de indicadores; `calculo_propio` marca los deriva
 
 ## Diccionario de indicadores
 
-Los 33 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
+Los 36 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
 
 | Nº | Código | Nombre | Unidad | Versión |
 | --- | --- | --- | --- | --- |
@@ -174,6 +174,9 @@ Los 33 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 | 31 | [`compraventas_vivienda`](#compraventas_vivienda) | Compraventas de vivienda escrituradas en el año | compraventas | v1.4 |
 | 32 | [`renovar_mudarse`](#renovar_mudarse) | Diferencia entre mudarse y renovar el alquiler | € al mes de diferencia | v1.4 |
 | 33 | [`anios_ahorro_entrada`](#anios_ahorro_entrada) | Años de ahorro para la entrada | años | v1.4 |
+| 34 | [`viviendas_no_principales`](#viviendas_no_principales) | Viviendas no principales | % de las viviendas | v1.4 |
+| 35 | [`viviendas_vacias`](#viviendas_vacias) | Viviendas vacías | % de las viviendas | v1.4 |
+| 36 | [`viviendas_uso_esporadico`](#viviendas_uso_esporadico) | Viviendas de uso esporádico | % de las viviendas | v1.4 |
 | Auxiliar | [`contratos_alquiler`](#contratos_alquiler) | Contratos de alquiler de la mediana | contratos | v0.1 |
 | Auxiliar | [`margen_alquiler_mes`](#margen_alquiler_mes) | Margen aproximado de la mediana del alquiler mensual | % de la mediana | v0.1 |
 | Auxiliar | [`margen_alquiler_m2`](#margen_alquiler_m2) | Margen aproximado de la mediana del alquiler por m² | % de la mediana | v0.1 |
@@ -575,6 +578,42 @@ Los 33 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 - **Definición:** Años que tarda el hogar medio del territorio en ahorrar la entrada (20 % del precio) y los gastos de compra (10 %) de la vivienda libre media escriturada en el año, si ahorra el 20 % de su renta neta.
 - **Cálculo:** (0,20 + 0,10) × valor escriturado medio de la compraventa de vivienda libre (30) / (0,20 × renta neta media por hogar del ADRH), del mismo año y territorio. En la web, el ahorro se cambia al 10 o al 30 % (la cifra se multiplica por 2 o por 2/3). La renta es la publicada en cada nivel; donde el INE no la publica, como en la cuota hipotecaria (17): sin dato en la provincia y la comunidad y, en España hasta 2020, la media de los municipios ponderada por hogares, estimada.
 - **Lectura:** Cuenta teórica: sin intereses del ahorro ni subida de los precios mientras se ahorra, con el precio y la renta del mismo año. La vivienda es la media de las escrituradas en el año (vivienda libre, de cualquier tamaño), no una vivienda tipo, y la renta, la media de todos los hogares, propietarios incluidos, más alta que la de quien compra su primera vivienda. Los gastos de compra cambian con la comunidad y con que la vivienda sea nueva o usada. Complementa la cuota hipotecaria sobre la renta del hogar (17), que da la entrada por ahorrada.
+
+### `viviendas_no_principales`
+
+**34 · Viviendas no principales**
+
+- **Unidad:** % de las viviendas
+- **Familia:** Estructura y presión
+- **Fuentes:** `ine_censo2021`
+- **Versión:** v1.4
+- **Definición:** Viviendas sin nadie empadronado a 1 de enero de 2021 (segundas residencias, vacías y viviendas de temporada o de uso turístico, sin distinguir) sobre el total de viviendas de la sección.
+- **Cálculo:** Censo de Población y Viviendas 2021 del INE, en el seccionado de 2021: viviendas no principales / viviendas de la sección. Por municipio, la suma de los recuentos de sus secciones; España, comunidades y provincias, la cifra publicada (viviendas familiares convencionales, tabla 59521).
+- **Lectura:** Una vivienda es principal si alguien está empadronado en ella: el padrón no recoge a todos los que viven en una vivienda ni separa la segunda residencia de la vacía. Fotografía a 1 de enero de 2021, no serie. Las vacías por consumo eléctrico (35) son otra clasificación del mismo Censo, no una parte de estas.
+
+### `viviendas_vacias`
+
+**35 · Viviendas vacías**
+
+- **Unidad:** % de las viviendas
+- **Familia:** Estructura y presión
+- **Fuentes:** `ine_censo2021`
+- **Versión:** v1.4
+- **Definición:** Viviendas sin contrato de suministro eléctrico o con un consumo en 2020 menor que el de 15 días al año de una vivienda media de su municipio, sobre el total de viviendas del municipio.
+- **Cálculo:** Clasificación de las viviendas del Censo de Población y Viviendas 2021 del INE por su consumo eléctrico de 2020 (declaraciones de las compañías eléctricas; tabla 59531, revisada el 22-11-2024): viviendas vacías / viviendas. Municipios de más de 1.000 habitantes, provincias, comunidades y España; los municipios de 1.000 habitantes o menos solo cuentan en la cifra de su provincia.
+- **Lectura:** Estimación a partir del consumo eléctrico, sin visita a las viviendas: no comprueba que estén desocupadas. No depende del padrón: no es una parte de las viviendas no principales (34). No se compara con los Censos de 2001 y 2011, que clasificaban las viviendas con la visita del agente censal. Fotografía, no serie.
+
+### `viviendas_uso_esporadico`
+
+**36 · Viviendas de uso esporádico**
+
+- **Unidad:** % de las viviendas
+- **Familia:** Estructura y presión
+- **Fuentes:** `ine_censo2021`
+- **Versión:** v1.4
+- **Definición:** Viviendas con un consumo eléctrico en 2020 de 251 a 750 kWh, el de uno a tres meses de uso al año según el INE, sobre el total de viviendas del municipio.
+- **Cálculo:** Clasificación de las viviendas del Censo de Población y Viviendas 2021 del INE por su consumo eléctrico de 2020 (declaraciones de las compañías eléctricas; tabla 59531, revisada el 22-11-2024): viviendas de uso esporádico / viviendas. Municipios de más de 1.000 habitantes, provincias, comunidades y España; los municipios de 1.000 habitantes o menos solo cuentan en la cifra de su provincia.
+- **Lectura:** Estimación a partir del consumo eléctrico, sin visita a las viviendas. El umbral es el mismo en todos los municipios, aunque el consumo medio cambia con el clima (el de las vacías, 35, es propio de cada municipio). No depende del padrón. Fotografía, no serie.
 
 ### `contratos_alquiler`
 

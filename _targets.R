@@ -416,6 +416,29 @@ bloque_censo2021 <- list(
     municipios_ine_censo2021(censo2021, territorios_2021$codigo[territorios_2021$nivel == "municipio"],
                              version = version_de(ficheros_censo2021)) |>
       validar_tabla_larga(indicadores, fuentes, vocabulario)
+  }),
+  # Indicadores 34 a 36 (10-dic-2026): uso de las viviendas (R/fuente_ine_censo2021_uso.R). Viviendas no
+  # principales por sección (t19_2), por municipio (suma de sus secciones) y por territorio (tabla
+  # 59521); vacías y de uso esporádico por el consumo eléctrico de 2020 (tabla 59531), por municipio de
+  # más de 1.000 habitantes y por territorio. Dos clasificaciones que no se mezclan.
+  tar_target(fichero_censo2021_consumo, descargar_ine_censo2021_tabla(TABLA_CENSO2021_CONSUMO), format = "file"),
+  tar_target(censo2021_uso, leer_ine_censo2021_uso(ficheros_censo2021, AMBITO)),
+  tar_target(censo2021_viviendas_tipo, leer_ine_censo2021_viviendas_tipo(fichero_censo2021_viviendas)),
+  tar_target(censo2021_consumo, leer_ine_censo2021_consumo(fichero_censo2021_consumo)),
+  tar_target(validacion_censo2021_uso, validar_referencias(bind_rows(
+    comprobar_ine_censo2021_no_principales(censo2021_uso, censo2021_viviendas_tipo),
+    comprobar_ine_censo2021_consumo(censo2021_consumo, censo2021_viviendas_tipo,
+                                    territorios_2021$codigo[territorios_2021$nivel == "municipio"])), referencias)),
+  tar_target(larga_censo2021_uso, {
+    validacion_censo2021_uso   # la compuerta va antes que la armonización
+    municipios_2021 <- territorios_2021$codigo[territorios_2021$nivel == "municipio"]
+    bind_rows(
+      armonizar_ine_censo2021_no_principales(censo2021_uso, censo2021_viviendas_tipo, municipios_2021,
+                                             version_secciones = version_de(ficheros_censo2021),
+                                             version_tabla = version_de(fichero_censo2021_viviendas)),
+      armonizar_ine_censo2021_consumo(censo2021_consumo, municipios_2021, version = version_de(fichero_censo2021_consumo))
+    ) |>
+      validar_tabla_larga(indicadores, fuentes, vocabulario)
   })
 )
 
@@ -1104,6 +1127,7 @@ bloque_tabla_larga <- list(
       larga_serpavi,      # 8 y 9, contratos y margen: la tipología como corte; sin filas «total»
       larga_censo2021,    # 18
       larga_censo2021_municipios,   # 18 de los municipios: suma de sus secciones (compuerta: tabla 59529)
+      larga_censo2021_uso,   # 34 a 36 (10-dic-2026): viviendas no principales, vacías y de uso esporádico
       larga_vut,          # 19: el mes de referencia en corte y grupo
       larga_vut_municipios,   # 19 de los municipios (tablas 39363 y 39366), en los mismos periodos
       larga_paso2011,     # tarea 47: 18 de 2011 y 19 de 2020-2023, desde las secciones del Censo 2011

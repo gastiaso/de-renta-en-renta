@@ -97,7 +97,7 @@ test_that("cada indicador con mapa lleva un grupo del desplegable (menu) del voc
   voc <- leer_csv_inventario("vocabulario.csv")
   expect_true("menu" %in% names(ind))
   claves <- voc$clave[voc$grupo == "menu"]
-  expect_equal(claves, c("alquiler", "compra", "renta", "turismo"))
+  expect_equal(claves, c("alquiler", "compra", "renta", "turismo", "parque"))
   # Los de la familia E (22 y 24) tienen mapa en «Sobrecarga», no en el desplegable del mapa
   con_mapa <- !is.na(ind$cortes_web) & nzchar(ind$cortes_web) & !startsWith(ind$familia, "E")
   expect_equal(ind$codigo[con_mapa & (is.na(ind$menu) | !nzchar(ind$menu))], character(0))

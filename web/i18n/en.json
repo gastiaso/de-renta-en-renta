@@ -1312,6 +1312,30 @@
       "lectura": "A theoretical calculation: no interest on savings and no price rises while saving, with price and income of the same year. The home is the average of those sold in the year (open-market, any size), not a standard home, and income is the average of all households, owners included, which is higher than that of first-time buyers. Purchase costs vary by region and by whether the home is new or second-hand. It complements the mortgage payment over household income (17), which assumes the deposit has already been saved.",
       "sin_dato": "No figure: INE does not publish household income for the province that year (Navarre until 2020, Álava and the Basque Country until 2019, Gipuzkoa in 2015)."
     },
+    "viviendas_no_principales": {
+      "nombre": "Non-main dwellings",
+      "unidad": "% of dwellings",
+      "definicion": "Dwellings with nobody registered as resident on 1 January 2021 (second homes, empty dwellings and seasonal or tourist dwellings, not told apart) as a share of all dwellings in the tract.",
+      "calculo": "INE’s 2021 Population and Housing Census, on the 2021 tracts: non-main dwellings / dwellings in the tract. By municipality, the sum of the counts of its tracts; Spain, regions and provinces, the published figure (conventional family dwellings, table 59521).",
+      "lectura": "A dwelling is a main residence if someone is registered there: the population register does not capture everyone who lives in a dwelling nor tell second homes from empty ones. A snapshot on 1 January 2021, not a series. Empty dwellings by electricity use (35) are another classification in the same Census, not a subset of these.",
+      "sin_dato": "No figure: the Census does not publish dwelling counts for the smallest tracts (statistical confidentiality), and a municipality containing any of them cannot be added up."
+    },
+    "viviendas_vacias": {
+      "nombre": "Empty dwellings",
+      "unidad": "% of dwellings",
+      "definicion": "Dwellings with no electricity supply contract or with 2020 consumption below that of an average dwelling in the municipality occupied for 15 days a year, as a share of all dwellings in the municipality.",
+      "calculo": "Classification of the dwellings in INE’s 2021 Population and Housing Census by their electricity consumption in 2020 (declarations by electricity companies; table 59531, revised on 22-11-2024): empty dwellings / dwellings. Municipalities over 1,000 inhabitants, provinces, regions and Spain; municipalities of 1,000 inhabitants or fewer only count in their province’s figure.",
+      "lectura": "An estimate from electricity consumption, without visiting the dwellings: it does not check that they are unoccupied. It does not depend on the population register: it is not a subset of non-main dwellings (34). Not comparable with the 2001 and 2011 Censuses, which classified dwellings through the enumerator’s visit. A snapshot, not a series.",
+      "sin_dato": "No figure: INE only publishes the classification by electricity use for municipalities over 1,000 inhabitants; the rest only count in their province’s figure."
+    },
+    "viviendas_uso_esporadico": {
+      "nombre": "Occasionally used dwellings",
+      "unidad": "% of dwellings",
+      "definicion": "Dwellings with 2020 electricity consumption of 251 to 750 kWh, about one to three months of use a year according to INE, as a share of all dwellings in the municipality.",
+      "calculo": "Classification of the dwellings in INE’s 2021 Population and Housing Census by their electricity consumption in 2020 (declarations by electricity companies; table 59531, revised on 22-11-2024): occasionally used dwellings / dwellings. Municipalities over 1,000 inhabitants, provinces, regions and Spain; municipalities of 1,000 inhabitants or fewer only count in their province’s figure.",
+      "lectura": "An estimate from electricity consumption, without visiting the dwellings. The threshold is the same in every municipality, although average consumption varies with the climate (that of empty dwellings, 35, is specific to each municipality). It does not depend on the population register. A snapshot, not a series.",
+      "sin_dato": "No figure: INE only publishes the classification by electricity use for municipalities over 1,000 inhabitants; the rest only count in their province’s figure."
+    },
     "contratos_alquiler": {
       "nombre": "Rental contracts behind the median",
       "unidad": "contracts",
@@ -1472,7 +1496,8 @@
       "alquiler": "Renting",
       "compra": "Buying",
       "renta": "Income and wages",
-      "turismo": "Tourism and regulation"
+      "turismo": "Tourism and regulation",
+      "parque": "Use of dwellings"
     },
     "mes": {
       "M02": "February",

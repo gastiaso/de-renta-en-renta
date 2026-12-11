@@ -1312,6 +1312,30 @@
       "lectura": "Cuenta teórica: sin intereses del ahorro ni subida de los precios mientras se ahorra, con el precio y la renta del mismo año. La vivienda es la media de las escrituradas en el año (vivienda libre, de cualquier tamaño), no una vivienda tipo, y la renta, la media de todos los hogares, propietarios incluidos, más alta que la de quien compra su primera vivienda. Los gastos de compra cambian con la comunidad y con que la vivienda sea nueva o usada. Complementa la cuota hipotecaria sobre la renta del hogar (17), que da la entrada por ahorrada.",
       "sin_dato": "Sin cifra: el INE no publica la renta por hogar de la provincia ese año (Navarra hasta 2020, Álava y el País Vasco hasta 2019, Gipuzkoa en 2015)."
     },
+    "viviendas_no_principales": {
+      "nombre": "Viviendas no principales",
+      "unidad": "% de las viviendas",
+      "definicion": "Viviendas sin nadie empadronado a 1 de enero de 2021 (segundas residencias, vacías y viviendas de temporada o de uso turístico, sin distinguir) sobre el total de viviendas de la sección.",
+      "calculo": "Censo de Población y Viviendas 2021 del INE, en el seccionado de 2021: viviendas no principales / viviendas de la sección. Por municipio, la suma de los recuentos de sus secciones; España, comunidades y provincias, la cifra publicada (viviendas familiares convencionales, tabla 59521).",
+      "lectura": "Una vivienda es principal si alguien está empadronado en ella: el padrón no recoge a todos los que viven en una vivienda ni separa la segunda residencia de la vacía. Fotografía a 1 de enero de 2021, no serie. Las vacías por consumo eléctrico (35) son otra clasificación del mismo Censo, no una parte de estas.",
+      "sin_dato": "Sin cifra: el Censo no publica los recuentos de vivienda de las secciones más pequeñas (secreto estadístico), y un municipio con alguna de ellas no se puede sumar."
+    },
+    "viviendas_vacias": {
+      "nombre": "Viviendas vacías",
+      "unidad": "% de las viviendas",
+      "definicion": "Viviendas sin contrato de suministro eléctrico o con un consumo en 2020 menor que el de 15 días al año de una vivienda media de su municipio, sobre el total de viviendas del municipio.",
+      "calculo": "Clasificación de las viviendas del Censo de Población y Viviendas 2021 del INE por su consumo eléctrico de 2020 (declaraciones de las compañías eléctricas; tabla 59531, revisada el 22-11-2024): viviendas vacías / viviendas. Municipios de más de 1.000 habitantes, provincias, comunidades y España; los municipios de 1.000 habitantes o menos solo cuentan en la cifra de su provincia.",
+      "lectura": "Estimación a partir del consumo eléctrico, sin visita a las viviendas: no comprueba que estén desocupadas. No depende del padrón: no es una parte de las viviendas no principales (34). No se compara con los Censos de 2001 y 2011, que clasificaban las viviendas con la visita del agente censal. Fotografía, no serie.",
+      "sin_dato": "Sin cifra: el INE solo publica la clasificación por consumo eléctrico de los municipios de más de 1.000 habitantes; los demás cuentan solo en la cifra de su provincia."
+    },
+    "viviendas_uso_esporadico": {
+      "nombre": "Viviendas de uso esporádico",
+      "unidad": "% de las viviendas",
+      "definicion": "Viviendas con un consumo eléctrico en 2020 de 251 a 750 kWh, el de uno a tres meses de uso al año según el INE, sobre el total de viviendas del municipio.",
+      "calculo": "Clasificación de las viviendas del Censo de Población y Viviendas 2021 del INE por su consumo eléctrico de 2020 (declaraciones de las compañías eléctricas; tabla 59531, revisada el 22-11-2024): viviendas de uso esporádico / viviendas. Municipios de más de 1.000 habitantes, provincias, comunidades y España; los municipios de 1.000 habitantes o menos solo cuentan en la cifra de su provincia.",
+      "lectura": "Estimación a partir del consumo eléctrico, sin visita a las viviendas. El umbral es el mismo en todos los municipios, aunque el consumo medio cambia con el clima (el de las vacías, 35, es propio de cada municipio). No depende del padrón. Fotografía, no serie.",
+      "sin_dato": "Sin cifra: el INE solo publica la clasificación por consumo eléctrico de los municipios de más de 1.000 habitantes; los demás cuentan solo en la cifra de su provincia."
+    },
     "contratos_alquiler": {
       "nombre": "Contratos de alquiler de la mediana",
       "unidad": "contratos",
@@ -1472,7 +1496,8 @@
       "alquiler": "Alquiler",
       "compra": "Compra",
       "renta": "Renta y salarios",
-      "turismo": "Turismo y regulación"
+      "turismo": "Turismo y regulación",
+      "parque": "Uso de las viviendas"
     },
     "mes": {
       "M02": "Febrero",

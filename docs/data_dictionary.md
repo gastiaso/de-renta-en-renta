@@ -137,7 +137,7 @@ Sources cited by the indicator inventory; `calculo_propio` marks derived figures
 
 ## Indicator dictionary
 
-The 33 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
+The 36 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
 
 | No. | Code | Name | Unit | Version |
 | --- | --- | --- | --- | --- |
@@ -174,6 +174,9 @@ The 33 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 | 31 | [`compraventas_vivienda`](#compraventas_vivienda) | Home sales notarised in the year | sales | v1.4 |
 | 32 | [`renovar_mudarse`](#renovar_mudarse) | Gap between moving and renewing a tenancy | € per month difference | v1.4 |
 | 33 | [`anios_ahorro_entrada`](#anios_ahorro_entrada) | Years of saving for the deposit | years | v1.4 |
+| 34 | [`viviendas_no_principales`](#viviendas_no_principales) | Non-main dwellings | % of dwellings | v1.4 |
+| 35 | [`viviendas_vacias`](#viviendas_vacias) | Empty dwellings | % of dwellings | v1.4 |
+| 36 | [`viviendas_uso_esporadico`](#viviendas_uso_esporadico) | Occasionally used dwellings | % of dwellings | v1.4 |
 | Auxiliary | [`contratos_alquiler`](#contratos_alquiler) | Rental contracts behind the median | contracts | v0.1 |
 | Auxiliary | [`margen_alquiler_mes`](#margen_alquiler_mes) | Approximate margin of the median monthly rent | % of the median | v0.1 |
 | Auxiliary | [`margen_alquiler_m2`](#margen_alquiler_m2) | Approximate margin of the median rent per m² | % of the median | v0.1 |
@@ -575,6 +578,42 @@ The 33 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Definition:** Years the average household in the area takes to save the deposit (20% of the price) and the purchase costs (10%) of the average open-market home sold in the year, saving 20% of its net income.
 - **Calculation:** (0.20 + 0.10) × average notarised value of open-market home sales (30) / (0.20 × average net household income from the ADRH), same year and area. On the website the saving rate can be set to 10 or 30% (the figure is multiplied by 2 or by 2/3). Income is the one published at each level; where INE does not publish it, as in the mortgage payment (17): no figure for the province or region and, for Spain until 2020, the household-weighted average of municipalities, estimated.
 - **Reading:** A theoretical calculation: no interest on savings and no price rises while saving, with price and income of the same year. The home is the average of those sold in the year (open-market, any size), not a standard home, and income is the average of all households, owners included, which is higher than that of first-time buyers. Purchase costs vary by region and by whether the home is new or second-hand. It complements the mortgage payment over household income (17), which assumes the deposit has already been saved.
+
+### `viviendas_no_principales`
+
+**34 · Non-main dwellings**
+
+- **Unit:** % of dwellings
+- **Family:** Structure and pressure
+- **Sources:** `ine_censo2021`
+- **Version:** v1.4
+- **Definition:** Dwellings with nobody registered as resident on 1 January 2021 (second homes, empty dwellings and seasonal or tourist dwellings, not told apart) as a share of all dwellings in the tract.
+- **Calculation:** INE’s 2021 Population and Housing Census, on the 2021 tracts: non-main dwellings / dwellings in the tract. By municipality, the sum of the counts of its tracts; Spain, regions and provinces, the published figure (conventional family dwellings, table 59521).
+- **Reading:** A dwelling is a main residence if someone is registered there: the population register does not capture everyone who lives in a dwelling nor tell second homes from empty ones. A snapshot on 1 January 2021, not a series. Empty dwellings by electricity use (35) are another classification in the same Census, not a subset of these.
+
+### `viviendas_vacias`
+
+**35 · Empty dwellings**
+
+- **Unit:** % of dwellings
+- **Family:** Structure and pressure
+- **Sources:** `ine_censo2021`
+- **Version:** v1.4
+- **Definition:** Dwellings with no electricity supply contract or with 2020 consumption below that of an average dwelling in the municipality occupied for 15 days a year, as a share of all dwellings in the municipality.
+- **Calculation:** Classification of the dwellings in INE’s 2021 Population and Housing Census by their electricity consumption in 2020 (declarations by electricity companies; table 59531, revised on 22-11-2024): empty dwellings / dwellings. Municipalities over 1,000 inhabitants, provinces, regions and Spain; municipalities of 1,000 inhabitants or fewer only count in their province’s figure.
+- **Reading:** An estimate from electricity consumption, without visiting the dwellings: it does not check that they are unoccupied. It does not depend on the population register: it is not a subset of non-main dwellings (34). Not comparable with the 2001 and 2011 Censuses, which classified dwellings through the enumerator’s visit. A snapshot, not a series.
+
+### `viviendas_uso_esporadico`
+
+**36 · Occasionally used dwellings**
+
+- **Unit:** % of dwellings
+- **Family:** Structure and pressure
+- **Sources:** `ine_censo2021`
+- **Version:** v1.4
+- **Definition:** Dwellings with 2020 electricity consumption of 251 to 750 kWh, about one to three months of use a year according to INE, as a share of all dwellings in the municipality.
+- **Calculation:** Classification of the dwellings in INE’s 2021 Population and Housing Census by their electricity consumption in 2020 (declarations by electricity companies; table 59531, revised on 22-11-2024): occasionally used dwellings / dwellings. Municipalities over 1,000 inhabitants, provinces, regions and Spain; municipalities of 1,000 inhabitants or fewer only count in their province’s figure.
+- **Reading:** An estimate from electricity consumption, without visiting the dwellings. The threshold is the same in every municipality, although average consumption varies with the climate (that of empty dwellings, 35, is specific to each municipality). It does not depend on the population register. A snapshot, not a series.
 
 ### `contratos_alquiler`
 
