@@ -1140,7 +1140,8 @@ bloque_tabla_larga <- list(
       armonizar_ine_ecv_modulo(modulo_ccaa, ccaa, version = version_de(fichero_modulo_ccaa)),
       armonizar_ine_ecv_modulo_cortes(modulo_edad, modulo_tenencia, version = version_de(fichero_modulo_edad)),
       larga_residual,     # tarea 65: líneas de ingreso residual (nivel nacional, corte hogar)
-      larga_pobreza_vivienda   # tarea 65, parte B: 24, como el 22 (España, comunidades y comunidad × tenencia agrupada)
+      larga_pobreza_vivienda,  # tarea 65, parte B: 24, como el 22 (España, comunidades y comunidad × tenencia agrupada)
+      larga_carga_ecv          # 37 a 40 (11-dic-2026): carga de la vivienda y hogares por encima del 30 %
     ) |>
       validar_tabla_larga(indicadores, fuentes, vocabulario)
   }),
@@ -1431,7 +1432,8 @@ ANIOS_OTROS_GASTOS <- 2016:2025
 olas_otros_gastos <- tarchetypes::tar_map(
   values = list(anio = ANIOS_OTROS_GASTOS), names = "anio",
   tar_target(csv_ecv_gastos, obtener_csv_ine_ecv(anio, c("d", "h")), format = "file"),
-  tar_target(ecv_gastos, leer_ine_ecv_gastos(csv_ecv_gastos))
+  tar_target(ecv_gastos, leer_ine_ecv_gastos(csv_ecv_gastos)),
+  tar_target(ecv_carga, leer_ine_ecv_carga(csv_ecv_gastos))   # indicadores 37 a 40 (11-dic-2026)
 )
 bloque_otros_gastos <- list(
   olas_otros_gastos,
@@ -1444,6 +1446,23 @@ bloque_otros_gastos <- list(
   }, format = "file"),
   tar_target(validacion_web_otros_gastos,
              validar_referencias(comprobar_web_otros_gastos(otros_gastos, fichero_web_otros_gastos), referencias))
+)
+
+# Indicadores 37 a 40 (decisiones del autor, 11-dic-2026; R/fuente_ine_ecv_carga.R): la carga de la
+# vivienda sobre la renta con el umbral del 30 % de la Ley 12/2023 (art. 18.3), con las mismas olas que los
+# otros gastos (2016–2025; ficheros Td y Th): carga media sobre la renta media (criterio a) y hogares por
+# encima del 30 %, de los inquilinos a precio de mercado y de los hipotecados. España, ola a ola;
+# comunidades, por trienios. La compuerta compara los inquilinos con los del 22 (sobrecarga_ecv).
+bloque_carga_ecv <- list(
+  tarchetypes::tar_combine(ecv_carga_hogares, olas_otros_gastos$ecv_carga, command = dplyr::bind_rows(!!!.x)),
+  tar_target(carga_ecv, calcular_carga_ecv(ecv_carga_hogares)),
+  tar_target(validacion_carga_ecv, validar_referencias(
+    comprobar_carga_ecv(ecv_carga_hogares, carga_ecv, sobrecarga_ecv, ccaa), referencias)),
+  tar_target(larga_carga_ecv, {
+    validacion_carga_ecv   # la compuerta va antes que la tabla larga
+    armonizar_carga_ecv(carga_ecv, ccaa, version = version_de(csv_ecv_gastos_2025)) |>
+      validar_tabla_larga(indicadores, fuentes, vocabulario)
+  })
 )
 
 # Tarea 65, línea de ingreso residual (R/linea_residual.R; docs/especificacion_ingreso_residual.md, parte A):
@@ -1531,6 +1550,7 @@ list(inventario, sobrecarga, prueba_f1, mapa_base, bloque_renta_adrh, bloque_adr
      bloque_cis, bloque_calendario,   # F6, CIS y calendario
      bloque_cis_ccaa,                 # tarea 63, CIS por comunidad
      bloque_otros_gastos,             # otros gastos de vivienda de la ECV (12-nov-2026)
+     bloque_carga_ecv,                # carga de la vivienda con el umbral del 30 % (37 a 40; 11-dic-2026)
      bloque_residual,                 # tarea 65, línea de ingreso residual
      bloque_pobreza_vivienda,         # tarea 65, parte B, riesgo de pobreza tras la vivienda (24)
      bloque_ipc,                      # tarea 45, IPC

@@ -126,6 +126,15 @@ test('mapas de una sola escala: lo elegido se ve en la ficha del territorio de s
   assert.deepEqual(territorioEnNivel({ nivel: 'municipio', codigo: '28065' }, 'municipio'), { nivel: 'municipio', codigo: '28065' });
   assert.deepEqual(territorioEnNivel({ nivel: 'ccaa', codigo: '13' }, 'provincia'), { nivel: 'ccaa', codigo: '13' });
   assert.deepEqual(territorioEnNivel({ nivel: 'municipio', codigo: '28079' }, 'sc'), { nivel: 'municipio', codigo: '28079' });
+  // Mapas solo de comunidades (11-dic-2026, indicadores 37 a 40): la comunidad sale de la provincia
+  const territorios = { ccaa_de_provincia: { '28': '13', '08': '09', '51': '18' } };
+  assert.deepEqual(territorioEnNivel({ nivel: 'sc', codigo: '2807901001' }, 'ccaa', territorios), { nivel: 'ccaa', codigo: '13' });
+  assert.deepEqual(territorioEnNivel({ nivel: 'municipio', codigo: '08019' }, 'ccaa', territorios), { nivel: 'ccaa', codigo: '09' });
+  assert.deepEqual(territorioEnNivel({ nivel: 'provincia', codigo: '51' }, 'ccaa', territorios), { nivel: 'ccaa', codigo: '18' });
+  assert.deepEqual(territorioEnNivel({ nivel: 'ccaa', codigo: '13' }, 'ccaa', territorios), { nivel: 'ccaa', codigo: '13' });
+  assert.deepEqual(territorioEnNivel({ nivel: 'nacional', codigo: '00' }, 'ccaa', territorios), { nivel: 'nacional', codigo: '00' });
+  // sin la tabla de comunidades, tal cual
+  assert.deepEqual(territorioEnNivel({ nivel: 'municipio', codigo: '28079' }, 'ccaa'), { nivel: 'municipio', codigo: '28079' });
 });
 
 test('textos de la escala relativa y de la superficie típica en los dos idiomas', () => {

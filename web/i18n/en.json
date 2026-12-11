@@ -1336,6 +1336,38 @@
       "lectura": "An estimate from electricity consumption, without visiting the dwellings. The threshold is the same in every municipality, although average consumption varies with the climate (that of empty dwellings, 35, is specific to each municipality). It does not depend on the population register. A snapshot, not a series.",
       "sin_dato": "No figure: INE only publishes the classification by electricity use for municipalities over 1,000 inhabitants; the rest only count in their province’s figure."
     },
+    "carga_alquiler_renta": {
+      "nombre": "Average rent burden over average income",
+      "unidad": "% of average income",
+      "definicion": "Rent and housing costs (utilities, building fees and the rest) of households renting at market price, on average, over their average disposable income: the ratio in criterion a) for stressed housing market areas in Law 12/2023 (art. 18.3), which sets 30%.",
+      "calculo": "INE Living Conditions Survey microdata (households, weighted): 100 × sum of 12 × monthly housing cost (HH070) / sum of the previous year’s disposable income (HY020), in households renting at market price. Spain, each wave since 2016; regions, with the wave and the two before pooled (three-wave window), each with the same weight.",
+      "lectura": "A ratio of averages, not the average of what each household pays: households with higher incomes weigh more. Stressed-area declarations are made by municipality with the data gathered by each region: this figure, from a survey by region, is context, not a verdict. Income is that of the year before the survey; costs, those at the time of the interview. For regions, a year’s figure pools that wave and the two before.",
+      "sin_dato": "No figure: the Living Conditions Survey does not go below the region, and regions are given by three-wave windows, from 2016–2018."
+    },
+    "carga_hipoteca_renta": {
+      "nombre": "Average mortgage burden over average income",
+      "unidad": "% of average income",
+      "definicion": "Full mortgage payment on the home (principal and interest) of owner households with a mortgage, on average, over their average disposable income: the ratio in criterion a) for stressed areas in Law 12/2023 (art. 18.3), without the other housing costs.",
+      "calculo": "INE Living Conditions Survey microdata (households, weighted): 100 × sum of 12 × monthly mortgage payment (cuotahip) / sum of the previous year’s disposable income (HY020), in owner households with a mortgage that report the payment. Spain, each wave since 2016; regions, with the wave and the two before pooled (three-wave window), each with the same weight.",
+      "lectura": "Without the costs and utilities that the law adds to the burden: the survey gives them together with mortgage interest (HH070), and adding them would count interest twice, so the figure falls short. Mortgage holders who do not report the payment are left out (7.4% in 2025). Stressed-area declarations are made by municipality with the data gathered by each region: this figure, from a survey by region, is context, not a verdict. For regions, a year’s figure pools that wave and the two before.",
+      "sin_dato": "No figure: the Living Conditions Survey does not go below the region, and regions are given by three-wave windows, from 2016–2018."
+    },
+    "sobreesfuerzo_alquiler": {
+      "nombre": "Renters spending over 30% of income on housing",
+      "unidad": "% of renting households",
+      "definicion": "Households renting at market price whose rent and housing costs exceed 30% of their disposable income, as a share of all those households.",
+      "calculo": "INE Living Conditions Survey microdata: households renting at market price with 12 × monthly housing cost (HH070) above 30% of their previous year’s disposable income (HY020), weighted; zero or negative income counts as above. Spain, each wave since 2016; regions, with the wave and the two before pooled (three-wave window), each with the same weight.",
+      "lectura": "The 30% threshold in Law 12/2023, by household. It is not Eurostat’s overburden rate (22), which uses 40%, counts people and deducts housing allowances: the two are not mixed. For regions, a year’s figure pools that wave and the two before.",
+      "sin_dato": "No figure: the Living Conditions Survey does not go below the region, and regions are given by three-wave windows, from 2016–2018."
+    },
+    "sobreesfuerzo_hipoteca": {
+      "nombre": "Mortgage holders whose payment exceeds 30% of income",
+      "unidad": "% of households with a mortgage",
+      "definicion": "Owner households with a mortgage whose full payment (principal and interest) exceeds 30% of their disposable income, as a share of all those that report the payment.",
+      "calculo": "INE Living Conditions Survey microdata: owner households with a mortgage with 12 × monthly payment (cuotahip) above 30% of their previous year’s disposable income (HY020), weighted; zero or negative income counts as above; without a reported payment, left out. Spain, each wave since 2016; regions, with the wave and the two before pooled (three-wave window), each with the same weight.",
+      "lectura": "The payment only, without the other housing costs. It complements the mortgage payment over household income (17), which is theoretical: that of a purchase in the year with the appraised value and ADRH income. For regions, a year’s figure pools that wave and the two before.",
+      "sin_dato": "No figure: the Living Conditions Survey does not go below the region, and regions are given by three-wave windows, from 2016–2018."
+    },
     "contratos_alquiler": {
       "nombre": "Rental contracts behind the median",
       "unidad": "contracts",

@@ -31,12 +31,18 @@ const ORDEN_NIVELES = ['sc', 'distrito', 'municipio', 'provincia', 'ccaa', 'naci
 export const nivelesSuperiores = (nivel) => NIVELES_COMPARAR.filter((n) => ORDEN_NIVELES.indexOf(n) > ORDEN_NIVELES.indexOf(nivel));
 
 // Territorio de la ficha en un mapa cuyo nivel más fino es `minimo` (`nivel_minimo` del manifiesto:
-// «municipio» o «provincia»; tarea 46 y decisión del autor del 11-nov-2026): una sección o un
-// municipio más finos que él se ven en la ficha del territorio de ese nivel que los contiene; lo
-// demás, tal cual. Con 'sc', nada cambia.
-export function territorioEnNivel({ nivel, codigo }, minimo = 'sc') {
+// «municipio», «provincia» o, desde el 11-dic-2026, «ccaa»; tarea 46 y decisión del autor del
+// 11-nov-2026): una sección, un municipio o una provincia más finos que él se ven en la ficha del
+// territorio de ese nivel que los contiene; lo demás, tal cual. Con 'sc', nada cambia. La comunidad
+// sale de la provincia con `territorios.ccaa_de_provincia`; sin ella, el territorio queda tal cual.
+export function territorioEnNivel({ nivel, codigo }, minimo = 'sc', territorios = null) {
+  if (ORDEN_NIVELES.indexOf(nivel) >= ORDEN_NIVELES.indexOf(minimo)) return { nivel, codigo };
+  if (minimo === 'ccaa') {
+    const ccaa = territorios?.ccaa_de_provincia?.[String(codigo).slice(0, 2)];
+    return ccaa ? { nivel: 'ccaa', codigo: ccaa } : { nivel, codigo };
+  }
   const cifras = { municipio: 5, provincia: 2 }[minimo];
-  if (!cifras || ORDEN_NIVELES.indexOf(nivel) >= ORDEN_NIVELES.indexOf(minimo)) return { nivel, codigo };
+  if (!cifras) return { nivel, codigo };
   return { nivel: minimo, codigo: String(codigo).slice(0, cifras) };
 }
 

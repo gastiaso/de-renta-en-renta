@@ -512,10 +512,11 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
     // F5: nivel más fino del mapa activo: «municipio» (mapas sin sección, como el 20: los municipios
     // llegan hasta el zoom máximo y las secciones no se pintan ni responden), «provincia» (tarea 46:
     // mapas sin municipio, como el 11; las provincias llegan hasta el zoom máximo y los municipios y
-    // las secciones se apagan) o «sc» (lo de siempre).
+    // las secciones se apagan), «ccaa» (11-dic-2026: mapas solo de comunidades, como los de la ECV del
+    // 37 al 40; las comunidades llegan hasta el zoom máximo y lo demás se apaga) o «sc» (lo de siempre).
     ponerNivelMinimo(nivel) {
       const corte = RELLENOS.findIndex((r) => r.nivel === nivel && r.capa !== 'secciones');
-      const nuevo = corte >= 0 && ['municipio', 'provincia'].includes(nivel) ? nivel : 'sc';
+      const nuevo = corte >= 0 && ['municipio', 'provincia', 'ccaa'].includes(nivel) ? nivel : 'sc';
       if (nuevo === nivelMinimo) return;
       nivelMinimo = nuevo;
       RELLENOS.forEach((r, i) => {
@@ -532,9 +533,12 @@ export function crearMapa({ contenedor, manifiesto, vista, t, alPulsar, alPulsar
         if (mapa.getLayer(id)) mapa.setLayoutProperty(id, 'visibility', nuevo === 'sc' ? 'visible' : 'none');
       }
       // Con la provincia como nivel más fino, ni los bordes de los municipios ni el suelo sin sección
-      // (que es de alguna provincia): el mapa no debe parecer municipal
-      for (const id of ['municipios-borde', 'sin-seccion-relleno']) {
-        if (mapa.getLayer(id)) mapa.setLayoutProperty(id, 'visibility', nuevo === 'provincia' ? 'none' : 'visible');
+      // (que es de alguna provincia): el mapa no debe parecer municipal; con la comunidad, tampoco los de
+      // las provincias, para que no parezca provincial
+      const apagar = { provincia: ['municipios-borde', 'sin-seccion-relleno'],
+                       ccaa: ['municipios-borde', 'sin-seccion-relleno', 'provincias-borde'] }[nuevo] ?? [];
+      for (const id of ['municipios-borde', 'sin-seccion-relleno', 'provincias-borde']) {
+        if (mapa.getLayer(id)) mapa.setLayoutProperty(id, 'visibility', apagar.includes(id) ? 'none' : 'visible');
       }
     },
     nivelMinimo: () => nivelMinimo,

@@ -58,7 +58,9 @@ es_al_lado_web <- function(indicador, corte) dplyr::coalesce(unname(CORTES_AL_LA
 # el municipio (indicador 20); entonces el mapa lleva `nivel_minimo` y la web pinta los municipios a
 # toda escala, con las secciones apagadas. Tarea 46: sin municipio, la provincia (indicador 11, de
 # Registradores): la web pinta las provincias a toda escala, con municipios y secciones apagados.
-NIVELES_MAPA_WEB <- c("sc", "municipio", "provincia")
+# Desde el 11-dic-2026, sin provincia, la comunidad (indicadores 37 a 40, de la ECV): la web pinta las
+# comunidades a toda escala, sin los bordes de provincias ni municipios.
+NIVELES_MAPA_WEB <- c("sc", "municipio", "provincia", "ccaa")
 # Mapas que la web calcula en el navegador a partir de otra serie (web/js/formulas.js), para que
 # cambiar la superficie o el umbral no obligue a bajar nada. Tarea 40 (decisión 4): el sueldo
 # necesario pinta la cifra principal, con el alquiler mensual mediano real, y lleva `minimo`, la
@@ -180,8 +182,17 @@ auxiliares_web <- function(indicadores) {
 
 # Filas de la tabla larga que van a la web, con su clave, su grupo en la web y su periodo: las
 # del núcleo y las de sus auxiliares.
+# Indicadores que no van al mapa principal aunque tengan cortes_web y niveles de mapa: los de la familia E
+# (22 y 24), que tienen su mapa en la sección «Sobrecarga» (11-dic-2026, al entrar la comunidad en
+# NIVELES_MAPA_WEB). Sin columna `familia`, ninguno.
+fuera_del_mapa_web <- function(indicadores) {
+  if (!"familia" %in% names(indicadores)) return(character(0))
+  indicadores$codigo[startsWith(dplyr::coalesce(indicadores$familia, ""), "E")]
+}
+
 series_web <- function(larga, indicadores) {
   con_mapa <- indicadores$codigo[!is.na(indicadores$cortes_web) & nzchar(indicadores$cortes_web)]
+  con_mapa <- setdiff(con_mapa, fuera_del_mapa_web(indicadores))
   con_mapa <- intersect(con_mapa, unique(larga$indicador[larga$nivel %in% NIVELES_MAPA_WEB]))   # F5: tambien municipio
   nucleo <- union(indicadores$codigo[indicadores$nucleo_v01 %in% c(TRUE, "TRUE")], con_mapa)
   aux <- auxiliares_web(indicadores)
@@ -546,6 +557,7 @@ mapas_web <- function(catalogo, indicadores, vocabulario = NULL, cortes_niveles 
     NIVELES_MAPA_WEB[NIVELES_MAPA_WEB %in% n][1]
   }
   filas <- indicadores[!is.na(indicadores$cortes_web) & nzchar(indicadores$cortes_web), ]
+  filas <- filas[!filas$codigo %in% fuera_del_mapa_web(indicadores), ]   # la familia E, en «Sobrecarga»
   filas <- filas[order(filas$codigo != MAPA_POR_DEFECTO_WEB, filas$id), ]
   mapas <- list()
   for (k in seq_len(nrow(filas))) {

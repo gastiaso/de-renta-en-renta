@@ -137,7 +137,7 @@ Sources cited by the indicator inventory; `calculo_propio` marks derived figures
 
 ## Indicator dictionary
 
-The 36 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
+The 40 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
 
 | No. | Code | Name | Unit | Version |
 | --- | --- | --- | --- | --- |
@@ -177,6 +177,10 @@ The 36 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 | 34 | [`viviendas_no_principales`](#viviendas_no_principales) | Non-main dwellings | % of dwellings | v1.4 |
 | 35 | [`viviendas_vacias`](#viviendas_vacias) | Empty dwellings | % of dwellings | v1.4 |
 | 36 | [`viviendas_uso_esporadico`](#viviendas_uso_esporadico) | Occasionally used dwellings | % of dwellings | v1.4 |
+| 37 | [`carga_alquiler_renta`](#carga_alquiler_renta) | Average rent burden over average income | % of average income | v1.4 |
+| 38 | [`carga_hipoteca_renta`](#carga_hipoteca_renta) | Average mortgage burden over average income | % of average income | v1.4 |
+| 39 | [`sobreesfuerzo_alquiler`](#sobreesfuerzo_alquiler) | Renters spending over 30% of income on housing | % of renting households | v1.4 |
+| 40 | [`sobreesfuerzo_hipoteca`](#sobreesfuerzo_hipoteca) | Mortgage holders whose payment exceeds 30% of income | % of households with a mortgage | v1.4 |
 | Auxiliary | [`contratos_alquiler`](#contratos_alquiler) | Rental contracts behind the median | contracts | v0.1 |
 | Auxiliary | [`margen_alquiler_mes`](#margen_alquiler_mes) | Approximate margin of the median monthly rent | % of the median | v0.1 |
 | Auxiliary | [`margen_alquiler_m2`](#margen_alquiler_m2) | Approximate margin of the median rent per m² | % of the median | v0.1 |
@@ -614,6 +618,54 @@ The 36 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Definition:** Dwellings with 2020 electricity consumption of 251 to 750 kWh, about one to three months of use a year according to INE, as a share of all dwellings in the municipality.
 - **Calculation:** Classification of the dwellings in INE’s 2021 Population and Housing Census by their electricity consumption in 2020 (declarations by electricity companies; table 59531, revised on 22-11-2024): occasionally used dwellings / dwellings. Municipalities over 1,000 inhabitants, provinces, regions and Spain; municipalities of 1,000 inhabitants or fewer only count in their province’s figure.
 - **Reading:** An estimate from electricity consumption, without visiting the dwellings. The threshold is the same in every municipality, although average consumption varies with the climate (that of empty dwellings, 35, is specific to each municipality). It does not depend on the population register. A snapshot, not a series.
+
+### `carga_alquiler_renta`
+
+**37 · Average rent burden over average income**
+
+- **Unit:** % of average income
+- **Family:** Burden
+- **Sources:** `ine_ecv`
+- **Version:** v1.4
+- **Definition:** Rent and housing costs (utilities, building fees and the rest) of households renting at market price, on average, over their average disposable income: the ratio in criterion a) for stressed housing market areas in Law 12/2023 (art. 18.3), which sets 30%.
+- **Calculation:** INE Living Conditions Survey microdata (households, weighted): 100 × sum of 12 × monthly housing cost (HH070) / sum of the previous year’s disposable income (HY020), in households renting at market price. Spain, each wave since 2016; regions, with the wave and the two before pooled (three-wave window), each with the same weight.
+- **Reading:** A ratio of averages, not the average of what each household pays: households with higher incomes weigh more. Stressed-area declarations are made by municipality with the data gathered by each region: this figure, from a survey by region, is context, not a verdict. Income is that of the year before the survey; costs, those at the time of the interview. For regions, a year’s figure pools that wave and the two before.
+
+### `carga_hipoteca_renta`
+
+**38 · Average mortgage burden over average income**
+
+- **Unit:** % of average income
+- **Family:** Burden
+- **Sources:** `ine_ecv`
+- **Version:** v1.4
+- **Definition:** Full mortgage payment on the home (principal and interest) of owner households with a mortgage, on average, over their average disposable income: the ratio in criterion a) for stressed areas in Law 12/2023 (art. 18.3), without the other housing costs.
+- **Calculation:** INE Living Conditions Survey microdata (households, weighted): 100 × sum of 12 × monthly mortgage payment (cuotahip) / sum of the previous year’s disposable income (HY020), in owner households with a mortgage that report the payment. Spain, each wave since 2016; regions, with the wave and the two before pooled (three-wave window), each with the same weight.
+- **Reading:** Without the costs and utilities that the law adds to the burden: the survey gives them together with mortgage interest (HH070), and adding them would count interest twice, so the figure falls short. Mortgage holders who do not report the payment are left out (7.4% in 2025). Stressed-area declarations are made by municipality with the data gathered by each region: this figure, from a survey by region, is context, not a verdict. For regions, a year’s figure pools that wave and the two before.
+
+### `sobreesfuerzo_alquiler`
+
+**39 · Renters spending over 30% of income on housing**
+
+- **Unit:** % of renting households
+- **Family:** Burden
+- **Sources:** `ine_ecv`
+- **Version:** v1.4
+- **Definition:** Households renting at market price whose rent and housing costs exceed 30% of their disposable income, as a share of all those households.
+- **Calculation:** INE Living Conditions Survey microdata: households renting at market price with 12 × monthly housing cost (HH070) above 30% of their previous year’s disposable income (HY020), weighted; zero or negative income counts as above. Spain, each wave since 2016; regions, with the wave and the two before pooled (three-wave window), each with the same weight.
+- **Reading:** The 30% threshold in Law 12/2023, by household. It is not Eurostat’s overburden rate (22), which uses 40%, counts people and deducts housing allowances: the two are not mixed. For regions, a year’s figure pools that wave and the two before.
+
+### `sobreesfuerzo_hipoteca`
+
+**40 · Mortgage holders whose payment exceeds 30% of income**
+
+- **Unit:** % of households with a mortgage
+- **Family:** Burden
+- **Sources:** `ine_ecv`
+- **Version:** v1.4
+- **Definition:** Owner households with a mortgage whose full payment (principal and interest) exceeds 30% of their disposable income, as a share of all those that report the payment.
+- **Calculation:** INE Living Conditions Survey microdata: owner households with a mortgage with 12 × monthly payment (cuotahip) above 30% of their previous year’s disposable income (HY020), weighted; zero or negative income counts as above; without a reported payment, left out. Spain, each wave since 2016; regions, with the wave and the two before pooled (three-wave window), each with the same weight.
+- **Reading:** The payment only, without the other housing costs. It complements the mortgage payment over household income (17), which is theoretical: that of a purchase in the year with the appraised value and ADRH income. For regions, a year’s figure pools that wave and the two before.
 
 ### `contratos_alquiler`
 

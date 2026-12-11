@@ -202,13 +202,14 @@ test_that("se eligen las filas del catálogo: salario, 60 % y Gini, con su códi
 test_that("en la web entran los indicadores con mapa y cifras de sección aunque no sean del núcleo de la v0.1", {
   ind <- tibble::tibble(id = c(1, 6, 22), codigo = c("renta_persona", "gini", "sobrecarga"),
                         unidad_es = c("\u20ac por persona y a\u00f1o", "\u00edndice (0\u2013100)", "% de las personas"),
-                        nucleo_v01 = c(TRUE, FALSE, FALSE), cortes_web = c("10;20", "25;27;29;31;33", "4;6;8|RENT_MKT=15;20"))
+                        nucleo_v01 = c(TRUE, FALSE, FALSE), cortes_web = c("10;20", "25;27;29;31;33", "4;6;8|RENT_MKT=15;20"),
+                        familia = c("A capacidad de pago", "A capacidad de pago", "E sobrecarga y acceso"))
   larga <- bind_rows(
     tibble::tibble(geo_id = "2800101001", nivel = "sc", indicador = c("renta_persona", "gini")),
     tibble::tibble(geo_id = "13", nivel = "ccaa", indicador = "sobrecarga")
   ) |> mutate(anio = 2024L, corte = "total", grupo = "total", valor = 30, estado = "dato", fuente = "prueba", version = "x")
   s <- series_web(larga, ind)
-  expect_setequal(unique(s$clave), c("renta_persona", "gini"))     # la sobrecarga, sin secciones, no
+  expect_setequal(unique(s$clave), c("renta_persona", "gini"))     # la sobrecarga (familia E, con su sección), no
   expect_equal(decimales_web(c("\u00edndice (0\u2013100)", "% de la poblaci\u00f3n", "\u20ac por mes")), c(1L, 1L, 0L))
 })
 

@@ -52,3 +52,7 @@ viviendas_vacias,municipio,recalibrado,2021,2021,8;12;16;20;25;32,15,15,municipi
 viviendas_vacias,provincia_ccaa,recalibrado,2021,2021,10;12;14;16;19;24,21,21,provincia 2021: 13-8-12-19-17-13-17 / ccaa 2021: 16-11-21-21-11-16-5
 viviendas_uso_esporadico,municipio,recalibrado,2021,2021,6;7.5;8.5;10;11.5;14,17,17,municipio 2021: 13-17-13-17-12-14-14
 viviendas_uso_esporadico,provincia_ccaa,recalibrado,2021,2021,7.5;8.5;9.5;10.5;12;14,21,21,provincia 2021: 15-12-10-15-12-17-19 / ccaa 2021: 21-16-5-21-21-5-11
+carga_alquiler_renta,provincia_ccaa,recalibrado,2018,2025,27;28;30;32;34;36,32,26,ccaa 2018: 5-11-21-5-11-16-32 / ccaa 2025: 26-16-11-21-26-0-0
+carga_hipoteca_renta,provincia_ccaa,recalibrado,2018,2025,14;14.5;15;15.5;16;17,42,32,ccaa 2018: 5-5-5-11-26-5-42 / ccaa 2025: 26-5-32-5-21-11-0
+sobreesfuerzo_alquiler,provincia_ccaa,recalibrado,2018,2025,51;54;57;62;65;68,21,37,ccaa 2018: 11-16-11-16-5-21-21 / ccaa 2025: 37-11-11-26-16-0-0
+sobreesfuerzo_hipoteca,provincia_ccaa,recalibrado,2018,2025,9.5;11.5;13;14;16;19,32,26,ccaa 2018: 11-5-21-0-11-21-32 / ccaa 2025: 21-16-5-26-21-5-5

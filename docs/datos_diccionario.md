@@ -137,7 +137,7 @@ Fuentes que cita el inventario de indicadores; `calculo_propio` marca los deriva
 
 ## Diccionario de indicadores
 
-Los 36 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
+Los 40 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
 
 | Nº | Código | Nombre | Unidad | Versión |
 | --- | --- | --- | --- | --- |
@@ -177,6 +177,10 @@ Los 36 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 | 34 | [`viviendas_no_principales`](#viviendas_no_principales) | Viviendas no principales | % de las viviendas | v1.4 |
 | 35 | [`viviendas_vacias`](#viviendas_vacias) | Viviendas vacías | % de las viviendas | v1.4 |
 | 36 | [`viviendas_uso_esporadico`](#viviendas_uso_esporadico) | Viviendas de uso esporádico | % de las viviendas | v1.4 |
+| 37 | [`carga_alquiler_renta`](#carga_alquiler_renta) | Carga media del alquiler sobre la renta media | % de la renta media | v1.4 |
+| 38 | [`carga_hipoteca_renta`](#carga_hipoteca_renta) | Carga media de la hipoteca sobre la renta media | % de la renta media | v1.4 |
+| 39 | [`sobreesfuerzo_alquiler`](#sobreesfuerzo_alquiler) | Inquilinos que dedican a la vivienda más del 30 % de su renta | % de los hogares en alquiler | v1.4 |
+| 40 | [`sobreesfuerzo_hipoteca`](#sobreesfuerzo_hipoteca) | Hipotecados cuya cuota pasa del 30 % de su renta | % de los hogares con hipoteca | v1.4 |
 | Auxiliar | [`contratos_alquiler`](#contratos_alquiler) | Contratos de alquiler de la mediana | contratos | v0.1 |
 | Auxiliar | [`margen_alquiler_mes`](#margen_alquiler_mes) | Margen aproximado de la mediana del alquiler mensual | % de la mediana | v0.1 |
 | Auxiliar | [`margen_alquiler_m2`](#margen_alquiler_m2) | Margen aproximado de la mediana del alquiler por m² | % de la mediana | v0.1 |
@@ -614,6 +618,54 @@ Los 36 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 - **Definición:** Viviendas con un consumo eléctrico en 2020 de 251 a 750 kWh, el de uno a tres meses de uso al año según el INE, sobre el total de viviendas del municipio.
 - **Cálculo:** Clasificación de las viviendas del Censo de Población y Viviendas 2021 del INE por su consumo eléctrico de 2020 (declaraciones de las compañías eléctricas; tabla 59531, revisada el 22-11-2024): viviendas de uso esporádico / viviendas. Municipios de más de 1.000 habitantes, provincias, comunidades y España; los municipios de 1.000 habitantes o menos solo cuentan en la cifra de su provincia.
 - **Lectura:** Estimación a partir del consumo eléctrico, sin visita a las viviendas. El umbral es el mismo en todos los municipios, aunque el consumo medio cambia con el clima (el de las vacías, 35, es propio de cada municipio). No depende del padrón. Fotografía, no serie.
+
+### `carga_alquiler_renta`
+
+**37 · Carga media del alquiler sobre la renta media**
+
+- **Unidad:** % de la renta media
+- **Familia:** Esfuerzo
+- **Fuentes:** `ine_ecv`
+- **Versión:** v1.4
+- **Definición:** Alquiler y gastos de la vivienda (suministros, comunidad y demás) de los hogares que alquilan a precio de mercado, en media, sobre su renta disponible media: el cociente del criterio a) de zona de mercado residencial tensionado de la Ley 12/2023 (art. 18.3), que fija el 30 %.
+- **Cálculo:** Microdatos de la Encuesta de Condiciones de Vida del INE (hogares, con su factor): 100 × suma de 12 × gasto mensual de la vivienda (HH070) / suma de la renta disponible del año anterior (HY020), en los hogares en alquiler a precio de mercado. España, cada ola desde 2016; comunidades, con la ola y las dos anteriores juntas (trienio), cada una con el mismo peso.
+- **Lectura:** Es un cociente de medias, no la media de lo que paga cada hogar: los hogares con más renta pesan más. La declaración de zona tensionada se hace por municipio con los datos que reúne cada comunidad: esta cifra, de una encuesta por comunidad, es contexto y no un veredicto. La renta es la del año anterior a la encuesta; el gasto, el del momento de la entrevista. En las comunidades, la cifra de un año junta esa ola y las dos anteriores.
+
+### `carga_hipoteca_renta`
+
+**38 · Carga media de la hipoteca sobre la renta media**
+
+- **Unidad:** % de la renta media
+- **Familia:** Esfuerzo
+- **Fuentes:** `ine_ecv`
+- **Versión:** v1.4
+- **Definición:** Cuota completa de la hipoteca de la vivienda (capital e intereses) de los hogares propietarios con hipoteca, en media, sobre su renta disponible media: el cociente del criterio a) de zona tensionada de la Ley 12/2023 (art. 18.3), sin los demás gastos de la vivienda.
+- **Cálculo:** Microdatos de la ECV del INE (hogares, con su factor): 100 × suma de 12 × cuota mensual de la hipoteca (cuotahip) / suma de la renta disponible del año anterior (HY020), en los hogares en propiedad con hipoteca que declaran la cuota. España, cada ola desde 2016; comunidades, con la ola y las dos anteriores juntas (trienio), cada una con el mismo peso.
+- **Lectura:** Sin los gastos y suministros que la ley suma a la carga: la encuesta los da junto con los intereses de la hipoteca (HH070), y sumarlos contaría los intereses dos veces, así que la cifra se queda corta. Quedan fuera los hipotecados que no declaran la cuota (el 7,4 % en 2025). La declaración de zona tensionada se hace por municipio con los datos que reúne cada comunidad: esta cifra, de una encuesta por comunidad, es contexto y no un veredicto. En las comunidades, la cifra de un año junta esa ola y las dos anteriores.
+
+### `sobreesfuerzo_alquiler`
+
+**39 · Inquilinos que dedican a la vivienda más del 30 % de su renta**
+
+- **Unidad:** % de los hogares en alquiler
+- **Familia:** Esfuerzo
+- **Fuentes:** `ine_ecv`
+- **Versión:** v1.4
+- **Definición:** Hogares que alquilan a precio de mercado cuyo alquiler y gastos de la vivienda pasan del 30 % de su renta disponible, sobre el total de esos hogares.
+- **Cálculo:** Microdatos de la ECV del INE: hogares en alquiler a precio de mercado con 12 × gasto mensual de la vivienda (HH070) por encima del 30 % de su renta disponible del año anterior (HY020), con su factor; una renta de 0 o negativa cuenta por encima. España, cada ola desde 2016; comunidades, con la ola y las dos anteriores juntas (trienio), cada una con el mismo peso.
+- **Lectura:** Umbral del 30 % de la Ley 12/2023, por hogar. No es la tasa de sobrecarga de Eurostat (22), que usa el 40 %, cuenta personas y resta las ayudas a la vivienda: las dos no se mezclan. En las comunidades, la cifra de un año junta esa ola y las dos anteriores.
+
+### `sobreesfuerzo_hipoteca`
+
+**40 · Hipotecados cuya cuota pasa del 30 % de su renta**
+
+- **Unidad:** % de los hogares con hipoteca
+- **Familia:** Esfuerzo
+- **Fuentes:** `ine_ecv`
+- **Versión:** v1.4
+- **Definición:** Hogares propietarios con hipoteca cuya cuota completa (capital e intereses) pasa del 30 % de su renta disponible, sobre el total de los que declaran la cuota.
+- **Cálculo:** Microdatos de la ECV del INE: hogares en propiedad con hipoteca con 12 × cuota mensual (cuotahip) por encima del 30 % de su renta disponible del año anterior (HY020), con su factor; una renta de 0 o negativa cuenta por encima; sin cuota declarada, fuera. España, cada ola desde 2016; comunidades, con la ola y las dos anteriores juntas (trienio), cada una con el mismo peso.
+- **Lectura:** Solo la cuota, sin los demás gastos de la vivienda. Complementa la cuota hipotecaria sobre la renta del hogar (17), que es teórica: la de una compra del año con el valor tasado y la renta del ADRH. En las comunidades, la cifra de un año junta esa ola y las dos anteriores.
 
 ### `contratos_alquiler`
 

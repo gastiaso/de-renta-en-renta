@@ -830,7 +830,7 @@ function pintarFicha(v = vista()) {
   const nivelFicha = nivelMinimoDe(v);
   const porTerritorio = Boolean(estado.seccion) && nivelFicha !== 'sc';
   if ((!estado.seccion && terr) || porTerritorio) {
-    const propio = territorioEnNivel(porTerritorio ? { nivel: 'sc', codigo: estado.seccion } : terr, nivelFicha);
+    const propio = territorioEnNivel(porTerritorio ? { nivel: 'sc', codigo: estado.seccion } : terr, nivelFicha, territorios);
     mapa.seleccionarTerritorio(propio);
     pintarFichaTerritorio(v, propio, yo)
       .catch((error) => console.error(error));
@@ -2105,7 +2105,7 @@ function prepararBuscador() {
       // y el mapa va a él (`nivel_minimo` del manifiesto)
       const minimo = nivelMinimoDe(vista());
       if (minimo !== 'sc') {
-        const destino = territorioEnNivel({ nivel: o.tipo === 'municipio' ? 'municipio' : 'sc', codigo: o.codigo }, minimo);
+        const destino = territorioEnNivel({ nivel: o.tipo === 'municipio' ? 'municipio' : 'sc', codigo: o.codigo }, minimo, territorios);
         elegirTerritorio(destino.nivel, destino.codigo);
         verFicha();
         return mapa.irA(cajaTerritorio(cajas, destino));
