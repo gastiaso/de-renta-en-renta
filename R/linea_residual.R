@@ -472,7 +472,7 @@ comprobar_residual_navegador <- function(b, evaluar, url, espera = 60, seccion =
 #   - evolucion de la ficha: la linea de cada ano al lado de lo que queda (IMV del ano y PNC antes de 2020);
 #   - CSV de te llega: las columnas de la linea, con su cifra, y lo que queda menos la linea con la tartera
 #     (con Tu ficha, sin esa columna);
-#   - portada: la cuenta con la linea da las secciones de R con 1.500 euros;
+#   - portada (el tablero, tablero.html): la cuenta con la linea da las secciones de R con 1.500 euros;
 #   - 375 px con el sueldo necesario y la segunda cifra: sin desbordar.
 comprobar_remates_residual_navegador <- function(b, evaluar, url, lineas, espera = 60, seccion = "2807901001", anio = 2024L,
                                                  ruta_muestra = file.path("pruebas", "datos", "residual_muestra.json")) {
@@ -544,11 +544,12 @@ comprobar_remates_residual_navegador <- function(b, evaluar, url, lineas, espera
     filas[[length(filas) + 1L]] <- fila(sprintf("CSV (%s, %s): %d filas, columnas %s", k$idioma, k$ficha, nrow(d),
                                                 paste(utils::tail(names(d), 3), collapse = ", ")), mal)
   }
-  # Portada: la cuenta con la linea, con 1.500 euros
+  # Portada: la cuenta con la linea, con 1.500 euros. El tablero esta en tablero.html desde el 2-dic-2026 (la raiz es
+  # ahora el inicio de las tres puertas)
   pc <- mu$portada
   if (!is.null(pc) && any(pc$neto == 1500)) {
     r <- pc[pc$neto == 1500, ][1, ]
-    b$Page$navigate(url)
+    b$Page$navigate(paste0(url, "tablero.html"))
     esperar_navegador(evaluar, "document.getElementById('portada-dado-nota')?.textContent", espera)
     evaluar("(() => { const e = document.getElementById('portada-neto'); e.value = '1500'; e.dispatchEvent(new Event('input', { bubbles: true })); return true; })()")
     ok <- esperar_navegador(evaluar, "document.querySelector('#portada-cuenta .portada-cuenta-linea')", espera)

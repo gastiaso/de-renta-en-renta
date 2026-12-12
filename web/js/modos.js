@@ -50,6 +50,10 @@ export function modoDeDireccion({ estado = {}, sueldo = null, hash = '' } = {}) 
 // Entrada del menú marcada en cada modo
 export const entradaDelMenu = (modo) => ({ sueldo: 'nav.tu_sueldo', historia: 'nav.historias' }[modo] ?? 'nav.mapa');
 
+// Puerta de cada modo (tres puertas, decisión del autor, 2-dic-2026): «Mapa» es de Explora; «Tu sueldo» y
+// el modo historia, de Juega. Marca la puerta de la cabecera y elige el menú que se ve (body[data-puerta]).
+export const puertaDelModo = (modo) => (modo === 'sueldo' || modo === 'historia' ? 'juega' : 'explora');
+
 // Al pasar a «Mapa»: quita del estado las claves del sueldo y las devuelve aparte (para volver a «Tu
 // sueldo» como se dejó). Cambia `estado`.
 export function apartarSueldo(estado) {

@@ -51,9 +51,9 @@ import { opcionProximamente } from './familias.js';
 import { mostrarFicha, mostrarHistoria, esPantallaEstrecha, prepararPlegado } from './movil.js';
 import { crearFichaFlotante, huecoSobreMapa, formaLeyenda, desplazamientoCentro } from './ficha_flotante.js';   // la ficha sobre el mapa (28-nov-2026)
 import {
-  ANCLA_SUELDO, modoDeDireccion, entradaDelMenu, apartarSueldo, devolverSueldo, tieneClavesSueldo, fragmentoDelModo,
+  ANCLA_SUELDO, modoDeDireccion, entradaDelMenu, puertaDelModo, apartarSueldo, devolverSueldo, tieneClavesSueldo, fragmentoDelModo,
   MAPAS_POR_DEFECTO, mapaPorDefecto, mapaAlCambiarModo,
-} from './modos.js';   // «Mapa», «Tu sueldo» y el modo historia (28-nov-2026)
+} from './modos.js';   // «Mapa», «Tu sueldo» y el modo historia (28-nov-2026); la puerta de cada modo (2-dic-2026)
 import { lineaTransparencia } from './transparencia.js';
 import { pintarCisFicha } from './cis_ccaa.js';   // tarea 63: la vivienda como problema por comunidad (CIS)
 import {
@@ -1909,8 +1909,11 @@ function ajustarFragmento() {
 
 // Menú de esta misma página: «Mapa» cambia de modo sin recargar (y sale del recorrido, si lo hay);
 // «Tu sueldo» es el ancla #tu-sueldo, y su cambio en la dirección (también con «atrás») pone el modo.
+// La puerta «Explora» de la cabecera hace lo mismo que «Mapa»: desde «Tu sueldo» o el modo historia, pasa al
+// atlas sin recargar (2-dic-2026).
 function prepararModos() {
-  document.querySelector('.navegacion a[data-i18n="nav.mapa"]')?.addEventListener('click', (e) => {
+  const aMapa = [document.querySelector('.navegacion a[data-i18n="nav.mapa"]'), document.querySelector('.puertas a[data-puerta="explora"]')];
+  for (const enlace of aMapa) enlace?.addEventListener('click', (e) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     if (historiaActiva) salirHistoria({ modo: 'mapa', enfocar: false });
@@ -2144,6 +2147,14 @@ function marcarMenu() {
   for (const enlace of document.querySelectorAll('.navegacion a[data-i18n]')) {
     if (enlace.dataset.i18n === activa) enlace.setAttribute('aria-current', 'page');
     else enlace.removeAttribute('aria-current');
+  }
+  // Tres puertas (2-dic-2026): la del modo, marcada en la cabecera; y en el cuerpo, para que se vea su menú
+  // (sitio.css: .navegacion-grupo). «Lee» no se marca nunca.
+  document.body.dataset.puerta = puertaDelModo(modoPagina);
+  const puerta = document.body.dataset.puerta;
+  for (const p of document.querySelectorAll('.puertas [data-puerta]')) {
+    if (p.dataset.puerta === puerta) p.setAttribute('aria-current', 'true');
+    else p.removeAttribute('aria-current');
   }
 }
 

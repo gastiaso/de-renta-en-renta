@@ -14,7 +14,11 @@
     "metodo": "Método",
     "historico": "Máquina del tiempo",
     "historias": "Modo historia",
-    "reglas": "Reglas del juego"
+    "reglas": "Reglas del juego",
+    "juega": "Juega",
+    "explora": "Explora",
+    "lee": "Lee",
+    "tablero": "Tablero"
   },
   "fichas": {
     "llave": "Hogar del barrio",
@@ -514,10 +518,11 @@
       "nota": "Cómo se mide"
     },
     "error_vista": "No se han podido cargar los datos de esta vista.",
-    "reintentar": "Reintentar"
+    "reintentar": "Reintentar",
+    "puertas": "Puertas de la web"
   },
   "portada": {
-    "titulo_pagina": "De renta en renta · Vivienda y sueldos, sección a sección",
+    "titulo_pagina": "Tablero · De renta en renta",
     "descripcion": "Cuánto cuesta alquilar en cada sección censal de España y a quién le llega el sueldo: mapa, fichas y sobrecarga.",
     "proximamente": "próximamente",
     "ayuda_proximamente": "Próximamente.",
@@ -1593,6 +1598,27 @@
       "0": "Sin declaración en vigor",
       "1": "Declarada en parte del municipio",
       "2": "Declarada en todo el municipio"
+    }
+  },
+  "inicio": {
+    "titulo_pagina": "De renta en renta · Vivienda y sueldos, sección a sección",
+    "descripcion": "Vivienda y sueldos, sección a sección: un tablero para jugar, un atlas para explorar y estudios para leer.",
+    "juega": {
+      "texto": "El tablero de la vivienda: firmar el contrato, renovarlo, mudarse, comprar o volver a casa de los padres. Cada casilla abre su mapa o su norma.",
+      "entrar": "Al tablero"
+    },
+    "explora": {
+      "texto": "El atlas: alquiler, compra, renta, esfuerzo y turismo en el mapa, de la sección censal a España, con su serie, su fuente y su descarga.",
+      "entrar": "Al mapa"
+    },
+    "lee": {
+      "texto": "Estudios con fecha y método sobre preguntas concretas, hechos con los mismos datos del atlas."
+    },
+    "comun": {
+      "titulo": "Para todas las puertas",
+      "reglas": "La normativa de vivienda en siete temas, con sus artículos del BOE.",
+      "datos": "Las descargas, el diccionario de los ficheros y sus licencias.",
+      "metodo": "Las fuentes, la geografía constante y las comprobaciones de cada cifra."
     }
   }
 }

@@ -15,10 +15,10 @@ export const RUTA_DATOS = 'datos/reglas.json';
 export const IDIOMAS = ['es', 'en'];
 export const SECCIONES = ['que_dice', 'a_quien', 'cambios', 'en_el_atlas'];
 // Páginas del atlas a las que puede llevar un enlace de los textos (las mismas que REGLAS_PAGINAS, R/reglas.R)
-export const PAGINAS = ['./', 'index.html', 'mapa.html', 'sobrecarga.html', 'historico.html', 'reglas.html',
+export const PAGINAS = ['./', 'index.html', 'tablero.html', 'mapa.html', 'sobrecarga.html', 'historico.html', 'reglas.html',
   'metodo.html', 'method.html', 'metodo_corto.html', 'short_method.html', 'datos.html', 'data.html'];
 // Páginas que cambian de idioma con ?idioma=en (las demás tienen un fichero por idioma)
-const CON_IDIOMA = ['./', 'index.html', 'mapa.html', 'sobrecarga.html', 'historico.html', 'reglas.html'];
+const CON_IDIOMA = ['./', 'index.html', 'tablero.html', 'mapa.html', 'sobrecarga.html', 'historico.html', 'reglas.html'];
 const PAGINA_EN = { 'metodo.html': 'method.html', 'datos.html': 'data.html', 'metodo_corto.html': 'short_method.html' };
 
 // Estado de la dirección: solo el idioma.

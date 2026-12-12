@@ -1,5 +1,5 @@
-# Portada (web/index.html; R/web_portada.R; docs/especificacion_portada.md): casillas desde su CSV,
-# cifras de las cartas (portada.json) y sus compuertas, con datos inventados.
+# Portada, el tablero (web/tablero.html desde el 2-dic-2026; R/web_portada.R; docs/especificacion_portada.md):
+# casillas desde su CSV, cifras de las cartas (portada.json) y sus compuertas, con datos inventados.
 # Ejecutar desde la raíz del proyecto: testthat::test_dir("pruebas/testthat")
 
 raiz_portada <- function(...) file.path("..", "..", ...)
@@ -156,9 +156,9 @@ test_that("las casillas se escriben en el HTML entre sus marcas, sin enlace las 
   expect_error(escribir_casillas_portada(cs, tmp), "Marcas")
 })
 
-test_that("web/index.html lleva las casillas del CSV (escribir_casillas_portada() al día)", {
+test_that("web/tablero.html lleva las casillas del CSV (escribir_casillas_portada() al día)", {
   cs <- leer_casillas_portada(raiz_portada("inventario", "casillas_portada.csv"))
-  html <- readLines(raiz_portada("web", "index.html"), encoding = "UTF-8", warn = FALSE)
+  html <- readLines(raiz_portada("web", "tablero.html"), encoding = "UTF-8", warn = FALSE)
   i <- grep(MARCAS_CASILLAS[["inicio"]], html, fixed = TRUE)
   f <- grep(MARCAS_CASILLAS[["fin"]], html, fixed = TRUE)
   expect_length(i, 1L)

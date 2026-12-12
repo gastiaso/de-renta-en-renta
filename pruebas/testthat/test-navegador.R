@@ -53,7 +53,8 @@ test_that("la web en un navegador recalcula una muestra y coincide con R (plan �
                                   "navegador_una_escala",   # decisiones del autor, 11-nov-2026
                                   "navegador_historias",    # tarea 49: recorridos guiados (sin el fichero, una fila que se salta)
                                   "navegador_carga",        # tarea 62: carga inicial y primer clic
-                                  "navegador_residual"))    # tarea 65: línea de ingreso residual
+                                  "navegador_residual",     # tarea 65: línea de ingreso residual
+                                  "navegador_inicio"))      # 2-dic-2026: el inicio de las tres puertas
   expect_equal(sum(r$id == "navegador_fichas"), 6L)
   expect_equal(sum(r$id == "navegador_redireccion"), 2L)
   expect_equal(sum(r$id == "navegador_territorio"), 5L)   # y la renta de una provincia, con cifra (29-nov-2026)

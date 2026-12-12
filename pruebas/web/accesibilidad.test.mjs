@@ -21,7 +21,7 @@ import { join } from 'node:path';
 const raiz = process.cwd();
 const leerTexto = (...ruta) => readFileSync(join(raiz, ...ruta), 'utf8');
 const leerJson = (...ruta) => JSON.parse(leerTexto(...ruta));
-const PAGINAS = ['index.html', 'mapa.html', 'sobrecarga.html', 'reglas.html', 'historico.html'];
+const PAGINAS = ['index.html', 'tablero.html', 'mapa.html', 'sobrecarga.html', 'reglas.html', 'historico.html'];
 const i18n = { es: leerJson('web', 'i18n', 'es.json'), en: leerJson('web', 'i18n', 'en.json') };
 const clave = (dic, k) => k.split('.').reduce((o, x) => o?.[x], dic);
 
@@ -39,7 +39,7 @@ function etiquetas(html) {
 test('«Saltar al contenido»: primer elemento de cada página con menú y de la plantilla, hacia <main id="contenido">', () => {
   for (const pagina of PAGINAS) {
     const html = leerTexto('web', pagina);
-    const cuerpo = html.split('<body>')[1];
+    const cuerpo = html.split(/<body\b[^>]*>/)[1];   // el del mapa lleva data-puerta (tres puertas, 2-dic-2026)
     const primero = /<(a|div|header|main|p|section|nav)\b[^>]*>/.exec(cuerpo.replace(/<!--[\s\S]*?-->/g, ''))?.[0] ?? '';
     assert.equal(primero, '<a class="saltar" href="#contenido" data-i18n="interfaz.saltar">', pagina);
     assert.match(html, /<a class="saltar" href="#contenido" data-i18n="interfaz\.saltar">Saltar al contenido<\/a>/, pagina);

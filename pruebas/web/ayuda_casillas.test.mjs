@@ -1,7 +1,7 @@
 // Ayuda de las casillas de la portada (decisión del autor, 28-nov-2026): al pasar el ratón por una
 // casilla o enfocar su enlace, una carta por fuera del tablero que dice a dónde lleva. Pruebas sin
 // navegador de web/js/ayuda_casillas.js (dónde va: lado natural, preferencias, ancho de cada lado,
-// esquinas y la vuelta cuando no cabe) y de cómo está montada en index.html, portada.css y portada.js.
+// esquinas y la vuelta cuando no cabe) y de cómo está montada en tablero.html, portada.css y portada.js.
 // Medido en un navegador a 1280 × 800: la fila de arriba no cabe encima (80 px libres sobre el tablero;
 // la carta mide de 85 a 126 px de alto aunque se ensanche a 560). Hasta el 29-nov-2026 iba a un lado,
 // lejos de su casilla; desde la segunda tanda (decisión del autor), sobre el tablero, justo debajo de su
@@ -135,8 +135,8 @@ test('familia de la banda, por las clases de la casilla', () => {
   assert.equal(A.familiaDe('casilla casilla-especial casilla-esquina'), 'especial');
 });
 
-test('index.html, portada.css y portada.js: una sola ayuda con role="tooltip", oculta, fuera del tablero y descripción de los enlaces', () => {
-  const html = leerTexto('web', 'index.html');
+test('tablero.html, portada.css y portada.js: una sola ayuda con role="tooltip", oculta, fuera del tablero y descripción de los enlaces', () => {
+  const html = leerTexto('web', 'tablero.html');
   assert.equal((html.match(/role="tooltip"/g) ?? []).length, 1);
   assert.match(html, /<div id="casilla-ayuda" class="carta casilla-ayuda" role="tooltip" hidden>\s*<div class="casilla-ayuda-banda" aria-hidden="true"><\/div>\s*<p class="carta-titulo cabecera-carta casilla-ayuda-titulo"><\/p>\s*<p id="casilla-ayuda-texto" class="carta-texto casilla-ayuda-texto"><\/p>\s*<\/div>/);
   // Fuera de la lista de casillas (que recorta lo que sobresale) y del bloque que escribe R
@@ -156,10 +156,10 @@ test('index.html, portada.css y portada.js: una sola ayuda con role="tooltip", o
 });
 
 test('casillas: cada una lleva su ayuda en los dos idiomas (la escribe R; sin la pasada, se salta)', (t) => {
-  const html = leerTexto('web', 'index.html');
+  const html = leerTexto('web', 'tablero.html');
   const casillas = [...html.matchAll(/<li class="casilla[^"]*"[^>]*>/g)].map((m) => m[0]);
   assert.equal(casillas.length, 24);
-  if (!casillas.some((c) => c.includes('data-ayuda-es'))) return t.skip('index.html sin ayudas (antes de la pasada)');
+  if (!casillas.some((c) => c.includes('data-ayuda-es'))) return t.skip('tablero.html sin ayudas (antes de la pasada)');
   for (const c of casillas) {
     assert.match(c, /data-ayuda-es="[^"]+"/, c.slice(0, 80));
     assert.match(c, /data-ayuda-en="[^"]+"/, c.slice(0, 80));

@@ -22,8 +22,10 @@
 #     necesario, también el mínimo de 50 m² al lado de la cifra principal (tarea 40).
 #   navegador_redireccion: un enlace viejo a la raíz (con una sección, o con un sueldo tras «#»)
 #     acaba en mapa.html con la misma vista, y el sueldo no queda en la dirección (portada, tarea 24);
-#   navegador_portada: la portada carga, en castellano y en inglés, con sus 24 casillas, sin irse
-#     al mapa, y sus cartas dan las cifras de la tabla larga (cifras_portada());
+#   navegador_inicio: la raíz (el inicio de las tres puertas, 2-dic-2026) carga, en castellano y en
+#     inglés, con sus tres puertas y sin irse al mapa;
+#   navegador_portada: el tablero (tablero.html) carga, en castellano y en inglés, con sus 24 casillas,
+#     sin irse al mapa, y sus cartas dan las cifras de la tabla larga (cifras_portada());
 #   navegador_casillas: el destino de cada casilla activa, en los dos idiomas, existe (página y ancla);
 #   navegador_tu_sueldo: «¿Te llega?» de la portada abre el mapa en «¿te llega?» con el sueldo, que
 #     no aparece en la consulta;
@@ -475,12 +477,28 @@ textos_cartas_navegador <- function(cifras) {
        sobrecarga = if (!is.null(cifras$sobrecarga)) pct(c(cifras$sobrecarga$total, cifras$sobrecarga$alquiler_mercado)))
 }
 
-# Portada (tarea 24): carga en los dos idiomas, sus cartas con las cifras de la tabla larga, los
-# destinos de las casillas, «Tu sueldo» hasta el mapa sin el sueldo en la consulta y el ancho de
-# un movil. Devuelve una lista de filas (tibbles) de comprobaciones.
+# Portada (tarea 24): el tablero (tablero.html desde el 2-dic-2026) carga en los dos idiomas, sus cartas
+# con las cifras de la tabla larga, los destinos de las casillas, «Tu sueldo» hasta el mapa sin el sueldo
+# en la consulta y el ancho de un movil; y el inicio de las tres puertas (la raiz), en los dos idiomas y
+# en el movil. `url`: la raiz del sitio. Devuelve una lista de filas (tibbles) de comprobaciones.
 comprobar_portada_navegador <- function(b, evaluar, url, larga, perfiles, espera = 60, pendientes = character(0)) {
   filas <- list()
   fila <- function(id, detalle, mal) tibble::tibble(id = id, detalle = detalle, calculado = as.numeric(mal), referencia = 0)
+  raiz <- url
+
+  # Inicio (2-dic-2026): las tres puertas en la raiz, sin irse al mapa, con el nombre de Juega en su idioma
+  for (idioma in c("es", "en")) {
+    b$Page$navigate(paste0(raiz, if (idioma == "en") "?idioma=en" else ""))
+    listo <- esperar_navegador(evaluar, sprintf(
+      "document.documentElement.lang === '%s' && document.querySelector('#inicio-pie-transparencia [data-transparencia]')", idioma), espera)
+    p <- if (listo) jsonlite::fromJSON(evaluar(paste0(
+      "JSON.stringify({ ruta: location.pathname, puertas: document.querySelectorAll('.inicio-puerta').length, ",
+      "juega: document.querySelector('.puertas [data-puerta=\"juega\"]')?.textContent ?? '' })"))) else NULL
+    mal <- is.null(p) || grepl("mapa\\.html$", p$ruta) || p$puertas != 3L || p$juega != if (idioma == "es") "Juega" else "Play"
+    filas[[length(filas) + 1L]] <- fila("navegador_inicio", paste("inicio", idioma), mal)
+  }
+
+  url <- paste0(raiz, "tablero.html")
   b$Page$navigate(url)
   esperar_navegador(evaluar, "document.readyState === 'complete'", espera)
   hay_cartas <- isTRUE(evaluar("fetch('datos/portada.json', { cache: 'no-cache' }).then((r) => r.ok)"))
@@ -534,17 +552,20 @@ comprobar_portada_navegador <- function(b, evaluar, url, larga, perfiles, espera
   restaurar <- function() b$Emulation$setDeviceMetricsOverride(width = 1280, height = 900, deviceScaleFactor = 1, mobile = FALSE)
   b$Emulation$setDeviceMetricsOverride(width = 375, height = 812, deviceScaleFactor = 1, mobile = TRUE)
   on.exit(restaurar(), add = TRUE)
-  for (pagina in c("", "mapa.html")) {
-    b$Page$navigate(paste0(url, pagina))
-    cond <- if (pagina == "") "document.getElementById('portada-dado-nota')?.textContent" else "document.querySelector('#ficha .ficha-vacia')"
-    ok <- esperar_navegador(evaluar, cond, espera)
+  # El inicio (la raiz), el tablero y el mapa, cada uno con lo que dice que ya ha cargado
+  paginas_movil <- list(list(pagina = "", nombre = "inicio", listo = "document.querySelector('#inicio-pie-transparencia [data-transparencia]')"),
+                        list(pagina = "tablero.html", nombre = "portada", listo = "document.getElementById('portada-dado-nota')?.textContent"),
+                        list(pagina = "mapa.html", nombre = "mapa.html", listo = "document.querySelector('#ficha .ficha-vacia')"))
+  for (p in paginas_movil) {
+    b$Page$navigate(paste0(raiz, p$pagina))
+    ok <- esperar_navegador(evaluar, p$listo, espera)
     Sys.sleep(1)
     anchos <- if (ok) jsonlite::fromJSON(evaluar("JSON.stringify([document.documentElement.scrollWidth, window.innerWidth])")) else c(1, 0)
-    filas[[length(filas) + 1L]] <- fila("navegador_movil", paste("375 px:", if (pagina == "") "portada" else pagina), anchos[1] > anchos[2])
+    filas[[length(filas) + 1L]] <- fila("navegador_movil", paste("375 px:", p$nombre), anchos[1] > anchos[2])
   }
   # Task 50: at 375 px the menu wraps (no horizontal scroll), the secondary controls start folded
   # and tapping the map leaves the profile of what was tapped in view, without scrolling by hand
-  b$Page$navigate(paste0(url, "mapa.html?mapa=sueldo_necesario&vista=6.00/40.41680/-3.70380"))
+  b$Page$navigate(paste0(raiz, "mapa.html?mapa=sueldo_necesario&vista=6.00/40.41680/-3.70380"))
   ok <- esperar_navegador(evaluar, "document.querySelector('#ficha .ficha-vacia') && document.querySelector('.maplibregl-canvas')", espera)
   Sys.sleep(3)
   m <- if (ok) jsonlite::fromJSON(evaluar(JS_MOVIL_NAVEGADOR)) else NULL

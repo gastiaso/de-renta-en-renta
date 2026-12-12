@@ -16,6 +16,23 @@
 - Revisar todo lo que construye direcciones del mapa: `compartir.js`, `exportar.js` (PNG y CSV), `estado.js`, `sobrecarga.js`. Los enlaces nuevos se generan hacia `mapa.html`.
 - `pages.yml` copia `web/` entero: comprobar que `mapa.html` se publica y que la página «Método» lleva el menú nuevo.
 
+## 1 bis. Tres puertas (decisión del autor, 2-dic-2026)
+
+La web separa lo que es juego de lo que es atlas, con un núcleo de datos común: **Juega** (el tablero, «Tu sueldo» y el modo historia), **Explora** (el mapa, la Máquina del tiempo y «Sobrecarga») y **Lee** (estudios con fecha y método; «próximamente» hasta el primero). Lo común a las tres, «Reglas del juego», «Datos» y «Método», va aparte. Es la fase 1: el mapa sigue siendo una sola página con sus modos; partirlo en el del atlas y el del juego es la fase 2.
+
+- **Direcciones:** las de antes se quedan (`mapa.html`, `reglas.html`, `historico.html`, `sobrecarga.html`…) y los enlaces ya compartidos siguen llegando. El tablero pasa de `index.html` a **`tablero.html`**, sin cambios de contenido, y la raíz es el **inicio** de las tres puertas, que conserva la redirección de los enlaces viejos al mapa (§1). Solo los estudios tendrán carpeta propia.
+- **Inicio (`index.html`):** la identidad (título, subtítulo y gancho), las tres puertas en tres columnas (una en el móvil), cada una con la banda de su color (Juega, rojo; Explora, verde de la mesa; Lee, azul de la tartera, a trazos mientras sale «próximamente»), su texto, su entrada principal («Al tablero», «Al mapa») y lo que hay dentro; debajo, lo común con una línea cada uno, y el pie del tablero (el dicho, la fecha de los datos y la transparencia). Código: `js/inicio.js` y `estilo/inicio.css`.
+- **Cabecera de todas las páginas:** las tres puertas (`<nav class="puertas">`), con la de la página marcada (`aria-current="true"`), y debajo el menú de esa puerta, un separador y lo común:
+  - inicio: solo lo común;
+  - tablero: Tablero · Tu sueldo · Modo historia | Reglas del juego · Datos · Método;
+  - Máquina del tiempo y «Sobrecarga»: Mapa · Máquina del tiempo · Sobrecarga | lo común;
+  - «Reglas del juego», «Datos» y «Método»: solo lo común;
+  - mapa: los dos menús (`div.navegacion-grupo`), el de Explora en «Mapa» y el de Juega en «Tu sueldo» y el modo historia; `principal.js` pone la puerta del modo (`puertaDelModo()`, `js/modos.js`) en `body[data-puerta]` y en la cabecera.
+- **En el móvil**, las puertas en su propia fila, en tres partes iguales, y lo común en su línea.
+- **Plantilla de «Método» y «Datos»:** las puertas y solo lo común; con un diccionario sin las claves de las puertas (una referencia anterior), el menú de antes.
+- **Textos:** `nav.juega`, `nav.explora`, `nav.lee`, `nav.tablero`, `interfaz.puertas` e `inicio.*`; en inglés, Play, Explore, Read y Board.
+- **Pruebas:** `pruebas/web/puertas.test.mjs` (el contrato de la cabecera de cada página, el inicio y sus textos) y, en el navegador, `navegador_inicio` y el inicio a 375 px.
+
 ## 2. Contenido
 
 ### Centro del tablero

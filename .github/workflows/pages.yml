@@ -206,6 +206,11 @@ jobs:
               --metadata texto_metodo="$(jq -r .nav.metodo "$dic")"
               --metadata texto_historico="$(jq -r '.nav.historico // empty' "$dic")"
               --metadata texto_navegacion="$(jq -r .interfaz.navegacion "$dic")"
+              --metadata texto_juega="$(jq -r '.nav.juega // empty' "$dic")"
+              --metadata texto_explora="$(jq -r '.nav.explora // empty' "$dic")"
+              --metadata texto_lee="$(jq -r '.nav.lee // empty' "$dic")"
+              --metadata texto_proximamente="$(jq -r '.portada.proximamente // empty' "$dic")"
+              --metadata texto_puertas="$(jq -r '.interfaz.puertas // empty' "$dic")"
               --metadata texto_idioma="$(jq -r .interfaz.idioma "$dic")")
             pandoc "docs/$2" "${comunes[@]}" --output "$sitio/$3"
 

@@ -575,6 +575,19 @@ Respuestas del autor a lo que dejaron por decidir la revisión independiente des
 - **Queda por decidir:** las comillas «» en el texto inglés de `docs/methodology.md` y `README.en.md`; la ayuda de las columnas de la portada a 1024 px (126 px de ancho).
 - **Seguimiento posible:** los 18 municipios de `grupos_2011` con cifra en las tablas municipales del Censo 2011 llevan en el 18 de 2011 la suma de sus secciones llevada a 2021, no la cifra publicada (que es la de su término de 2011).
 
+## Bloque I · Tres puertas (2-dic-2026, decisión del autor)
+
+Para crecer en datos y en análisis sin que el tablero lo cargue todo, la web se ordena en tres puertas sobre el mismo núcleo de datos: **Juega** (el tablero, «Tu sueldo» y el modo historia), **Explora** (el atlas: el mapa, la Máquina del tiempo y «Sobrecarga») y **Lee** (estudios con fecha y método). Decidido además: las direcciones de hoy se quedan y solo los estudios llevan carpeta; primero la portada y la navegación, y después partir el mapa; «Lee», «próximamente» hasta el primer estudio; y el primer estudio, uno con datos que ya están en el núcleo, para estrenar el formato. Versión: v1.4.0 al cerrar las tareas 66 y 67. Especificación: `docs/especificacion_portada.md`, §1 bis.
+
+**66. Portada de tres puertas y navegación · HECHA (12-dic-2026).** El tablero, de `index.html` a `tablero.html`; la raíz, el inicio de las tres puertas, con la redirección de los enlaces viejos; en todas las páginas, las tres puertas en la cabecera y debajo el menú de la puerta y lo común; en el mapa, los dos menús según el modo; la plantilla de «Método» y «Datos», igual.
+- **Hecho cuando:** el inicio y el tablero funcionan en los dos idiomas; los enlaces ya compartidos siguen llegando; `node --test pruebas/web/`, `testthat::test_dir("pruebas/testthat")` y `comprobar_web_navegador()` pasan.
+
+**67. Partir el mapa.** Un núcleo común de `principal.js` (mapa, leyenda, ficha, barra, estado, exportar, buscador) y dos controladores: el del atlas («Mapa», comparador, tabla y descargas) en `mapa.html` y el del juego («Tu sueldo», fichas, percentil y modo historia) en una página propia; los enlaces de «Tu sueldo» y de los recorridos, redirigidos a ella.
+- **Hecho cuando:** cada página carga solo lo suyo; la batería y el navegador pasan; de la portada al mapa no se tarda más que hoy en un móvil con 4G (2,9 s medidos el 28-nov-2026).
+
+**68. Estudios («Lee»).** Formato (carpeta por estudio con su guion de R, su texto, sus figuras y una salida HTML estática; índice en `estudios.html`), reglas de los estudios en la guía de trabajo (fechados, con método, foto fija, sin recomendaciones; los delicados, desmontables como la capa de portales) y un primer estudio con datos del núcleo.
+- **Hecho cuando:** «Lee» lista un estudio publicado y reproducible desde el *release*.
+
 ## Por decidir
 
 Lo que queda, y de quién depende:

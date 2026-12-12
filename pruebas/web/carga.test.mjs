@@ -8,7 +8,7 @@
 //   - el zoom desde el que se piden las secciones y la banda de la llave con los cuartiles del manifiesto;
 //   - con la exportación del pipeline: los ficheros partidos existen, traen los contratos y el margen,
 //     y los cuartiles del manifiesto son los que la web calcula con los valores de las secciones.
-//   - index.html lleva un modulepreload por módulo de la portada y un prefetch por lo que solo usa el mapa
+//   - tablero.html lleva un modulepreload por módulo de la portada y un prefetch por lo que solo usa el mapa
 //     (rendimiento, 28-nov-2026).
 // Se ejecutan desde la raíz del proyecto, sin paquetes:
 //   node --test pruebas/web/carga.test.mjs
@@ -252,8 +252,8 @@ test('exportación del pipeline: secciones desde el zoom 8, fichas partidas con 
 
 // Rendimiento (28-nov-2026): la portada pide a la vez todos sus módulos y, en reposo, lo que el mapa
 // necesita y ella no (rel=prefetch), para que «portada → mapa» lo encuentre en la caché.
-test('index.html: un modulepreload por módulo que importa portada.js y un prefetch por lo que solo usa el mapa', () => {
-  const html = leerTexto('web', 'index.html');
+test('tablero.html: un modulepreload por módulo que importa portada.js y un prefetch por lo que solo usa el mapa', () => {
+  const html = leerTexto('web', 'tablero.html');
   const precargas = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((x) => x[1]);
   const dePortada = importaciones('js/portada.js');
   assert.deepEqual([...precargas].sort(), [...dePortada].sort());

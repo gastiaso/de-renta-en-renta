@@ -257,7 +257,7 @@ test('evolución de «¿te llega?»: una columna con los euros; sin ellos, como 
 // --- Portada --------------------------------------------------------------------------------------
 
 test('portada: gancho y pregunta en el centro, sin la línea de las familias ni sus lecturas; el dicho, al pie', () => {
-  const html = leerTexto('web', 'index.html');
+  const html = leerTexto('web', 'tablero.html');
   const centro = html.split('<section class="portada-centro"')[1].split('</section>')[0];
   const orden = ['sitio.titulo', 'sitio.subtitulo', 'sitio.gancho', 'sitio.lema'].map((c) => centro.indexOf(`data-i18n="${c}"`));
   assert.ok(orden.every((i) => i > 0), 'faltan textos en el centro');

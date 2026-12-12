@@ -95,7 +95,7 @@ test('mapa.html: el botón en la barra de la vista y el diálogo, con nombre, de
   assert.match(html, /<p id="tabla-vista-estado" class="oculto" aria-live="polite"><\/p>/);
   assert.match(html, /<button id="tabla-vista-cerrar" type="button" class="boton" data-i18n="interfaz\.compartir\.cerrar">Cerrar<\/button>/);
   assert.match(html, /<link rel="modulepreload" href="js\/tabla_vista\.js">/);
-  assert.match(leerTexto('web', 'index.html'), /<link rel="prefetch" href="js\/tabla_vista\.js">/);
+  assert.match(leerTexto('web', 'tablero.html'), /<link rel="prefetch" href="js\/tabla_vista\.js">/);
   const css = leerTexto('web', 'estilo', 'sitio.css');
   assert.match(css, /\.tabla-vista-tabla thead th \{ position: sticky; top: 0;/);
   assert.match(css, /\.tabla-vista-marco \{[^}]*overflow: auto;/);

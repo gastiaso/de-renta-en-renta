@@ -37,15 +37,17 @@
         <p class="marca-titulo"><a href="./" data-pagina="./" data-enlace="" data-i18n="sitio.titulo">De renta en renta</a></p>
         <p class="marca-subtitulo" data-i18n="sitio.subtitulo">Vivienda y sueldos, sección a sección</p>
       </div>
+      <!-- Tres puertas (decisión del autor, 2-dic-2026): Juega, Explora y Lee; debajo, el menú de la puerta
+           en que se está y lo común (docs/especificacion_portada.md, §1 bis) -->
+      <nav class="puertas" data-i18n-aria="interfaz.puertas">
+        <a class="puerta-enlace" data-puerta="juega" href="tablero.html" data-pagina="tablero.html" data-enlace="" data-i18n="nav.juega">Juega</a>
+        <a class="puerta-enlace" data-puerta="explora" href="mapa.html" data-pagina="mapa.html" data-enlace="" data-i18n="nav.explora">Explora</a>
+        <span class="puerta-enlace puerta-pronto" data-puerta="lee" aria-disabled="true"><span data-i18n="nav.lee">Lee</span> <small data-i18n="portada.proximamente">próximamente</small></span>
+      </nav>
       <nav class="navegacion" data-i18n-aria="interfaz.navegacion">
-        <a href="mapa.html" data-pagina="mapa.html" data-enlace="" data-i18n="nav.mapa">Mapa</a>
-        <a href="mapa.html#tu-sueldo" data-pagina="mapa.html" data-enlace="#tu-sueldo" data-i18n="nav.tu_sueldo">Tu sueldo</a>
-        <a href="mapa.html?historia=centro" data-href-es="mapa.html?historia=centro" data-href-en="mapa.html?historia=centro&amp;idioma=en" data-i18n="nav.historias">Modo historia</a>
-        <a href="sobrecarga.html" data-pagina="sobrecarga.html" data-enlace="" data-i18n="nav.sobrecarga">Sobrecarga</a>
         <a href="reglas.html" aria-current="page" data-i18n="nav.reglas">Reglas del juego</a>
         <a href="datos.html" data-href-es="datos.html" data-href-en="data.html" data-i18n="nav.datos">Datos</a>
         <a href="metodo.html" data-href-es="metodo.html" data-href-en="method.html" data-i18n="nav.metodo">Método</a>
-        <a href="historico.html" data-pagina="historico.html" data-enlace="" data-i18n="nav.historico">Máquina del tiempo</a>
       </nav>
       <div class="idioma" role="group" data-i18n-aria="interfaz.idioma">
         <button type="button" data-idioma="es" aria-pressed="true" lang="es">ES</button>

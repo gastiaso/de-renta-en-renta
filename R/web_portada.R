@@ -1,7 +1,8 @@
-# Portada de la web (web/index.html; docs/especificacion_portada.md; backlog, tarea 24).
+# Portada de la web: el tablero (web/tablero.html desde el 2-dic-2026; antes, web/index.html, que es ahora
+# el inicio de las tres puertas; docs/especificacion_portada.md; backlog, tarea 24).
 #
 #   leer_casillas_portada()                  -> inventario/casillas_portada.csv (regla 7)
-#   escribir_casillas_portada(casillas)      -> la lista de casillas de web/index.html, entre sus
+#   escribir_casillas_portada(casillas)      -> la lista de casillas de web/tablero.html, entre sus
 #                                               marcas: el tablero se ve sin JavaScript
 #   exportar_portada(larga, perfiles)        -> web/datos/portada.json, las cifras de las cartas
 #   comprobar_portada(larga, perfiles, ...)  -> compuertas portada_valores (cada cifra de
@@ -74,7 +75,7 @@ destino_ingles <- function(destino, destino_en = "") {
     if (!nzchar(d)) return("")
     partes <- regmatches(d, regexec("^([^?#]*)(\\?[^#]*)?(#.*)?$", d))[[1]]
     pagina <- partes[2]; consulta <- partes[3]; ancla <- partes[4]
-    if (pagina %in% c("mapa.html", "sobrecarga.html", "historico.html", "reglas.html", "", "./", "index.html")) {   # F6, historico; tarea 64, reglas
+    if (pagina %in% c("mapa.html", "sobrecarga.html", "historico.html", "reglas.html", "", "./", "index.html", "tablero.html")) {   # F6, historico; tarea 64, reglas; tablero, 2-dic-2026
       consulta <- if (nzchar(consulta)) paste0(consulta, "&idioma=en") else "?idioma=en"
       return(paste0(pagina, consulta, ancla))
     }
@@ -103,7 +104,7 @@ escapar_html <- function(x) {
   gsub("\"", "&quot;", x, fixed = TRUE)
 }
 
-# Lineas de la lista ordenada de las casillas (dentro de web/index.html). Cada casilla lleva su
+# Lineas de la lista ordenada de las casillas (dentro de web/tablero.html). Cada casilla lleva su
 # familia (la banda de color, web/estilo/portada.css; las esquinas, casilla-especial, sin banda, y la
 # de inicio, ademas, casilla-inicio), sus textos en los dos idiomas (i18n.js los
 # cambia con data-texto-es y data-texto-en) y, si esta activa, el enlace a su destino en cada
@@ -137,8 +138,8 @@ html_casillas_portada <- function(casillas, sangria = "          ") {
   li
 }
 
-# Sustituye las casillas de web/index.html (entre MARCAS_CASILLAS) por las del CSV. Devuelve la ruta.
-escribir_casillas_portada <- function(casillas, ruta = file.path("web", "index.html")) {
+# Sustituye las casillas de web/tablero.html (entre MARCAS_CASILLAS) por las del CSV. Devuelve la ruta.
+escribir_casillas_portada <- function(casillas, ruta = file.path("web", "tablero.html")) {
   html <- readLines(ruta, encoding = "UTF-8", warn = FALSE)
   i <- grep(MARCAS_CASILLAS[["inicio"]], html, fixed = TRUE)
   f <- grep(MARCAS_CASILLAS[["fin"]], html, fixed = TRUE)

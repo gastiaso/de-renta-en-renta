@@ -101,8 +101,8 @@ test('recorrido en pantallas estrechas: la página se coloca con el mapa arriba 
   assert.deepEqual(v.llamadas, [{ top: 356, behavior: 'auto' }]);
 });
 
-test('compartir: dirección canónica, los dos idiomas y la tarjeta, con direcciones absolutas, en las cuatro páginas', () => {
-  const paginas = { 'index.html': '', 'mapa.html': 'mapa.html', 'sobrecarga.html': 'sobrecarga.html', 'historico.html': 'historico.html' };
+test('compartir: dirección canónica, los dos idiomas y la tarjeta, con direcciones absolutas, en las cinco páginas', () => {
+  const paginas = { 'index.html': '', 'tablero.html': 'tablero.html', 'mapa.html': 'mapa.html', 'sobrecarga.html': 'sobrecarga.html', 'historico.html': 'historico.html' };
   for (const [fichero, pagina] of Object.entries(paginas)) {
     const html = leerTexto('web', fichero);
     const url = SITIO + pagina;

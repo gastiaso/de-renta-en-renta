@@ -161,10 +161,10 @@ test('página: una sección por bloque con su ancla y la entrada del menú al fi
   }
   assert.match(html, /<a href="historico\.html" aria-current="page" data-i18n="nav\.historico">/);
   assert.match(html, /<script type="module" src="js\/historico\.js"><\/script>/);
+  // Desde el 2-dic-2026, en el menú de Explora, tras «Mapa» (el orden, en pruebas/web/puertas.test.mjs), y
+  // en la puerta Explora del inicio; la plantilla conserva el menú de antes para los diccionarios sin puertas
   for (const pagina of ['index.html', 'mapa.html', 'sobrecarga.html', 'historico.html']) {
-    const nav = /<nav class="navegacion"[^>]*>([\s\S]*?)<\/nav>/.exec(leerTexto('web', pagina))[1];
-    const enlaces = [...nav.matchAll(/data-i18n="(nav\.\w+)"/g)].map((m) => m[1]);
-    assert.equal(enlaces.at(-1), 'nav.historico', pagina);
+    assert.match(leerTexto('web', pagina), /<a href="historico\.html"[^>]*data-i18n="nav\.historico">Máquina del tiempo<\/a>/, pagina);
   }
   const plantilla = leerTexto('web', 'herramientas', 'plantilla_documento.html');
   assert.match(plantilla, /<a href="\$historico\$">\$texto_historico\$<\/a>/);

@@ -47,15 +47,16 @@ test('modo de cada dirección: «Tu sueldo» con #tu-sueldo, un sueldo compartid
   assert.equal(modoDeEnlace('mapa.html#contenido'), 'mapa');
 });
 
-test('menú: la entrada del modo; las de «Mapa» y «Tu sueldo» siguen en todas las páginas', () => {
+test('menú: la entrada del modo; «Mapa» en el menú de Explora y «Tu sueldo» en el de Juega', () => {
   assert.equal(M.entradaDelMenu('mapa'), 'nav.mapa');
   assert.equal(M.entradaDelMenu('sueldo'), 'nav.tu_sueldo');
   assert.equal(M.entradaDelMenu('historia'), 'nav.historias');
   assert.equal(M.entradaDelMenu(undefined), 'nav.mapa');
-  for (const pagina of ['index.html', 'mapa.html', 'sobrecarga.html', 'reglas.html', 'historico.html']) {
-    const nav = /<nav class="navegacion"[^>]*>([\s\S]*?)<\/nav>/.exec(leerTexto('web', pagina))[1];
-    assert.match(nav, /data-i18n="nav\.mapa"/, pagina);
-    assert.match(nav, /href="(mapa\.html)?#tu-sueldo"[^>]*data-i18n="nav\.tu_sueldo"/, pagina);
+  // Desde el 2-dic-2026 (tres puertas); el mapa lleva los dos menús (pruebas/web/puertas.test.mjs)
+  const menu = (pagina) => /<nav class="navegacion"[^>]*>([\s\S]*?)<\/nav>/.exec(leerTexto('web', pagina))[1];
+  for (const pagina of ['mapa.html', 'sobrecarga.html', 'historico.html']) assert.match(menu(pagina), /data-i18n="nav\.mapa"/, pagina);
+  for (const pagina of ['tablero.html', 'mapa.html']) {
+    assert.match(menu(pagina), /href="(mapa\.html)?#tu-sueldo"[^>]*data-i18n="nav\.tu_sueldo"/, pagina);
   }
 });
 
@@ -84,7 +85,7 @@ test('dirección: #tu-sueldo en «Tu sueldo» sin claves del sueldo; fuera en «
 });
 
 test('casillas de la portada: cada enlace al mapa abre el modo que dice su ayuda («Abre «Tu sueldo»…» o «Mapa de…»)', () => {
-  const html = leerTexto('web', 'index.html');
+  const html = leerTexto('web', 'tablero.html');
   const casillas = [...html.matchAll(/<li class="casilla[^"]*" data-casilla="([a-z_]+)"([^>]*)><a href="([^"]+)"/g)];
   assert.ok(casillas.length >= 20, `casillas con enlace: ${casillas.length}`);
   let alMapa = 0;

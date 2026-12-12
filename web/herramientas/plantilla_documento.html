@@ -34,6 +34,21 @@ $-- datos_<idioma>.yaml en la página «Datos» y de web/i18n/<idioma>.json. Est
         <p class="marca-titulo"><a href="$portada$">$titulo$</a></p>
         <p class="marca-subtitulo">$subtitulo$</p>
       </div>
+$if(texto_juega)$
+      <!-- Tres puertas (2-dic-2026): Juega, Explora y Lee; debajo, solo lo común -->
+      <nav class="puertas" aria-label="$texto_puertas$">
+        <a class="puerta-enlace" data-puerta="juega" href="$tablero$">$texto_juega$</a>
+        <a class="puerta-enlace" data-puerta="explora" href="$mapa$">$texto_explora$</a>
+        <span class="puerta-enlace puerta-pronto" data-puerta="lee" aria-disabled="true"><span>$texto_lee$</span> <small>$texto_proximamente$</small></span>
+      </nav>
+      <nav class="navegacion" aria-label="$texto_navegacion$">
+$if(texto_reglas)$
+        <a href="$reglas$">$texto_reglas$</a>
+$endif$
+        <a href="$datos$"$if(actual_datos)$ aria-current="page"$endif$>$texto_datos$</a>
+        <a href="$metodo$"$if(actual_metodo)$ aria-current="page"$endif$>$texto_metodo$</a>
+      </nav>
+$else$
       <nav class="navegacion" aria-label="$texto_navegacion$">
         <a href="$mapa$">$texto_mapa$</a>
 $if(texto_tu_sueldo)$
@@ -52,6 +67,7 @@ $if(texto_historico)$
         <a href="$historico$">$texto_historico$</a>
 $endif$
       </nav>
+$endif$
       <div class="idioma" role="group" aria-label="$texto_idioma$">
         <a href="$pagina_es$" lang="es" hreflang="es"$if(es)$ aria-current="page"$endif$>ES</a>
         <a href="$pagina_en$" lang="en" hreflang="en"$if(en)$ aria-current="page"$endif$>EN</a>

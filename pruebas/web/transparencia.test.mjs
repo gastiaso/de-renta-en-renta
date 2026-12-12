@@ -106,7 +106,7 @@ test('el mapa pone bajo el mapa la fecha del manifiesto, nunca escrita a mano', 
   const js = leerTexto('web', 'js', 'principal.js');
   assert.match(js, /lineaTransparencia\(t, \{ fecha: m\?\.generado \?\? null, erratas: true \}\)/);
   // La portada: el enlace a las incidencias también sin JavaScript
-  assert.match(leerTexto('web', 'index.html'), /<p id="portada-pie-transparencia"><a href="https:\/\/github\.com\/gastiaso\/de-renta-en-renta\/issues"/);
+  assert.match(leerTexto('web', 'tablero.html'), /<p id="portada-pie-transparencia"><a href="https:\/\/github\.com\/gastiaso\/de-renta-en-renta\/issues"/);
 });
 
 // --- «Método en dos páginas» -------------------------------------------------------------------

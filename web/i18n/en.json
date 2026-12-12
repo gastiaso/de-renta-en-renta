@@ -14,7 +14,11 @@
     "metodo": "Method",
     "historico": "Time machine",
     "historias": "Story mode",
-    "reglas": "Rules of the game"
+    "reglas": "Rules of the game",
+    "juega": "Play",
+    "explora": "Explore",
+    "lee": "Read",
+    "tablero": "Board"
   },
   "fichas": {
     "llave": "Neighbourhood household",
@@ -514,10 +518,11 @@
       "nota": "How it is measured"
     },
     "error_vista": "The data for this view could not be loaded.",
-    "reintentar": "Retry"
+    "reintentar": "Retry",
+    "puertas": "Ways into the site"
   },
   "portada": {
-    "titulo_pagina": "De renta en renta · Housing costs and wages, tract by tract",
+    "titulo_pagina": "Board · De renta en renta",
     "descripcion": "What renting costs in each census tract in Spain and whose pay covers it: map, tokens and housing cost overburden.",
     "proximamente": "coming soon",
     "ayuda_proximamente": "Coming soon.",
@@ -1593,6 +1598,27 @@
       "0": "No declaration in force",
       "1": "Declared in part of the municipality",
       "2": "Declared in the whole municipality"
+    }
+  },
+  "inicio": {
+    "titulo_pagina": "De renta en renta · Housing costs and wages, tract by tract",
+    "descripcion": "Housing costs and wages, tract by tract: a board to play, an atlas to explore and studies to read.",
+    "juega": {
+      "texto": "The housing board: signing the lease, renewing it, moving house, buying or moving back in with your parents. Each square opens its map or its law.",
+      "entrar": "To the board"
+    },
+    "explora": {
+      "texto": "The atlas: rent, purchase, income, affordability and tourism on the map, from the census tract to Spain, with its series, source and download.",
+      "entrar": "To the map"
+    },
+    "lee": {
+      "texto": "Dated studies with their method on specific questions, made with the atlas’s own data."
+    },
+    "comun": {
+      "titulo": "For every way in",
+      "reglas": "Housing law in seven topics, with its BOE articles.",
+      "datos": "The downloads, the file dictionary and their licences.",
+      "metodo": "The sources, constant geography and the checks behind each figure."
     }
   }
 }

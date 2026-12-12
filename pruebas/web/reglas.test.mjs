@@ -152,18 +152,22 @@ test('reglas.html: menú, pie, carga y etiquetas para compartir', () => {
   assert.ok(existsSync(join(raiz, 'web', 'estilo', 'reglas.css')));
 });
 
-test('menús: «Reglas del juego» entre «Sobrecarga» y «Datos» en todas las páginas y en la plantilla', () => {
-  for (const pagina of ['index.html', 'mapa.html', 'sobrecarga.html', 'historico.html', 'reglas.html']) {
+// Desde el 2-dic-2026 (tres puertas), «Reglas del juego» abre lo común a todas las páginas: tras el menú
+// de la puerta y antes de «Datos» y «Método» (el resto del orden, en pruebas/web/puertas.test.mjs)
+test('menús: «Reglas del juego», lo primero de lo común, antes de «Datos», en todas las páginas y en la plantilla', () => {
+  for (const pagina of ['index.html', 'tablero.html', 'mapa.html', 'sobrecarga.html', 'historico.html', 'reglas.html']) {
     const nav = /<nav class="navegacion"[^>]*>([\s\S]*?)<\/nav>/.exec(leerTexto('web', pagina))[1];
     const enlaces = [...nav.matchAll(/data-i18n="(nav\.\w+)"/g)].map((m) => m[1]);
-    const i = enlaces.indexOf('nav.reglas');
-    assert.ok(i > 0, pagina);
-    assert.equal(enlaces[i - 1], 'nav.sobrecarga', pagina);
-    assert.equal(enlaces[i + 1], 'nav.datos', pagina);
+    assert.deepEqual(enlaces.slice(-3), ['nav.reglas', 'nav.datos', 'nav.metodo'], pagina);
   }
   const plantilla = leerTexto('web', 'herramientas', 'plantilla_documento.html');
-  assert.ok(plantilla.indexOf('$texto_reglas$') > plantilla.indexOf('$texto_sobrecarga$'));
-  assert.ok(plantilla.indexOf('$texto_reglas$') < plantilla.indexOf('$texto_datos$'));
+  const puertas = plantilla.split('$if(texto_juega)$')[1].split('$else$')[0];
+  assert.ok(puertas.indexOf('$texto_reglas$') > 0);
+  assert.ok(puertas.indexOf('$texto_reglas$') < puertas.indexOf('$texto_datos$'));
+  // Sin las puertas (diccionarios de antes del 2-dic-2026), el menú de antes: entre «Sobrecarga» y «Datos»
+  const antes = plantilla.split('$if(texto_juega)$')[1].split('$else$')[1].split('<div class="idioma"')[0];
+  assert.ok(antes.indexOf('$texto_reglas$') > antes.indexOf('$texto_sobrecarga$'));
+  assert.ok(antes.indexOf('$texto_reglas$') < antes.indexOf('$texto_datos$'));
   assert.match(leerTexto('web', 'herramientas', 'documento_es.yaml'), /^reglas: "reglas\.html"$/m);
   assert.match(leerTexto('web', 'herramientas', 'documento_en.yaml'), /^reglas: "reglas\.html\?idioma=en"$/m);
   assert.match(leerTexto('.github', 'workflows', 'pages.yml'), /texto_reglas=/);
@@ -190,8 +194,8 @@ test('portada y ficha del 20: llevan a anclas que existen en el inventario', () 
   const porId = Object.fromEntries(casillas.map((c) => [c.id, c]));
   assert.equal(porId.fianza.destino, 'reglas.html#fianza-garantias');
   assert.ok(porId.tope_alquileres.destino.startsWith('mapa.html?mapa=var_alquiler'));
-  // La portada ya escrita (escribir_casillas_portada()) lleva los mismos enlaces, también en inglés
-  const index = leerTexto('web', 'index.html');
+  // El tablero ya escrito (escribir_casillas_portada(); tablero.html desde el 2-dic-2026) lleva los mismos enlaces, también en inglés
+  const index = leerTexto('web', 'tablero.html');
   assert.match(index, /data-casilla="ley_vivienda"[^>]*><a href="reglas\.html" data-href-es="reglas\.html" data-href-en="reglas\.html\?idioma=en"/);
   assert.match(index, /data-href-en="reglas\.html\?idioma=en#fianza-garantias"/);
   // Ficha del indicador 20 y de la variación del alquiler (destino de la casilla 8): a la regla

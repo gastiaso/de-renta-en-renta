@@ -1,0 +1,91 @@
+/* De renta en renta · inicio (index.html): las tres puertas (decisión del autor, 2-dic-2026;
+   docs/especificacion_portada.md, §1 bis). Solo variables de tokens.css. Una columna centrada: la
+   identidad, las tres puertas en fila (una debajo de otra en el móvil), lo común y el pie. */
+
+.tablero-largo { height: auto; min-height: calc(100vh - 24px); overflow: visible; }
+.cabecera-inicio { justify-content: space-between; }
+
+.inicio-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  padding: 28px 20px 32px;
+}
+
+/* Identidad */
+.inicio-identidad { display: grid; gap: 6px; justify-items: center; text-align: center; }
+.inicio-titulo {
+  margin: 0;
+  font: 800 clamp(1.9rem, 4.6vw, 3rem)/1.05 var(--fuente-tablero);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-rojo);
+}
+.inicio-subtitulo { margin: 0; font: 400 1.1rem var(--fuente-escritura); letter-spacing: 0.06em; }
+.inicio-gancho { margin: 6px 0 0; max-width: 24em; font: 700 clamp(1.15rem, 2.2vw, 1.45rem)/1.2 var(--fuente-tablero); text-wrap: balance; }
+
+/* Las tres puertas: cartas con la banda de su color arriba */
+.inicio-puertas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.inicio-puerta {
+  --puerta: var(--color-tinta);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 18px 18px;
+  background: var(--color-placa);
+  border: var(--borde);
+  border-radius: var(--radio-tarjeta);
+  box-shadow: var(--sombra-ficha);
+  overflow: hidden;
+}
+.inicio-puerta::before { content: ""; display: block; height: 12px; margin: 0 -18px 4px; background: var(--puerta); border-bottom: var(--borde); }
+.inicio-puerta[data-puerta="juega"] { --puerta: var(--color-rojo); }
+.inicio-puerta[data-puerta="explora"] { --puerta: var(--color-mesa); }
+.inicio-puerta[data-puerta="lee"] { --puerta: var(--ficha-tartera); }
+.inicio-puerta-titulo { margin: 0; font: 800 1.6rem/1.1 var(--fuente-tablero); letter-spacing: 0.04em; text-transform: uppercase; }
+.inicio-puerta-titulo a { color: var(--color-tinta); text-decoration: none; }
+.inicio-puerta-titulo a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.inicio-puerta-texto { margin: 0; line-height: 1.4; }
+.inicio-puerta-enlaces { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: auto 0 0; padding: 6px 0 0; list-style: none; }
+.inicio-puerta-enlaces a { color: var(--color-tinta); font: 600 0.95rem var(--fuente-tablero); }
+.inicio-puerta-enlaces .boton { display: inline-flex; align-items: center; text-decoration: none; color: #fff; background: var(--puerta); border-color: var(--puerta); }
+/* Lee, mientras no haya estudios: como las casillas inactivas, con el borde a trazos */
+.inicio-puerta-pronto { border-style: dashed; box-shadow: none; }
+.inicio-puerta-pronto::before { background: repeating-linear-gradient(135deg, var(--puerta) 0 8px, var(--color-placa) 8px 14px); border-bottom-style: dashed; }
+.inicio-puerta-pronto .inicio-puerta-texto { color: var(--color-tenue); }
+p.inicio-puerta-pronto { margin: auto 0 0; padding: 0; border: 0; color: var(--color-tenue); font: italic 400 0.95rem var(--fuente-carta); }
+
+/* Lo común */
+.inicio-comun-lista {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: var(--borde);
+  list-style: none;
+}
+.inicio-comun-lista li { display: grid; gap: 2px; align-content: start; }
+.inicio-comun-lista a { color: var(--color-tinta); font: 700 1.02rem var(--fuente-tablero); }
+.inicio-comun-lista span { color: var(--color-tenue); font-size: 0.92rem; line-height: 1.35; }
+
+/* Pie (como el del tablero) */
+.inicio-pie { padding: 10px 16px 14px; border-top: var(--borde); color: var(--color-tenue); font-size: 0.85rem; }
+.inicio-pie p { margin: 2px 0; }
+.inicio-pie p[hidden] { display: none; }
+.inicio-pie a { color: var(--color-tinta); }
+.inicio-pie .inicio-dicho { margin: 0 0 6px; font: 400 max(22px, 1.4rem)/1.15 var(--fuente-cabecera-carta); color: var(--color-mesa); }
+
+@media (max-width: 760px) {
+  .inicio-cuerpo { gap: 22px; padding: 20px 12px 24px; }
+  .inicio-puertas, .inicio-comun-lista { grid-template-columns: minmax(0, 1fr); }
+}

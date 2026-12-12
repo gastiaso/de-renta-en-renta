@@ -1,5 +1,5 @@
-// Pruebas sin navegador de la portada (index.html; docs/especificacion_portada.md) y de lo que
-// cambia en el mapa con ella (mapa.html): redirección de los enlaces viejos de la raíz, destinos de
+// Pruebas sin navegador de la portada, el tablero (tablero.html desde el 2-dic-2026; antes, index.html;
+// docs/especificacion_portada.md), y de lo que cambia en el mapa con ella (mapa.html): redirección de los enlaces viejos de la raíz, destinos de
 // las casillas y de las fichas, menús de todas las páginas, «Tu sueldo» de la portada (el sueldo
 // nunca en la consulta), cartas, dado, clave `territorio` del estado (tarea 26), comparador y
 // cálculo por niveles, y el desglose de las pagas en la ficha (F3).
@@ -52,7 +52,7 @@ function redirigir(search, hash) {
 
 // Casillas de la portada tal como están en el HTML: [{ clases, id, href, hrefEn, texto }].
 function casillasHtml() {
-  const html = leerTexto('web', 'index.html');
+  const html = leerTexto('web', 'tablero.html');
   const bloque = html.split('<!-- casillas:inicio')[1].split('<!-- casillas:fin -->')[0];
   return [...bloque.matchAll(/<li class="([^"]+)" data-casilla="([^"]+)"[^>]*>(.*?)<\/li>/g)].map(([, clases, id, cuerpo]) => ({
     clases: clases.split(' '), id,
@@ -88,7 +88,7 @@ test('redirección: un enlace viejo a la raíz abre mapa.html con la misma consu
   assert.equal(redirigir('', '#portada-sueldo').destino, null);
 });
 
-test('redirección: el script va en el <head> de la portada antes que los estilos y es síncrono', () => {
+test('redirección: el script va en el <head> de la raíz (index.html, el inicio desde el 2-dic-2026) antes que los estilos y es síncrono', () => {
   const html = leerTexto('web', 'index.html');
   const cabeza = html.split('</head>')[0];
   const script = cabeza.indexOf('<script src="js/redireccion.js"></script>');
@@ -108,7 +108,7 @@ test('casillas: 24, en el HTML como lista ordenada, activas con enlace e inactiv
     assert.equal(c.href !== null, activas.has(c.id), `${c.id}: enlace solo si está activa`);
     assert.equal(c.clases.includes('casilla-inactiva'), !activas.has(c.id), c.id);
   }
-  assert.ok(/<ol class="casillas">/.test(leerTexto('web', 'index.html')));
+  assert.ok(/<ol class="casillas">/.test(leerTexto('web', 'tablero.html')));
   assert.deepEqual(cs.filter((c) => c.clases.includes('casilla-esquina')).map((c) => cs.indexOf(c) + 1), [1, 7, 13, 19]);
   // Las esquinas, casillas especiales (sin familia de la leyenda); una sola de inicio, la primera
   assert.deepEqual(cs.filter((c) => c.clases.includes('casilla-especial')).map((c) => cs.indexOf(c) + 1), [1, 7, 13, 19]);
@@ -131,7 +131,7 @@ test('una sola columna: sin la disposición de dos columnas ni su corte de 1.160
   assert.doesNotMatch(css, /max-width: 1159px|min-width: 1160px/);
   assert.match(css, /\.portada \{[^}]*grid-template-columns: var\(--lado\);[^}]*justify-content: center;/);
   // Orden en la página: centro, fichas, historias, cartas y casillas (en el móvil, ese recorrido)
-  const html = leerTexto('web', 'index.html');
+  const html = leerTexto('web', 'tablero.html');
   const orden = ['class="portada-centro"', 'class="portada-fichas"', 'id="portada-historias"', 'id="portada-cartas"', 'class="portada-tablero"']
     .map((x) => html.indexOf(x));
   assert.ok(orden.every((i) => i > 0));
@@ -155,7 +155,7 @@ test('historias: una entrada por historia del fichero, con su enlace al mapa en 
   assert.deepEqual(portada.entradasHistorias(null, 'es'), []);
   assert.deepEqual(portada.entradasHistorias({}, 'es'), []);
   // El bloque está en la portada, oculto hasta que el fichero carga
-  assert.match(leerTexto('web', 'index.html'), /<section id="portada-historias" class="portada-historias"[^>]*hidden>/);
+  assert.match(leerTexto('web', 'tablero.html'), /<section id="portada-historias" class="portada-historias"[^>]*hidden>/);
   for (const idioma of ['es', 'en']) assert.ok(leerJson('web', 'i18n', `${idioma}.json`).portada.historias_titulo, idioma);
   // Con el fichero real, cada historia tiene su título en los dos idiomas
   if (existsSync(join(raiz, 'web', 'datos', 'historias.json'))) {
@@ -195,7 +195,7 @@ test('casillas: cada destino existe (claves del mapa, mapas del manifiesto, ancl
 });
 
 test('fichas de la portada: cinco, cada una al mapa con su ficha en «¿te llega?»; la llave, la última de perfil', () => {
-  const html = leerTexto('web', 'index.html');
+  const html = leerTexto('web', 'tablero.html');
   const fichas = [...html.matchAll(/class="ficha-enlace ficha-enlace-(\w+)" data-ficha="(\w+)" href="([^"]+)"/g)];
   // Decisión del autor (12-nov-2026): la llave, justo antes de «Tu ficha», en la portada y en el mapa
   assert.deepEqual(fichas.map((f) => f[2]), ['mochila', 'tartera', 'transistor', 'llave', 'peon']);
@@ -208,19 +208,23 @@ test('fichas de la portada: cinco, cada una al mapa con su ficha en «¿te llega
   }
 });
 
-test('menús: «Mapa» va a mapa.html y el título a la portada, en todas las páginas', () => {
+// Desde el 2-dic-2026, «Mapa» está en el menú de Explora y «Tu sueldo» en el de Juega; la puerta
+// Explora lleva al mapa en todas las páginas (pruebas/web/puertas.test.mjs)
+test('menús: el mapa en mapa.html y el título a la raíz, en todas las páginas', () => {
   const mapa = leerTexto('web', 'mapa.html');
   assert.match(mapa, /<a href="mapa\.html" aria-current="page" data-i18n="nav\.mapa">/);
   assert.match(mapa, /<h1 class="marca-titulo"><a href="\.\/" data-href-es="\.\/" data-href-en="\.\/\?idioma=en"/);
-  const portadaHtml = leerTexto('web', 'index.html');
-  assert.match(portadaHtml, /<a href="mapa\.html"[^>]*data-i18n="nav\.mapa">/);
+  const portadaHtml = leerTexto('web', 'tablero.html');
+  assert.match(portadaHtml, /<a class="puerta-enlace" data-puerta="explora" href="mapa\.html"[^>]*data-i18n="nav\.explora">/);
   assert.match(portadaHtml, /<a href="mapa\.html#tu-sueldo"[^>]*data-i18n="nav\.tu_sueldo">/);
+  assert.match(portadaHtml, /class="marca-titulo marca-breve"><a href="\.\/" data-href-es="\.\/" data-href-en="\.\/\?idioma=en"/);
   const sc = leerTexto('web', 'sobrecarga.html');
   assert.match(sc, /<a href="mapa\.html" data-pagina="mapa\.html" data-enlace="" data-i18n="nav\.mapa">/);
-  assert.match(sc, /<a href="mapa\.html#tu-sueldo" data-pagina="mapa\.html" data-enlace="#tu-sueldo"/);
+  assert.match(sc, /<a class="puerta-enlace" data-puerta="juega" href="tablero\.html" data-pagina="tablero\.html" data-enlace=""/);
   assert.match(sc, /class="marca-titulo"><a href="\.\/" data-pagina="\.\/"/);
   const plantilla = leerTexto('web', 'herramientas', 'plantilla_documento.html');
   assert.match(plantilla, /<p class="marca-titulo"><a href="\$portada\$">/);
+  // Sin las puertas (diccionarios de antes del 2-dic-2026), el menú de antes, con «Tu sueldo»
   assert.match(plantilla, /<a href="\$tu_sueldo\$">\$texto_tu_sueldo\$<\/a>/);
   for (const idioma of ['es', 'en']) {
     const yaml = leerTexto('web', 'herramientas', `documento_${idioma}.yaml`);
@@ -230,7 +234,7 @@ test('menús: «Mapa» va a mapa.html y el título a la portada, en todas las p�
   }
   assert.match(leerTexto('.github', 'workflows', 'pages.yml'), /texto_tu_sueldo="\$\(jq -r \.nav\.tu_sueldo "\$dic"\)"/);
   // Ninguna página enlaza ya el mapa en la raíz
-  for (const pagina of ['mapa.html', 'sobrecarga.html', 'index.html']) {
+  for (const pagina of ['mapa.html', 'sobrecarga.html', 'index.html', 'tablero.html']) {
     assert.doesNotMatch(leerTexto('web', pagina), /href="\.\/#tu-sueldo"|data-i18n="nav\.mapa"[^>]*href="\.\/"/, pagina);
   }
 });
@@ -307,7 +311,7 @@ test('centro: la cifra del salario mínimo con el alquiler real, «N de cada 10�
   assert.deepEqual(portada.cifraCentro(con(1.5)), { clave: 'porcentaje', anio: 2024, pct: 1.5 });
   for (const sin of [null, {}, { cartas: {} }, con(null), { cartas: { smi: { pct_30_real: 89.9 } } }]) assert.equal(portada.cifraCentro(sin), null);
   // El lema se queda en el HTML (sin JavaScript o sin datos) en el mismo elemento
-  const centro = leerTexto('web', 'index.html').split('<section class="portada-centro"')[1].split('</section>')[0];
+  const centro = leerTexto('web', 'tablero.html').split('<section class="portada-centro"')[1].split('</section>')[0];
   assert.match(centro, /<p id="portada-cifra" class="portada-lema" data-i18n="sitio\.lema">/);
   for (const idioma of ['es', 'en']) {
     const c = leerJson('web', 'i18n', `${idioma}.json`).portada.cifra;
@@ -358,7 +362,7 @@ test('la cuenta de la portada: la misma que la segunda frase del resumen del map
     for (const k of ['nota', 'sin_datos', 'error']) assert.ok(p.cuenta[k], `${idioma}: portada.cuenta.${k}`);
     assert.doesNotMatch(p.sueldo_error, /sueldo|pay\b/i, idioma);
   }
-  const html = leerTexto('web', 'index.html');
+  const html = leerTexto('web', 'tablero.html');
   assert.match(html, /<span id="portada-cuenta" class="portada-cuenta" aria-live="polite"><\/span>/);
   assert.match(html, /<span data-i18n="interfaz\.sueldo\.neto">Ingresos netos al mes<\/span>/);
 });
@@ -563,9 +567,9 @@ class Elemento {
   querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
 }
 
-// El tablero de index.html con el DOM mínimo
+// El tablero de tablero.html con el DOM mínimo
 function tableroFalso() {
-  const html = leerTexto('web', 'index.html');
+  const html = leerTexto('web', 'tablero.html');
   const bloque = html.split('<!-- casillas:inicio')[1].split('<!-- casillas:fin -->')[0];
   const tablero = new Elemento('ol', { clases: ['casillas'] });
   for (const [, clases, id, atributos, cuerpo] of bloque.matchAll(/<li class="([^"]+)" data-casilla="([^"]+)"([^>]*)>(.*?)<\/li>/g)) {
