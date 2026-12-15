@@ -130,6 +130,12 @@ test('textos de la ficha de «renovar o mudarse» y del selector, en los dos idi
   assert.equal(t.en('interfaz.vista.ahorro'), 'Saving');
 });
 
+// Indicadores 41 a 43 (12-dic-2026): la nota de al lado usa el texto de sus papeles unidos por «_»
+test('texto de la ficha de los indicadores 41 a 43 (las dos subidas al lado), en los dos idiomas', () => {
+  assert.equal(t.es('interfaz.ficha.precio_ipc', { precio: '41,6', ipc: '20,4' }), 'Subida en cinco años: precio, 41,6 %; IPC, 20,4 %.');
+  assert.equal(t.en('interfaz.ficha.precio_ipc', { precio: '41.6', ipc: '20.4' }), 'Five-year rise: price, 41.6%; CPI, 20.4%.');
+});
+
 test('CSV de los años de ahorro: la columna ahorro con el elegido, sin superficie ni umbral', async () => {
   const { tablaCsv } = await modulo('web/js/exportar.js');
   const base = {

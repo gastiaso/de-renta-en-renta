@@ -1269,18 +1269,22 @@ function notaLinea(v) {
 const supuestosComparador = (v) => (codigo, nivel, periodo) => supuestosDe(v, codigo, nivel, periodo);
 
 // Indicador 32 (decisiones del autor, 1-dic-2026): series de las cifras que el mapa da al lado de la suya
-// (`al_lado` del manifiesto: {renovar, mudarse}), las que existen en el manifiesto; en «¿te llega?», ninguna.
+// (`al_lado` del manifiesto: {renovar, mudarse}; desde el 12-dic-2026, {precio, ipc} en los indicadores 41
+// a 43), las que existen en el manifiesto; en «¿te llega?», ninguna.
 const seriesAlLado = (def, modo) => (modo === 'necesario' && def?.al_lado ? Object.values(def.al_lado).filter((s) => m.indicadores[s]) : []);
 
-// Nota de la ficha con las dos cifras de al lado: «Con el contrato de 2021 renovado, 820 € al mes; con
-// uno nuevo para una vivienda parecida, 914 € al mes». Sin las dos cifras, o fuera de la serie, nada.
+// Nota de la ficha con las cifras de al lado, con el texto interfaz.ficha.<papeles unidos por «_»> y los
+// decimales del mapa: «Con el contrato de 2021 renovado, 820 € al mes; con uno nuevo para una vivienda
+// parecida, 914 € al mes» (renovar_mudarse); «Subida en cinco años: precio, 41,6 %; IPC, 20,4 %»
+// (precio_ipc). Sin todas las cifras, o fuera de la serie, nada.
 function notaAlLado(v, x) {
   const al = v.modo === 'necesario' && !v.fuera ? v.mapa.al_lado : null;
   if (!al) return [];
-  const renovar = x(al.renovar);
-  const mudarse = x(al.mudarse);
-  if (!Number.isFinite(renovar) || !Number.isFinite(mudarse)) return [];
-  return [t('interfaz.ficha.renovar_mudarse', { renovar: t.numero(renovar), mudarse: t.numero(mudarse) })];
+  const papeles = Object.keys(al);
+  const cifras = Object.fromEntries(papeles.map((p) => [p, x(al[p])]));
+  if (!papeles.every((p) => Number.isFinite(cifras[p]))) return [];
+  const decimales = v.mapa.decimales ?? 0;
+  return [t(`interfaz.ficha.${papeles.join('_')}`, Object.fromEntries(papeles.map((p) => [p, t.numero(cifras[p], decimales)])))];
 }
 
 // Percentil salarial del sueldo necesario (F3; web/js/percentil.js): una nota de la ficha, solo en el

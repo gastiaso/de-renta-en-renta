@@ -46,6 +46,7 @@ Breakdown variable. Without a breakdown, `corte` and `grupo` are both `total`.
 | `urbanizacion` | Degree of urbanisation |
 | `hogar` | Household type (residual income line) |
 | `olas` | Pooled survey waves, whole population (anio, the last one) |
+| `subida` | Five-year rise: the price and the CPI (criterion b of art. 18(3) of Law 12/2023) |
 
 ### `grupo`
 
@@ -99,6 +100,8 @@ Breakdown value, by `corte`.
 | `hogar` | `una_persona` | One person |
 | `hogar` | `dos_adultos` | Two adults without children |
 | `olas` | `trienio` | Three waves: the year's and the two before it |
+| `subida` | `precio` | Five-year price rise (%) |
+| `subida` | `ipc` | Five-year CPI rise: the region’s (for Spain, the national one) (%) |
 
 ### `fuente`
 
@@ -132,12 +135,13 @@ Sources cited by the indicator inventory; `calculo_propio` marks derived figures
 | `eurostat_ilc_lvho07d` | Housing cost overburden rate by degree of urbanisation (ilc\_lvho07d) |
 | `bde_accesibilidad` | Housing affordability indicators (years of income, theoretical burden) |
 | `calculo_propio` | Own calculation from the sources of each term |
+| `ine_ipc` | Consumer Price Index (CPI): annual averages of the general index (base 2025) |
 | `boe_imv` | Minimum living income and non-contributory pension: annual amounts (uprating rules) |
 | `ine_ecv_umbral` | Living Conditions Survey: at-risk-of-poverty threshold (illustrative values) |
 
 ## Indicator dictionary
 
-The 40 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
+The 43 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
 
 | No. | Code | Name | Unit | Version |
 | --- | --- | --- | --- | --- |
@@ -181,6 +185,9 @@ The 40 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 | 38 | [`carga_hipoteca_renta`](#carga_hipoteca_renta) | Average mortgage burden over average income | % of average income | v1.4 |
 | 39 | [`sobreesfuerzo_alquiler`](#sobreesfuerzo_alquiler) | Renters spending over 30% of income on housing | % of renting households | v1.4 |
 | 40 | [`sobreesfuerzo_hipoteca`](#sobreesfuerzo_hipoteca) | Mortgage holders whose payment exceeds 30% of income | % of households with a mortgage | v1.4 |
+| 41 | [`subida_alquiler_ipc`](#subida_alquiler_ipc) | Five-year rent rise above the CPI rise | points above the CPI | v1.4 |
+| 42 | [`subida_tasado_ipc`](#subida_tasado_ipc) | Five-year appraised value rise above the CPI rise | points above the CPI | v1.4 |
+| 43 | [`subida_compra_ipc`](#subida_compra_ipc) | Five-year sale price rise above the CPI rise | points above the CPI | v1.4 |
 | Auxiliary | [`contratos_alquiler`](#contratos_alquiler) | Rental contracts behind the median | contracts | v0.1 |
 | Auxiliary | [`margen_alquiler_mes`](#margen_alquiler_mes) | Approximate margin of the median monthly rent | % of the median | v0.1 |
 | Auxiliary | [`margen_alquiler_m2`](#margen_alquiler_m2) | Approximate margin of the median rent per m² | % of the median | v0.1 |
@@ -666,6 +673,42 @@ The 40 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Definition:** Owner households with a mortgage whose full payment (principal and interest) exceeds 30% of their disposable income, as a share of all those that report the payment.
 - **Calculation:** INE Living Conditions Survey microdata: owner households with a mortgage with 12 × monthly payment (cuotahip) above 30% of their previous year’s disposable income (HY020), weighted; zero or negative income counts as above; without a reported payment, left out. Spain, each wave since 2016; regions, with the wave and the two before pooled (three-wave window), each with the same weight.
 - **Reading:** The payment only, without the other housing costs. It complements the mortgage payment over household income (17), which is theoretical: that of a purchase in the year with the appraised value and ADRH income. For regions, a year’s figure pools that wave and the two before.
+
+### `subida_alquiler_ipc`
+
+**41 · Five-year rent rise above the CPI rise**
+
+- **Unit:** points above the CPI
+- **Family:** Housing cost
+- **Sources:** `ine_ipva`, `ine_ipc`
+- **Version:** v1.4
+- **Definition:** Difference, in points, between how much rents rose over the previous five years and how much the region’s CPI rose over those years: the calculation in criterion b) for stressed housing market areas in Law 12/2023 (art. 18.3), which requires at least 3 points.
+- **Calculation:** 100 × (IPVA index for the year / that five years earlier − 1) − 100 × (annual average of the general CPI of the area’s region for the year / that five years earlier − 1), with the CPI in INE table 76150 (base 2025) and, for Spain, the national one. Shown alongside, the two rises. Calendar years, from 2016 to 2024: the IPVA starts in 2011.
+- **Reading:** It is the law’s calculation with one source, not the declaration: each region makes it for a specific area, with the five years before the declaration date and its own data, and another price source may give a different result (42 and 43 do it with purchase prices). The IPVA follows rents declared in personal income tax returns, new and existing leases together. No figures for the Basque Country or Navarre, which the IPVA does not cover.
+
+### `subida_tasado_ipc`
+
+**42 · Five-year appraised value rise above the CPI rise**
+
+- **Unit:** points above the CPI
+- **Family:** Housing cost
+- **Sources:** `mivau_valor_tasado`, `ine_ipc`
+- **Version:** v1.4
+- **Definition:** Difference, in points, between how much the appraised value of open-market housing per m² rose over the previous five years and how much the region’s CPI rose over those years: the calculation in criterion b) for stressed housing market areas in Law 12/2023 (art. 18.3), which requires at least 3 points.
+- **Calculation:** 100 × (appraised value per m² for the year / that five years earlier − 1) − 100 × (annual average of the general CPI of the area’s region for the year / that five years earlier − 1), with the CPI in INE table 76150 (base 2025) and, for Spain, the national one. Shown alongside, the two rises. Calendar years, from 2015 to 2025. The year’s appraised value is that of indicator 12 (Housing Ministry): the average of its four quarters weighted by the number of appraisals.
+- **Reading:** It is the law’s calculation with one source, not the declaration: each region makes it for a specific area, with the five years before the declaration date and its own data, and another price source may give a different result (41 does it with rents; 43, with the price of registered sales). An appraisal value, not a price paid; only municipalities above 25,000 inhabitants.
+
+### `subida_compra_ipc`
+
+**43 · Five-year sale price rise above the CPI rise**
+
+- **Unit:** points above the CPI
+- **Family:** Housing cost
+- **Sources:** `registradores`, `ine_ipc`
+- **Version:** v1.4
+- **Definition:** Difference, in points, between how much the price per m² of housing sales rose over the previous five years and how much the region’s CPI rose over those years: the calculation in criterion b) for stressed housing market areas in Law 12/2023 (art. 18.3), which requires at least 3 points.
+- **Calculation:** 100 × (average price per m² of housing sales for the year / that five years earlier − 1) − 100 × (annual average of the general CPI of the area’s region for the year / that five years earlier − 1), with the CPI in INE table 76150 (base 2025) and, for Spain, the national one. Shown alongside, the two rises. Calendar years, from 2015 to 2025. The year’s price is that of indicator 11 (Land Registrars): the fourth quarter’s, which accumulates the calendar year.
+- **Reading:** It is the law’s calculation with one source, not the declaration: each region makes it for a specific area, with the five years before the declaration date and its own data, and another price source may give a different result (41 does it with rents; 42, with appraised values). A registered sale price, with the province as the finest level.
 
 ### `contratos_alquiler`
 

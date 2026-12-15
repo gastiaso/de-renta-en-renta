@@ -468,7 +468,8 @@
         "falta_corto": "{cifra} short",
         "falta_corto_uno": "{cifra} short"
       },
-      "renovar_mudarse": "Renewing the 2021 lease, €{renovar} a month; with a new one for a similar home, €{mudarse} a month."
+      "renovar_mudarse": "Renewing the 2021 lease, €{renovar} a month; with a new one for a similar home, €{mudarse} a month.",
+      "precio_ipc": "Five-year rise: price, {precio}%; CPI, {ipc}%."
     },
     "comparador": {
       "titulo": "Compare",
@@ -1373,6 +1374,29 @@
       "lectura": "The payment only, without the other housing costs. It complements the mortgage payment over household income (17), which is theoretical: that of a purchase in the year with the appraised value and ADRH income. For regions, a year’s figure pools that wave and the two before.",
       "sin_dato": "No figure: the Living Conditions Survey does not go below the region, and regions are given by three-wave windows, from 2016–2018."
     },
+    "subida_alquiler_ipc": {
+      "nombre": "Five-year rent rise above the CPI rise",
+      "unidad": "points above the CPI",
+      "definicion": "Difference, in points, between how much rents rose over the previous five years and how much the region’s CPI rose over those years: the calculation in criterion b) for stressed housing market areas in Law 12/2023 (art. 18.3), which requires at least 3 points.",
+      "calculo": "100 × (IPVA index for the year / that five years earlier − 1) − 100 × (annual average of the general CPI of the area’s region for the year / that five years earlier − 1), with the CPI in INE table 76150 (base 2025) and, for Spain, the national one. Shown alongside, the two rises. Calendar years, from 2016 to 2024: the IPVA starts in 2011.",
+      "lectura": "It is the law’s calculation with one source, not the declaration: each region makes it for a specific area, with the five years before the declaration date and its own data, and another price source may give a different result (42 and 43 do it with purchase prices). The IPVA follows rents declared in personal income tax returns, new and existing leases together. No figures for the Basque Country or Navarre, which the IPVA does not cover.",
+      "sin_dato": "No figure: INE’s index only publishes municipalities with more than 10,000 inhabitants and does not cover the Basque Country or Navarre."
+    },
+    "subida_tasado_ipc": {
+      "nombre": "Five-year appraised value rise above the CPI rise",
+      "unidad": "points above the CPI",
+      "definicion": "Difference, in points, between how much the appraised value of open-market housing per m² rose over the previous five years and how much the region’s CPI rose over those years: the calculation in criterion b) for stressed housing market areas in Law 12/2023 (art. 18.3), which requires at least 3 points.",
+      "calculo": "100 × (appraised value per m² for the year / that five years earlier − 1) − 100 × (annual average of the general CPI of the area’s region for the year / that five years earlier − 1), with the CPI in INE table 76150 (base 2025) and, for Spain, the national one. Shown alongside, the two rises. Calendar years, from 2015 to 2025. The year’s appraised value is that of indicator 12 (Housing Ministry): the average of its four quarters weighted by the number of appraisals.",
+      "lectura": "It is the law’s calculation with one source, not the declaration: each region makes it for a specific area, with the five years before the declaration date and its own data, and another price source may give a different result (41 does it with rents; 43, with the price of registered sales). An appraisal value, not a price paid; only municipalities above 25,000 inhabitants.",
+      "sin_dato": "No figure: the Ministry only publishes a fixed list of municipalities with more than 25,000 inhabitants, and the rise needs the four quarters of the year and those of five years earlier."
+    },
+    "subida_compra_ipc": {
+      "nombre": "Five-year sale price rise above the CPI rise",
+      "unidad": "points above the CPI",
+      "definicion": "Difference, in points, between how much the price per m² of housing sales rose over the previous five years and how much the region’s CPI rose over those years: the calculation in criterion b) for stressed housing market areas in Law 12/2023 (art. 18.3), which requires at least 3 points.",
+      "calculo": "100 × (average price per m² of housing sales for the year / that five years earlier − 1) − 100 × (annual average of the general CPI of the area’s region for the year / that five years earlier − 1), with the CPI in INE table 76150 (base 2025) and, for Spain, the national one. Shown alongside, the two rises. Calendar years, from 2015 to 2025. The year’s price is that of indicator 11 (Land Registrars): the fourth quarter’s, which accumulates the calendar year.",
+      "lectura": "It is the law’s calculation with one source, not the declaration: each region makes it for a specific area, with the five years before the declaration date and its own data, and another price source may give a different result (41 does it with rents; 42, with appraised values). A registered sale price, with the province as the finest level."
+    },
     "contratos_alquiler": {
       "nombre": "Rental contracts behind the median",
       "unidad": "contracts",
@@ -1477,7 +1501,8 @@
       "superficie": "Assumed floor area (theoretical minimum of the pay needed)",
       "urbanizacion": "Degree of urbanisation",
       "hogar": "Household type (residual income line)",
-      "olas": "Pooled survey waves, whole population (anio, the last one)"
+      "olas": "Pooled survey waves, whole population (anio, the last one)",
+      "subida": "Five-year rise: the price and the CPI (criterion b of art. 18(3) of Law 12/2023)"
     },
     "edad": {
       "Y_LT18": "Under 18",
@@ -1532,8 +1557,9 @@
     "menu": {
       "alquiler": "Renting",
       "compra": "Buying",
+      "zona_tensionada": "Stressed housing markets",
       "renta": "Income and wages",
-      "turismo": "Tourism and regulation",
+      "turismo": "Tourism",
       "parque": "Use of dwellings"
     },
     "mes": {
@@ -1563,6 +1589,10 @@
     "sexo": {
       "M": "Men",
       "F": "Women"
+    },
+    "subida": {
+      "precio": "Five-year price rise (%)",
+      "ipc": "Five-year CPI rise: the region’s (for Spain, the national one) (%)"
     },
     "superficie": {
       "50": "Notional 50 m² flat"

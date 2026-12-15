@@ -8,8 +8,9 @@ familia_alquiler,quedarse,Quedarse,Staying
 familia_alquiler,entrar,Entrar,Moving in
 menu,alquiler,Alquiler,Renting
 menu,compra,Compra,Buying
+menu,zona_tensionada,Zona tensionada,Stressed housing markets
 menu,renta,Renta y salarios,Income and wages
-menu,turismo,Turismo y regulación,Tourism and regulation
+menu,turismo,Turismo,Tourism
 menu,parque,Uso de las viviendas,Use of dwellings
 nivel,sc,Sección censal,Census tract
 nivel,distrito,Distrito,District
@@ -91,4 +92,7 @@ corte,hogar,Tipo de hogar (línea de ingreso residual),Household type (residual 
 hogar,una_persona,Una persona,One person
 hogar,dos_adultos,Dos adultos sin menores,Two adults without children
 corte,olas,"Olas de la encuesta agrupadas, toda la población (anio, la última)","Pooled survey waves, whole population (anio, the last one)"
+corte,subida,Subida en cinco años: el precio y el IPC (criterio b del art. 18.3 de la Ley 12/2023),Five-year rise: the price and the CPI (criterion b of art. 18(3) of Law 12/2023)
 olas,trienio,Tres olas: la del año y las dos anteriores,Three waves: the year's and the two before it
+subida,precio,Subida del precio en cinco años (%),Five-year price rise (%)
+subida,ipc,"Subida del IPC en cinco años: el de la comunidad (en España, el nacional) (%)","Five-year CPI rise: the region’s (for Spain, the national one) (%)"

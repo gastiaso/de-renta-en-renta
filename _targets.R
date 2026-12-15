@@ -1141,7 +1141,8 @@ bloque_tabla_larga <- list(
       armonizar_ine_ecv_modulo_cortes(modulo_edad, modulo_tenencia, version = version_de(fichero_modulo_edad)),
       larga_residual,     # tarea 65: líneas de ingreso residual (nivel nacional, corte hogar)
       larga_pobreza_vivienda,  # tarea 65, parte B: 24, como el 22 (España, comunidades y comunidad × tenencia agrupada)
-      larga_carga_ecv          # 37 a 40 (11-dic-2026): carga de la vivienda y hogares por encima del 30 %
+      larga_carga_ecv,         # 37 a 40 (11-dic-2026): carga de la vivienda y hogares por encima del 30 %
+      larga_tensionada         # 41 a 43 (12-dic-2026): subida del precio en cinco años frente al IPC; en PROVINCIA, nada
     ) |>
       validar_tabla_larga(indicadores, fuentes, vocabulario)
   }),
@@ -1465,6 +1466,26 @@ bloque_carga_ecv <- list(
   })
 )
 
+# Indicadores 41 a 43 (decisiones del autor, 12-dic-2026; R/derivados_tensionada.R): el criterio b) de
+# zona de mercado residencial tensionado de la Ley 12/2023 (art. 18.3), la subida del precio en cinco
+# años frente a la del IPC de la comunidad (tabla 76150), con tres fuentes de precio por separado: el
+# IPVA (41), el valor tasado (42) y Registradores (43). La diferencia en puntos y sus dos subidas (corte
+# subida). Con PROVINCIA, el bloque no entra (sus precios salen del bloque de compraventa).
+bloque_tensionada <- if (AMBITO != "") list(tar_target(larga_tensionada, NULL)) else list(
+  tar_target(terminos_tensionada, tensionada_todos(ipva, valor_tasado_anual(valor_tasado_trim), registradores,
+                                                   ipc_ccaa, territorios_2021)),
+  tar_target(tensionada, {
+    validacion_ipva; validacion_valor_tasado; validacion_registradores; validacion_ipc_ccaa   # las de sus términos
+    armonizar_tensionada_todos(terminos_tensionada, version = max(version_de(ficheros_ipva), version_de(ficheros_valor_tasado),
+                                                                  version_de(fichero_registradores), version_de(fichero_ipc_ccaa)))
+  }),
+  tar_target(validacion_tensionada, validar_referencias(comprobar_tensionada(terminos_tensionada, tensionada, ipva), referencias)),
+  tar_target(larga_tensionada, {
+    validacion_tensionada   # la compuerta va antes que la tabla larga
+    validar_tabla_larga(tensionada, indicadores, fuentes, vocabulario)
+  })
+)
+
 # Tarea 65, línea de ingreso residual (R/linea_residual.R; docs/especificacion_ingreso_residual.md, parte A):
 # renta garantizada del IMV (antes de 2020, la pensión no contributiva anual / 12) y umbral de riesgo de
 # pobreza de la ECV, por año y tipo de hogar, a la tabla larga (larga_residual) y a la web
@@ -1513,7 +1534,11 @@ bloque_ipc <- list(
     validacion_ipc; validacion_ipc_deflactor   # las compuertas van antes
     ipc_exportar_web(ipc, dir_web = DIR_WEB)
   }, format = "file"),
-  tar_target(validacion_web_ipc, validar_referencias(ipc_comprobar_web(ipc, ficheros_web_ipc), referencias))
+  tar_target(validacion_web_ipc, validar_referencias(ipc_comprobar_web(ipc, ficheros_web_ipc), referencias)),
+  # Indicadores 41 a 43 (12-dic-2026): medias anuales del índice general por comunidades (tabla 76150)
+  tar_target(fichero_ipc_ccaa, ipc_descargar(TABLA_IPC_CCAA), format = "file"),
+  tar_target(ipc_ccaa, ipc_leer_ccaa(fichero_ipc_ccaa)),
+  tar_target(validacion_ipc_ccaa, validar_referencias(ipc_comprobar_ccaa(ipc_ccaa, ipc), referencias))
 )
 
 # Tarea 64: «Reglas del juego» (R/reglas.R; docs/especificacion_reglas_del_juego.md): resúmenes de las
@@ -1551,6 +1576,7 @@ list(inventario, sobrecarga, prueba_f1, mapa_base, bloque_renta_adrh, bloque_adr
      bloque_cis_ccaa,                 # tarea 63, CIS por comunidad
      bloque_otros_gastos,             # otros gastos de vivienda de la ECV (12-nov-2026)
      bloque_carga_ecv,                # carga de la vivienda con el umbral del 30 % (37 a 40; 11-dic-2026)
+     bloque_tensionada,               # subida del precio en cinco años frente al IPC (41 a 43; 12-dic-2026)
      bloque_residual,                 # tarea 65, línea de ingreso residual
      bloque_pobreza_vivienda,         # tarea 65, parte B, riesgo de pobreza tras la vivienda (24)
      bloque_ipc,                      # tarea 45, IPC

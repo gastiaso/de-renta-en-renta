@@ -468,7 +468,8 @@
         "falta_corto": "faltan {cifra}",
         "falta_corto_uno": "falta {cifra}"
       },
-      "renovar_mudarse": "Con el contrato de 2021 renovado, {renovar} € al mes; con uno nuevo para una vivienda parecida, {mudarse} € al mes."
+      "renovar_mudarse": "Con el contrato de 2021 renovado, {renovar} € al mes; con uno nuevo para una vivienda parecida, {mudarse} € al mes.",
+      "precio_ipc": "Subida en cinco años: precio, {precio} %; IPC, {ipc} %."
     },
     "comparador": {
       "titulo": "Comparar",
@@ -1373,6 +1374,29 @@
       "lectura": "Solo la cuota, sin los demás gastos de la vivienda. Complementa la cuota hipotecaria sobre la renta del hogar (17), que es teórica: la de una compra del año con el valor tasado y la renta del ADRH. En las comunidades, la cifra de un año junta esa ola y las dos anteriores.",
       "sin_dato": "Sin cifra: la Encuesta de Condiciones de Vida no baja de la comunidad autónoma, y las comunidades van por trienios de olas, desde el de 2016–2018."
     },
+    "subida_alquiler_ipc": {
+      "nombre": "Subida del alquiler en cinco años sobre la del IPC",
+      "unidad": "puntos sobre el IPC",
+      "definicion": "Diferencia, en puntos, entre lo que subió el alquiler en los cinco años anteriores y lo que subió el IPC de la comunidad en esos años: la cuenta del criterio b) de zona de mercado residencial tensionado de la Ley 12/2023 (art. 18.3), que pide al menos 3 puntos.",
+      "calculo": "100 × (índice del IPVA del año / el de cinco años antes − 1) − 100 × (media anual del IPC general de la comunidad del territorio del año / la de cinco años antes − 1), con el IPC de la tabla 76150 del INE (base 2025) y, en España, el nacional. Al lado, las dos subidas. Años naturales, de 2016 a 2024: el IPVA empieza en 2011.",
+      "lectura": "Es la cuenta de la ley con una fuente, no la declaración: la hace cada comunidad para un ámbito concreto, con los cinco años anteriores a la fecha de la declaración y sus propios datos, y otra fuente de precio puede dar otro resultado (el 42 y el 43 la hacen con la compra). El IPVA sigue los alquileres declarados en el IRPF, contratos nuevos y existentes juntos. Sin País Vasco ni Navarra, que el IPVA no cubre.",
+      "sin_dato": "Sin cifra: el índice del INE solo publica los municipios de más de 10.000 habitantes y no cubre el País Vasco ni Navarra."
+    },
+    "subida_tasado_ipc": {
+      "nombre": "Subida del valor tasado en cinco años sobre la del IPC",
+      "unidad": "puntos sobre el IPC",
+      "definicion": "Diferencia, en puntos, entre lo que subió el valor tasado de la vivienda libre por m² en los cinco años anteriores y lo que subió el IPC de la comunidad en esos años: la cuenta del criterio b) de zona de mercado residencial tensionado de la Ley 12/2023 (art. 18.3), que pide al menos 3 puntos.",
+      "calculo": "100 × (valor tasado por m² del año / el de cinco años antes − 1) − 100 × (media anual del IPC general de la comunidad del territorio del año / la de cinco años antes − 1), con el IPC de la tabla 76150 del INE (base 2025) y, en España, el nacional. Al lado, las dos subidas. Años naturales, de 2015 a 2025. El valor tasado del año es el del indicador 12 (MIVAU): la media de sus cuatro trimestres ponderada por las tasaciones.",
+      "lectura": "Es la cuenta de la ley con una fuente, no la declaración: la hace cada comunidad para un ámbito concreto, con los cinco años anteriores a la fecha de la declaración y sus propios datos, y otra fuente de precio puede dar otro resultado (el 41 la hace con el alquiler; el 43, con el precio de las compraventas inscritas). Es valor de tasación, no precio pagado; solo municipios de más de 25.000 habitantes.",
+      "sin_dato": "Sin cifra: el Ministerio solo publica una lista fija de municipios de más de 25.000 habitantes, y la subida pide los cuatro trimestres del año y los de cinco años antes."
+    },
+    "subida_compra_ipc": {
+      "nombre": "Subida del precio de compraventa en cinco años sobre la del IPC",
+      "unidad": "puntos sobre el IPC",
+      "definicion": "Diferencia, en puntos, entre lo que subió el precio por m² de las compraventas de vivienda en los cinco años anteriores y lo que subió el IPC de la comunidad en esos años: la cuenta del criterio b) de zona de mercado residencial tensionado de la Ley 12/2023 (art. 18.3), que pide al menos 3 puntos.",
+      "calculo": "100 × (precio medio por m² de las compraventas de vivienda del año / el de cinco años antes − 1) − 100 × (media anual del IPC general de la comunidad del territorio del año / la de cinco años antes − 1), con el IPC de la tabla 76150 del INE (base 2025) y, en España, el nacional. Al lado, las dos subidas. Años naturales, de 2015 a 2025. El precio del año es el del indicador 11 (Colegio de Registradores): el del cuarto trimestre, que acumula el año natural.",
+      "lectura": "Es la cuenta de la ley con una fuente, no la declaración: la hace cada comunidad para un ámbito concreto, con los cinco años anteriores a la fecha de la declaración y sus propios datos, y otra fuente de precio puede dar otro resultado (el 41 la hace con el alquiler; el 42, con el valor tasado). Es precio de compraventa inscrita, con la provincia como nivel más fino."
+    },
     "contratos_alquiler": {
       "nombre": "Contratos de alquiler de la mediana",
       "unidad": "contratos",
@@ -1477,7 +1501,8 @@
       "superficie": "Superficie supuesta (mínimo teórico del sueldo necesario)",
       "urbanizacion": "Grado de urbanización",
       "hogar": "Tipo de hogar (línea de ingreso residual)",
-      "olas": "Olas de la encuesta agrupadas, toda la población (anio, la última)"
+      "olas": "Olas de la encuesta agrupadas, toda la población (anio, la última)",
+      "subida": "Subida en cinco años: el precio y el IPC (criterio b del art. 18.3 de la Ley 12/2023)"
     },
     "edad": {
       "Y_LT18": "Menos de 18 años",
@@ -1532,8 +1557,9 @@
     "menu": {
       "alquiler": "Alquiler",
       "compra": "Compra",
+      "zona_tensionada": "Zona tensionada",
       "renta": "Renta y salarios",
-      "turismo": "Turismo y regulación",
+      "turismo": "Turismo",
       "parque": "Uso de las viviendas"
     },
     "mes": {
@@ -1563,6 +1589,10 @@
     "sexo": {
       "M": "Hombres",
       "F": "Mujeres"
+    },
+    "subida": {
+      "precio": "Subida del precio en cinco años (%)",
+      "ipc": "Subida del IPC en cinco años: el de la comunidad (en España, el nacional) (%)"
     },
     "superficie": {
       "50": "Piso teórico de 50 m²"

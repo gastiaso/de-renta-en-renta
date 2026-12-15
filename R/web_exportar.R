@@ -51,8 +51,16 @@ CORTES_WEB <- c("total", "mes", names(GRUPO_POR_DEFECTO_WEB), CORTES_POR_GRUPO_W
 # CORTES_AL_LADO_WEB: el corte de cada indicador cuyos grupos se exportan como series propias (clave
 # «indicador_grupo»), sin serie por defecto ni variante; AL_LADO_WEB: el papel de cada una en el mapa,
 # que lo lleva en `al_lado` ({"renovar": clave, "mudarse": clave}).
-CORTES_AL_LADO_WEB <- c(renovar_mudarse = "contrato")
-AL_LADO_WEB <- list(renovar_mudarse = list(renovar = "renovar_mudarse_existente", mudarse = "renovar_mudarse_nuevo"))
+# Indicadores 41 a 43 (decisiones del autor, 12-dic-2026): al lado de la diferencia en puntos, la subida
+# del precio y la del IPC (corte subida). La ficha escribe las cifras con el texto
+# interfaz.ficha.<papeles unidos por «_»> (renovar_mudarse, precio_ipc) de web/i18n.
+CORTES_AL_LADO_WEB <- c(renovar_mudarse = "contrato", subida_alquiler_ipc = "subida", subida_tasado_ipc = "subida",
+                        subida_compra_ipc = "subida")
+al_lado_subida <- function(codigo) list(precio = paste0(codigo, "_precio"), ipc = paste0(codigo, "_ipc"))
+AL_LADO_WEB <- list(renovar_mudarse = list(renovar = "renovar_mudarse_existente", mudarse = "renovar_mudarse_nuevo"),
+                    subida_alquiler_ipc = al_lado_subida("subida_alquiler_ipc"),
+                    subida_tasado_ipc = al_lado_subida("subida_tasado_ipc"),
+                    subida_compra_ipc = al_lado_subida("subida_compra_ipc"))
 es_al_lado_web <- function(indicador, corte) dplyr::coalesce(unname(CORTES_AL_LADO_WEB[indicador]) == corte, FALSE)
 # F5: niveles más finos con que un indicador con cortes_web tiene mapa: la sección y, si no la tiene,
 # el municipio (indicador 20); entonces el mapa lleva `nivel_minimo` y la web pinta los municipios a
@@ -158,7 +166,8 @@ indices_web <- function(jerarquia, territorios) {
 decimales_web <- function(unidad, escala = ESCALA_WEB) {
   escala <- rep_len(escala, length(unidad))
   una <- grepl("^%", unidad) | (grepl("m\u00b2", unidad) & grepl("mes", unidad)) | grepl("^\u00edndice", unidad) |
-    grepl("^a\u00f1os", unidad)   # F5: anios de salario (16), con una decimal
+    grepl("^a\u00f1os", unidad) |   # F5: anios de salario (16), con una decimal
+    grepl("^puntos", unidad)        # 12-dic-2026: puntos sobre el IPC (41 a 43)
   ifelse(escala > ESCALA_WEB, decimales_escala(escala), ifelse(una, 1L, 0L))
 }
 

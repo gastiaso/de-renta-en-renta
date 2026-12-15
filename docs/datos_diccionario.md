@@ -46,6 +46,7 @@ Variable del desglose. Sin desglose, `corte` y `grupo` valen `total`.
 | `urbanizacion` | Grado de urbanización |
 | `hogar` | Tipo de hogar (línea de ingreso residual) |
 | `olas` | Olas de la encuesta agrupadas, toda la población (anio, la última) |
+| `subida` | Subida en cinco años: el precio y el IPC (criterio b del art. 18.3 de la Ley 12/2023) |
 
 ### `grupo`
 
@@ -99,6 +100,8 @@ Valor del desglose, según el `corte`.
 | `hogar` | `una_persona` | Una persona |
 | `hogar` | `dos_adultos` | Dos adultos sin menores |
 | `olas` | `trienio` | Tres olas: la del año y las dos anteriores |
+| `subida` | `precio` | Subida del precio en cinco años (%) |
+| `subida` | `ipc` | Subida del IPC en cinco años: el de la comunidad (en España, el nacional) (%) |
 
 ### `fuente`
 
@@ -132,12 +135,13 @@ Fuentes que cita el inventario de indicadores; `calculo_propio` marca los deriva
 | `eurostat_ilc_lvho07d` | Tasa de sobrecarga por gastos de vivienda por grado de urbanización (ilc\_lvho07d) |
 | `bde_accesibilidad` | Indicadores de accesibilidad a la vivienda (años de renta, esfuerzo teórico) |
 | `calculo_propio` | Cálculo propio a partir de las fuentes de cada término |
+| `ine_ipc` | Índice de Precios de Consumo (IPC): medias anuales del índice general (base 2025) |
 | `boe_imv` | Ingreso mínimo vital y pensión no contributiva: cuantías anuales (normas de revalorización) |
 | `ine_ecv_umbral` | Encuesta de Condiciones de Vida: umbral de riesgo de pobreza (valores ilustrativos) |
 
 ## Diccionario de indicadores
 
-Los 40 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
+Los 43 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
 
 | Nº | Código | Nombre | Unidad | Versión |
 | --- | --- | --- | --- | --- |
@@ -181,6 +185,9 @@ Los 40 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 | 38 | [`carga_hipoteca_renta`](#carga_hipoteca_renta) | Carga media de la hipoteca sobre la renta media | % de la renta media | v1.4 |
 | 39 | [`sobreesfuerzo_alquiler`](#sobreesfuerzo_alquiler) | Inquilinos que dedican a la vivienda más del 30 % de su renta | % de los hogares en alquiler | v1.4 |
 | 40 | [`sobreesfuerzo_hipoteca`](#sobreesfuerzo_hipoteca) | Hipotecados cuya cuota pasa del 30 % de su renta | % de los hogares con hipoteca | v1.4 |
+| 41 | [`subida_alquiler_ipc`](#subida_alquiler_ipc) | Subida del alquiler en cinco años sobre la del IPC | puntos sobre el IPC | v1.4 |
+| 42 | [`subida_tasado_ipc`](#subida_tasado_ipc) | Subida del valor tasado en cinco años sobre la del IPC | puntos sobre el IPC | v1.4 |
+| 43 | [`subida_compra_ipc`](#subida_compra_ipc) | Subida del precio de compraventa en cinco años sobre la del IPC | puntos sobre el IPC | v1.4 |
 | Auxiliar | [`contratos_alquiler`](#contratos_alquiler) | Contratos de alquiler de la mediana | contratos | v0.1 |
 | Auxiliar | [`margen_alquiler_mes`](#margen_alquiler_mes) | Margen aproximado de la mediana del alquiler mensual | % de la mediana | v0.1 |
 | Auxiliar | [`margen_alquiler_m2`](#margen_alquiler_m2) | Margen aproximado de la mediana del alquiler por m² | % de la mediana | v0.1 |
@@ -666,6 +673,42 @@ Los 40 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 - **Definición:** Hogares propietarios con hipoteca cuya cuota completa (capital e intereses) pasa del 30 % de su renta disponible, sobre el total de los que declaran la cuota.
 - **Cálculo:** Microdatos de la ECV del INE: hogares en propiedad con hipoteca con 12 × cuota mensual (cuotahip) por encima del 30 % de su renta disponible del año anterior (HY020), con su factor; una renta de 0 o negativa cuenta por encima; sin cuota declarada, fuera. España, cada ola desde 2016; comunidades, con la ola y las dos anteriores juntas (trienio), cada una con el mismo peso.
 - **Lectura:** Solo la cuota, sin los demás gastos de la vivienda. Complementa la cuota hipotecaria sobre la renta del hogar (17), que es teórica: la de una compra del año con el valor tasado y la renta del ADRH. En las comunidades, la cifra de un año junta esa ola y las dos anteriores.
+
+### `subida_alquiler_ipc`
+
+**41 · Subida del alquiler en cinco años sobre la del IPC**
+
+- **Unidad:** puntos sobre el IPC
+- **Familia:** Coste de la vivienda
+- **Fuentes:** `ine_ipva`, `ine_ipc`
+- **Versión:** v1.4
+- **Definición:** Diferencia, en puntos, entre lo que subió el alquiler en los cinco años anteriores y lo que subió el IPC de la comunidad en esos años: la cuenta del criterio b) de zona de mercado residencial tensionado de la Ley 12/2023 (art. 18.3), que pide al menos 3 puntos.
+- **Cálculo:** 100 × (índice del IPVA del año / el de cinco años antes − 1) − 100 × (media anual del IPC general de la comunidad del territorio del año / la de cinco años antes − 1), con el IPC de la tabla 76150 del INE (base 2025) y, en España, el nacional. Al lado, las dos subidas. Años naturales, de 2016 a 2024: el IPVA empieza en 2011.
+- **Lectura:** Es la cuenta de la ley con una fuente, no la declaración: la hace cada comunidad para un ámbito concreto, con los cinco años anteriores a la fecha de la declaración y sus propios datos, y otra fuente de precio puede dar otro resultado (el 42 y el 43 la hacen con la compra). El IPVA sigue los alquileres declarados en el IRPF, contratos nuevos y existentes juntos. Sin País Vasco ni Navarra, que el IPVA no cubre.
+
+### `subida_tasado_ipc`
+
+**42 · Subida del valor tasado en cinco años sobre la del IPC**
+
+- **Unidad:** puntos sobre el IPC
+- **Familia:** Coste de la vivienda
+- **Fuentes:** `mivau_valor_tasado`, `ine_ipc`
+- **Versión:** v1.4
+- **Definición:** Diferencia, en puntos, entre lo que subió el valor tasado de la vivienda libre por m² en los cinco años anteriores y lo que subió el IPC de la comunidad en esos años: la cuenta del criterio b) de zona de mercado residencial tensionado de la Ley 12/2023 (art. 18.3), que pide al menos 3 puntos.
+- **Cálculo:** 100 × (valor tasado por m² del año / el de cinco años antes − 1) − 100 × (media anual del IPC general de la comunidad del territorio del año / la de cinco años antes − 1), con el IPC de la tabla 76150 del INE (base 2025) y, en España, el nacional. Al lado, las dos subidas. Años naturales, de 2015 a 2025. El valor tasado del año es el del indicador 12 (MIVAU): la media de sus cuatro trimestres ponderada por las tasaciones.
+- **Lectura:** Es la cuenta de la ley con una fuente, no la declaración: la hace cada comunidad para un ámbito concreto, con los cinco años anteriores a la fecha de la declaración y sus propios datos, y otra fuente de precio puede dar otro resultado (el 41 la hace con el alquiler; el 43, con el precio de las compraventas inscritas). Es valor de tasación, no precio pagado; solo municipios de más de 25.000 habitantes.
+
+### `subida_compra_ipc`
+
+**43 · Subida del precio de compraventa en cinco años sobre la del IPC**
+
+- **Unidad:** puntos sobre el IPC
+- **Familia:** Coste de la vivienda
+- **Fuentes:** `registradores`, `ine_ipc`
+- **Versión:** v1.4
+- **Definición:** Diferencia, en puntos, entre lo que subió el precio por m² de las compraventas de vivienda en los cinco años anteriores y lo que subió el IPC de la comunidad en esos años: la cuenta del criterio b) de zona de mercado residencial tensionado de la Ley 12/2023 (art. 18.3), que pide al menos 3 puntos.
+- **Cálculo:** 100 × (precio medio por m² de las compraventas de vivienda del año / el de cinco años antes − 1) − 100 × (media anual del IPC general de la comunidad del territorio del año / la de cinco años antes − 1), con el IPC de la tabla 76150 del INE (base 2025) y, en España, el nacional. Al lado, las dos subidas. Años naturales, de 2015 a 2025. El precio del año es el del indicador 11 (Colegio de Registradores): el del cuarto trimestre, que acumula el año natural.
+- **Lectura:** Es la cuenta de la ley con una fuente, no la declaración: la hace cada comunidad para un ámbito concreto, con los cinco años anteriores a la fecha de la declaración y sus propios datos, y otra fuente de precio puede dar otro resultado (el 41 la hace con el alquiler; el 42, con el valor tasado). Es precio de compraventa inscrita, con la provincia como nivel más fino.
 
 ### `contratos_alquiler`
 
