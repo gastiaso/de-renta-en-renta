@@ -1143,7 +1143,8 @@ bloque_tabla_larga <- list(
       larga_pobreza_vivienda,  # tarea 65, parte B: 24, como el 22 (España, comunidades y comunidad × tenencia agrupada)
       larga_carga_ecv,         # 37 a 40 (11-dic-2026): carga de la vivienda y hogares por encima del 30 %
       larga_tensionada,        # 41 a 43 (12-dic-2026): subida del precio en cinco años frente al IPC; en PROVINCIA, nada
-      larga_fianzas            # 44 (15-dic-2026): alquiler de los contratos nuevos según las fianzas; en PROVINCIA, nada
+      larga_fianzas,           # 44 (15-dic-2026): alquiler de los contratos nuevos según las fianzas; en PROVINCIA, nada
+      larga_irpf_vivienda      # 45 a 49 (16-dic-2026): uso del parque, rentabilidad y alquiler declarados en el IRPF; en PROVINCIA, nada
     ) |>
       validar_tabla_larga(indicadores, fuentes, vocabulario)
   }),
@@ -1514,6 +1515,28 @@ bloque_fianzas <- if (AMBITO != "") list(tar_target(larga_fianzas, NULL)) else l
   })
 )
 
+# Indicadores 45 a 49 (decisiones del autor, 16-dic-2026): viviendas a disposición de su titular,
+# alquiladas como vivienda habitual y alquiladas para otros usos, rentabilidad bruta y alquiler medio
+# declarados en el IRPF (AEAT, Estadística de viviendas declaradas en el IRPF, ediciones 2023 y 2024).
+# R/fuente_aeat_irpf_vivienda.R y R/derivados_irpf_vivienda.R. En PROVINCIA, nada: la fuente no se
+# recorta por provincia.
+bloque_irpf_vivienda <- if (AMBITO != "") list(tar_target(larga_irpf_vivienda, NULL)) else list(
+  tar_target(fichero_aeat_irpf_vivienda, unlist(lapply(AEAT_IRPFVIV_ANIOS, aeat_irpfviv_descargar)), format = "file"),
+  tar_target(irpf_vivienda, aeat_irpfviv_ancho(aeat_irpfviv_codificar(aeat_irpfviv_leer(fichero_aeat_irpf_vivienda),
+                                                                     provincias_aeat, ccaa))),
+  tar_target(irpf_vivienda_larga, armonizar_irpf_vivienda(irpf_vivienda, territorios_2021,
+                                                          version = version_de(fichero_aeat_irpf_vivienda))),
+  tar_target(validacion_irpf_vivienda, validar_referencias(
+    comprobar_irpf_vivienda(irpf_vivienda, irpf_vivienda_larga,
+                            dplyr::filter(larga_serpavi, indicador == "alquiler_mes", nivel %in% c("provincia", "ccaa")),
+                            territorios_2021),
+    referencias)),
+  tar_target(larga_irpf_vivienda, {
+    validacion_irpf_vivienda   # la compuerta va antes que la tabla larga
+    validar_tabla_larga(irpf_vivienda_larga, indicadores, fuentes, vocabulario)
+  })
+)
+
 # Tarea 65, línea de ingreso residual (R/linea_residual.R; docs/especificacion_ingreso_residual.md, parte A):
 # renta garantizada del IMV (antes de 2020, la pensión no contributiva anual / 12) y umbral de riesgo de
 # pobreza de la ECV, por año y tipo de hogar, a la tabla larga (larga_residual) y a la web
@@ -1606,6 +1629,7 @@ list(inventario, sobrecarga, prueba_f1, mapa_base, bloque_renta_adrh, bloque_adr
      bloque_carga_ecv,                # carga de la vivienda con el umbral del 30 % (37 a 40; 11-dic-2026)
      bloque_tensionada,               # subida del precio en cinco años frente al IPC (41 a 43; 12-dic-2026)
      bloque_fianzas,                  # alquiler de los contratos nuevos según las fianzas (44; 15-dic-2026)
+     bloque_irpf_vivienda,            # viviendas declaradas en el IRPF (45 a 49; 16-dic-2026)
      bloque_residual,                 # tarea 65, línea de ingreso residual
      bloque_pobreza_vivienda,         # tarea 65, parte B, riesgo de pobreza tras la vivienda (24)
      bloque_ipc,                      # tarea 45, IPC

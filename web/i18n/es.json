@@ -470,7 +470,8 @@
       },
       "renovar_mudarse": "Con el contrato de 2021 renovado, {renovar} € al mes; con uno nuevo para una vivienda parecida, {mudarse} € al mes.",
       "precio_ipc": "Subida en cinco años: precio, {precio} %; IPC, {ipc} %.",
-      "fianzas": "Contratos con fianza depositada en el año: {fianzas}."
+      "fianzas": "Contratos con fianza depositada en el año: {fianzas}.",
+      "viviendas": "Viviendas declaradas en este uso: {viviendas}."
     },
     "comparador": {
       "titulo": "Comparar",
@@ -1411,6 +1412,46 @@
       "lectura": "Son contratos nuevos, no el parque alquilado: quedan por encima de la mediana del SERPAVI (8), que mezcla contratos de todas las edades, y no se comparan con ella. Es una media, no una mediana: pesan los alquileres altos. Cada comunidad registra a su manera: la Comunitat Valenciana, solo el régimen general (sin los grandes depositantes), y la EMAL, solo vivienda colectiva; entre comunidades, las cifras se comparan con cautela.",
       "sin_dato": "Sin cifra: solo Cataluña, la Comunitat Valenciana y el País Vasco publican su registro de fianzas en datos abiertos. Cataluña no da la renta con menos de 6 contratos, en la Comunitat Valenciana no se calcula con menos de 6 fianzas y la EMAL solo publica los municipios de más de 5.000 habitantes."
     },
+    "viviendas_a_disposicion": {
+      "nombre": "Viviendas a disposición de su titular",
+      "unidad": "% de las viviendas declaradas",
+      "definicion": "Porcentaje de las viviendas que las personas físicas declaran en el IRPF que ni son su vivienda habitual ni están alquiladas: vacías, segundas residencias o cedidas sin alquiler, por las que se imputa una renta. Solo viviendas de uso residencial con valor catastral de las personas físicas que presentan la declaración.",
+      "calculo": "Viviendas a disposición del titular entre las viviendas declaradas con valor catastral, que suman las de las dos tablas de alquiler de la AEAT («Vivienda habitual»: Sí y No). En provincias, comunidades y España es el porcentaje que publica la AEAT en su tabla de uso. Estadística de viviendas declaradas en el IRPF de la AEAT, por ubicación de la vivienda: municipios de más de 20.000 habitantes, provincias, comunidades y España, en territorio de régimen común (sin País Vasco ni Navarra). Ejercicios 2023 y 2024. Al lado, el número de viviendas.",
+      "lectura": "No es la vivienda vacía del Censo 2021 (35) ni la de uso esporádico (36): junta vacías, segundas residencias y viviendas cedidas, y deja fuera las de empresas y administraciones. Cuenta solo las viviendas de personas físicas que declaran el IRPF.",
+      "sin_dato": "Sin cifra: la AEAT solo publica los municipios de más de 20.000 habitantes y el territorio de régimen común, sin País Vasco ni Navarra."
+    },
+    "viviendas_alquiladas_habitual": {
+      "nombre": "Viviendas alquiladas como vivienda habitual",
+      "unidad": "% de las viviendas declaradas",
+      "definicion": "Porcentaje de las viviendas que las personas físicas declaran en el IRPF que están alquiladas como vivienda habitual del inquilino. Solo viviendas de uso residencial con valor catastral de las personas físicas que presentan la declaración.",
+      "calculo": "Viviendas arrendadas como vivienda habitual entre las viviendas declaradas con valor catastral, que suman las de las dos tablas de alquiler de la AEAT («Vivienda habitual»: Sí y No). En provincias, comunidades y España, la suma de 46 y 47 es el porcentaje de arrendadas que publica la AEAT en su tabla de uso. Estadística de viviendas declaradas en el IRPF de la AEAT, por ubicación de la vivienda: municipios de más de 20.000 habitantes, provincias, comunidades y España, en territorio de régimen común (sin País Vasco ni Navarra). Ejercicios 2023 y 2024. Al lado, el número de viviendas.",
+      "lectura": "Es la parte del parque de las personas físicas que se alquila como vivienda habitual, no la proporción de hogares inquilinos (18): no cuenta las viviendas que alquilan empresas o administraciones, y el denominador incluye las vacías y las segundas residencias.",
+      "sin_dato": "Sin cifra: la AEAT solo publica los municipios de más de 20.000 habitantes y el territorio de régimen común, sin País Vasco ni Navarra."
+    },
+    "viviendas_alquiladas_otros_usos": {
+      "nombre": "Viviendas alquiladas para otros usos",
+      "unidad": "% de las viviendas declaradas",
+      "definicion": "Porcentaje de las viviendas que las personas físicas declaran en el IRPF que están alquiladas, pero no como vivienda habitual del inquilino: alquileres de temporada, turísticos y otros. Solo viviendas de uso residencial con valor catastral de las personas físicas que presentan la declaración.",
+      "calculo": "Viviendas arrendadas que no son vivienda habitual del inquilino entre las viviendas declaradas con valor catastral, que suman las de las dos tablas de alquiler de la AEAT («Vivienda habitual»: Sí y No). En provincias, comunidades y España, la suma de 46 y 47 es el porcentaje de arrendadas que publica la AEAT en su tabla de uso. Estadística de viviendas declaradas en el IRPF de la AEAT, por ubicación de la vivienda: municipios de más de 20.000 habitantes, provincias, comunidades y España, en territorio de régimen común (sin País Vasco ni Navarra). Ejercicios 2023 y 2024. Al lado, el número de viviendas.",
+      "lectura": "Junta el alquiler de temporada, el turístico y el resto de los que no son vivienda habitual, sin distinguirlos, siempre que se declaren en el IRPF de una persona física. No son las viviendas de uso turístico del INE (19), que salen de las plataformas.",
+      "sin_dato": "Sin cifra: la AEAT solo publica los municipios de más de 20.000 habitantes y el territorio de régimen común, sin País Vasco ni Navarra."
+    },
+    "rentabilidad_alquiler": {
+      "nombre": "Rentabilidad bruta del alquiler de vivienda habitual",
+      "unidad": "% del valor de referencia",
+      "definicion": "Lo que se cobra en el año por una vivienda alquilada como vivienda habitual, entre su valor de referencia del Catastro, en media de las viviendas que las personas físicas declaran en el IRPF.",
+      "calculo": "Cifra publicada por la AEAT: para cada vivienda, el ingreso declarado de los días en que estuvo alquilada entre su valor de referencia del Catastro, en %; media de las viviendas del territorio. Estadística de viviendas declaradas en el IRPF de la AEAT, por ubicación de la vivienda: municipios de más de 20.000 habitantes, provincias, comunidades y España, en territorio de régimen común (sin País Vasco ni Navarra). Ejercicios 2023 y 2024.",
+      "lectura": "Es bruta: no resta gastos ni impuestos, y el valor de referencia del Catastro no es el precio de mercado. Es una media de cocientes, no el alquiler medio entre el valor medio. Solo arrendadores personas físicas.",
+      "sin_dato": "Sin cifra: la AEAT solo publica los municipios de más de 20.000 habitantes y el territorio de régimen común, sin País Vasco ni Navarra."
+    },
+    "alquiler_mes_declarado": {
+      "nombre": "Alquiler mensual medio declarado",
+      "unidad": "€ por mes",
+      "definicion": "Media del alquiler mensual de las viviendas alquiladas como vivienda habitual que las personas físicas declaran en el IRPF, como si cada una hubiera estado alquilada entera todo el año.",
+      "calculo": "Cifra publicada por la AEAT: ingresos declarados elevados al año, con la parte de la vivienda del titular y el tiempo alquilado, entre 12; media de las viviendas del territorio. Estadística de viviendas declaradas en el IRPF de la AEAT, por ubicación de la vivienda: municipios de más de 20.000 habitantes, provincias, comunidades y España, en territorio de régimen común (sin País Vasco ni Navarra). Ejercicios 2023 y 2024.",
+      "lectura": "Sale de la misma base que la mediana del SERPAVI (8), el IRPF y el Catastro, pero es una media y no una mediana: pesan más los alquileres altos. No se mezcla con el 8 ni con los contratos nuevos de las fianzas (44). Solo arrendadores personas físicas.",
+      "sin_dato": "Sin cifra: la AEAT solo publica los municipios de más de 20.000 habitantes y el territorio de régimen común, sin País Vasco ni Navarra."
+    },
     "contratos_alquiler": {
       "nombre": "Contratos de alquiler de la mediana",
       "unidad": "contratos",
@@ -1464,6 +1505,7 @@
     "ine_hipotecas": "Estadística de Hipotecas (H): tipo de interés medio al inicio",
     "portales": "Informes de precios de oferta (salas de prensa de Idealista y Fotocasa)",
     "aeat_mercado_trabajo": "Mercado de trabajo y pensiones en las fuentes tributarias",
+    "aeat_irpf_vivienda": "Estadística de viviendas declaradas en el IRPF",
     "inss_pensiones": "Pensiones contributivas del Sistema de la Seguridad Social (en vigor)",
     "boe_smi": "Real Decreto del salario mínimo interprofesional",
     "ine_censo2021": "Censo de Población y Viviendas 2021",
@@ -1520,7 +1562,8 @@
       "hogar": "Tipo de hogar (línea de ingreso residual)",
       "olas": "Olas de la encuesta agrupadas, toda la población (anio, la última)",
       "subida": "Subida en cinco años: el precio y el IPC (criterio b del art. 18.3 de la Ley 12/2023)",
-      "fianzas": "Fianzas depositadas en el año: el número de contratos"
+      "fianzas": "Fianzas depositadas en el año: el número de contratos",
+      "viviendas_irpf": "Viviendas declaradas en el IRPF en ese uso: el número"
     },
     "edad": {
       "Y_LT18": "Menos de 18 años",
@@ -1644,6 +1687,9 @@
       "DEG1": "Ciudades",
       "DEG2": "Pueblos y zonas suburbanas",
       "DEG3": "Zonas rurales"
+    },
+    "viviendas_irpf": {
+      "numero": "Número de viviendas declaradas en el IRPF en ese uso (régimen común)"
     },
     "zona_tensionada": {
       "0": "Sin declaración en vigor",

@@ -34,6 +34,7 @@ test_that("cada indicador de alquiler lleva una familia del vocabulario", {
   expect_true(all(ind$familia_alquiler[serpavi] == "quedarse"))
   expect_equal(ind$familia_alquiler[ind$codigo == "precio_oferta"], "entrar")
   expect_equal(ind$familia_alquiler[ind$codigo == "alquiler_mes_nuevos"], "entrar")   # 44, contratos nuevos (15-dic-2026)
+  expect_equal(ind$familia_alquiler[ind$codigo == "alquiler_mes_declarado"], "quedarse")   # 49, alquiler declarado (16-dic-2026)
   expect_equal(ind$familia_alquiler[ind$codigo == "peso_alquiler_ingreso"], "quedarse")
 })
 

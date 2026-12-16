@@ -48,6 +48,7 @@ Variable del desglose. Sin desglose, `corte` y `grupo` valen `total`.
 | `olas` | Olas de la encuesta agrupadas, toda la población (anio, la última) |
 | `subida` | Subida en cinco años: el precio y el IPC (criterio b del art. 18.3 de la Ley 12/2023) |
 | `fianzas` | Fianzas depositadas en el año: el número de contratos |
+| `viviendas_irpf` | Viviendas declaradas en el IRPF en ese uso: el número |
 
 ### `grupo`
 
@@ -104,6 +105,7 @@ Valor del desglose, según el `corte`.
 | `subida` | `precio` | Subida del precio en cinco años (%) |
 | `subida` | `ipc` | Subida del IPC en cinco años: el de la comunidad (en España, el nacional) (%) |
 | `fianzas` | `contratos` | Contratos con fianza depositada en el año (número) |
+| `viviendas_irpf` | `numero` | Número de viviendas declaradas en el IRPF en ese uso (régimen común) |
 
 ### `fuente`
 
@@ -124,6 +126,7 @@ Fuentes que cita el inventario de indicadores; `calculo_propio` marca los deriva
 | `mivau_transacciones` | Transacciones inmobiliarias (compraventa): número y valor de las compraventas de vivienda |
 | `portales` | Informes de precios de oferta (salas de prensa de Idealista y Fotocasa) |
 | `aeat_mercado_trabajo` | Mercado de trabajo y pensiones en las fuentes tributarias |
+| `aeat_irpf_vivienda` | Estadística de viviendas declaradas en el IRPF |
 | `inss_pensiones` | Pensiones contributivas del Sistema de la Seguridad Social (en vigor) |
 | `boe_smi` | Real Decreto del salario mínimo interprofesional |
 | `ine_censo2021` | Censo de Población y Viviendas 2021 |
@@ -145,7 +148,7 @@ Fuentes que cita el inventario de indicadores; `calculo_propio` marca los deriva
 
 ## Diccionario de indicadores
 
-Los 44 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
+Los 49 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
 
 | Nº | Código | Nombre | Unidad | Versión |
 | --- | --- | --- | --- | --- |
@@ -193,6 +196,11 @@ Los 44 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 | 42 | [`subida_tasado_ipc`](#subida_tasado_ipc) | Subida del valor tasado en cinco años sobre la del IPC | puntos sobre el IPC | v1.4 |
 | 43 | [`subida_compra_ipc`](#subida_compra_ipc) | Subida del precio de compraventa en cinco años sobre la del IPC | puntos sobre el IPC | v1.4 |
 | 44 | [`alquiler_mes_nuevos`](#alquiler_mes_nuevos) | Alquiler mensual medio de los contratos nuevos | € por mes | v1.4 |
+| 45 | [`viviendas_a_disposicion`](#viviendas_a_disposicion) | Viviendas a disposición de su titular | % de las viviendas declaradas | v1.4 |
+| 46 | [`viviendas_alquiladas_habitual`](#viviendas_alquiladas_habitual) | Viviendas alquiladas como vivienda habitual | % de las viviendas declaradas | v1.4 |
+| 47 | [`viviendas_alquiladas_otros_usos`](#viviendas_alquiladas_otros_usos) | Viviendas alquiladas para otros usos | % de las viviendas declaradas | v1.4 |
+| 48 | [`rentabilidad_alquiler`](#rentabilidad_alquiler) | Rentabilidad bruta del alquiler de vivienda habitual | % del valor de referencia | v1.4 |
+| 49 | [`alquiler_mes_declarado`](#alquiler_mes_declarado) | Alquiler mensual medio declarado | € por mes | v1.4 |
 | Auxiliar | [`contratos_alquiler`](#contratos_alquiler) | Contratos de alquiler de la mediana | contratos | v0.1 |
 | Auxiliar | [`margen_alquiler_mes`](#margen_alquiler_mes) | Margen aproximado de la mediana del alquiler mensual | % de la mediana | v0.1 |
 | Auxiliar | [`margen_alquiler_m2`](#margen_alquiler_m2) | Margen aproximado de la mediana del alquiler por m² | % de la mediana | v0.1 |
@@ -726,6 +734,66 @@ Los 44 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 - **Definición:** Media del alquiler mensual de los contratos de vivienda firmados en el año, según el registro de fianzas de cada comunidad: la fianza de una vivienda es una mensualidad de renta (art. 36.1 de la LAU). Solo hay registros en datos abiertos en Cataluña, la Comunitat Valenciana y el País Vasco.
 - **Cálculo:** Cifra publicada por el Incasòl en Cataluña (municipios desde 2007; provincias y comunidad desde 2005) y por el Gobierno Vasco en el País Vasco (EMAL: vivienda habitual colectiva, municipios de más de 5.000 habitantes, desde 2016). En la Comunitat Valenciana, media del importe de las fianzas depositadas en el año, con una fila por fianza del Registro de Fianzas de la Generalitat (desde 2020), con 6 fianzas o más. Al lado, el número de contratos con fianza (Cataluña y País Vasco). Años naturales.
 - **Lectura:** Son contratos nuevos, no el parque alquilado: quedan por encima de la mediana del SERPAVI (8), que mezcla contratos de todas las edades, y no se comparan con ella. Es una media, no una mediana: pesan los alquileres altos. Cada comunidad registra a su manera: la Comunitat Valenciana, solo el régimen general (sin los grandes depositantes), y la EMAL, solo vivienda colectiva; entre comunidades, las cifras se comparan con cautela.
+
+### `viviendas_a_disposicion`
+
+**45 · Viviendas a disposición de su titular**
+
+- **Unidad:** % de las viviendas declaradas
+- **Familia:** Estructura y presión
+- **Fuentes:** `aeat_irpf_vivienda`
+- **Versión:** v1.4
+- **Definición:** Porcentaje de las viviendas que las personas físicas declaran en el IRPF que ni son su vivienda habitual ni están alquiladas: vacías, segundas residencias o cedidas sin alquiler, por las que se imputa una renta. Solo viviendas de uso residencial con valor catastral de las personas físicas que presentan la declaración.
+- **Cálculo:** Viviendas a disposición del titular entre las viviendas declaradas con valor catastral, que suman las de las dos tablas de alquiler de la AEAT («Vivienda habitual»: Sí y No). En provincias, comunidades y España es el porcentaje que publica la AEAT en su tabla de uso. Estadística de viviendas declaradas en el IRPF de la AEAT, por ubicación de la vivienda: municipios de más de 20.000 habitantes, provincias, comunidades y España, en territorio de régimen común (sin País Vasco ni Navarra). Ejercicios 2023 y 2024. Al lado, el número de viviendas.
+- **Lectura:** No es la vivienda vacía del Censo 2021 (35) ni la de uso esporádico (36): junta vacías, segundas residencias y viviendas cedidas, y deja fuera las de empresas y administraciones. Cuenta solo las viviendas de personas físicas que declaran el IRPF.
+
+### `viviendas_alquiladas_habitual`
+
+**46 · Viviendas alquiladas como vivienda habitual**
+
+- **Unidad:** % de las viviendas declaradas
+- **Familia:** Estructura y presión
+- **Fuentes:** `aeat_irpf_vivienda`
+- **Versión:** v1.4
+- **Definición:** Porcentaje de las viviendas que las personas físicas declaran en el IRPF que están alquiladas como vivienda habitual del inquilino. Solo viviendas de uso residencial con valor catastral de las personas físicas que presentan la declaración.
+- **Cálculo:** Viviendas arrendadas como vivienda habitual entre las viviendas declaradas con valor catastral, que suman las de las dos tablas de alquiler de la AEAT («Vivienda habitual»: Sí y No). En provincias, comunidades y España, la suma de 46 y 47 es el porcentaje de arrendadas que publica la AEAT en su tabla de uso. Estadística de viviendas declaradas en el IRPF de la AEAT, por ubicación de la vivienda: municipios de más de 20.000 habitantes, provincias, comunidades y España, en territorio de régimen común (sin País Vasco ni Navarra). Ejercicios 2023 y 2024. Al lado, el número de viviendas.
+- **Lectura:** Es la parte del parque de las personas físicas que se alquila como vivienda habitual, no la proporción de hogares inquilinos (18): no cuenta las viviendas que alquilan empresas o administraciones, y el denominador incluye las vacías y las segundas residencias.
+
+### `viviendas_alquiladas_otros_usos`
+
+**47 · Viviendas alquiladas para otros usos**
+
+- **Unidad:** % de las viviendas declaradas
+- **Familia:** Estructura y presión
+- **Fuentes:** `aeat_irpf_vivienda`
+- **Versión:** v1.4
+- **Definición:** Porcentaje de las viviendas que las personas físicas declaran en el IRPF que están alquiladas, pero no como vivienda habitual del inquilino: alquileres de temporada, turísticos y otros. Solo viviendas de uso residencial con valor catastral de las personas físicas que presentan la declaración.
+- **Cálculo:** Viviendas arrendadas que no son vivienda habitual del inquilino entre las viviendas declaradas con valor catastral, que suman las de las dos tablas de alquiler de la AEAT («Vivienda habitual»: Sí y No). En provincias, comunidades y España, la suma de 46 y 47 es el porcentaje de arrendadas que publica la AEAT en su tabla de uso. Estadística de viviendas declaradas en el IRPF de la AEAT, por ubicación de la vivienda: municipios de más de 20.000 habitantes, provincias, comunidades y España, en territorio de régimen común (sin País Vasco ni Navarra). Ejercicios 2023 y 2024. Al lado, el número de viviendas.
+- **Lectura:** Junta el alquiler de temporada, el turístico y el resto de los que no son vivienda habitual, sin distinguirlos, siempre que se declaren en el IRPF de una persona física. No son las viviendas de uso turístico del INE (19), que salen de las plataformas.
+
+### `rentabilidad_alquiler`
+
+**48 · Rentabilidad bruta del alquiler de vivienda habitual**
+
+- **Unidad:** % del valor de referencia
+- **Familia:** Coste de la vivienda
+- **Fuentes:** `aeat_irpf_vivienda`
+- **Versión:** v1.4
+- **Definición:** Lo que se cobra en el año por una vivienda alquilada como vivienda habitual, entre su valor de referencia del Catastro, en media de las viviendas que las personas físicas declaran en el IRPF.
+- **Cálculo:** Cifra publicada por la AEAT: para cada vivienda, el ingreso declarado de los días en que estuvo alquilada entre su valor de referencia del Catastro, en %; media de las viviendas del territorio. Estadística de viviendas declaradas en el IRPF de la AEAT, por ubicación de la vivienda: municipios de más de 20.000 habitantes, provincias, comunidades y España, en territorio de régimen común (sin País Vasco ni Navarra). Ejercicios 2023 y 2024.
+- **Lectura:** Es bruta: no resta gastos ni impuestos, y el valor de referencia del Catastro no es el precio de mercado. Es una media de cocientes, no el alquiler medio entre el valor medio. Solo arrendadores personas físicas.
+
+### `alquiler_mes_declarado`
+
+**49 · Alquiler mensual medio declarado**
+
+- **Unidad:** € por mes
+- **Familia:** Coste de la vivienda · Quedarse
+- **Fuentes:** `aeat_irpf_vivienda`
+- **Versión:** v1.4
+- **Definición:** Media del alquiler mensual de las viviendas alquiladas como vivienda habitual que las personas físicas declaran en el IRPF, como si cada una hubiera estado alquilada entera todo el año.
+- **Cálculo:** Cifra publicada por la AEAT: ingresos declarados elevados al año, con la parte de la vivienda del titular y el tiempo alquilado, entre 12; media de las viviendas del territorio. Estadística de viviendas declaradas en el IRPF de la AEAT, por ubicación de la vivienda: municipios de más de 20.000 habitantes, provincias, comunidades y España, en territorio de régimen común (sin País Vasco ni Navarra). Ejercicios 2023 y 2024.
+- **Lectura:** Sale de la misma base que la mediana del SERPAVI (8), el IRPF y el Catastro, pero es una media y no una mediana: pesan más los alquileres altos. No se mezcla con el 8 ni con los contratos nuevos de las fianzas (44). Solo arrendadores personas físicas.
 
 ### `contratos_alquiler`
 

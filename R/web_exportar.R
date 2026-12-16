@@ -55,16 +55,26 @@ CORTES_WEB <- c("total", "mes", names(GRUPO_POR_DEFECTO_WEB), CORTES_POR_GRUPO_W
 # del precio y la del IPC (corte subida). La ficha escribe las cifras con el texto
 # interfaz.ficha.<papeles unidos por «_»> (renovar_mudarse, precio_ipc) de web/i18n.
 # Indicador 44 (decisiones del autor, 15-dic-2026): al lado de la renta media de los contratos nuevos,
-# el número de contratos con fianza (corte fianzas), donde la fuente lo publica (texto contratos).
+# el número de contratos con fianza (corte fianzas), donde la fuente lo publica (texto fianzas).
+# Indicadores 45 a 47 (decisiones del autor, 16-dic-2026): al lado del % de cada uso del parque
+# declarado en el IRPF, el número de viviendas de ese uso (corte viviendas_irpf, texto viviendas).
 CORTES_AL_LADO_WEB <- c(renovar_mudarse = "contrato", subida_alquiler_ipc = "subida", subida_tasado_ipc = "subida",
-                        subida_compra_ipc = "subida", alquiler_mes_nuevos = "fianzas")
+                        subida_compra_ipc = "subida", alquiler_mes_nuevos = "fianzas",
+                        viviendas_a_disposicion = "viviendas_irpf", viviendas_alquiladas_habitual = "viviendas_irpf",
+                        viviendas_alquiladas_otros_usos = "viviendas_irpf")
 al_lado_subida <- function(codigo) list(precio = paste0(codigo, "_precio"), ipc = paste0(codigo, "_ipc"))
 AL_LADO_WEB <- list(renovar_mudarse = list(renovar = "renovar_mudarse_existente", mudarse = "renovar_mudarse_nuevo"),
                     subida_alquiler_ipc = al_lado_subida("subida_alquiler_ipc"),
                     subida_tasado_ipc = al_lado_subida("subida_tasado_ipc"),
                     subida_compra_ipc = al_lado_subida("subida_compra_ipc"),
-                    alquiler_mes_nuevos = list(fianzas = "alquiler_mes_nuevos_contratos"))
+                    alquiler_mes_nuevos = list(fianzas = "alquiler_mes_nuevos_contratos"),
+                    viviendas_a_disposicion = list(viviendas = "viviendas_a_disposicion_numero"),
+                    viviendas_alquiladas_habitual = list(viviendas = "viviendas_alquiladas_habitual_numero"),
+                    viviendas_alquiladas_otros_usos = list(viviendas = "viviendas_alquiladas_otros_usos_numero"))
 es_al_lado_web <- function(indicador, corte) dplyr::coalesce(unname(CORTES_AL_LADO_WEB[indicador]) == corte, FALSE)
+# Decimales propios de las series de un corte (16-dic-2026): el número de viviendas de 45 a 47 va sin
+# decimales aunque su indicador vaya en %; la nota de al lado de la ficha usa los de cada serie.
+DECIMALES_CORTE_WEB <- c(viviendas_irpf = 0L)
 # F5: niveles más finos con que un indicador con cortes_web tiene mapa: la sección y, si no la tiene,
 # el municipio (indicador 20); entonces el mapa lleva `nivel_minimo` y la web pinta los municipios a
 # toda escala, con las secciones apagadas. Tarea 46: sin municipio, la provincia (indicador 11, de
@@ -755,7 +765,9 @@ indicadores_manifiesto_web <- function(catalogo, indicadores) {
     e$niveles <- I(c_k$niveles[[1]])
     if (c_k$corte == "mes") e$periodos <- I(p) else e$anios <- I(as.integer(p))
     if (c_k$escala != ESCALA_WEB) e$escala <- c_k$escala
-    e <- c(e, list(decimales = decimales_web(indicadores$unidad_es[fila], c_k$escala), ruta = c_k$ruta,
+    decimales <- if (c_k$corte %in% names(DECIMALES_CORTE_WEB)) DECIMALES_CORTE_WEB[[c_k$corte]] else
+      decimales_web(indicadores$unidad_es[fila], c_k$escala)
+    e <- c(e, list(decimales = decimales, ruta = c_k$ruta,
                    fuente = c_k$fuente, version = c_k$version))
     if (c_k$clave == ind) {
       otras <- catalogo[catalogo$indicador == ind & catalogo$clave != ind & !es_al_lado_web(catalogo$indicador, catalogo$corte), ]

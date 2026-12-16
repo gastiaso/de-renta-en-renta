@@ -48,6 +48,7 @@ Breakdown variable. Without a breakdown, `corte` and `grupo` are both `total`.
 | `olas` | Pooled survey waves, whole population (anio, the last one) |
 | `subida` | Five-year rise: the price and the CPI (criterion b of art. 18(3) of Law 12/2023) |
 | `fianzas` | Deposits lodged in the year: the number of tenancies |
+| `viviendas_irpf` | Dwellings declared in personal income tax returns in that use: the number |
 
 ### `grupo`
 
@@ -104,6 +105,7 @@ Breakdown value, by `corte`.
 | `subida` | `precio` | Five-year price rise (%) |
 | `subida` | `ipc` | Five-year CPI rise: the region’s (for Spain, the national one) (%) |
 | `fianzas` | `contratos` | Tenancies with a deposit lodged in the year (number) |
+| `viviendas_irpf` | `numero` | Number of dwellings declared in personal income tax returns in that use (common tax regime) |
 
 ### `fuente`
 
@@ -124,6 +126,7 @@ Sources cited by the indicator inventory; `calculo_propio` marks derived figures
 | `mivau_transacciones` | Real estate transactions (sales): number and value of home sales |
 | `portales` | Asking-price reports (Idealista and Fotocasa press rooms) |
 | `aeat_mercado_trabajo` | Labour market and pensions in tax sources |
+| `aeat_irpf_vivienda` | Statistics on dwellings declared in personal income tax returns (IRPF) |
 | `inss_pensiones` | Social Security contributory pensions (in payment) |
 | `boe_smi` | Royal Decree on the minimum wage |
 | `ine_censo2021` | Population and Housing Census 2021 |
@@ -145,7 +148,7 @@ Sources cited by the indicator inventory; `calculo_propio` marks derived figures
 
 ## Indicator dictionary
 
-The 44 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
+The 49 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
 
 | No. | Code | Name | Unit | Version |
 | --- | --- | --- | --- | --- |
@@ -193,6 +196,11 @@ The 44 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 | 42 | [`subida_tasado_ipc`](#subida_tasado_ipc) | Five-year appraised value rise above the CPI rise | points above the CPI | v1.4 |
 | 43 | [`subida_compra_ipc`](#subida_compra_ipc) | Five-year sale price rise above the CPI rise | points above the CPI | v1.4 |
 | 44 | [`alquiler_mes_nuevos`](#alquiler_mes_nuevos) | Average monthly rent of new tenancies | € per month | v1.4 |
+| 45 | [`viviendas_a_disposicion`](#viviendas_a_disposicion) | Dwellings at the owner’s disposal | % of declared dwellings | v1.4 |
+| 46 | [`viviendas_alquiladas_habitual`](#viviendas_alquiladas_habitual) | Dwellings let as a main residence | % of declared dwellings | v1.4 |
+| 47 | [`viviendas_alquiladas_otros_usos`](#viviendas_alquiladas_otros_usos) | Dwellings let for other uses | % of declared dwellings | v1.4 |
+| 48 | [`rentabilidad_alquiler`](#rentabilidad_alquiler) | Gross rental yield of main-residence lets | % of the reference value | v1.4 |
+| 49 | [`alquiler_mes_declarado`](#alquiler_mes_declarado) | Average declared monthly rent | € per month | v1.4 |
 | Auxiliary | [`contratos_alquiler`](#contratos_alquiler) | Rental contracts behind the median | contracts | v0.1 |
 | Auxiliary | [`margen_alquiler_mes`](#margen_alquiler_mes) | Approximate margin of the median monthly rent | % of the median | v0.1 |
 | Auxiliary | [`margen_alquiler_m2`](#margen_alquiler_m2) | Approximate margin of the median rent per m² | % of the median | v0.1 |
@@ -726,6 +734,66 @@ The 44 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Definition:** Average monthly rent of housing tenancies signed in the year, according to each region’s deposit register: the deposit on a home is one month’s rent (art. 36(1) of the Urban Leases Act). Only Catalonia, the Valencian Community and the Basque Country publish their register as open data.
 - **Calculation:** Figure published by Incasòl in Catalonia (municipalities from 2007; provinces and region from 2005) and by the Basque Government in the Basque Country (EMAL: main-residence flats, municipalities above 5,000 inhabitants, from 2016). In the Valencian Community, average amount of the deposits lodged in the year, from the Generalitat’s Deposit Register with one row per deposit (from 2020), with 6 deposits or more. Shown alongside, the number of tenancies with a deposit (Catalonia and the Basque Country). Calendar years.
 - **Reading:** These are new tenancies, not the rented stock: they sit above the SERPAVI median (8), which mixes leases of all ages, and are not compared with it. It is a mean, not a median: high rents weigh more. Each region records differently: the Valencian Community only the general scheme (without large depositors), and the EMAL only flats; figures from different regions should be compared with caution.
+
+### `viviendas_a_disposicion`
+
+**45 · Dwellings at the owner’s disposal**
+
+- **Unit:** % of declared dwellings
+- **Family:** Structure and pressure
+- **Sources:** `aeat_irpf_vivienda`
+- **Version:** v1.4
+- **Definition:** Share of the dwellings that individuals declare in their personal income tax returns that are neither their main residence nor let: empty, second homes or lent without rent, on which an imputed income is taxed. Only residential dwellings with a cadastral value owned by individuals who file a return.
+- **Calculation:** Dwellings at the owner’s disposal over the declared dwellings with a cadastral value, which add up those of the AEAT’s two rental tables («Main residence»: Yes and No). For provinces, regions and Spain it is the share the AEAT publishes in its use table. AEAT Statistics on dwellings declared in personal income tax returns, by location of the dwelling: municipalities above 20,000 inhabitants, provinces, regions and Spain, within the common tax regime (without the Basque Country or Navarre). Tax years 2023 and 2024. Shown alongside, the number of dwellings.
+- **Reading:** It is not the 2021 Census empty dwelling (35) nor the occasional-use one (36): it pools empty dwellings, second homes and dwellings lent out, and leaves out those of companies and public bodies. It only counts dwellings of individuals who file a personal income tax return.
+
+### `viviendas_alquiladas_habitual`
+
+**46 · Dwellings let as a main residence**
+
+- **Unit:** % of declared dwellings
+- **Family:** Structure and pressure
+- **Sources:** `aeat_irpf_vivienda`
+- **Version:** v1.4
+- **Definition:** Share of the dwellings that individuals declare in their personal income tax returns that are let as the tenant’s main residence. Only residential dwellings with a cadastral value owned by individuals who file a return.
+- **Calculation:** Dwellings let as a main residence over the declared dwellings with a cadastral value, which add up those of the AEAT’s two rental tables («Main residence»: Yes and No). For provinces, regions and Spain, 46 plus 47 is the share of let dwellings the AEAT publishes in its use table. AEAT Statistics on dwellings declared in personal income tax returns, by location of the dwelling: municipalities above 20,000 inhabitants, provinces, regions and Spain, within the common tax regime (without the Basque Country or Navarre). Tax years 2023 and 2024. Shown alongside, the number of dwellings.
+- **Reading:** It is the share of individuals’ housing stock that is let as a main residence, not the share of renting households (18): it leaves out dwellings let by companies or public bodies, and the denominator includes empty dwellings and second homes.
+
+### `viviendas_alquiladas_otros_usos`
+
+**47 · Dwellings let for other uses**
+
+- **Unit:** % of declared dwellings
+- **Family:** Structure and pressure
+- **Sources:** `aeat_irpf_vivienda`
+- **Version:** v1.4
+- **Definition:** Share of the dwellings that individuals declare in their personal income tax returns that are let, but not as the tenant’s main residence: seasonal, tourist and other lets. Only residential dwellings with a cadastral value owned by individuals who file a return.
+- **Calculation:** Let dwellings that are not the tenant’s main residence over the declared dwellings with a cadastral value, which add up those of the AEAT’s two rental tables («Main residence»: Yes and No). For provinces, regions and Spain, 46 plus 47 is the share of let dwellings the AEAT publishes in its use table. AEAT Statistics on dwellings declared in personal income tax returns, by location of the dwelling: municipalities above 20,000 inhabitants, provinces, regions and Spain, within the common tax regime (without the Basque Country or Navarre). Tax years 2023 and 2024. Shown alongside, the number of dwellings.
+- **Reading:** It pools seasonal, tourist and any other lets that are not a main residence, without telling them apart, as long as they are declared in an individual’s personal income tax return. They are not the INE’s tourist dwellings (19), which come from the platforms.
+
+### `rentabilidad_alquiler`
+
+**48 · Gross rental yield of main-residence lets**
+
+- **Unit:** % of the reference value
+- **Family:** Housing cost
+- **Sources:** `aeat_irpf_vivienda`
+- **Version:** v1.4
+- **Definition:** What a dwelling let as a main residence brings in over the year, over its cadastral reference value, averaged over the dwellings individuals declare in their personal income tax returns.
+- **Calculation:** Figure published by the AEAT: for each dwelling, the declared income for the days it was let over its cadastral reference value, in %; average of the dwellings in the area. AEAT Statistics on dwellings declared in personal income tax returns, by location of the dwelling: municipalities above 20,000 inhabitants, provinces, regions and Spain, within the common tax regime (without the Basque Country or Navarre). Tax years 2023 and 2024.
+- **Reading:** It is gross: expenses and taxes are not deducted, and the cadastral reference value is not the market price. It is an average of ratios, not the average rent over the average value. Only individual landlords.
+
+### `alquiler_mes_declarado`
+
+**49 · Average declared monthly rent**
+
+- **Unit:** € per month
+- **Family:** Housing cost · Staying
+- **Sources:** `aeat_irpf_vivienda`
+- **Version:** v1.4
+- **Definition:** Average monthly rent of the dwellings let as a main residence that individuals declare in their personal income tax returns, as if each had been let in full for the whole year.
+- **Calculation:** Figure published by the AEAT: declared income scaled up to the year, taking into account the owner’s share of the dwelling and the time let, divided by 12; average of the dwellings in the area. AEAT Statistics on dwellings declared in personal income tax returns, by location of the dwelling: municipalities above 20,000 inhabitants, provinces, regions and Spain, within the common tax regime (without the Basque Country or Navarre). Tax years 2023 and 2024.
+- **Reading:** It comes from the same base as the SERPAVI median (8), personal income tax and the Cadastre, but it is a mean, not a median: high rents weigh more. It is not combined with 8 nor with the new tenancies of the deposit registers (44). Only individual landlords.
 
 ### `contratos_alquiler`
 

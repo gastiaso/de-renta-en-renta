@@ -470,7 +470,8 @@
       },
       "renovar_mudarse": "Renewing the 2021 lease, €{renovar} a month; with a new one for a similar home, €{mudarse} a month.",
       "precio_ipc": "Five-year rise: price, {precio}%; CPI, {ipc}%.",
-      "fianzas": "Tenancies with a deposit lodged in the year: {fianzas}."
+      "fianzas": "Tenancies with a deposit lodged in the year: {fianzas}.",
+      "viviendas": "Declared dwellings in this use: {viviendas}."
     },
     "comparador": {
       "titulo": "Compare",
@@ -1411,6 +1412,46 @@
       "lectura": "These are new tenancies, not the rented stock: they sit above the SERPAVI median (8), which mixes leases of all ages, and are not compared with it. It is a mean, not a median: high rents weigh more. Each region records differently: the Valencian Community only the general scheme (without large depositors), and the EMAL only flats; figures from different regions should be compared with caution.",
       "sin_dato": "No figure: only Catalonia, the Valencian Community and the Basque Country publish their deposit register as open data. Catalonia does not give the rent with fewer than 6 tenancies, the Valencian Community figure is not computed with fewer than 6 deposits, and the EMAL only publishes municipalities above 5,000 inhabitants."
     },
+    "viviendas_a_disposicion": {
+      "nombre": "Dwellings at the owner’s disposal",
+      "unidad": "% of declared dwellings",
+      "definicion": "Share of the dwellings that individuals declare in their personal income tax returns that are neither their main residence nor let: empty, second homes or lent without rent, on which an imputed income is taxed. Only residential dwellings with a cadastral value owned by individuals who file a return.",
+      "calculo": "Dwellings at the owner’s disposal over the declared dwellings with a cadastral value, which add up those of the AEAT’s two rental tables («Main residence»: Yes and No). For provinces, regions and Spain it is the share the AEAT publishes in its use table. AEAT Statistics on dwellings declared in personal income tax returns, by location of the dwelling: municipalities above 20,000 inhabitants, provinces, regions and Spain, within the common tax regime (without the Basque Country or Navarre). Tax years 2023 and 2024. Shown alongside, the number of dwellings.",
+      "lectura": "It is not the 2021 Census empty dwelling (35) nor the occasional-use one (36): it pools empty dwellings, second homes and dwellings lent out, and leaves out those of companies and public bodies. It only counts dwellings of individuals who file a personal income tax return.",
+      "sin_dato": "No figure: the AEAT only publishes municipalities above 20,000 inhabitants and the common tax regime territory, without the Basque Country or Navarre."
+    },
+    "viviendas_alquiladas_habitual": {
+      "nombre": "Dwellings let as a main residence",
+      "unidad": "% of declared dwellings",
+      "definicion": "Share of the dwellings that individuals declare in their personal income tax returns that are let as the tenant’s main residence. Only residential dwellings with a cadastral value owned by individuals who file a return.",
+      "calculo": "Dwellings let as a main residence over the declared dwellings with a cadastral value, which add up those of the AEAT’s two rental tables («Main residence»: Yes and No). For provinces, regions and Spain, 46 plus 47 is the share of let dwellings the AEAT publishes in its use table. AEAT Statistics on dwellings declared in personal income tax returns, by location of the dwelling: municipalities above 20,000 inhabitants, provinces, regions and Spain, within the common tax regime (without the Basque Country or Navarre). Tax years 2023 and 2024. Shown alongside, the number of dwellings.",
+      "lectura": "It is the share of individuals’ housing stock that is let as a main residence, not the share of renting households (18): it leaves out dwellings let by companies or public bodies, and the denominator includes empty dwellings and second homes.",
+      "sin_dato": "No figure: the AEAT only publishes municipalities above 20,000 inhabitants and the common tax regime territory, without the Basque Country or Navarre."
+    },
+    "viviendas_alquiladas_otros_usos": {
+      "nombre": "Dwellings let for other uses",
+      "unidad": "% of declared dwellings",
+      "definicion": "Share of the dwellings that individuals declare in their personal income tax returns that are let, but not as the tenant’s main residence: seasonal, tourist and other lets. Only residential dwellings with a cadastral value owned by individuals who file a return.",
+      "calculo": "Let dwellings that are not the tenant’s main residence over the declared dwellings with a cadastral value, which add up those of the AEAT’s two rental tables («Main residence»: Yes and No). For provinces, regions and Spain, 46 plus 47 is the share of let dwellings the AEAT publishes in its use table. AEAT Statistics on dwellings declared in personal income tax returns, by location of the dwelling: municipalities above 20,000 inhabitants, provinces, regions and Spain, within the common tax regime (without the Basque Country or Navarre). Tax years 2023 and 2024. Shown alongside, the number of dwellings.",
+      "lectura": "It pools seasonal, tourist and any other lets that are not a main residence, without telling them apart, as long as they are declared in an individual’s personal income tax return. They are not the INE’s tourist dwellings (19), which come from the platforms.",
+      "sin_dato": "No figure: the AEAT only publishes municipalities above 20,000 inhabitants and the common tax regime territory, without the Basque Country or Navarre."
+    },
+    "rentabilidad_alquiler": {
+      "nombre": "Gross rental yield of main-residence lets",
+      "unidad": "% of the reference value",
+      "definicion": "What a dwelling let as a main residence brings in over the year, over its cadastral reference value, averaged over the dwellings individuals declare in their personal income tax returns.",
+      "calculo": "Figure published by the AEAT: for each dwelling, the declared income for the days it was let over its cadastral reference value, in %; average of the dwellings in the area. AEAT Statistics on dwellings declared in personal income tax returns, by location of the dwelling: municipalities above 20,000 inhabitants, provinces, regions and Spain, within the common tax regime (without the Basque Country or Navarre). Tax years 2023 and 2024.",
+      "lectura": "It is gross: expenses and taxes are not deducted, and the cadastral reference value is not the market price. It is an average of ratios, not the average rent over the average value. Only individual landlords.",
+      "sin_dato": "No figure: the AEAT only publishes municipalities above 20,000 inhabitants and the common tax regime territory, without the Basque Country or Navarre."
+    },
+    "alquiler_mes_declarado": {
+      "nombre": "Average declared monthly rent",
+      "unidad": "€ per month",
+      "definicion": "Average monthly rent of the dwellings let as a main residence that individuals declare in their personal income tax returns, as if each had been let in full for the whole year.",
+      "calculo": "Figure published by the AEAT: declared income scaled up to the year, taking into account the owner’s share of the dwelling and the time let, divided by 12; average of the dwellings in the area. AEAT Statistics on dwellings declared in personal income tax returns, by location of the dwelling: municipalities above 20,000 inhabitants, provinces, regions and Spain, within the common tax regime (without the Basque Country or Navarre). Tax years 2023 and 2024.",
+      "lectura": "It comes from the same base as the SERPAVI median (8), personal income tax and the Cadastre, but it is a mean, not a median: high rents weigh more. It is not combined with 8 nor with the new tenancies of the deposit registers (44). Only individual landlords.",
+      "sin_dato": "No figure: the AEAT only publishes municipalities above 20,000 inhabitants and the common tax regime territory, without the Basque Country or Navarre."
+    },
     "contratos_alquiler": {
       "nombre": "Rental contracts behind the median",
       "unidad": "contracts",
@@ -1464,6 +1505,7 @@
     "ine_hipotecas": "Mortgage Statistics (H): average initial interest rate",
     "portales": "Asking-price reports (Idealista and Fotocasa press rooms)",
     "aeat_mercado_trabajo": "Labour market and pensions in tax sources",
+    "aeat_irpf_vivienda": "Statistics on dwellings declared in personal income tax returns (IRPF)",
     "inss_pensiones": "Social Security contributory pensions (in payment)",
     "boe_smi": "Royal Decree on the minimum wage",
     "ine_censo2021": "Population and Housing Census 2021",
@@ -1520,7 +1562,8 @@
       "hogar": "Household type (residual income line)",
       "olas": "Pooled survey waves, whole population (anio, the last one)",
       "subida": "Five-year rise: the price and the CPI (criterion b of art. 18(3) of Law 12/2023)",
-      "fianzas": "Deposits lodged in the year: the number of tenancies"
+      "fianzas": "Deposits lodged in the year: the number of tenancies",
+      "viviendas_irpf": "Dwellings declared in personal income tax returns in that use: the number"
     },
     "edad": {
       "Y_LT18": "Under 18",
@@ -1644,6 +1687,9 @@
       "DEG1": "Cities",
       "DEG2": "Towns and suburbs",
       "DEG3": "Rural areas"
+    },
+    "viviendas_irpf": {
+      "numero": "Number of dwellings declared in personal income tax returns in that use (common tax regime)"
     },
     "zona_tensionada": {
       "0": "No declaration in force",

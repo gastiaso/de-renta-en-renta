@@ -137,6 +137,9 @@ test('texto de la ficha de los indicadores 41 a 43 (las dos subidas al lado), en
   // Indicador 44 (15-dic-2026): al lado de la renta media de los contratos nuevos, el número de contratos
   assert.equal(t.es('interfaz.ficha.fianzas', { fianzas: '30.789' }), 'Contratos con fianza depositada en el año: 30.789.');
   assert.equal(t.en('interfaz.ficha.fianzas', { fianzas: '30,789' }), 'Tenancies with a deposit lodged in the year: 30,789.');
+  // Indicadores 45 a 47 (16-dic-2026): al lado del % de cada uso del parque, el número de viviendas, sin decimales
+  assert.equal(t.es('interfaz.ficha.viviendas', { viviendas: '4.872.395' }), 'Viviendas declaradas en este uso: 4.872.395.');
+  assert.equal(t.en('interfaz.ficha.viviendas', { viviendas: '4,872,395' }), 'Declared dwellings in this use: 4,872,395.');
 });
 
 test('CSV de los años de ahorro: la columna ahorro con el elegido, sin superficie ni umbral', async () => {
