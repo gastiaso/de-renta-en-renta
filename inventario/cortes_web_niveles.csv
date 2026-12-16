@@ -61,3 +61,5 @@ subida_alquiler_ipc,provincia_ccaa,umbral,2016,2024,-9;-6;-3;0;3;6,41,65,provinc
 subida_tasado_ipc,municipio,umbral,2015,2025,-20;-10;0;3;15;30,97,30,municipio 2015: 97-2-1-0-0-0-0 / municipio 2025: 0-5-8-7-30-29-22
 subida_tasado_ipc,provincia_ccaa,umbral,2015,2025,-20;-10;0;3;10;20,81,32,provincia 2015: 81-17-2-0-0-0-0 / provincia 2025: 0-23-23-6-25-13-10 / ccaa 2015: 74-21-5-0-0-0-0 / ccaa 2025: 0-5-32-5-32-16-11
 subida_compra_ipc,provincia_ccaa,umbral,2015,2025,-20;-10;0;3;10;20,87,33,provincia 2015: 87-8-6-0-0-0-0 / provincia 2025: 0-12-33-6-23-15-12 / ccaa 2015: 79-5-16-0-0-0-0 / ccaa 2025: 0-11-32-11-5-26-16
+alquiler_mes_nuevos,municipio,anclado,2007,2025,350;450;550;650;750;900,26,22,municipio 2007: 11-24-26-22-11-4-3 / municipio 2025: 1-10-17-22-17-21-12
+alquiler_mes_nuevos,provincia_ccaa,anclado_septiles,2005,2025,600;650;750;850;875;925,100,100,provincia 2005: 100-0-0-0-0-0-0 / provincia 2025: 20-10-10-20-10-10-20 / ccaa 2005: 100-0-0-0-0-0-0 / ccaa 2025: 0-0-0-0-100-0-0

@@ -33,6 +33,7 @@ test_that("cada indicador de alquiler lleva una familia del vocabulario", {
   serpavi <- grepl("mivau_serpavi", ind$fuentes)
   expect_true(all(ind$familia_alquiler[serpavi] == "quedarse"))
   expect_equal(ind$familia_alquiler[ind$codigo == "precio_oferta"], "entrar")
+  expect_equal(ind$familia_alquiler[ind$codigo == "alquiler_mes_nuevos"], "entrar")   # 44, contratos nuevos (15-dic-2026)
   expect_equal(ind$familia_alquiler[ind$codigo == "peso_alquiler_ingreso"], "quedarse")
 })
 

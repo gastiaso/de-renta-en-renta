@@ -1142,7 +1142,8 @@ bloque_tabla_larga <- list(
       larga_residual,     # tarea 65: líneas de ingreso residual (nivel nacional, corte hogar)
       larga_pobreza_vivienda,  # tarea 65, parte B: 24, como el 22 (España, comunidades y comunidad × tenencia agrupada)
       larga_carga_ecv,         # 37 a 40 (11-dic-2026): carga de la vivienda y hogares por encima del 30 %
-      larga_tensionada         # 41 a 43 (12-dic-2026): subida del precio en cinco años frente al IPC; en PROVINCIA, nada
+      larga_tensionada,        # 41 a 43 (12-dic-2026): subida del precio en cinco años frente al IPC; en PROVINCIA, nada
+      larga_fianzas            # 44 (15-dic-2026): alquiler de los contratos nuevos según las fianzas; en PROVINCIA, nada
     ) |>
       validar_tabla_larga(indicadores, fuentes, vocabulario)
   }),
@@ -1486,6 +1487,33 @@ bloque_tensionada <- if (AMBITO != "") list(tar_target(larga_tensionada, NULL)) 
   })
 )
 
+# Indicador 44 (decisiones del autor, 15-dic-2026): alquiler mensual medio de los contratos nuevos
+# según los registros de fianzas de Cataluña (Incasòl), la Comunitat Valenciana (GVA) y el País Vasco
+# (EMAL); Illes Balears (IBAVI), solo en la compuerta. R/derivados_fianzas.R y los cuatro
+# R/fuente_*.R. En PROVINCIA, nada: las fuentes no se recortan por provincia.
+bloque_fianzas <- if (AMBITO != "") list(tar_target(larga_fianzas, NULL)) else list(
+  tar_target(fichero_incasol_fianzas, incasol_fianzas_descargar(), format = "file"),
+  tar_target(incasol_fianzas, incasol_fianzas_leer(fichero_incasol_fianzas)),
+  tar_target(fichero_gva_fianzas, gva_fianzas_descargar(), format = "file"),
+  tar_target(gva_fianzas, gva_fianzas_agregar(gva_fianzas_leer(fichero_gva_fianzas))),
+  tar_target(fichero_emal, emal_descargar(), format = "file"),
+  tar_target(emal, emal_leer(fichero_emal)),
+  tar_target(fichero_ibavi_fianzas, ibavi_fianzas_descargar(), format = "file"),
+  tar_target(ibavi_fianzas, ibavi_fianzas_leer(fichero_ibavi_fianzas)),
+  tar_target(fianzas_unidas, fianzas_unir(incasol_fianzas, gva_fianzas, emal)),
+  tar_target(fianzas, armonizar_fianzas(fianzas_unidas, territorios_2021,
+                                        version = max(version_de(fichero_incasol_fianzas), version_de(fichero_gva_fianzas),
+                                                      version_de(fichero_emal)))),
+  tar_target(validacion_fianzas, validar_referencias(
+    comprobar_fianzas(fianzas_unidas, fianzas, incasol_fianzas, gva_fianzas, ibavi_fianzas,
+                      dplyr::filter(larga_serpavi, indicador == "alquiler_mes", nivel == "ccaa"), territorios_2021),
+    referencias)),
+  tar_target(larga_fianzas, {
+    validacion_fianzas   # la compuerta va antes que la tabla larga
+    validar_tabla_larga(fianzas, indicadores, fuentes, vocabulario)
+  })
+)
+
 # Tarea 65, línea de ingreso residual (R/linea_residual.R; docs/especificacion_ingreso_residual.md, parte A):
 # renta garantizada del IMV (antes de 2020, la pensión no contributiva anual / 12) y umbral de riesgo de
 # pobreza de la ECV, por año y tipo de hogar, a la tabla larga (larga_residual) y a la web
@@ -1577,6 +1605,7 @@ list(inventario, sobrecarga, prueba_f1, mapa_base, bloque_renta_adrh, bloque_adr
      bloque_otros_gastos,             # otros gastos de vivienda de la ECV (12-nov-2026)
      bloque_carga_ecv,                # carga de la vivienda con el umbral del 30 % (37 a 40; 11-dic-2026)
      bloque_tensionada,               # subida del precio en cinco años frente al IPC (41 a 43; 12-dic-2026)
+     bloque_fianzas,                  # alquiler de los contratos nuevos según las fianzas (44; 15-dic-2026)
      bloque_residual,                 # tarea 65, línea de ingreso residual
      bloque_pobreza_vivienda,         # tarea 65, parte B, riesgo de pobreza tras la vivienda (24)
      bloque_ipc,                      # tarea 45, IPC

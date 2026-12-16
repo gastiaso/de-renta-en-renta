@@ -139,6 +139,9 @@ test_that("los diccionarios se generan del inventario y conservan lo escrito a m
   # Una clave que solo está en un idioma se detecta
   jsonlite::write_json(c(jsonlite::read_json(rutas[1]), list(extra = "x")), rutas[1], auto_unbox = TRUE)
   expect_equal(comprobar_i18n(rutas)$calculado[1], 1)
+  # Una clave repetida para la escritura: jsonlite la renombraría a «clave.1» (15-dic-2026)
+  writeLines('{"interfaz": {"ficha": {"a": "x", "a": "y"}}}', rutas[1])
+  expect_error(exportar_i18n(ind, fue, voc, dir), "interfaz.ficha.a")
 })
 
 test_that("la causa del «sin dato» va a los diccionarios solo en los indicadores que la tienen (29-nov-2026)", {

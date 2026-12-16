@@ -8,8 +8,9 @@
 //     web; ninguna cifra de Idealista (decisiones 17–19);
 //   - la fe de erratas (inventario/erratas.csv; web/herramientas/pagina_metodo_corto.mjs): CSV
 //     válido, tabla de la más reciente a la más antigua y, sin filas, una línea que lo dice;
-//   - la portada (tarea 52): las cartas de «entrar» salen «próximamente», sin cifras ni enlace,
-//     mientras la familia esté en FAMILIAS_PROXIMAMENTE; «Zona tensionada» y «Tope de
+//   - la portada (tarea 52): las cartas de «entrar» salían «próximamente», sin cifras ni enlace,
+//     mientras la familia estaba en FAMILIAS_PROXIMAMENTE (hasta el 15-dic-2026, cuando el
+//     indicador 44 le dio mapa y carta propia); «Zona tensionada» y «Tope de
 //     alquileres», activas, y «Ley de Vivienda», a «Reglas del juego» (12-nov-2026: «Tasación» sale del
 //     tablero; 13-nov-2026, tarea 64: la casilla 7 pasa a reglas.html).
 // Se ejecutan desde la raíz del proyecto, sin paquetes:
@@ -193,22 +194,14 @@ test('flujo de Pages: monta las dos páginas con la fe de erratas y la plantilla
 
 // --- Portada (tarea 52) ------------------------------------------------------------------------
 
-test('portada: las cartas de «entrar» salen «próximamente», sin cifras ni enlace', () => {
-  assert.ok(familias.FAMILIAS_PROXIMAMENTE.includes('entrar'));
+test('portada: «entrar» tiene mapa desde el 15-dic-2026 (el 44) y no sale «próximamente»', () => {
+  assert.ok(!familias.FAMILIAS_PROXIMAMENTE.includes('entrar'));
   for (const idioma of ['es', 'en']) {
-    const cartas = portada.cartasProximamente(t[idioma]);
-    assert.deepEqual(cartas.map((c) => c.id), portada.CARTAS_ENTRAR);
-    for (const c of cartas) {
-      assert.equal(c.familia, familias.textoFamilia(t[idioma], 'entrar'));
-      assert.ok(c.titulo && c.texto);
-      assert.doesNotMatch(c.texto, /\{\w+\}/, 'sin marcas de cifras');
-      assert.doesNotMatch(c.texto.replace(/\b(30|50) ?(%|m²)/g, ''), /\d/, `${idioma}: sin más cifras que el umbral y la superficie`);
-      assert.ok(!('enlace' in c));
-    }
+    assert.deepEqual(portada.cartasProximamente(t[idioma]), []);
+    assert.ok(familias.textoFamilia(t[idioma], 'entrar'), `${idioma}: la familia tiene nombre y lectura`);
   }
-  // Sin sus textos, la carta no sale
-  const sinTextos = Object.assign((k) => k, { idioma: 'es', existe: (k) => !k.startsWith('portada.cartas.') });
-  assert.deepEqual(portada.cartasProximamente(sinTextos), []);
+  // La oferta de Idealista sigue «próximamente» en el selector del mapa
+  assert.equal(familias.opcionProximamente(t.es, {})?.desactivada, true);
 });
 
 test('portada: «Zona tensionada» y «Tope de alquileres», activas y con su mapa; «Ley de Vivienda», a «Reglas del juego»', () => {

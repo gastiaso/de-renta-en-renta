@@ -37,6 +37,15 @@ validar_tabla_larga <- function(tabla, indicadores = NULL, fuentes = NULL, vocab
   tabla
 }
 
+# Claves repetidas en un diccionario de la web (15-dic-2026): jsonlite las lee las dos y, al
+# reescribirlo, renombra la segunda a «clave.1», con lo que la web pierde un texto sin avisar.
+i18n_claves_repetidas <- function(x, prefijo = "") {
+  if (!is.list(x) || is.null(names(x))) return(character())
+  n <- names(x)
+  c(paste0(prefijo, unique(n[duplicated(n)]), recycle0 = TRUE),
+    unlist(lapply(seq_along(x), function(k) i18n_claves_repetidas(x[[k]], paste0(prefijo, n[k], ".")))))
+}
+
 # Diccionarios de la web (web/i18n/es.json y en.json). Las secciones «indicadores», «fuentes»
 # y «vocabulario» se generan desde inventario/ (no se editan a mano); las demás (sitio, nav,
 # fichas, avisos…) se escriben a mano y se conservan.
@@ -47,6 +56,8 @@ exportar_i18n <- function(indicadores, fuentes, vocabulario, dir = file.path("we
     idioma <- c("es", "en")[i]
     col <- function(base) indicadores[[paste0(base, "_", idioma)]]
     dic <- if (file.exists(rutas[i])) jsonlite::read_json(rutas[i]) else list()
+    repetidas <- i18n_claves_repetidas(dic)
+    if (length(repetidas)) stop(rutas[i], ": claves repetidas (", paste(repetidas, collapse = ", "), ")", call. = FALSE)
     sin_dato <- col("sin_dato")
     sin_dato_nivel <- col("sin_dato_nivel")
     dic$indicadores <- stats::setNames(lapply(seq_len(nrow(indicadores)), function(k) {

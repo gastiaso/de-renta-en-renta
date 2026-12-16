@@ -47,6 +47,7 @@ Breakdown variable. Without a breakdown, `corte` and `grupo` are both `total`.
 | `hogar` | Household type (residual income line) |
 | `olas` | Pooled survey waves, whole population (anio, the last one) |
 | `subida` | Five-year rise: the price and the CPI (criterion b of art. 18(3) of Law 12/2023) |
+| `fianzas` | Deposits lodged in the year: the number of tenancies |
 
 ### `grupo`
 
@@ -102,6 +103,7 @@ Breakdown value, by `corte`.
 | `olas` | `trienio` | Three waves: the year's and the two before it |
 | `subida` | `precio` | Five-year price rise (%) |
 | `subida` | `ipc` | Five-year CPI rise: the region’s (for Spain, the national one) (%) |
+| `fianzas` | `contratos` | Tenancies with a deposit lodged in the year (number) |
 
 ### `fuente`
 
@@ -112,6 +114,8 @@ Sources cited by the indicator inventory; `calculo_propio` marks derived figures
 | `ine_adrh` | Household Income Distribution Atlas (ADRH) |
 | `mivau_serpavi` | State Rental Price Reference System (SERPAVI): database |
 | `gv_emal` | Rental Market Statistics (deposits) |
+| `incasol_fianzas` | Housing rental deposit register (Incasòl, Catalonia) |
+| `gva_fianzas` | Housing rental deposit register (Generalitat Valenciana) |
 | `ine_ipva` | Rental Housing Price Index (IPVA) |
 | `notariado` | Notaries’ Statistical Portal: home sales (price-map layer) |
 | `notariado_cien` | Notaries’ CIEN: “Full statistics” (home-purchase mortgages) |
@@ -141,7 +145,7 @@ Sources cited by the indicator inventory; `calculo_propio` marks derived figures
 
 ## Indicator dictionary
 
-The 43 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
+The 44 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
 
 | No. | Code | Name | Unit | Version |
 | --- | --- | --- | --- | --- |
@@ -188,6 +192,7 @@ The 43 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 | 41 | [`subida_alquiler_ipc`](#subida_alquiler_ipc) | Five-year rent rise above the CPI rise | points above the CPI | v1.4 |
 | 42 | [`subida_tasado_ipc`](#subida_tasado_ipc) | Five-year appraised value rise above the CPI rise | points above the CPI | v1.4 |
 | 43 | [`subida_compra_ipc`](#subida_compra_ipc) | Five-year sale price rise above the CPI rise | points above the CPI | v1.4 |
+| 44 | [`alquiler_mes_nuevos`](#alquiler_mes_nuevos) | Average monthly rent of new tenancies | € per month | v1.4 |
 | Auxiliary | [`contratos_alquiler`](#contratos_alquiler) | Rental contracts behind the median | contracts | v0.1 |
 | Auxiliary | [`margen_alquiler_mes`](#margen_alquiler_mes) | Approximate margin of the median monthly rent | % of the median | v0.1 |
 | Auxiliary | [`margen_alquiler_m2`](#margen_alquiler_m2) | Approximate margin of the median rent per m² | % of the median | v0.1 |
@@ -284,7 +289,7 @@ The 43 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 
 - **Unit:** € per month
 - **Family:** Housing cost · Staying
-- **Sources:** `mivau_serpavi`, `gv_emal`
+- **Sources:** `mivau_serpavi`
 - **Version:** v0.1
 - **Definition:** Median monthly rent of current main-residence tenancies in the tract, by building type (apartment and single-family); the first and third quartiles are also published.
 - **Calculation:** Published by the Housing Ministry (SERPAVI) from rents declared in personal income tax and the Cadastre, on the 2021 tracts for the whole series. Not published with fewer than 10 tenancies.
@@ -296,7 +301,7 @@ The 43 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 
 - **Unit:** € per m² per month
 - **Family:** Housing cost · Staying
-- **Sources:** `mivau_serpavi`, `gv_emal`
+- **Sources:** `mivau_serpavi`
 - **Version:** v0.1
 - **Definition:** Median monthly rent per square metre of current main-residence tenancies in the tract, by building type (apartment and single-family).
 - **Calculation:** Published by the Housing Ministry (SERPAVI), using Cadastre floor area.
@@ -709,6 +714,18 @@ The 43 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Definition:** Difference, in points, between how much the price per m² of housing sales rose over the previous five years and how much the region’s CPI rose over those years: the calculation in criterion b) for stressed housing market areas in Law 12/2023 (art. 18.3), which requires at least 3 points.
 - **Calculation:** 100 × (average price per m² of housing sales for the year / that five years earlier − 1) − 100 × (annual average of the general CPI of the area’s region for the year / that five years earlier − 1), with the CPI in INE table 76150 (base 2025) and, for Spain, the national one. Shown alongside, the two rises. Calendar years, from 2015 to 2025. The year’s price is that of indicator 11 (Land Registrars): the fourth quarter’s, which accumulates the calendar year.
 - **Reading:** It is the law’s calculation with one source, not the declaration: each region makes it for a specific area, with the five years before the declaration date and its own data, and another price source may give a different result (41 does it with rents; 42, with appraised values). A registered sale price, with the province as the finest level.
+
+### `alquiler_mes_nuevos`
+
+**44 · Average monthly rent of new tenancies**
+
+- **Unit:** € per month
+- **Family:** Housing cost · Moving in
+- **Sources:** `incasol_fianzas`, `gva_fianzas`, `gv_emal`
+- **Version:** v1.4
+- **Definition:** Average monthly rent of housing tenancies signed in the year, according to each region’s deposit register: the deposit on a home is one month’s rent (art. 36(1) of the Urban Leases Act). Only Catalonia, the Valencian Community and the Basque Country publish their register as open data.
+- **Calculation:** Figure published by Incasòl in Catalonia (municipalities from 2007; provinces and region from 2005) and by the Basque Government in the Basque Country (EMAL: main-residence flats, municipalities above 5,000 inhabitants, from 2016). In the Valencian Community, average amount of the deposits lodged in the year, from the Generalitat’s Deposit Register with one row per deposit (from 2020), with 6 deposits or more. Shown alongside, the number of tenancies with a deposit (Catalonia and the Basque Country). Calendar years.
+- **Reading:** These are new tenancies, not the rented stock: they sit above the SERPAVI median (8), which mixes leases of all ages, and are not compared with it. It is a mean, not a median: high rents weigh more. Each region records differently: the Valencian Community only the general scheme (without large depositors), and the EMAL only flats; figures from different regions should be compared with caution.
 
 ### `contratos_alquiler`
 

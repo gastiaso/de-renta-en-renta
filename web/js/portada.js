@@ -98,6 +98,16 @@ export function cartasDe(datos) {
       enlace: `mapa.html?mapa=${s.mapa ?? MAPAS_POR_DEFECTO.sueldo}&anio=${s.anio}`,
     });
   }
+  // Indicador 44 (decisiones del autor, 15-dic-2026): los contratos nuevos de las tres comunidades
+  // con registro de fianzas abierto, de la familia «entrar», detrás del sueldo (su contrapunto).
+  const n = c.nuevos;
+  if (n && hay(n.anio, n.cataluna, n.valenciana, n.euskadi)) {
+    cartas.push({
+      id: 'nuevos', anio: n.anio, fuentes: n.fuentes ?? [], familia: n.familia ?? 'entrar',
+      valores: { anio: n.anio, cataluna: ['numero', n.cataluna], valenciana: ['numero', n.valenciana], euskadi: ['numero', n.euskadi] },
+      enlace: `mapa.html?mapa=${n.mapa ?? 'alquiler_mes_nuevos'}&anio=${n.anio}`,
+    });
+  }
   const b = c.smi;
   if (b && hay(b.anio, b.neto_mensual, b.pct_30, b.pct_40, b.pct_30_real, b.pct_40_real, b.superficie_m2)) {
     cartas.push({
@@ -123,7 +133,8 @@ export function cartasDe(datos) {
 // Tarea 52: cartas de la familia «entrar» (el sueldo para entrar y la brecha entre entrar y quedarse)
 // mientras la familia sale «próximamente» (familias.js): qué medirán, su familia y «próximamente»,
 // sin cifras ni enlace (la oferta de Idealista no se publica sin su autorización; decisiones 17–19).
-// Si falta alguno de sus textos, esa carta no sale.
+// Si falta alguno de sus textos, esa carta no sale. Desde el 15-dic-2026 la familia tiene mapa (el 44)
+// y su carta «nuevos», y estas no salen.
 export const CARTAS_ENTRAR = ['sueldo_entrar', 'brecha'];
 export function cartasProximamente(t) {
   if (!FAMILIAS_PROXIMAMENTE.includes('entrar')) return [];
@@ -159,6 +170,8 @@ function pintarCartas() {
     const p = crear('p', 'carta-texto');
     rellenar(p, t(`portada.cartas.${carta.id}.texto`), valores);
     art.append(p);
+    const familia = carta.familia ? textoFamilia(t, carta.familia) : null;
+    if (familia) art.append(crear('p', 'carta-fuente carta-familia', familia));
     const fuentes = carta.fuentes.map(nombreFuente).join('; ');
     art.append(crear('p', 'carta-fuente', t('portada.cartas.fuente', { fuentes, anio: carta.anio })));
     const a = crear('a', 'carta-enlace', t(`portada.cartas.${carta.id}.enlace`));

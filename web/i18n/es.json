@@ -469,7 +469,8 @@
         "falta_corto_uno": "falta {cifra}"
       },
       "renovar_mudarse": "Con el contrato de 2021 renovado, {renovar} € al mes; con uno nuevo para una vivienda parecida, {mudarse} € al mes.",
-      "precio_ipc": "Subida en cinco años: precio, {precio} %; IPC, {ipc} %."
+      "precio_ipc": "Subida en cinco años: precio, {precio} %; IPC, {ipc} %.",
+      "fianzas": "Contratos con fianza depositada en el año: {fianzas}."
     },
     "comparador": {
       "titulo": "Comparar",
@@ -569,6 +570,11 @@
         "titulo": "Sobrecarga",
         "texto": "En {anio}, el {mercado} de quienes viven de alquiler a precio de mercado dedica a la vivienda más del 40 % de su renta disponible. En toda la población, el {total}.",
         "enlace": "Ver la sobrecarga en España y Europa"
+      },
+      "nuevos": {
+        "titulo": "Contratos nuevos",
+        "texto": "En {anio}, los alquileres firmados se pagaron de media a {cataluna} € al mes en Cataluña, {valenciana} € en la Comunitat Valenciana y {euskadi} € en el País Vasco, según el depósito de sus fianzas.",
+        "enlace": "Ver el mapa de los contratos nuevos"
       },
       "sueldo_entrar": {
         "titulo": "Sueldo para entrar",
@@ -1397,6 +1403,14 @@
       "calculo": "100 × (precio medio por m² de las compraventas de vivienda del año / el de cinco años antes − 1) − 100 × (media anual del IPC general de la comunidad del territorio del año / la de cinco años antes − 1), con el IPC de la tabla 76150 del INE (base 2025) y, en España, el nacional. Al lado, las dos subidas. Años naturales, de 2015 a 2025. El precio del año es el del indicador 11 (Colegio de Registradores): el del cuarto trimestre, que acumula el año natural.",
       "lectura": "Es la cuenta de la ley con una fuente, no la declaración: la hace cada comunidad para un ámbito concreto, con los cinco años anteriores a la fecha de la declaración y sus propios datos, y otra fuente de precio puede dar otro resultado (el 41 la hace con el alquiler; el 42, con el valor tasado). Es precio de compraventa inscrita, con la provincia como nivel más fino."
     },
+    "alquiler_mes_nuevos": {
+      "nombre": "Alquiler mensual medio de los contratos nuevos",
+      "unidad": "€ por mes",
+      "definicion": "Media del alquiler mensual de los contratos de vivienda firmados en el año, según el registro de fianzas de cada comunidad: la fianza de una vivienda es una mensualidad de renta (art. 36.1 de la LAU). Solo hay registros en datos abiertos en Cataluña, la Comunitat Valenciana y el País Vasco.",
+      "calculo": "Cifra publicada por el Incasòl en Cataluña (municipios desde 2007; provincias y comunidad desde 2005) y por el Gobierno Vasco en el País Vasco (EMAL: vivienda habitual colectiva, municipios de más de 5.000 habitantes, desde 2016). En la Comunitat Valenciana, media del importe de las fianzas depositadas en el año, con una fila por fianza del Registro de Fianzas de la Generalitat (desde 2020), con 6 fianzas o más. Al lado, el número de contratos con fianza (Cataluña y País Vasco). Años naturales.",
+      "lectura": "Son contratos nuevos, no el parque alquilado: quedan por encima de la mediana del SERPAVI (8), que mezcla contratos de todas las edades, y no se comparan con ella. Es una media, no una mediana: pesan los alquileres altos. Cada comunidad registra a su manera: la Comunitat Valenciana, solo el régimen general (sin los grandes depositantes), y la EMAL, solo vivienda colectiva; entre comunidades, las cifras se comparan con cautela.",
+      "sin_dato": "Sin cifra: solo Cataluña, la Comunitat Valenciana y el País Vasco publican su registro de fianzas en datos abiertos. Cataluña no da la renta con menos de 6 contratos, en la Comunitat Valenciana no se calcula con menos de 6 fianzas y la EMAL solo publica los municipios de más de 5.000 habitantes."
+    },
     "contratos_alquiler": {
       "nombre": "Contratos de alquiler de la mediana",
       "unidad": "contratos",
@@ -1437,6 +1451,9 @@
     "ine_adrh": "Atlas de Distribución de Renta de los Hogares (ADRH)",
     "mivau_serpavi": "Sistema Estatal de Referencia del Precio del Alquiler de Vivienda (SERPAVI): base de datos",
     "gv_emal": "Estadística del Mercado del Alquiler (fianzas)",
+    "incasol_fianzas": "Registre de les fiances de lloguer d'habitatges (Incasòl)",
+    "gva_fianzas": "Registro de fianzas de alquileres de viviendas (Generalitat Valenciana)",
+    "ibavi_fianzas": "Datos de alquiler: fianzas del IBAVI (Observatori de l'Habitatge de les Illes Balears, OD02)",
     "nastat_epav": "Estadística de Precios de Alquiler de Vivienda (EPAV)",
     "ine_ipva": "Índice de Precios de Vivienda en Alquiler (IPVA)",
     "notariado": "Portal Estadístico del Notariado: compraventa de vivienda (capa del mapa de precios)",
@@ -1502,7 +1519,8 @@
       "urbanizacion": "Grado de urbanización",
       "hogar": "Tipo de hogar (línea de ingreso residual)",
       "olas": "Olas de la encuesta agrupadas, toda la población (anio, la última)",
-      "subida": "Subida en cinco años: el precio y el IPC (criterio b del art. 18.3 de la Ley 12/2023)"
+      "subida": "Subida en cinco años: el precio y el IPC (criterio b del art. 18.3 de la Ley 12/2023)",
+      "fianzas": "Fianzas depositadas en el año: el número de contratos"
     },
     "edad": {
       "Y_LT18": "Menos de 18 años",
@@ -1541,6 +1559,9 @@
       "normal": "Muestra suficiente",
       "baja": "Muestra pequeña (20 a 49 observaciones): leer con cautela",
       "no publicable": "Muestra insuficiente (menos de 20 observaciones)"
+    },
+    "fianzas": {
+      "contratos": "Contratos con fianza depositada en el año (número)"
     },
     "ficha": {
       "tartera": "Salario mínimo",

@@ -47,6 +47,7 @@ Variable del desglose. Sin desglose, `corte` y `grupo` valen `total`.
 | `hogar` | Tipo de hogar (línea de ingreso residual) |
 | `olas` | Olas de la encuesta agrupadas, toda la población (anio, la última) |
 | `subida` | Subida en cinco años: el precio y el IPC (criterio b del art. 18.3 de la Ley 12/2023) |
+| `fianzas` | Fianzas depositadas en el año: el número de contratos |
 
 ### `grupo`
 
@@ -102,6 +103,7 @@ Valor del desglose, según el `corte`.
 | `olas` | `trienio` | Tres olas: la del año y las dos anteriores |
 | `subida` | `precio` | Subida del precio en cinco años (%) |
 | `subida` | `ipc` | Subida del IPC en cinco años: el de la comunidad (en España, el nacional) (%) |
+| `fianzas` | `contratos` | Contratos con fianza depositada en el año (número) |
 
 ### `fuente`
 
@@ -112,6 +114,8 @@ Fuentes que cita el inventario de indicadores; `calculo_propio` marca los deriva
 | `ine_adrh` | Atlas de Distribución de Renta de los Hogares (ADRH) |
 | `mivau_serpavi` | Sistema Estatal de Referencia del Precio del Alquiler de Vivienda (SERPAVI): base de datos |
 | `gv_emal` | Estadística del Mercado del Alquiler (fianzas) |
+| `incasol_fianzas` | Registre de les fiances de lloguer d'habitatges (Incasòl) |
+| `gva_fianzas` | Registro de fianzas de alquileres de viviendas (Generalitat Valenciana) |
 | `ine_ipva` | Índice de Precios de Vivienda en Alquiler (IPVA) |
 | `notariado` | Portal Estadístico del Notariado: compraventa de vivienda (capa del mapa de precios) |
 | `notariado_cien` | CIEN del Notariado: «Estadísticas al completo» (hipotecas para compra de vivienda) |
@@ -141,7 +145,7 @@ Fuentes que cita el inventario de indicadores; `calculo_propio` marca los deriva
 
 ## Diccionario de indicadores
 
-Los 43 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
+Los 44 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
 
 | Nº | Código | Nombre | Unidad | Versión |
 | --- | --- | --- | --- | --- |
@@ -188,6 +192,7 @@ Los 43 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 | 41 | [`subida_alquiler_ipc`](#subida_alquiler_ipc) | Subida del alquiler en cinco años sobre la del IPC | puntos sobre el IPC | v1.4 |
 | 42 | [`subida_tasado_ipc`](#subida_tasado_ipc) | Subida del valor tasado en cinco años sobre la del IPC | puntos sobre el IPC | v1.4 |
 | 43 | [`subida_compra_ipc`](#subida_compra_ipc) | Subida del precio de compraventa en cinco años sobre la del IPC | puntos sobre el IPC | v1.4 |
+| 44 | [`alquiler_mes_nuevos`](#alquiler_mes_nuevos) | Alquiler mensual medio de los contratos nuevos | € por mes | v1.4 |
 | Auxiliar | [`contratos_alquiler`](#contratos_alquiler) | Contratos de alquiler de la mediana | contratos | v0.1 |
 | Auxiliar | [`margen_alquiler_mes`](#margen_alquiler_mes) | Margen aproximado de la mediana del alquiler mensual | % de la mediana | v0.1 |
 | Auxiliar | [`margen_alquiler_m2`](#margen_alquiler_m2) | Margen aproximado de la mediana del alquiler por m² | % de la mediana | v0.1 |
@@ -284,7 +289,7 @@ Los 43 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 
 - **Unidad:** € por mes
 - **Familia:** Coste de la vivienda · Quedarse
-- **Fuentes:** `mivau_serpavi`, `gv_emal`
+- **Fuentes:** `mivau_serpavi`
 - **Versión:** v0.1
 - **Definición:** Mediana del alquiler mensual de los contratos de vivienda habitual vigentes en la sección, por tipología (colectiva y unifamiliar); se publican también el primer y el tercer cuartil.
 - **Cálculo:** Cifra publicada por el MIVAU (SERPAVI), a partir de los alquileres declarados en el IRPF y del Catastro, en el seccionado de 2021 para toda la serie. Sin dato con menos de 10 contratos.
@@ -296,7 +301,7 @@ Los 43 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 
 - **Unidad:** € por m² y mes
 - **Familia:** Coste de la vivienda · Quedarse
-- **Fuentes:** `mivau_serpavi`, `gv_emal`
+- **Fuentes:** `mivau_serpavi`
 - **Versión:** v0.1
 - **Definición:** Mediana del alquiler mensual por metro cuadrado de los contratos de vivienda habitual vigentes en la sección, por tipología (colectiva y unifamiliar).
 - **Cálculo:** Cifra publicada por el MIVAU (SERPAVI), con la superficie del Catastro.
@@ -709,6 +714,18 @@ Los 43 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 - **Definición:** Diferencia, en puntos, entre lo que subió el precio por m² de las compraventas de vivienda en los cinco años anteriores y lo que subió el IPC de la comunidad en esos años: la cuenta del criterio b) de zona de mercado residencial tensionado de la Ley 12/2023 (art. 18.3), que pide al menos 3 puntos.
 - **Cálculo:** 100 × (precio medio por m² de las compraventas de vivienda del año / el de cinco años antes − 1) − 100 × (media anual del IPC general de la comunidad del territorio del año / la de cinco años antes − 1), con el IPC de la tabla 76150 del INE (base 2025) y, en España, el nacional. Al lado, las dos subidas. Años naturales, de 2015 a 2025. El precio del año es el del indicador 11 (Colegio de Registradores): el del cuarto trimestre, que acumula el año natural.
 - **Lectura:** Es la cuenta de la ley con una fuente, no la declaración: la hace cada comunidad para un ámbito concreto, con los cinco años anteriores a la fecha de la declaración y sus propios datos, y otra fuente de precio puede dar otro resultado (el 41 la hace con el alquiler; el 42, con el valor tasado). Es precio de compraventa inscrita, con la provincia como nivel más fino.
+
+### `alquiler_mes_nuevos`
+
+**44 · Alquiler mensual medio de los contratos nuevos**
+
+- **Unidad:** € por mes
+- **Familia:** Coste de la vivienda · Entrar
+- **Fuentes:** `incasol_fianzas`, `gva_fianzas`, `gv_emal`
+- **Versión:** v1.4
+- **Definición:** Media del alquiler mensual de los contratos de vivienda firmados en el año, según el registro de fianzas de cada comunidad: la fianza de una vivienda es una mensualidad de renta (art. 36.1 de la LAU). Solo hay registros en datos abiertos en Cataluña, la Comunitat Valenciana y el País Vasco.
+- **Cálculo:** Cifra publicada por el Incasòl en Cataluña (municipios desde 2007; provincias y comunidad desde 2005) y por el Gobierno Vasco en el País Vasco (EMAL: vivienda habitual colectiva, municipios de más de 5.000 habitantes, desde 2016). En la Comunitat Valenciana, media del importe de las fianzas depositadas en el año, con una fila por fianza del Registro de Fianzas de la Generalitat (desde 2020), con 6 fianzas o más. Al lado, el número de contratos con fianza (Cataluña y País Vasco). Años naturales.
+- **Lectura:** Son contratos nuevos, no el parque alquilado: quedan por encima de la mediana del SERPAVI (8), que mezcla contratos de todas las edades, y no se comparan con ella. Es una media, no una mediana: pesan los alquileres altos. Cada comunidad registra a su manera: la Comunitat Valenciana, solo el régimen general (sin los grandes depositantes), y la EMAL, solo vivienda colectiva; entre comunidades, las cifras se comparan con cautela.
 
 ### `contratos_alquiler`
 

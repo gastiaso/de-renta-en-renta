@@ -19,7 +19,10 @@
 #     al lado (tarea 40), donde lo pasa el alquiler mensual mediano real (`pct_30_real`, `pct_40_real`;
 #     con el ingreso de la tartera de perfiles_web(), si llegan los perfiles);
 #   - sobrecarga: tasa de sobrecarga (22) de España del último año de la ECV, total y de quienes
-#     viven de alquiler a precio de mercado.
+#     viven de alquiler a precio de mercado;
+#   - nuevos (familia «entrar»; decisiones del autor, 15-dic-2026): alquiler mensual medio de los
+#     contratos nuevos (44) de Cataluña, la Comunitat Valenciana y el País Vasco en el último año que
+#     tienen las tres, en euros enteros, como el mapa.
 # La compuerta recalcula la primera y la segunda desde el alquiler mensual (8) y por m2 (9) y el
 # ingreso de la tartera que recibe la web (perfiles_web()), como lo haría el navegador; la tercera,
 # desde las filas de la sobrecarga. Redondeo de la guía (redondeo_guia()) a un decimal.
@@ -159,6 +162,20 @@ escribir_casillas_portada <- function(casillas, ruta = file.path("web", "tablero
 # Porcentaje con el redondeo de la guia.
 porcentaje_guia <- function(x) redondeo_guia(100 * mean(x))
 
+# Carta «nuevos» (indicador 44): las tres comunidades con registro de fianzas abierto, en el último
+# año que tienen las tres; sin las tres, no hay carta.
+COMUNIDADES_NUEVOS_PORTADA <- c(cataluna = "09", valenciana = "10", euskadi = "16")
+cifras_nuevos_portada <- function(larga) {
+  x <- larga |> filter(indicador == "alquiler_mes_nuevos", nivel == "ccaa", corte == "total", !is.na(valor),
+                       geo_id %in% COMUNIDADES_NUEVOS_PORTADA)
+  completos <- x |> count(anio) |> filter(n == length(COMUNIDADES_NUEVOS_PORTADA))
+  if (!nrow(completos)) return(NULL)
+  a <- max(completos$anio)
+  v <- vapply(COMUNIDADES_NUEVOS_PORTADA, function(g) as.numeric(sprintf("%.0f", x$valor[x$anio == a & x$geo_id == g])), 0)
+  c(list(anio = a), as.list(v), list(mapa = "alquiler_mes_nuevos", familia = "entrar",
+                                     fuentes = I(c("incasol_fianzas", "gva_fianzas", "gv_emal"))))
+}
+
 cifras_portada <- function(larga, superficie = SUPERFICIE_FICHA, umbral = UMBRAL_SUELDO, perfiles = NULL) {
   sueldo <- larga |> filter(indicador == "sueldo_necesario", nivel == "sc", corte == "total", !is.na(valor))
   anio_s <- max(sueldo$anio)
@@ -195,7 +212,8 @@ cifras_portada <- function(larga, superficie = SUPERFICIE_FICHA, umbral = UMBRAL
     smi = c(smi, list(superficie_m2 = superficie, ficha = "tartera", fuentes = I(c("mivau_serpavi", "boe_smi", "calculo_propio")))),
     sobrecarga = if (length(total) == 1 && length(mercado) == 1) {
       list(anio = anio_c, total = redondeo_guia(total), alquiler_mercado = redondeo_guia(mercado), fuentes = I("ine_ecv"))
-    }
+    },
+    nuevos = cifras_nuevos_portada(larga)
   )
 }
 
@@ -314,6 +332,19 @@ comprobar_portada <- function(larga, perfiles, dir_web = "web", superficie = SUP
   c3 <- cartas$sobrecarga
   filas <- c(filas, list(fila("sobrecarga: a\u00f1o", c3$anio, anio_c), fila("sobrecarga: total", c3$total, de("total", "total")),
                          fila("sobrecarga: alquiler a precio de mercado", c3$alquiler_mercado, de("tenencia", "RENT_MKT"))))
+
+  # indicador 44: cada comunidad desde sus filas de la tabla larga, en el anio de la carta
+  nv <- larga |> filter(indicador == "alquiler_mes_nuevos", nivel == "ccaa", corte == "total", !is.na(valor))
+  anios_n <- Reduce(intersect, lapply(COMUNIDADES_NUEVOS_PORTADA, function(g) nv$anio[nv$geo_id == g]))
+  if (length(anios_n)) {
+    c4 <- cartas$nuevos
+    anio_n <- max(anios_n)
+    de_n <- function(g) as.numeric(sprintf("%.0f", nv$valor[nv$anio == anio_n & nv$geo_id == g]))
+    filas <- c(filas, list(fila("nuevos: a\u00f1o", c4$anio, anio_n),
+                           fila("nuevos: Catalu\u00f1a", c4$cataluna, de_n("09")),
+                           fila("nuevos: Comunitat Valenciana", c4$valenciana, de_n("10")),
+                           fila("nuevos: Pa\u00eds Vasco", c4$euskadi, de_n("16"))))
+  }
   bind_rows(filas)
 }
 

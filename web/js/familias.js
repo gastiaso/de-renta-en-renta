@@ -10,10 +10,11 @@
 
 export const FAMILIAS_ALQUILER = ['quedarse', 'entrar'];
 
-// Familias que aún no tienen mapa en el sitio: «entrar» sale «próximamente» mientras Idealista no
-// autorice publicar su oferta (decisión del autor, 10-nov-2026; plan §11, pregunta 52). Se quita
-// cuando la familia tenga su mapa (backlog, tareas 37 y 38).
-export const FAMILIAS_PROXIMAMENTE = ['entrar'];
+// Familias que aún no tienen mapa en el sitio. «entrar» salió «próximamente» mientras Idealista no
+// autorizaba publicar su oferta (decisión del autor, 10-nov-2026; plan §11, pregunta 52); desde el
+// 15-dic-2026 tiene mapa, el alquiler de los contratos nuevos según las fianzas (indicador 44;
+// decisiones del autor), y su carta en la portada. La oferta sigue «próximamente» en el selector.
+export const FAMILIAS_PROXIMAMENTE = [];
 
 // Indicador de la oferta de los portales (13): sin su capa encendida, el selector del mapa lo
 // ofrece desactivado y rotulado «próximamente».

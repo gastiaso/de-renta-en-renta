@@ -278,12 +278,18 @@ test('cartas: solo las que tienen todos sus términos, nunca «—»', () => {
       sueldo: { anio: 2024, secciones: 26137, p10: 1234.7, mediana: 1900, p90: 2976.5, minimo: 1216.7, superficie_m2: 50, umbral: 30, mapa: 'sueldo_necesario', fuentes: ['mivau_serpavi'] },
       smi: { anio: 2024, secciones: 26137, pct_30: 48.4, pct_40: 24.7, pct_30_real: 85.1, pct_40_real: 60.2, superficie_m2: 50, ficha: 'tartera', neto_mensual: 1237.4, fuentes: ['mivau_serpavi'] },
       sobrecarga: { anio: 2025, total: 7.2, alquiler_mercado: null, fuentes: ['ine_ecv'] },
+      nuevos: { anio: 2025, cataluna: 861, valenciana: 873, euskadi: 869, mapa: 'alquiler_mes_nuevos', familia: 'entrar', fuentes: ['incasol_fianzas', 'gva_fianzas', 'gv_emal'] },
     },
   };
   const cartas = portada.cartasDe(datos);
-  assert.deepEqual(cartas.map((c) => c.id), ['sueldo', 'smi']);
+  assert.deepEqual(cartas.map((c) => c.id), ['sueldo', 'nuevos', 'smi']);
   assert.equal(cartas[0].enlace, 'mapa.html?mapa=sueldo_necesario&anio=2024');
-  assert.equal(cartas[1].enlace, 'mapa.html?ficha=tartera&anio=2024');
+  // Indicador 44: los contratos nuevos, de la familia «entrar», detrás del sueldo y con su mapa
+  assert.equal(cartas[1].enlace, 'mapa.html?mapa=alquiler_mes_nuevos&anio=2025');
+  assert.equal(cartas[1].familia, 'entrar');
+  assert.deepEqual(cartas[1].valores.euskadi, ['numero', 869]);
+  assert.equal(cartas[2].enlace, 'mapa.html?ficha=tartera&anio=2024');
+  assert.deepEqual(portada.cartasDe({ cartas: { nuevos: { ...datos.cartas.nuevos, valenciana: null } } }), []);
   assert.deepEqual(portada.cartasDe(null), []);
   assert.deepEqual(portada.cartasDe({ cartas: { smi: { anio: 2024 } } }), []);
   // Tarea 40: sin la cifra de al lado (el mínimo de 50 m², o el salario mínimo con el alquiler real), la carta no sale
@@ -298,6 +304,7 @@ test('cartas: cada texto tiene sus marcas en los dos idiomas', () => {
     assert.deepEqual(marcas(dic.portada.cartas.sueldo.texto), ['anio', 'mediana', 'minimo', 'p10', 'p90', 'superficie', 'umbral']);
     assert.deepEqual(marcas(dic.portada.cartas.smi.texto), ['anio', 'neto', 'pct30', 'pct30real', 'pct40', 'pct40real', 'superficie']);
     assert.deepEqual(marcas(dic.portada.cartas.sobrecarga.texto), ['anio', 'mercado', 'total']);
+    assert.deepEqual(marcas(dic.portada.cartas.nuevos.texto), ['anio', 'cataluna', 'euskadi', 'valenciana']);
   }
 });
 

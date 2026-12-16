@@ -54,13 +54,16 @@ CORTES_WEB <- c("total", "mes", names(GRUPO_POR_DEFECTO_WEB), CORTES_POR_GRUPO_W
 # Indicadores 41 a 43 (decisiones del autor, 12-dic-2026): al lado de la diferencia en puntos, la subida
 # del precio y la del IPC (corte subida). La ficha escribe las cifras con el texto
 # interfaz.ficha.<papeles unidos por «_»> (renovar_mudarse, precio_ipc) de web/i18n.
+# Indicador 44 (decisiones del autor, 15-dic-2026): al lado de la renta media de los contratos nuevos,
+# el número de contratos con fianza (corte fianzas), donde la fuente lo publica (texto contratos).
 CORTES_AL_LADO_WEB <- c(renovar_mudarse = "contrato", subida_alquiler_ipc = "subida", subida_tasado_ipc = "subida",
-                        subida_compra_ipc = "subida")
+                        subida_compra_ipc = "subida", alquiler_mes_nuevos = "fianzas")
 al_lado_subida <- function(codigo) list(precio = paste0(codigo, "_precio"), ipc = paste0(codigo, "_ipc"))
 AL_LADO_WEB <- list(renovar_mudarse = list(renovar = "renovar_mudarse_existente", mudarse = "renovar_mudarse_nuevo"),
                     subida_alquiler_ipc = al_lado_subida("subida_alquiler_ipc"),
                     subida_tasado_ipc = al_lado_subida("subida_tasado_ipc"),
-                    subida_compra_ipc = al_lado_subida("subida_compra_ipc"))
+                    subida_compra_ipc = al_lado_subida("subida_compra_ipc"),
+                    alquiler_mes_nuevos = list(fianzas = "alquiler_mes_nuevos_contratos"))
 es_al_lado_web <- function(indicador, corte) dplyr::coalesce(unname(CORTES_AL_LADO_WEB[indicador]) == corte, FALSE)
 # F5: niveles más finos con que un indicador con cortes_web tiene mapa: la sección y, si no la tiene,
 # el municipio (indicador 20); entonces el mapa lleva `nivel_minimo` y la web pinta los municipios a

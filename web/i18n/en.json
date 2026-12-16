@@ -469,7 +469,8 @@
         "falta_corto_uno": "{cifra} short"
       },
       "renovar_mudarse": "Renewing the 2021 lease, €{renovar} a month; with a new one for a similar home, €{mudarse} a month.",
-      "precio_ipc": "Five-year rise: price, {precio}%; CPI, {ipc}%."
+      "precio_ipc": "Five-year rise: price, {precio}%; CPI, {ipc}%.",
+      "fianzas": "Tenancies with a deposit lodged in the year: {fianzas}."
     },
     "comparador": {
       "titulo": "Compare",
@@ -569,6 +570,11 @@
         "titulo": "Overburden",
         "texto": "In {anio}, {mercado} of people renting at market price spend more than 40% of their disposable income on housing. Across the whole population, {total}.",
         "enlace": "See overburden in Spain and Europe"
+      },
+      "nuevos": {
+        "titulo": "New tenancies",
+        "texto": "In {anio}, newly signed tenancies paid on average €{cataluna} a month in Catalonia, €{valenciana} in the Valencian Community and €{euskadi} in the Basque Country, according to their deposit registers.",
+        "enlace": "See the map of new tenancies"
       },
       "sueldo_entrar": {
         "titulo": "Pay needed to move in",
@@ -1397,6 +1403,14 @@
       "calculo": "100 × (average price per m² of housing sales for the year / that five years earlier − 1) − 100 × (annual average of the general CPI of the area’s region for the year / that five years earlier − 1), with the CPI in INE table 76150 (base 2025) and, for Spain, the national one. Shown alongside, the two rises. Calendar years, from 2015 to 2025. The year’s price is that of indicator 11 (Land Registrars): the fourth quarter’s, which accumulates the calendar year.",
       "lectura": "It is the law’s calculation with one source, not the declaration: each region makes it for a specific area, with the five years before the declaration date and its own data, and another price source may give a different result (41 does it with rents; 42, with appraised values). A registered sale price, with the province as the finest level."
     },
+    "alquiler_mes_nuevos": {
+      "nombre": "Average monthly rent of new tenancies",
+      "unidad": "€ per month",
+      "definicion": "Average monthly rent of housing tenancies signed in the year, according to each region’s deposit register: the deposit on a home is one month’s rent (art. 36(1) of the Urban Leases Act). Only Catalonia, the Valencian Community and the Basque Country publish their register as open data.",
+      "calculo": "Figure published by Incasòl in Catalonia (municipalities from 2007; provinces and region from 2005) and by the Basque Government in the Basque Country (EMAL: main-residence flats, municipalities above 5,000 inhabitants, from 2016). In the Valencian Community, average amount of the deposits lodged in the year, from the Generalitat’s Deposit Register with one row per deposit (from 2020), with 6 deposits or more. Shown alongside, the number of tenancies with a deposit (Catalonia and the Basque Country). Calendar years.",
+      "lectura": "These are new tenancies, not the rented stock: they sit above the SERPAVI median (8), which mixes leases of all ages, and are not compared with it. It is a mean, not a median: high rents weigh more. Each region records differently: the Valencian Community only the general scheme (without large depositors), and the EMAL only flats; figures from different regions should be compared with caution.",
+      "sin_dato": "No figure: only Catalonia, the Valencian Community and the Basque Country publish their deposit register as open data. Catalonia does not give the rent with fewer than 6 tenancies, the Valencian Community figure is not computed with fewer than 6 deposits, and the EMAL only publishes municipalities above 5,000 inhabitants."
+    },
     "contratos_alquiler": {
       "nombre": "Rental contracts behind the median",
       "unidad": "contracts",
@@ -1437,6 +1451,9 @@
     "ine_adrh": "Household Income Distribution Atlas (ADRH)",
     "mivau_serpavi": "State Rental Price Reference System (SERPAVI): database",
     "gv_emal": "Rental Market Statistics (deposits)",
+    "incasol_fianzas": "Housing rental deposit register (Incasòl, Catalonia)",
+    "gva_fianzas": "Housing rental deposit register (Generalitat Valenciana)",
+    "ibavi_fianzas": "Rental data: IBAVI deposits (Balearic Islands Housing Observatory, OD02)",
     "nastat_epav": "Housing Rental Price Statistics (EPAV)",
     "ine_ipva": "Rental Housing Price Index (IPVA)",
     "notariado": "Notaries’ Statistical Portal: home sales (price-map layer)",
@@ -1502,7 +1519,8 @@
       "urbanizacion": "Degree of urbanisation",
       "hogar": "Household type (residual income line)",
       "olas": "Pooled survey waves, whole population (anio, the last one)",
-      "subida": "Five-year rise: the price and the CPI (criterion b of art. 18(3) of Law 12/2023)"
+      "subida": "Five-year rise: the price and the CPI (criterion b of art. 18(3) of Law 12/2023)",
+      "fianzas": "Deposits lodged in the year: the number of tenancies"
     },
     "edad": {
       "Y_LT18": "Under 18",
@@ -1541,6 +1559,9 @@
       "normal": "Sufficient sample",
       "baja": "Small sample (20 to 49 observations): read with caution",
       "no publicable": "Insufficient sample (fewer than 20 observations)"
+    },
+    "fianzas": {
+      "contratos": "Tenancies with a deposit lodged in the year (number)"
     },
     "ficha": {
       "tartera": "Minimum wage",

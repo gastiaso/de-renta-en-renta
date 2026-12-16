@@ -93,6 +93,8 @@ hogar,una_persona,Una persona,One person
 hogar,dos_adultos,Dos adultos sin menores,Two adults without children
 corte,olas,"Olas de la encuesta agrupadas, toda la población (anio, la última)","Pooled survey waves, whole population (anio, the last one)"
 corte,subida,Subida en cinco años: el precio y el IPC (criterio b del art. 18.3 de la Ley 12/2023),Five-year rise: the price and the CPI (criterion b of art. 18(3) of Law 12/2023)
+corte,fianzas,Fianzas depositadas en el año: el número de contratos,Deposits lodged in the year: the number of tenancies
 olas,trienio,Tres olas: la del año y las dos anteriores,Three waves: the year's and the two before it
 subida,precio,Subida del precio en cinco años (%),Five-year price rise (%)
 subida,ipc,"Subida del IPC en cinco años: el de la comunidad (en España, el nacional) (%)","Five-year CPI rise: the region’s (for Spain, the national one) (%)"
+fianzas,contratos,Contratos con fianza depositada en el año (número),Tenancies with a deposit lodged in the year (number)
