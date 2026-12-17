@@ -140,6 +140,21 @@ test('texto de la ficha de los indicadores 41 a 43 (las dos subidas al lado), en
   // Indicadores 45 a 47 (16-dic-2026): al lado del % de cada uso del parque, el número de viviendas, sin decimales
   assert.equal(t.es('interfaz.ficha.viviendas', { viviendas: '4.872.395' }), 'Viviendas declaradas en este uso: 4.872.395.');
   assert.equal(t.en('interfaz.ficha.viviendas', { viviendas: '4,872,395' }), 'Declared dwellings in this use: 4,872,395.');
+  // Indicadores 50 a 53 (16-dic-2026): al lado de la vivienda protegida, sus números del año
+  assert.equal(t.es('interfaz.ficha.definitivas_provisionales', { definitivas: '12.858', provisionales: '15.503' }),
+    'Calificaciones del año: 12.858 definitivas y 15.503 provisionales.');
+  assert.equal(t.en('interfaz.ficha.terminadas', { terminadas: '93,650' }),
+    'Dwellings completed in the year, open-market and subsidised: 93,650.');
+  assert.equal(t.es('interfaz.ficha.aprobaciones', { aprobaciones: '53.830' }),
+    'Viviendas con rehabilitación protegida aprobada en el año: 53.830.');
+  // Indicadores 54 y 55 (17-dic-2026): el número de viviendas del parque, o el del boletín de 2020 con su aviso
+  assert.equal(t.es('interfaz.ficha.parque', { parque: '9.082' }), 'Viviendas del parque en alquiler: 9.082.');
+  assert.equal(t.en('interfaz.ficha.parque_2020', { parque_2020: '974' }),
+    'Figure from the 2020 bulletin: the council did not answer the 2023 survey (974 dwellings for rent).');
+  assert.ok(!t.es.existe('interfaz.ficha.parque_parque_2020'));   // cada municipio tiene una de las dos cifras
+  for (const suelta of ['renovar', 'mudarse', 'precio', 'ipc', 'definitivas', 'provisionales']) {
+    assert.ok(!t.es.existe(`interfaz.ficha.${suelta}`) && !t.en.existe(`interfaz.ficha.${suelta}`), suelta);   // sin todas sus cifras, esos mapas no dan nota
+  }
 });
 
 test('CSV de los años de ahorro: la columna ahorro con el elegido, sin superficie ni umbral', async () => {

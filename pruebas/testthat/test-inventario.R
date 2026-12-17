@@ -48,7 +48,7 @@ test_that("cada indicador tiene su ficha completa en castellano e inglés (tarea
   vacios <- vapply(campos, function(cmp) sum(is.na(indicadores[[cmp]]) | !nzchar(trimws(indicadores[[cmp]]))), integer(1))
   expect_equal(sum(vacios), 0L, info = paste(names(vacios)[vacios > 0], collapse = ", "))
   auxiliar <- !is.na(indicadores$auxiliar_de)
-  expect_equal(sum(!auxiliar), 49L)   # los 23 del plan, el 24 (tarea 65, parte B), del 25 al 29 (Notariado, solo web), el 30 y el 31 (MIVAU), el 32 y el 33 (1-dic-2026), del 34 al 36 (10-dic-2026), del 37 al 40 (11-dic-2026), del 41 al 43 (12-dic-2026), el 44 (15-dic-2026) y del 45 al 49 (16-dic-2026)
+  expect_equal(sum(!auxiliar), 55L)   # los 23 del plan, el 24 (tarea 65, parte B), del 25 al 29 (Notariado, solo web), el 30 y el 31 (MIVAU), el 32 y el 33 (1-dic-2026), del 34 al 36 (10-dic-2026), del 37 al 40 (11-dic-2026), del 41 al 43 (12-dic-2026), el 44 (15-dic-2026), del 45 al 49 y del 50 al 53 (16-dic-2026) y el 54 y el 55 (17-dic-2026)
 })
 
 test_that("los indicadores auxiliares van sin número, fuera del núcleo y acompañan a indicadores que existen", {

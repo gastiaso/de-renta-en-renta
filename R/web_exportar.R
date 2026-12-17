@@ -58,10 +58,22 @@ CORTES_WEB <- c("total", "mes", names(GRUPO_POR_DEFECTO_WEB), CORTES_POR_GRUPO_W
 # el número de contratos con fianza (corte fianzas), donde la fuente lo publica (texto fianzas).
 # Indicadores 45 a 47 (decisiones del autor, 16-dic-2026): al lado del % de cada uso del parque
 # declarado en el IRPF, el número de viviendas de ese uso (corte viviendas_irpf, texto viviendas).
+# Indicadores 50 a 53 (decisiones del autor, 16-dic-2026): al lado de cada tasa o porcentaje de la
+# vivienda protegida, sus números del año (corte vivienda_protegida): las calificaciones definitivas
+# y provisionales (texto definitivas_provisionales), las viviendas terminadas y las aprobaciones de
+# rehabilitación. Indicadores 54 y 55 (17-dic-2026): el número de viviendas del parque (texto
+# parque); en el 55, los municipios que repiten la cifra del boletín de 2020 la llevan en otra serie
+# (texto parque_2020): cada territorio tiene solo una de las dos, y la ficha usa el texto de la que
+# tiene (notaAlLado()).
 CORTES_AL_LADO_WEB <- c(renovar_mudarse = "contrato", subida_alquiler_ipc = "subida", subida_tasado_ipc = "subida",
                         subida_compra_ipc = "subida", alquiler_mes_nuevos = "fianzas",
                         viviendas_a_disposicion = "viviendas_irpf", viviendas_alquiladas_habitual = "viviendas_irpf",
-                        viviendas_alquiladas_otros_usos = "viviendas_irpf")
+                        viviendas_alquiladas_otros_usos = "viviendas_irpf",
+                        calificaciones_protegidas = "vivienda_protegida", calificaciones_protegidas_alquiler = "vivienda_protegida",
+                        protegidas_terminadas = "vivienda_protegida", rehabilitacion_protegida = "vivienda_protegida",
+                        parque_autonomico_alquiler = "vivienda_protegida", parque_municipal_alquiler = "vivienda_protegida")
+al_lado_calificaciones <- function(codigo) list(definitivas = paste0(codigo, "_definitivas"),
+                                                provisionales = paste0(codigo, "_provisionales"))
 al_lado_subida <- function(codigo) list(precio = paste0(codigo, "_precio"), ipc = paste0(codigo, "_ipc"))
 AL_LADO_WEB <- list(renovar_mudarse = list(renovar = "renovar_mudarse_existente", mudarse = "renovar_mudarse_nuevo"),
                     subida_alquiler_ipc = al_lado_subida("subida_alquiler_ipc"),
@@ -70,11 +82,19 @@ AL_LADO_WEB <- list(renovar_mudarse = list(renovar = "renovar_mudarse_existente"
                     alquiler_mes_nuevos = list(fianzas = "alquiler_mes_nuevos_contratos"),
                     viviendas_a_disposicion = list(viviendas = "viviendas_a_disposicion_numero"),
                     viviendas_alquiladas_habitual = list(viviendas = "viviendas_alquiladas_habitual_numero"),
-                    viviendas_alquiladas_otros_usos = list(viviendas = "viviendas_alquiladas_otros_usos_numero"))
+                    viviendas_alquiladas_otros_usos = list(viviendas = "viviendas_alquiladas_otros_usos_numero"),
+                    calificaciones_protegidas = al_lado_calificaciones("calificaciones_protegidas"),
+                    calificaciones_protegidas_alquiler = al_lado_calificaciones("calificaciones_protegidas_alquiler"),
+                    protegidas_terminadas = list(terminadas = "protegidas_terminadas_terminadas"),
+                    rehabilitacion_protegida = list(aprobaciones = "rehabilitacion_protegida_aprobaciones"),
+                    parque_autonomico_alquiler = list(parque = "parque_autonomico_alquiler_parque"),
+                    parque_municipal_alquiler = list(parque = "parque_municipal_alquiler_parque",
+                                                     parque_2020 = "parque_municipal_alquiler_parque_2020"))
 es_al_lado_web <- function(indicador, corte) dplyr::coalesce(unname(CORTES_AL_LADO_WEB[indicador]) == corte, FALSE)
 # Decimales propios de las series de un corte (16-dic-2026): el número de viviendas de 45 a 47 va sin
-# decimales aunque su indicador vaya en %; la nota de al lado de la ficha usa los de cada serie.
-DECIMALES_CORTE_WEB <- c(viviendas_irpf = 0L)
+# decimales aunque su indicador vaya en %; la nota de al lado de la ficha usa los de cada serie. Los
+# números de la vivienda protegida (50 a 53), igual.
+DECIMALES_CORTE_WEB <- c(viviendas_irpf = 0L, vivienda_protegida = 0L)
 # F5: niveles más finos con que un indicador con cortes_web tiene mapa: la sección y, si no la tiene,
 # el municipio (indicador 20); entonces el mapa lleva `nivel_minimo` y la web pinta los municipios a
 # toda escala, con las secciones apagadas. Tarea 46: sin municipio, la provincia (indicador 11, de
@@ -180,7 +200,8 @@ decimales_web <- function(unidad, escala = ESCALA_WEB) {
   escala <- rep_len(escala, length(unidad))
   una <- grepl("^%", unidad) | (grepl("m\u00b2", unidad) & grepl("mes", unidad)) | grepl("^\u00edndice", unidad) |
     grepl("^a\u00f1os", unidad) |   # F5: anios de salario (16), con una decimal
-    grepl("^puntos", unidad)        # 12-dic-2026: puntos sobre el IPC (41 a 43)
+    grepl("^puntos", unidad) |      # 12-dic-2026: puntos sobre el IPC (41 a 43)
+    grepl("habitantes$", unidad)    # 16-dic-2026: viviendas por 10.000 habitantes (50, 51 y 53)
   ifelse(escala > ESCALA_WEB, decimales_escala(escala), ifelse(una, 1L, 0L))
 }
 

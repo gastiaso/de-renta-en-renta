@@ -227,6 +227,7 @@ casar_nombres_mivau <- function(territoriales, municipios, territorios, manual) 
     con_variantes() |>
     dplyr::left_join(claves(c("ccaa", "provincia")), by = "clave", relationship = "many-to-many") |>
     resolver()
+  if (!nrow(municipios)) return(terr)   # tablas sin municipios (vivienda protegida, 16-dic-2026)
   prov <- terr |> dplyr::filter(nivel_ine %in% "provincia") |> dplyr::select(provincia_mivau = nombre_mivau, provincia = codigo)
   mun <- municipios |>
     dplyr::distinct(provincia_mivau, nombre_mivau = municipio_mivau) |>

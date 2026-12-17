@@ -1144,7 +1144,9 @@ bloque_tabla_larga <- list(
       larga_carga_ecv,         # 37 a 40 (11-dic-2026): carga de la vivienda y hogares por encima del 30 %
       larga_tensionada,        # 41 a 43 (12-dic-2026): subida del precio en cinco años frente al IPC; en PROVINCIA, nada
       larga_fianzas,           # 44 (15-dic-2026): alquiler de los contratos nuevos según las fianzas; en PROVINCIA, nada
-      larga_irpf_vivienda      # 45 a 49 (16-dic-2026): uso del parque, rentabilidad y alquiler declarados en el IRPF; en PROVINCIA, nada
+      larga_irpf_vivienda,     # 45 a 49 (16-dic-2026): uso del parque, rentabilidad y alquiler declarados en el IRPF; en PROVINCIA, nada
+      larga_vivienda_protegida, # 50 a 53 (16-dic-2026): vivienda protegida y rehabilitación protegida; en PROVINCIA, nada
+      larga_vivienda_social    # 54 y 55 (17-dic-2026): parque público de vivienda en alquiler; en PROVINCIA, nada
     ) |>
       validar_tabla_larga(indicadores, fuentes, vocabulario)
   }),
@@ -1537,6 +1539,52 @@ bloque_irpf_vivienda <- if (AMBITO != "") list(tar_target(larga_irpf_vivienda, N
   })
 )
 
+# Indicadores 50 a 53 (decisiones del autor, 16-dic-2026): calificaciones de vivienda protegida, todas
+# y en alquiler sin opción a compra, peso de la protegida en las viviendas terminadas y rehabilitación
+# protegida (MIVAU, boletín estadístico); las tasas, por 10.000 habitantes con el padrón del INE del
+# mismo año. R/fuente_mivau_vivienda_protegida.R, R/fuente_ine_padron.R y
+# R/derivados_vivienda_protegida.R. En PROVINCIA, nada: las tablas no se recortan por provincia.
+bloque_vivienda_protegida <- if (AMBITO != "") list(tar_target(larga_vivienda_protegida, NULL)) else list(
+  tar_target(fichero_mivau_vivienda_protegida, vapply(FICHEROS_MIVAU_VPROT, descargar_mivau_boletin, character(1),
+                                                      dir = DIR_MIVAU_VPROT), format = "file"),
+  tar_target(fichero_ine_padron, descargar_ine_padron_provincias(), format = "file"),
+  tar_target(vivienda_protegida, leer_mivau_vivienda_protegida(fichero_mivau_vivienda_protegida, territorios_2021,
+                                                               nombres_mivau)),
+  tar_target(padron_provincias, leer_ine_padron_provincias(fichero_ine_padron, territorios_2021)),
+  tar_target(vivienda_protegida_cifras, vprot_cifras(vivienda_protegida$codificadas,
+                                                     padron_territorios(padron_provincias, territorios_2021))),
+  tar_target(vivienda_protegida_larga, armonizar_vivienda_protegida(
+    vivienda_protegida_cifras, version = max(version_de(fichero_mivau_vivienda_protegida), version_de(fichero_ine_padron)))),
+  tar_target(validacion_vivienda_protegida, validar_referencias(
+    comprobar_vivienda_protegida(vivienda_protegida, vivienda_protegida_cifras, padron_provincias, vivienda_protegida_larga,
+                                 territorios_2021),
+    referencias)),
+  tar_target(larga_vivienda_protegida, {
+    validacion_vivienda_protegida   # la compuerta va antes que la tabla larga
+    validar_tabla_larga(vivienda_protegida_larga, indicadores, fuentes, vocabulario)
+  })
+)
+
+# Indicadores 54 y 55 (decisiones del autor, 17-dic-2026): parque público de vivienda en alquiler en
+# 2023, de titularidad autonómica (comunidades y España) y municipal (municipios de más de 20.000
+# habitantes con cifra), del Boletín especial Vivienda social 2024 del MIVAU (PDF bajado a mano,
+# inventario/descargas_manuales.csv). R/fuente_mivau_vivienda_social.R y
+# R/derivados_vivienda_social.R; la población de las comunidades, del padrón de bloque_vivienda_protegida.
+bloque_vivienda_social <- if (AMBITO != "") list(tar_target(larga_vivienda_social, NULL)) else list(
+  tar_target(fichero_mivau_vivienda_social, descargar_mivau_vivienda_social(), format = "file"),
+  tar_target(vivienda_social, leer_mivau_vivienda_social(fichero_mivau_vivienda_social)),
+  tar_target(vivienda_social_codificada, codificar_mivau_vivienda_social(vivienda_social, territorios_2021, nombres_mivau)),
+  tar_target(vivienda_social_larga, armonizar_vivienda_social(
+    vivienda_social_codificada, padron_territorios(padron_provincias, territorios_2021),
+    version = max(version_de(fichero_mivau_vivienda_social), version_de(fichero_ine_padron)))),
+  tar_target(validacion_vivienda_social, validar_referencias(
+    comprobar_vivienda_social(vivienda_social, vivienda_social_codificada, vivienda_social_larga), referencias)),
+  tar_target(larga_vivienda_social, {
+    validacion_vivienda_social   # la compuerta va antes que la tabla larga
+    validar_tabla_larga(vivienda_social_larga, indicadores, fuentes, vocabulario)
+  })
+)
+
 # Tarea 65, línea de ingreso residual (R/linea_residual.R; docs/especificacion_ingreso_residual.md, parte A):
 # renta garantizada del IMV (antes de 2020, la pensión no contributiva anual / 12) y umbral de riesgo de
 # pobreza de la ECV, por año y tipo de hogar, a la tabla larga (larga_residual) y a la web
@@ -1630,6 +1678,8 @@ list(inventario, sobrecarga, prueba_f1, mapa_base, bloque_renta_adrh, bloque_adr
      bloque_tensionada,               # subida del precio en cinco años frente al IPC (41 a 43; 12-dic-2026)
      bloque_fianzas,                  # alquiler de los contratos nuevos según las fianzas (44; 15-dic-2026)
      bloque_irpf_vivienda,            # viviendas declaradas en el IRPF (45 a 49; 16-dic-2026)
+     bloque_vivienda_protegida,       # vivienda protegida y rehabilitación protegida (50 a 53; 16-dic-2026)
+     bloque_vivienda_social,          # parque público de vivienda en alquiler (54 y 55; 17-dic-2026)
      bloque_residual,                 # tarea 65, línea de ingreso residual
      bloque_pobreza_vivienda,         # tarea 65, parte B, riesgo de pobreza tras la vivienda (24)
      bloque_ipc,                      # tarea 45, IPC

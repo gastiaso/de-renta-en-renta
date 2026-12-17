@@ -49,6 +49,7 @@ Variable del desglose. Sin desglose, `corte` y `grupo` valen `total`.
 | `subida` | Subida en cinco años: el precio y el IPC (criterio b del art. 18.3 de la Ley 12/2023) |
 | `fianzas` | Fianzas depositadas en el año: el número de contratos |
 | `viviendas_irpf` | Viviendas declaradas en el IRPF en ese uso: el número |
+| `vivienda_protegida` | Vivienda protegida y parque público: los números del año (calificaciones, viviendas terminadas, aprobaciones de rehabilitación y viviendas del parque) |
 
 ### `grupo`
 
@@ -106,6 +107,12 @@ Valor del desglose, según el `corte`.
 | `subida` | `ipc` | Subida del IPC en cinco años: el de la comunidad (en España, el nacional) (%) |
 | `fianzas` | `contratos` | Contratos con fianza depositada en el año (número) |
 | `viviendas_irpf` | `numero` | Número de viviendas declaradas en el IRPF en ese uso (régimen común) |
+| `vivienda_protegida` | `definitivas` | Viviendas con calificación definitiva en el año (número) |
+| `vivienda_protegida` | `provisionales` | Viviendas con calificación provisional en el año (número) |
+| `vivienda_protegida` | `terminadas` | Viviendas terminadas en el año, libres y protegidas (número) |
+| `vivienda_protegida` | `aprobaciones` | Viviendas con aprobación definitiva de rehabilitación protegida en el año (número) |
+| `vivienda_protegida` | `parque` | Viviendas del parque público en alquiler (número) |
+| `vivienda_protegida` | `parque_2020` | Viviendas del parque municipal en alquiler, del boletín de 2020: el ayuntamiento no respondió a la encuesta de 2023 (número) |
 
 ### `fuente`
 
@@ -124,6 +131,8 @@ Fuentes que cita el inventario de indicadores; `calculo_propio` marca los deriva
 | `registradores` | Estadística Registral Inmobiliaria: compraventas de inmuebles de uso residencial por provincia (Colegio de Registradores; base de datos con licencia ODbL) |
 | `mivau_valor_tasado` | Valor tasado de la vivienda libre |
 | `mivau_transacciones` | Transacciones inmobiliarias (compraventa): número y valor de las compraventas de vivienda |
+| `mivau_vivienda_protegida` | Estadística de vivienda protegida y viviendas libres terminadas |
+| `mivau_vivienda_social` | Boletín especial Vivienda social 2024 (Encuesta sobre vivienda social 2023) |
 | `portales` | Informes de precios de oferta (salas de prensa de Idealista y Fotocasa) |
 | `aeat_mercado_trabajo` | Mercado de trabajo y pensiones en las fuentes tributarias |
 | `aeat_irpf_vivienda` | Estadística de viviendas declaradas en el IRPF |
@@ -133,6 +142,7 @@ Fuentes que cita el inventario de indicadores; `calculo_propio` marca los deriva
 | `ine_censo2011` | Censos de Población y Viviendas 2011 |
 | `ine_vut` | Viviendas de uso turístico (estadística experimental) |
 | `zonas_tensionadas` | Declaraciones de zonas de mercado residencial tensionado |
+| `ine_padron` | Cifras oficiales de población de los municipios españoles: Revisión del Padrón Municipal |
 | `ine_ecv` | Encuesta de Condiciones de Vida (microdatos) |
 | `ine_ecv_modulo` | Encuesta de Condiciones de Vida 2025: módulo sobre dificultades de acceso a la vivienda (tablas) |
 | `eurostat_ilc_lvho07` | Tasa de sobrecarga por gastos de vivienda (ilc\_lvho07a, ilc\_lvho07b, ilc\_lvho07c) |
@@ -148,7 +158,7 @@ Fuentes que cita el inventario de indicadores; `calculo_propio` marca los deriva
 
 ## Diccionario de indicadores
 
-Los 49 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
+Los 55 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
 
 | Nº | Código | Nombre | Unidad | Versión |
 | --- | --- | --- | --- | --- |
@@ -201,6 +211,12 @@ Los 49 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 | 47 | [`viviendas_alquiladas_otros_usos`](#viviendas_alquiladas_otros_usos) | Viviendas alquiladas para otros usos | % de las viviendas declaradas | v1.4 |
 | 48 | [`rentabilidad_alquiler`](#rentabilidad_alquiler) | Rentabilidad bruta del alquiler de vivienda habitual | % del valor de referencia | v1.4 |
 | 49 | [`alquiler_mes_declarado`](#alquiler_mes_declarado) | Alquiler mensual medio declarado | € por mes | v1.4 |
+| 50 | [`calificaciones_protegidas`](#calificaciones_protegidas) | Viviendas protegidas calificadas en el año | viviendas por 10.000 habitantes | v1.4 |
+| 51 | [`calificaciones_protegidas_alquiler`](#calificaciones_protegidas_alquiler) | Viviendas protegidas en alquiler calificadas en el año | viviendas por 10.000 habitantes | v1.4 |
+| 52 | [`protegidas_terminadas`](#protegidas_terminadas) | Peso de la vivienda protegida en las terminadas | % de las viviendas terminadas | v1.4 |
+| 53 | [`rehabilitacion_protegida`](#rehabilitacion_protegida) | Viviendas con rehabilitación protegida aprobada en el año | viviendas por 10.000 habitantes | v1.4 |
+| 54 | [`parque_autonomico_alquiler`](#parque_autonomico_alquiler) | Parque autonómico de vivienda en alquiler | viviendas por 10.000 habitantes | v1.4 |
+| 55 | [`parque_municipal_alquiler`](#parque_municipal_alquiler) | Parque municipal de vivienda en alquiler | viviendas por 10.000 habitantes | v1.4 |
 | Auxiliar | [`contratos_alquiler`](#contratos_alquiler) | Contratos de alquiler de la mediana | contratos | v0.1 |
 | Auxiliar | [`margen_alquiler_mes`](#margen_alquiler_mes) | Margen aproximado de la mediana del alquiler mensual | % de la mediana | v0.1 |
 | Auxiliar | [`margen_alquiler_m2`](#margen_alquiler_m2) | Margen aproximado de la mediana del alquiler por m² | % de la mediana | v0.1 |
@@ -794,6 +810,78 @@ Los 49 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 - **Definición:** Media del alquiler mensual de las viviendas alquiladas como vivienda habitual que las personas físicas declaran en el IRPF, como si cada una hubiera estado alquilada entera todo el año.
 - **Cálculo:** Cifra publicada por la AEAT: ingresos declarados elevados al año, con la parte de la vivienda del titular y el tiempo alquilado, entre 12; media de las viviendas del territorio. Estadística de viviendas declaradas en el IRPF de la AEAT, por ubicación de la vivienda: municipios de más de 20.000 habitantes, provincias, comunidades y España, en territorio de régimen común (sin País Vasco ni Navarra). Ejercicios 2023 y 2024.
 - **Lectura:** Sale de la misma base que la mediana del SERPAVI (8), el IRPF y el Catastro, pero es una media y no una mediana: pesan más los alquileres altos. No se mezcla con el 8 ni con los contratos nuevos de las fianzas (44). Solo arrendadores personas físicas.
+
+### `calificaciones_protegidas`
+
+**50 · Viviendas protegidas calificadas en el año**
+
+- **Unidad:** viviendas por 10.000 habitantes
+- **Familia:** Estructura y presión
+- **Fuentes:** `mivau_vivienda_protegida`, `ine_padron`
+- **Versión:** v1.4
+- **Definición:** Viviendas protegidas de nueva construcción con calificación definitiva en el año, de los planes estatales y autonómicos, en venta y en alquiler, por cada 10.000 habitantes. La calificación definitiva se da al terminar la obra.
+- **Cálculo:** Calificaciones definitivas del año (tabla anual 31306000) entre la población del padrón a 1 de enero de ese año, por 10.000. Estadística de vivienda protegida del MIVAU (boletín estadístico en línea): España, comunidades y provincias. Población: cifras oficiales del padrón del INE a 1 de enero del mismo año; España y las comunidades, la suma de sus provincias. 1996 y de 1998 en adelante: no hay padrón de 1997. Al lado, las calificaciones definitivas y las provisionales del año (31306000 y 31303000). Un territorio que no dio datos de un año a la tabla anual de calificaciones («ND») no tiene cifra (Canarias en 2024; la cifra de España de ese año no la incluye).
+- **Lectura:** Calificar no es construir: la provisional se da al proyecto, que no siempre se empieza ese año, y la definitiva al terminar la obra. Cuenta viviendas nuevas, no el parque protegido que ya existe ni las compraventas. Las cifras son las que cada comunidad comunica al Ministerio. Hasta 2009 la tabla se titulaba viviendas protegidas terminadas; de 2003 a 2005, las de Castilla-La Mancha son estimadas.
+
+### `calificaciones_protegidas_alquiler`
+
+**51 · Viviendas protegidas en alquiler calificadas en el año**
+
+- **Unidad:** viviendas por 10.000 habitantes
+- **Familia:** Estructura y presión
+- **Fuentes:** `mivau_vivienda_protegida`, `ine_padron`
+- **Versión:** v1.4
+- **Definición:** Viviendas protegidas de nueva construcción para alquiler sin opción a compra con calificación definitiva en el año, de los planes estatales y autonómicos, por cada 10.000 habitantes.
+- **Cálculo:** Calificaciones definitivas del año de vivienda protegida para alquiler sin opción a compra (tabla mensual 31206520: la suma de los doce meses) entre la población del padrón a 1 de enero de ese año, por 10.000. Estadística de vivienda protegida del MIVAU (boletín estadístico en línea): España, comunidades y provincias. Población: cifras oficiales del padrón del INE a 1 de enero del mismo año; España y las comunidades, la suma de sus provincias. Desde 2014. Al lado, las definitivas y las provisionales del año (31206520 y 31203520). Un territorio que no dio datos de un año a la tabla anual de calificaciones («ND») no tiene cifra (Canarias en 2024; la cifra de España de ese año no la incluye). La tabla de alquiler, que es mensual, trae ceros en esos meses.
+- **Lectura:** Es una parte del 50: la vivienda protegida que se califica para alquilar sin opción a compra. Muchas provincias no califican ninguna en un año: el mapa las separa en el primer tramo. No mide el parque de alquiler social que ya existe.
+
+### `protegidas_terminadas`
+
+**52 · Peso de la vivienda protegida en las terminadas**
+
+- **Unidad:** % de las viviendas terminadas
+- **Familia:** Estructura y presión
+- **Fuentes:** `mivau_vivienda_protegida`
+- **Versión:** v1.4
+- **Definición:** Porcentaje de las viviendas terminadas en el año que son protegidas: calificaciones definitivas entre la suma de estas y las viviendas libres terminadas.
+- **Cálculo:** Calificaciones definitivas del año (tabla 31306000) entre la suma de estas y las viviendas libres terminadas (32201000), en %. Estadística de vivienda protegida del MIVAU (boletín estadístico en línea): España, comunidades y provincias. Desde 1991. Al lado, las viviendas terminadas del año, libres y protegidas. Un territorio que no dio datos de un año a la tabla anual de calificaciones («ND») no tiene cifra (Canarias en 2024; la cifra de España de ese año no la incluye).
+- **Lectura:** Mide el peso de la protegida en la obra nueva que se termina, no en el parque. Las viviendas libres terminadas son una estimación del Ministerio a partir de los certificados de fin de obra.
+
+### `rehabilitacion_protegida`
+
+**53 · Viviendas con rehabilitación protegida aprobada en el año**
+
+- **Unidad:** viviendas por 10.000 habitantes
+- **Familia:** Estructura y presión
+- **Fuentes:** `mivau_vivienda_protegida`, `ine_padron`
+- **Versión:** v1.4
+- **Definición:** Viviendas con aprobación definitiva de rehabilitación protegida en el año, de los planes estatales y autonómicos, por cada 10.000 habitantes.
+- **Cálculo:** Viviendas con aprobación definitiva de rehabilitación protegida del año (tabla 31606000) entre la población del padrón a 1 de enero de ese año, por 10.000. Estadística de vivienda protegida del MIVAU (boletín estadístico en línea): España, comunidades y provincias. Población: cifras oficiales del padrón del INE a 1 de enero del mismo año; España y las comunidades, la suma de sus provincias. Desde 2011. Al lado, el número de viviendas. El País Vasco, con la nota «Datos no recogidos», da ceros de 2011 a 2016: esos años van sin cifra en la comunidad y en sus provincias. Canarias, sin datos de 2024.
+- **Lectura:** Cuenta viviendas, no edificios: la rehabilitación de un edificio entero suma todas sus viviendas, y un programa grande puede disparar la cifra de un año. Las cifras son las que cada comunidad comunica al Ministerio.
+
+### `parque_autonomico_alquiler`
+
+**54 · Parque autonómico de vivienda en alquiler**
+
+- **Unidad:** viviendas por 10.000 habitantes
+- **Familia:** Estructura y presión
+- **Fuentes:** `mivau_vivienda_social`, `ine_padron`
+- **Versión:** v1.4
+- **Definición:** Viviendas de titularidad de la comunidad o ciudad autónoma y sus entes dependientes en régimen de arrendamiento, con la cesión a bajo precio y el alojamiento temporal, en 2023, por cada 10.000 habitantes.
+- **Cálculo:** Viviendas en régimen de arrendamiento de la tabla 2.2 del Boletín especial Vivienda social 2024 del MIVAU (Encuesta sobre vivienda social 2023), de titularidad pública y en colaboración público-privada, entre la población del padrón a 1 de enero de 2023, por 10.000. España es la fila «TOTAL», la suma de las comunidades; su población, la suma de las provincias. Al lado, el número de viviendas.
+- **Lectura:** Solo el parque de la comunidad: no incluye el de sus ayuntamientos (55) ni la vivienda protegida en manos privadas. Las cifras son las que declara cada comunidad. Es una foto de 2023, sin serie.
+
+### `parque_municipal_alquiler`
+
+**55 · Parque municipal de vivienda en alquiler**
+
+- **Unidad:** viviendas por 10.000 habitantes
+- **Familia:** Estructura y presión
+- **Fuentes:** `mivau_vivienda_social`
+- **Versión:** v1.4
+- **Definición:** Viviendas de titularidad del ayuntamiento y sus entes dependientes en régimen de arrendamiento, con la cesión a bajo precio y el alojamiento temporal, en 2023, por cada 10.000 habitantes, en los municipios de más de 20.000 habitantes con cifra.
+- **Cálculo:** Viviendas en régimen de arrendamiento de la tabla 2.8 del Boletín especial Vivienda social 2024 del MIVAU (Encuesta sobre vivienda social 2023) entre la población de 2023 que da la misma tabla, por 10.000. Los municipios que no respondieron en 2023 repiten la cifra del boletín de 2020 (con asterisco en la tabla): entran, y al lado se dice. Al lado, el número de viviendas.
+- **Lectura:** Solo el parque del ayuntamiento: no incluye el de la comunidad (54). Las cifras son las que declara cada ayuntamiento, y las del boletín de 2020 son de otra encuesta. Es una foto de 2023, sin serie.
 
 ### `contratos_alquiler`
 

@@ -1277,15 +1277,18 @@ const seriesAlLado = (def, modo) => (modo === 'necesario' && def?.al_lado ? Obje
 // decimales de cada serie (desde el 16-dic-2026; antes, los del mapa, que son los mismos salvo en el número
 // de viviendas de 45 a 47): «Con el contrato de 2021 renovado, 820 € al mes; con uno nuevo para una vivienda
 // parecida, 914 € al mes» (renovar_mudarse); «Subida en cinco años: precio, 41,6 %; IPC, 20,4 %»
-// (precio_ipc). Sin todas las cifras, o fuera de la serie, nada.
+// (precio_ipc). Sin todas las cifras, la de las que hay solo si tienen texto propio (17-dic-2026: el
+// parque municipal, 55, lleva «parque» o «parque_2020», nunca las dos); si no, o fuera de la serie, nada.
 function notaAlLado(v, x) {
   const al = v.modo === 'necesario' && !v.fuera ? v.mapa.al_lado : null;
   if (!al) return [];
   const papeles = Object.keys(al);
   const cifras = Object.fromEntries(papeles.map((p) => [p, x(al[p])]));
-  if (!papeles.every((p) => Number.isFinite(cifras[p]))) return [];
+  const presentes = papeles.filter((p) => Number.isFinite(cifras[p]));
+  const clave = `interfaz.ficha.${presentes.join('_')}`;
+  if (!presentes.length || (presentes.length < papeles.length && !t.existe(clave))) return [];
   const decimales = (p) => m.indicadores[al[p]]?.decimales ?? v.mapa.decimales ?? 0;
-  return [t(`interfaz.ficha.${papeles.join('_')}`, Object.fromEntries(papeles.map((p) => [p, t.numero(cifras[p], decimales(p))])))];
+  return [t(clave, Object.fromEntries(presentes.map((p) => [p, t.numero(cifras[p], decimales(p))])))];
 }
 
 // Percentil salarial del sueldo necesario (F3; web/js/percentil.js): una nota de la ficha, solo en el

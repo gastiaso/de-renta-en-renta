@@ -12,6 +12,7 @@ menu,zona_tensionada,Zona tensionada,Stressed housing markets
 menu,renta,Renta y salarios,Income and wages
 menu,turismo,Turismo,Tourism
 menu,parque,Uso de las viviendas,Use of dwellings
+menu,proteccion,Vivienda protegida y social,Subsidised and social housing
 nivel,sc,Sección censal,Census tract
 nivel,distrito,Distrito,District
 nivel,municipio,Municipio,Municipality
@@ -95,8 +96,15 @@ corte,olas,"Olas de la encuesta agrupadas, toda la población (anio, la última)
 corte,subida,Subida en cinco años: el precio y el IPC (criterio b del art. 18.3 de la Ley 12/2023),Five-year rise: the price and the CPI (criterion b of art. 18(3) of Law 12/2023)
 corte,fianzas,Fianzas depositadas en el año: el número de contratos,Deposits lodged in the year: the number of tenancies
 corte,viviendas_irpf,Viviendas declaradas en el IRPF en ese uso: el número,Dwellings declared in personal income tax returns in that use: the number
+corte,vivienda_protegida,"Vivienda protegida y parque público: los números del año (calificaciones, viviendas terminadas, aprobaciones de rehabilitación y viviendas del parque)","Subsidised housing and public stock: the year’s numbers (certifications, completed dwellings, renovation approvals and dwellings in the stock)"
 olas,trienio,Tres olas: la del año y las dos anteriores,Three waves: the year's and the two before it
 subida,precio,Subida del precio en cinco años (%),Five-year price rise (%)
 subida,ipc,"Subida del IPC en cinco años: el de la comunidad (en España, el nacional) (%)","Five-year CPI rise: the region’s (for Spain, the national one) (%)"
 fianzas,contratos,Contratos con fianza depositada en el año (número),Tenancies with a deposit lodged in the year (number)
 viviendas_irpf,numero,Número de viviendas declaradas en el IRPF en ese uso (régimen común),Number of dwellings declared in personal income tax returns in that use (common tax regime)
+vivienda_protegida,definitivas,Viviendas con calificación definitiva en el año (número),Dwellings granted final certification in the year (number)
+vivienda_protegida,provisionales,Viviendas con calificación provisional en el año (número),Dwellings granted provisional certification in the year (number)
+vivienda_protegida,terminadas,"Viviendas terminadas en el año, libres y protegidas (número)","Dwellings completed in the year, open-market and subsidised (number)"
+vivienda_protegida,aprobaciones,Viviendas con aprobación definitiva de rehabilitación protegida en el año (número),Dwellings granted final approval for subsidised renovation in the year (number)
+vivienda_protegida,parque,Viviendas del parque público en alquiler (número),Dwellings in the public rental stock (number)
+vivienda_protegida,parque_2020,"Viviendas del parque municipal en alquiler, del boletín de 2020: el ayuntamiento no respondió a la encuesta de 2023 (número)","Dwellings in the municipal rental stock, from the 2020 bulletin: the council did not answer the 2023 survey (number)"

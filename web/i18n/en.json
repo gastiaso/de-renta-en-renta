@@ -471,7 +471,12 @@
       "renovar_mudarse": "Renewing the 2021 lease, €{renovar} a month; with a new one for a similar home, €{mudarse} a month.",
       "precio_ipc": "Five-year rise: price, {precio}%; CPI, {ipc}%.",
       "fianzas": "Tenancies with a deposit lodged in the year: {fianzas}.",
-      "viviendas": "Declared dwellings in this use: {viviendas}."
+      "viviendas": "Declared dwellings in this use: {viviendas}.",
+      "definitivas_provisionales": "Certifications in the year: {definitivas} final and {provisionales} provisional.",
+      "terminadas": "Dwellings completed in the year, open-market and subsidised: {terminadas}.",
+      "aprobaciones": "Dwellings with subsidised renovation approved in the year: {aprobaciones}.",
+      "parque": "Dwellings in the rental stock: {parque}.",
+      "parque_2020": "Figure from the 2020 bulletin: the council did not answer the 2023 survey ({parque_2020} dwellings for rent)."
     },
     "comparador": {
       "titulo": "Compare",
@@ -1452,6 +1457,54 @@
       "lectura": "It comes from the same base as the SERPAVI median (8), personal income tax and the Cadastre, but it is a mean, not a median: high rents weigh more. It is not combined with 8 nor with the new tenancies of the deposit registers (44). Only individual landlords.",
       "sin_dato": "No figure: the AEAT only publishes municipalities above 20,000 inhabitants and the common tax regime territory, without the Basque Country or Navarre."
     },
+    "calificaciones_protegidas": {
+      "nombre": "Subsidised dwellings certified in the year",
+      "unidad": "dwellings per 10,000 inhabitants",
+      "definicion": "New-build subsidised dwellings granted final certification in the year, under state and regional plans, for sale and for rent, per 10,000 inhabitants. Final certification is granted when the building work is finished.",
+      "calculo": "Final certifications in the year (annual table 31306000) over the municipal register population at 1 January of that year, per 10,000. MIVAU subsidised housing statistics (online statistical bulletin): Spain, regions and provinces. Population: INE official municipal register figures at 1 January of the same year; Spain and the regions, the sum of their provinces. 1996 and from 1998 onwards: there is no register figure for 1997. Shown alongside, the final and provisional certifications of the year (31306000 and 31303000). An area that did not report a year to the annual certification table («ND») has no figure (the Canary Islands in 2024; Spain’s figure for that year leaves them out).",
+      "lectura": "Certifying is not building: the provisional certification is granted to the project, which is not always started that year, and the final one when the work is finished. It counts new dwellings, not the existing subsidised stock nor sales. The figures are those each region reports to the Ministry. Until 2009 the table was titled subsidised dwellings completed; from 2003 to 2005, those of Castilla-La Mancha are estimates.",
+      "sin_dato": "No figure: the region did not report that year to the Ministry («ND»; the Canary Islands in 2024)."
+    },
+    "calificaciones_protegidas_alquiler": {
+      "nombre": "Subsidised rental dwellings certified in the year",
+      "unidad": "dwellings per 10,000 inhabitants",
+      "definicion": "New-build subsidised dwellings for rent without a purchase option granted final certification in the year, under state and regional plans, per 10,000 inhabitants.",
+      "calculo": "Final certifications in the year of subsidised dwellings for rent without a purchase option (monthly table 31206520: the sum of the twelve months) over the municipal register population at 1 January of that year, per 10,000. MIVAU subsidised housing statistics (online statistical bulletin): Spain, regions and provinces. Population: INE official municipal register figures at 1 January of the same year; Spain and the regions, the sum of their provinces. From 2014. Shown alongside, the final and provisional certifications of the year (31206520 and 31203520). An area that did not report a year to the annual certification table («ND») has no figure (the Canary Islands in 2024; Spain’s figure for that year leaves them out). The rental table, which is monthly, has zeros in those months.",
+      "lectura": "It is part of 50: the subsidised housing certified for rent without a purchase option. Many provinces certify none in a year: the map sets them apart in the first band. It does not measure the existing social rental stock.",
+      "sin_dato": "No figure: the region did not report that year to the Ministry («ND»; the Canary Islands in 2024)."
+    },
+    "protegidas_terminadas": {
+      "nombre": "Subsidised share of completed dwellings",
+      "unidad": "% of completed dwellings",
+      "definicion": "Share of the dwellings completed in the year that are subsidised: final certifications over the sum of these and the open-market dwellings completed.",
+      "calculo": "Final certifications in the year (table 31306000) over the sum of these and the open-market dwellings completed (32201000), in %. MIVAU subsidised housing statistics (online statistical bulletin): Spain, regions and provinces. From 1991. Shown alongside, the dwellings completed in the year, open-market and subsidised. An area that did not report a year to the annual certification table («ND») has no figure (the Canary Islands in 2024; Spain’s figure for that year leaves them out).",
+      "lectura": "It measures the weight of subsidised housing in the new building that is completed, not in the stock. The open-market dwellings completed are a Ministry estimate based on completion certificates.",
+      "sin_dato": "No figure: the region did not report that year to the Ministry («ND»; the Canary Islands in 2024), or no dwelling was completed."
+    },
+    "rehabilitacion_protegida": {
+      "nombre": "Dwellings with subsidised renovation approved in the year",
+      "unidad": "dwellings per 10,000 inhabitants",
+      "definicion": "Dwellings granted final approval for subsidised renovation in the year, under state and regional plans, per 10,000 inhabitants.",
+      "calculo": "Dwellings granted final approval for subsidised renovation in the year (table 31606000) over the municipal register population at 1 January of that year, per 10,000. MIVAU subsidised housing statistics (online statistical bulletin): Spain, regions and provinces. Population: INE official municipal register figures at 1 January of the same year; Spain and the regions, the sum of their provinces. From 2011. Shown alongside, the number of dwellings. The Basque Country, with the note «Data not collected», shows zeros from 2011 to 2016: those years have no figure for the region or its provinces. The Canary Islands, no data for 2024.",
+      "lectura": "It counts dwellings, not buildings: renovating a whole building adds all its dwellings, and a large programme can push up a single year’s figure. The figures are those each region reports to the Ministry.",
+      "sin_dato": "No figure: the region did not report that year to the Ministry («ND»; the Canary Islands in 2024) or did not collect them (the Basque Country, 2011 to 2016)."
+    },
+    "parque_autonomico_alquiler": {
+      "nombre": "Regional public rental housing stock",
+      "unidad": "dwellings per 10,000 inhabitants",
+      "definicion": "Dwellings owned by the autonomous region or city and its dependent bodies under a rental regime, including low-price lending and temporary accommodation, in 2023, per 10,000 inhabitants.",
+      "calculo": "Dwellings under a rental regime in table 2.2 of the MIVAU Social housing special bulletin 2024 (Social housing survey 2023), publicly owned and under public-private partnership, over the municipal register population at 1 January 2023, per 10,000. Spain is the «TOTAL» row, the sum of the regions; its population, the sum of the provinces. Shown alongside, the number of dwellings.",
+      "lectura": "Only the region's stock: it does not include its councils' (55) nor subsidised housing in private hands. The figures are those each region reports. It is a 2023 snapshot, with no series.",
+      "sin_dato": "No figure: the bulletin publishes the regional stock by region, not by province or municipality."
+    },
+    "parque_municipal_alquiler": {
+      "nombre": "Municipal public rental housing stock",
+      "unidad": "dwellings per 10,000 inhabitants",
+      "definicion": "Dwellings owned by the council and its dependent bodies under a rental regime, including low-price lending and temporary accommodation, in 2023, per 10,000 inhabitants, in municipalities above 20,000 inhabitants with a figure.",
+      "calculo": "Dwellings under a rental regime in table 2.8 of the MIVAU Social housing special bulletin 2024 (Social housing survey 2023) over the 2023 population the same table gives, per 10,000. Municipalities that did not answer in 2023 repeat the figure of the 2020 bulletin (with an asterisk in the table): they are included, and this is said alongside. Shown alongside, the number of dwellings.",
+      "lectura": "Only the council's stock: it does not include the region's (54). The figures are those each council reports, and those from the 2020 bulletin come from another survey. It is a 2023 snapshot, with no series.",
+      "sin_dato": "No figure: the municipality has fewer than 20,000 inhabitants or did not report its stock to the social housing survey in 2023 or in 2020."
+    },
     "contratos_alquiler": {
       "nombre": "Rental contracts behind the median",
       "unidad": "contracts",
@@ -1502,6 +1555,8 @@
     "registradores": "Land Registry Real Estate Statistics: residential property sales by province (Spanish Land Registrars' Association; database under the ODbL)",
     "mivau_valor_tasado": "Appraised value of open-market housing",
     "mivau_transacciones": "Real estate transactions (sales): number and value of home sales",
+    "mivau_vivienda_protegida": "Subsidised housing statistics and completed open-market dwellings",
+    "mivau_vivienda_social": "Social housing special bulletin 2024 (Social housing survey 2023)",
     "ine_hipotecas": "Mortgage Statistics (H): average initial interest rate",
     "portales": "Asking-price reports (Idealista and Fotocasa press rooms)",
     "aeat_mercado_trabajo": "Labour market and pensions in tax sources",
@@ -1517,6 +1572,7 @@
     "ine_callejero": "Electoral census street directory (street segments by tract)",
     "catastro_inspire": "Cadastre buildings (INSPIRE)",
     "catastro_foral": "Foral cadastre buildings (INSPIRE)",
+    "ine_padron": "Official population figures of Spanish municipalities: Municipal Register review",
     "ine_padron_sc": "Population by census tract (annual population census; municipal register)",
     "ine_ecv": "Living Conditions Survey, EU-SILC (microdata)",
     "ine_ecv_modulo": "Living Conditions Survey 2025: housing access difficulties module (tables)",
@@ -1563,7 +1619,8 @@
       "olas": "Pooled survey waves, whole population (anio, the last one)",
       "subida": "Five-year rise: the price and the CPI (criterion b of art. 18(3) of Law 12/2023)",
       "fianzas": "Deposits lodged in the year: the number of tenancies",
-      "viviendas_irpf": "Dwellings declared in personal income tax returns in that use: the number"
+      "viviendas_irpf": "Dwellings declared in personal income tax returns in that use: the number",
+      "vivienda_protegida": "Subsidised housing and public stock: the year’s numbers (certifications, completed dwellings, renovation approvals and dwellings in the stock)"
     },
     "edad": {
       "Y_LT18": "Under 18",
@@ -1624,7 +1681,8 @@
       "zona_tensionada": "Stressed housing markets",
       "renta": "Income and wages",
       "turismo": "Tourism",
-      "parque": "Use of dwellings"
+      "parque": "Use of dwellings",
+      "proteccion": "Subsidised and social housing"
     },
     "mes": {
       "M02": "February",
@@ -1687,6 +1745,14 @@
       "DEG1": "Cities",
       "DEG2": "Towns and suburbs",
       "DEG3": "Rural areas"
+    },
+    "vivienda_protegida": {
+      "definitivas": "Dwellings granted final certification in the year (number)",
+      "provisionales": "Dwellings granted provisional certification in the year (number)",
+      "terminadas": "Dwellings completed in the year, open-market and subsidised (number)",
+      "aprobaciones": "Dwellings granted final approval for subsidised renovation in the year (number)",
+      "parque": "Dwellings in the public rental stock (number)",
+      "parque_2020": "Dwellings in the municipal rental stock, from the 2020 bulletin: the council did not answer the 2023 survey (number)"
     },
     "viviendas_irpf": {
       "numero": "Number of dwellings declared in personal income tax returns in that use (common tax regime)"
