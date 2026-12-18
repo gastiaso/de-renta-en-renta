@@ -161,13 +161,15 @@ test('Escape cierra la ficha con el foco en el panel o en el mapa; no sin ficha,
 
 // --- Maqueta y conexiones -------------------------------------------------------------------------
 
-test('mapa.html: la ficha va en la columna del mapa, tras él, con foco, nombre (su título) y estado', () => {
-  const html = leerTexto('web', 'mapa.html');
-  const columna = html.split('class="mapa-columna"')[1].split('class="lateral"')[0];
-  assert.match(columna, /<aside id="ficha" class="tarjeta ficha" tabindex="-1" aria-labelledby="ficha-titulo" data-estado="vacia"><\/aside>/);
-  assert.ok(columna.indexOf('id="ficha"') > columna.indexOf('id="leyenda"'));
-  assert.doesNotMatch(html.split('class="lateral"')[1], /id="ficha"/, 'ya no en la columna lateral');
-  assert.match(html, /<link rel="modulepreload" href="js\/ficha_flotante\.js">/);
+test('mapa.html y sueldo.html: la ficha va en la columna del mapa, tras él, con foco, nombre (su título) y estado', () => {
+  for (const pagina of ['mapa.html', 'sueldo.html']) {   // tarea 67: las dos páginas del explorador
+    const html = leerTexto('web', pagina);
+    const columna = html.split('class="mapa-columna"')[1].split('</main>')[0].split('class="lateral"')[0];
+    assert.match(columna, /<aside id="ficha" class="tarjeta ficha" tabindex="-1" aria-labelledby="ficha-titulo" data-estado="vacia"><\/aside>/, pagina);
+    assert.ok(columna.indexOf('id="ficha"') > columna.indexOf('id="leyenda"'), pagina);
+    if (html.includes('class="lateral"')) assert.doesNotMatch(html.split('class="lateral"')[1], /id="ficha"/, `${pagina}: ya no en la columna lateral`);
+    assert.match(html, /<link rel="modulepreload" href="js\/ficha_flotante\.js">/, pagina);
+  }
 });
 
 test('sitio.css: en escritorio flota a la derecha del mapa, con su desplazamiento, y aparta el zoom; en el móvil, una tarjeta más', () => {
@@ -214,9 +216,9 @@ test('mapa.js y principal.js: lo pulsado llega con su punto; todo lo que abre la
   assert.match(js, /mapa\.ponerHueco\(huecoFicha\);/);
   const ver = js.split('function verFicha(')[1].split('\n}\n')[0];
   for (const x of [/mostrarFicha\(el\.ficha\);/, /flotante\?\.enfocar\(\);/, /dejarSitioFicha\(\);/, /mapa\.apartar\(punto\)/]) assert.match(ver, x);
-  // Un paso de una historia y la carga de la página no mueven el foco: no llaman a verFicha()
-  assert.doesNotMatch(js.split('function irAPaso(')[1].split('\n}\n')[0], /verFicha|enfocar/);
-  assert.doesNotMatch(js.split('async function iniciar(')[1], /verFicha\(/);
+  // Un paso de una historia (juego.js; tarea 67) y la carga de la página no mueven el foco: no llaman a verFicha()
+  assert.doesNotMatch(leerTexto('web', 'js', 'juego.js').split('function irAPaso(')[1].split('\n}\n')[0], /verFicha|enfocar/);
+  assert.doesNotMatch(js.split('export async function iniciar(')[1], /verFicha\(/);
 });
 
 // «Hogar del barrio» en el sitio publicado (v1.2.0; revisado el 29-nov-2026): a 1280 × 800 la ficha iba al pie de la
@@ -239,7 +241,7 @@ test('«Hogar del barrio»: la cifra de la ficha es la de cada sección, y en «
   const css = leerTexto('web', 'estilo', 'sitio.css');
   assert.doesNotMatch(css, /data-modo="sueldo"\][^{]*(#ficha|\.ficha)/);
   assert.doesNotMatch(css, /data-modo="historia"\][^{]*(#ficha|\.ficha)\b/);
-  const html = leerTexto('web', 'mapa.html');
+  const html = leerTexto('web', 'sueldo.html');   // tarea 67: «Tu sueldo», en sueldo.html
   assert.ok(html.indexOf('id="ficha"') < html.indexOf('class="lateral"'), 'la ficha, antes de la columna lateral (en la del mapa)');
 });
 
@@ -339,13 +341,13 @@ test('modo historia: el centro del paso, en medio de lo que deja libre la ficha 
 });
 
 test('modo historia: el paso se encuadra con el desplazamiento al abrir la página y al pasar de paso, con la leyenda ya en su forma', () => {
-  const js = leerTexto('web', 'js', 'principal.js');
+  const js = leerTexto('web', 'js', 'juego.js');   // tarea 67: los recorridos, en juego.js
   const cuerpo = (nombre) => js.split(nombre)[1].split('\n}\n')[0];
   const encuadrar = cuerpo('function encuadrarPaso(');
-  assert.match(encuadrar, /dejarSitioFicha\(\);[\s\S]*const camara = \{ \.\.\.textoAVista\(estado\.vista\), offset: desplazamientoCentro\(huecoFicha\(\)\) \};/);
+  assert.match(encuadrar, /api\.dejarSitioFicha\(\);[\s\S]*const camara = \{ \.\.\.textoAVista\(estado\.vista\), offset: desplazamientoCentro\(api\.huecoFicha\(\)\) \};/);
   assert.match(encuadrar, /if \(animar\) mapa\.mapa\.flyTo\(camara\);[\s\S]*else mapa\.mapa\.easeTo\(\{ \.\.\.camara, duration: 0 \}\);/);
   assert.doesNotMatch(encuadrar, /padding/, 'el offset no se queda en el mapa; el padding sí');
-  assert.match(cuerpo('function irAPaso('), /elegirTerritorio\(terr\?\.nivel, terr\?\.codigo, \{ pintar: false \}\);\s*encuadrarPaso\(\);/);
+  assert.match(cuerpo('function irAPaso('), /api\.elegirTerritorio\(terr\?\.nivel, terr\?\.codigo, \{ pintar: false \}\);\s*encuadrarPaso\(\);/);
   assert.doesNotMatch(cuerpo('function irAPaso('), /flyTo\(/);
-  assert.match(cuerpo('async function iniciar('), /if \(historiaActiva\) \{\s*mostrarHistoria\(el\.barra\);\s*encuadrarPaso\(\{ animar: false \}\);/);
+  assert.match(js.split('antesDePintar() {')[1].split('\n  },\n')[0], /if \(historiaActiva\) \{\s*mostrarHistoria\(api\.el\.barra\);\s*encuadrarPaso\(\{ animar: false \}\);/);
 });

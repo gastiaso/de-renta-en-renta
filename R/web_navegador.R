@@ -20,15 +20,19 @@
 #     el límite entre dos tramos y lejos de él): su cifra, sus contratos y su margen, «pocos
 #     contratos», «sin contratos de pisos» y «en el límite», frente a lo que sale de R; en el sueldo
 #     necesario, también el mínimo de 50 m² al lado de la cifra principal (tarea 40).
-#   navegador_redireccion: un enlace viejo a la raíz (con una sección, o con un sueldo tras «#»)
-#     acaba en mapa.html con la misma vista, y el sueldo no queda en la dirección (portada, tarea 24);
+#   navegador_redireccion: un enlace viejo a la raíz con una sección acaba en mapa.html con la misma
+#     vista; uno con un sueldo tras «#», en sueldo.html, sin el sueldo en la dirección (portada, tarea
+#     24); uno de mapa.html con una ficha de perfil, en sueldo.html con la misma consulta (tarea 67);
 #   navegador_inicio: la raíz (el inicio de las tres puertas, 2-dic-2026) carga, en castellano y en
 #     inglés, con sus tres puertas y sin irse al mapa;
 #   navegador_portada: el tablero (tablero.html) carga, en castellano y en inglés, con sus 24 casillas,
 #     sin irse al mapa, y sus cartas dan las cifras de la tabla larga (cifras_portada());
 #   navegador_casillas: el destino de cada casilla activa, en los dos idiomas, existe (página y ancla);
-#   navegador_tu_sueldo: «¿Te llega?» de la portada abre el mapa en «¿te llega?» con el sueldo, que
+#   navegador_tu_sueldo: «¿Te llega?» de la portada abre sueldo.html en «¿te llega?» con el sueldo, que
 #     no aparece en la consulta;
+#   navegador_pestana (tarea 67, decisión del autor del 18-dic-2026): con ese sueldo escrito, la puerta
+#     «Explora» lleva a mapa.html con la vista y sin el sueldo, y al volver a sueldo.html el sueldo sigue
+#     (almacenamiento de la pestaña);
 #   navegador_movil: a 375 px de ancho, ni la portada ni el mapa desbordan; en el mapa (tarea 50), el
 #     menú no se desplaza en horizontal, la tipología y las descargas salen plegadas y, al tocar
 #     el mapa, la ficha de lo tocado queda a la vista (su borde de arriba, en la mitad de arriba de
@@ -58,7 +62,7 @@
 #     la tabla larga (alquiler mensual / alquiler por m², vivienda colectiva);
 #   navegador_una_escala (ídem): en el mapa del 11 (provincial), un municipio en la dirección abre la
 #     ficha de su provincia.
-#   navegador_historias (tarea 49): ?historia=centro&paso=3 (con un sueldo tras «#») abre el panel con
+#   navegador_historias (tarea 49): sueldo.html?historia=centro&paso=3 (con un sueldo tras «#») abre el panel con
 #     el texto de ese paso en datos/historias.json y deja en la dirección las claves de su estado, sin
 #     ficha de perfil (modo «necesario»); «Siguiente» pasa al paso 4 y «Salir» quita la historia de
 #     la dirección sin mover la vista. Sin el fichero, se salta (una fila, con el motivo).
@@ -67,7 +71,8 @@
 #     la ficha de su distrito y ningún fichero nacional (ni de secciones ni de España). Con un
 #     manifiesto sin `secciones_desde_zoom` (exportación anterior a la tarea 62), se salta.
 # `larga`: la tabla larga (tar_read(tabla_larga)); `perfiles`: tar_read(perfiles), para el
-# ingreso de la tartera que usa la web. El mapa está en mapa.html; la raíz es la portada.
+# ingreso de la tartera que usa la web. El mapa está en mapa.html y «Tu sueldo» y los recorridos, en
+# sueldo.html (tarea 67); la raíz es la portada.
 
 # Programa de la página: recalcula la muestra con los módulos de la web y devuelve JSON.
 JS_MUESTRA_NAVEGADOR <- r"(
@@ -297,8 +302,8 @@ comprobar_web_navegador <- function(url = NULL, larga, perfiles, muestra = 300L,
   })
   evaluar <- function(js) b$Runtime$evaluate(js, awaitPromise = TRUE, returnByValue = TRUE)$result$value
 
-  # Opens the map page (mapa.html; with pagina = "", the old root link) with a chosen tract and
-  # waits until its tract profile is drawn
+  # Opens the map page (mapa.html; sueldo.html with a profile token; with pagina = "", the old root
+  # link) with a chosen tract and waits until its tract profile is drawn
   abrir <- function(consulta, seccion, pagina = "mapa.html") {
     b$Page$navigate(paste0(url, pagina, consulta))
     t0 <- Sys.time()
@@ -323,7 +328,7 @@ comprobar_web_navegador <- function(url = NULL, larga, perfiles, muestra = 300L,
   for (k in seq_len(nrow(casos))) {
     cs <- casos[k, ]
     consulta <- if (is.na(cs$ficha)) sprintf("?mapa=sueldo_necesario&seccion=%s", cs$seccion) else sprintf("?ficha=%s&seccion=%s", cs$ficha, cs$seccion)
-    f <- abrir(consulta, cs$seccion)
+    f <- abrir(consulta, cs$seccion, pagina = if (is.na(cs$ficha)) "mapa.html" else "sueldo.html")
     if (k == 1L) {
       filas[[length(filas) + 1L]] <- tibble::tibble(
         id = "navegador_arranque", detalle = "datos del pipeline y ficha de una secci\u00f3n",
@@ -355,11 +360,21 @@ comprobar_web_navegador <- function(url = NULL, larga, perfiles, muestra = 300L,
     calculado = as.numeric(is.null(f) || !endsWith(f$ruta, "/mapa.html") || !grepl(cs1$seccion, f$busqueda, fixed = TRUE)),
     referencia = 0)
   b$Page$navigate(paste0(url, "#sueldo=1500&pagas=14"))
-  ok <- esperar_navegador(evaluar, "location.pathname.endsWith('/mapa.html') && document.getElementById('sueldo-neto')?.value === '1500' && !document.getElementById('sueldo-resumen')?.hidden", espera)
+  ok <- esperar_navegador(evaluar, "location.pathname.endsWith('/sueldo.html') && document.getElementById('sueldo-neto')?.value === '1500' && !document.getElementById('sueldo-resumen')?.hidden", espera)
   dir <- if (ok) jsonlite::fromJSON(evaluar("JSON.stringify([location.search, location.hash])")) else c("?", "?")
   filas[[length(filas) + 1L]] <- tibble::tibble(
     id = "navegador_redireccion", detalle = "#sueldo=1500&pagas=14 (sueldo fuera de la direcci\u00f3n)",
     calculado = as.numeric(!ok || grepl("1500", paste(dir, collapse = "")) || nzchar(dir[2])), referencia = 0)
+  # Tarea 67: un enlace viejo de mapa.html con una ficha de perfil, a sueldo.html con la misma consulta
+  cs_ficha <- casos[!is.na(casos$ficha), ][1, ]
+  if (nrow(cs_ficha) && !is.na(cs_ficha$seccion)) {
+    f <- abrir(sprintf("?ficha=%s&seccion=%s", cs_ficha$ficha, cs_ficha$seccion), cs_ficha$seccion, pagina = "mapa.html")
+    filas[[length(filas) + 1L]] <- tibble::tibble(
+      id = "navegador_redireccion", detalle = sprintf("mapa.html?ficha=%s&seccion=%s", cs_ficha$ficha, cs_ficha$seccion),
+      calculado = as.numeric(is.null(f) || !endsWith(f$ruta, "/sueldo.html") || !grepl(cs_ficha$seccion, f$busqueda, fixed = TRUE) ||
+                               !grepl(paste0("ficha=", cs_ficha$ficha), f$busqueda, fixed = TRUE)),
+      referencia = 0)
+  }
 
   # Front page, map by levels (tasks 24-26) and phone width
   filas <- c(filas, comprobar_portada_navegador(b, evaluar, url, larga, perfiles, espera, pendientes = pendientes),
@@ -538,14 +553,30 @@ comprobar_portada_navegador <- function(b, evaluar, url, larga, perfiles, espera
     }
   }
 
-  # Te llega?: the typed pay reaches the map after the hash, never in the query
+  # Te llega?: the typed pay reaches the pay page (sueldo.html, task 67) after the hash, never in the query
   b$Page$navigate(url)
   esperar_navegador(evaluar, "document.getElementById('portada-dado-nota')?.textContent", espera)
   evaluar("document.getElementById('portada-neto').value = '1.500'; document.getElementById('portada-sueldo').requestSubmit(); true")
-  ok <- esperar_navegador(evaluar, "location.pathname.endsWith('/mapa.html') && document.getElementById('sueldo-neto')?.value === '1500' && !document.getElementById('sueldo-resumen')?.hidden", espera)
+  ok <- esperar_navegador(evaluar, "location.pathname.endsWith('/sueldo.html') && document.getElementById('sueldo-neto')?.value === '1500' && !document.getElementById('sueldo-resumen')?.hidden", espera)
   dir <- if (ok) jsonlite::fromJSON(evaluar("JSON.stringify([location.search, location.hash])")) else c("?", "?")
   filas[[length(filas) + 1L]] <- fila("navegador_tu_sueldo", "1.500 \u20ac desde la portada",
                                       !ok || grepl("1500|[?&]sueldo=", dir[1]) || nzchar(dir[2]) || !grepl("ficha=peon", dir[1], fixed = TRUE))
+  # Tarea 67 (decision del autor, 18-dic-2026): la puerta Explora lleva a mapa.html con la vista y sin el
+  # sueldo; al volver a sueldo.html sin nada del sueldo en la direccion, el sueldo sigue (la pestana)
+  if (ok) {
+    Sys.sleep(1)
+    evaluar("document.querySelector('.puertas a[data-puerta=\"explora\"]').click(); true")
+    en_mapa <- esperar_navegador(evaluar, "location.pathname.endsWith('/mapa.html') && !!document.querySelector('#ficha .ficha-vacia, #ficha .ficha-codigo')", espera)
+    dir_mapa <- if (en_mapa) evaluar("location.search + location.hash") else "?"
+    filas[[length(filas) + 1L]] <- fila("navegador_pestana", sprintf("Explora: mapa.html%s", dir_mapa),
+                                        !en_mapa || grepl("1500|sueldo=|ficha=", dir_mapa))
+    b$Page$navigate(paste0(raiz, "sueldo.html"))
+    vuelve <- esperar_navegador(evaluar, "document.getElementById('sueldo-neto')?.value === '1500' && !document.getElementById('sueldo-resumen')?.hidden", espera)
+    filas[[length(filas) + 1L]] <- fila("navegador_pestana", "de vuelta en sueldo.html, el sueldo de la pesta\u00f1a", !vuelve)
+    evaluar("sessionStorage.clear(); true")   # lo que sigue empieza sin sueldo guardado
+  } else {
+    filas[[length(filas) + 1L]] <- fila("navegador_pestana", "sin \u00abTu sueldo\u00bb desde la portada", TRUE)
+  }
 
   # Phone width: no horizontal overflow on the front page nor on the map. Afterwards, back to the
   # size of the session (clearing the override would also drop the size chromote set at the start)
@@ -840,7 +871,7 @@ comprobar_municipales_navegador <- function(b, evaluar, url, larga, raiz = ".", 
   filas
 }
 
-# Tarea 49: recorrido guiado en el mapa (navegador_historias). El texto y las claves esperadas salen
+# Tarea 49: recorrido guiado en sueldo.html (navegador_historias; antes, en mapa.html). El texto y las claves esperadas salen
 # del propio datos/historias.json que sirve la pagina; sin el fichero, una fila que se salta.
 # `hay_fichero`: si se sabe (web local), si el fichero existe; con NA (web publicada), se pregunta a
 # la pagina. En local no se pide si falta, para que su 404 no cuente en navegador_errores.
@@ -878,7 +909,7 @@ comprobar_historias_navegador <- function(b, evaluar, url, espera = 60, hay_fich
   }
   filas <- list()
   # Paso pedido en la direccion, con un sueldo compartido: el mapa sigue en el modo "necesario"
-  b$Page$navigate(sprintf("%smapa.html?historia=%s&paso=%d#sueldo=1500", url, historia, paso))
+  b$Page$navigate(sprintf("%ssueldo.html?historia=%s&paso=%d#sueldo=1500", url, historia, paso))
   l <- esperar_paso(paso)
   esperado <- pasos[[paso]]
   filas[[length(filas) + 1L]] <- fila(

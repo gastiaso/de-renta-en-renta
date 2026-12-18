@@ -29,6 +29,8 @@
 # Los textos llevan escapes \u: los caracteres no ASCII en el cuerpo de las funciones rompen targets.
 
 RUTA_CASILLAS_PORTADA <- file.path("inventario", "casillas_portada.csv")
+# Claves del juego en la direccion (web/js/modos.js, CLAVES_JUEGO; tarea 67): sus enlaces van a sueldo.html
+CLAVES_JUEGO_WEB <- c("ficha", "superficie", "umbral", "gastos", "regla", "linea", "historia")
 FAMILIAS_PORTADA <- c("ingresos", "alquiler", "compra", "barrio")   # las de la leyenda, con su banda
 # Las cuatro esquinas son casillas especiales, fuera de las familias (decision del autor, 12-nov-2026):
 # sin banda ni leyenda; la de inicio (Cobra la nomina, el salario de The Landlord's Game), en rojo, y
@@ -78,7 +80,7 @@ destino_ingles <- function(destino, destino_en = "") {
     if (!nzchar(d)) return("")
     partes <- regmatches(d, regexec("^([^?#]*)(\\?[^#]*)?(#.*)?$", d))[[1]]
     pagina <- partes[2]; consulta <- partes[3]; ancla <- partes[4]
-    if (pagina %in% c("mapa.html", "sobrecarga.html", "historico.html", "reglas.html", "", "./", "index.html", "tablero.html")) {   # F6, historico; tarea 64, reglas; tablero, 2-dic-2026
+    if (pagina %in% c("mapa.html", "sueldo.html", "sobrecarga.html", "historico.html", "reglas.html", "", "./", "index.html", "tablero.html")) {   # F6, historico; tarea 64, reglas; tablero, 2-dic-2026; sueldo, tarea 67
       consulta <- if (nzchar(consulta)) paste0(consulta, "&idioma=en") else "?idioma=en"
       return(paste0(pagina, consulta, ancla))
     }
@@ -245,13 +247,18 @@ comprobar_casillas_portada <- function(casillas, mapas = NULL, anclas = NULL, cl
   con_destino <- nzchar(casillas$destino)
   destinos <- c(casillas$destino[activa], destino_ingles(casillas$destino[activa], casillas$destino_en[activa]))
   partes <- lapply(destinos, partes_destino)
-  paginas_conocidas <- c("mapa.html", "sobrecarga.html", "metodo.html", "method.html", "datos.html", "data.html",
-                         "historico.html", "reglas.html")   # F6, historico; tarea 64, reglas del juego
+  paginas_conocidas <- c("mapa.html", "sueldo.html", "sobrecarga.html", "metodo.html", "method.html", "datos.html", "data.html",
+                         "historico.html", "reglas.html")   # F6, historico; tarea 64, reglas del juego; tarea 67, sueldo
   mapa_mal <- if (is.null(mapas)) 0 else sum(vapply(partes, function(p) {
     !is.null(p$parametros$mapa) && !p$parametros$mapa %in% mapas
   }, TRUE))
   clave_mal <- if (is.null(claves_estado)) 0 else sum(vapply(partes, function(p) {
-    p$pagina == "mapa.html" && any(!names(p$parametros) %in% claves_estado)
+    p$pagina %in% c("mapa.html", "sueldo.html") && any(!names(p$parametros) %in% claves_estado)
+  }, TRUE))
+  # Tarea 67: lo del juego (claves del sueldo, un recorrido o el ancla tu-sueldo) va a sueldo.html, no a
+  # mapa.html, que lo mandaria alli con una carga de mas (web/js/redireccion.js)
+  juego_en_mapa <- sum(vapply(partes, function(p) {
+    p$pagina == "mapa.html" && (any(names(p$parametros) %in% CLAVES_JUEGO_WEB) || identical(p$ancla, "tu-sueldo"))
   }, TRUE))
   ancla_mal <- if (is.null(anclas)) 0 else sum(vapply(partes, function(p) {
     nzchar(p$ancla) && !is.null(anclas[[p$pagina]]) && !p$ancla %in% anclas[[p$pagina]]
@@ -267,7 +274,8 @@ comprobar_casillas_portada <- function(casillas, mapas = NULL, anclas = NULL, cl
                 "familias fuera de las cuatro y la especial", "esquinas sin la familia especial o especiales fuera de las esquinas",
                 "textos vac\u00edos", "activas sin destino", "inactivas con destino",
                 "destinos fuera de las p\u00e1ginas del sitio", "mapas que no est\u00e1n en el manifiesto",
-                "claves del mapa que no son de estado.js", "anclas que no est\u00e1n en su p\u00e1gina",
+                "claves del mapa que no son de estado.js", "enlaces del juego a mapa.html (tarea 67)",
+                "anclas que no est\u00e1n en su p\u00e1gina",
                 "anclas de M\u00e9todo o Datos sin destino en ingl\u00e9s", "activas sin ayuda en los dos idiomas"),
     calculado = c(nrow(casillas), sum(sort(casillas$orden) != seq_len(nrow(casillas))), sum(duplicated(casillas$id)),
                   sum(!casillas$familia %in% c(FAMILIAS_PORTADA, FAMILIA_ESPECIAL)),
@@ -275,8 +283,8 @@ comprobar_casillas_portada <- function(casillas, mapas = NULL, anclas = NULL, cl
                   sum(!nzchar(trimws(casillas$texto_es)) | !nzchar(trimws(casillas$texto_en)) | !nzchar(casillas$id)),
                   sum(activa & !con_destino), sum(!activa & (con_destino | nzchar(casillas$destino_en))),
                   sum(!vapply(partes, function(p) p$pagina %in% paginas_conocidas, TRUE)), mapa_mal, clave_mal,
-                  ancla_mal, ancla_sin_ingles, sin_ayuda),
-    referencia = c(24, rep(0, 13))
+                  juego_en_mapa, ancla_mal, ancla_sin_ingles, sin_ayuda),
+    referencia = c(24, rep(0, 14))
   )
 }
 

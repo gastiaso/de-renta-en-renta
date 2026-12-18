@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tu sueldo · De renta en renta</title>
+  <meta name="description" content="Vivienda y sueldos, sección a sección">
+  <link rel="icon" href="estilo/fichas/llave.svg" type="image/svg+xml">
+  <!-- Dirección de la página, sus dos idiomas y la tarjeta que enseñan la mensajería y las redes al
+       pegar un enlace (estilo/tarjeta.png; web/herramientas/tarjeta.html). Direcciones absolutas: las
+       piden quienes leen estas etiquetas. -->
+  <link rel="canonical" href="https://gastiaso.github.io/de-renta-en-renta/sueldo.html">
+  <link rel="alternate" hreflang="es" href="https://gastiaso.github.io/de-renta-en-renta/sueldo.html">
+  <link rel="alternate" hreflang="en" href="https://gastiaso.github.io/de-renta-en-renta/sueldo.html?idioma=en">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="De renta en renta">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="Tu sueldo · De renta en renta">
+  <meta property="og:description" content="Vivienda y sueldos, sección a sección: cuánto de tu sueldo se iría en el alquiler en cada sección censal de España.">
+  <meta property="og:url" content="https://gastiaso.github.io/de-renta-en-renta/sueldo.html">
+  <meta property="og:image" content="https://gastiaso.github.io/de-renta-en-renta/estilo/tarjeta.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="De renta en renta: vivienda y sueldos, sección a sección">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- El diccionario y los manifiestos se piden ya, a la vez que los módulos, y no cuando
+       js/juego.js acaba de cargar con todo lo que importa (i18n.js y datos.js recogen estas
+       respuestas: precargado()). Mismas peticiones y mismas opciones que harían ellos. -->
+  <script>
+    window.__precarga = (() => {
+      const idioma = new URLSearchParams(location.search).get('idioma') === 'en' ? 'en' : 'es';
+      const pedir = (ruta, opciones) => fetch(ruta, opciones).catch(() => null);
+      const sinCache = { cache: 'no-cache' };
+      return {
+        [`i18n/${idioma}.json`]: pedir(`i18n/${idioma}.json`),
+        'datos/manifiesto.json': pedir('datos/manifiesto.json', sinCache),
+        'datos/portales/manifiesto.json': pedir('datos/portales/manifiesto.json', sinCache),
+        'datos/notariado/manifiesto.json': pedir('datos/notariado/manifiesto.json', sinCache),
+      };
+    })();
+  </script>
+  <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
+  <link rel="stylesheet" href="estilo/tokens.css">
+  <link rel="stylesheet" href="estilo/sitio.css">
+  <!-- Nombres de las librerías: el código importa «maplibre-gl», como lo haría con un empaquetador. -->
+  <script type="importmap">
+    { "imports": { "maplibre-gl": "./vendor/maplibre-gl/maplibre-gl.mjs" } }
+  </script>
+  <!-- Tarea 62: todos los módulos que importa js/juego.js (el núcleo, principal.js, y lo suyo; tarea 67),
+       para que el navegador los pida a la vez y no uno detrás de otro según los descubre (después del
+       mapa de importaciones). La lista la comprueba pruebas/web/carga.test.mjs contra las importaciones
+       de verdad. -->
+  <link rel="modulepreload" href="js/principal.js">
+  <link rel="modulepreload" href="js/estado.js">
+  <link rel="modulepreload" href="js/supuestos.js">
+  <link rel="modulepreload" href="js/i18n.js">
+  <link rel="modulepreload" href="js/datos.js">
+  <link rel="modulepreload" href="js/residual.js">
+  <link rel="modulepreload" href="js/mapa.js">
+  <link rel="modulepreload" href="vendor/maplibre-gl/maplibre-gl.mjs">
+  <link rel="modulepreload" href="js/colores.js">
+  <link rel="modulepreload" href="js/movil.js">
+  <link rel="modulepreload" href="js/ficha_flotante.js">
+  <link rel="modulepreload" href="js/leyenda.js">
+  <link rel="modulepreload" href="js/sueldo.js">
+  <link rel="modulepreload" href="js/formulas.js">
+  <link rel="modulepreload" href="js/familias.js">
+  <link rel="modulepreload" href="js/ficha.js">
+  <link rel="modulepreload" href="js/nombres.js">
+  <link rel="modulepreload" href="js/transparencia.js">
+  <link rel="modulepreload" href="js/escala_municipio.js">
+  <link rel="modulepreload" href="js/fiabilidad.js">
+  <link rel="modulepreload" href="js/percentil.js">
+  <link rel="modulepreload" href="js/comparador.js">
+  <link rel="modulepreload" href="js/buscador.js">
+  <link rel="modulepreload" href="js/barra_vista.js">
+  <link rel="modulepreload" href="js/exportar.js">
+  <link rel="modulepreload" href="js/imagen.js">
+  <link rel="modulepreload" href="js/modos.js">
+  <link rel="modulepreload" href="js/cis_ccaa.js">
+  <link rel="modulepreload" href="js/evolucion.js">
+  <link rel="modulepreload" href="js/notariado.js">
+  <link rel="modulepreload" href="js/panel_sueldo.js">
+  <link rel="modulepreload" href="js/compartir.js">
+  <link rel="modulepreload" href="js/aviso_imagen.js">
+  <link rel="modulepreload" href="js/historias.js">
+  <link rel="modulepreload" href="js/panel_historia.js">
+  <script src="vendor/pmtiles/pmtiles.js" defer></script>
+  <script type="module" src="js/juego.js"></script>
+</head>
+<body data-puerta="juega">
+  <!-- Accesibilidad (28-nov-2026): primer elemento de la página, se ve al recibir el foco -->
+  <a class="saltar" href="#contenido" data-i18n="interfaz.saltar">Saltar al contenido</a>
+  <div class="tablero">
+    <header class="cabecera">
+      <div class="marca">
+        <h1 class="marca-titulo"><a href="./" data-href-es="./" data-href-en="./?idioma=en" data-i18n="sitio.titulo">De renta en renta</a></h1>
+        <p class="marca-subtitulo" data-i18n="sitio.subtitulo">Vivienda y sueldos, sección a sección</p>
+      </div>
+      <!-- Tres puertas (decisión del autor, 2-dic-2026): Juega, Explora y Lee; debajo, el menú de la puerta en
+           que se está y lo común (docs/especificacion_portada.md, §1 bis). «Tu sueldo» y el modo historia son de
+           Juega (tarea 67, 18-dic-2026); la puerta «Explora» lleva al mapa con la vista que se ve (data-con-vista,
+           principal.js). -->
+      <nav class="puertas" data-i18n-aria="interfaz.puertas">
+        <a class="puerta-enlace" data-puerta="juega" href="tablero.html" aria-current="true" data-href-es="tablero.html" data-href-en="tablero.html?idioma=en" data-i18n="nav.juega">Juega</a>
+        <a class="puerta-enlace" data-puerta="explora" href="mapa.html" data-con-vista="atlas" data-i18n="nav.explora">Explora</a>
+        <span class="puerta-enlace puerta-pronto" data-puerta="lee" aria-disabled="true"><span data-i18n="nav.lee">Lee</span> <small data-i18n="portada.proximamente">próximamente</small></span>
+      </nav>
+      <nav class="navegacion" data-i18n-aria="interfaz.navegacion">
+        <a href="tablero.html" data-href-es="tablero.html" data-href-en="tablero.html?idioma=en" data-i18n="nav.tablero">Tablero</a>
+        <a href="sueldo.html" aria-current="page" data-i18n="nav.tu_sueldo">Tu sueldo</a>
+        <a href="sueldo.html?historia=centro" data-href-es="sueldo.html?historia=centro" data-href-en="sueldo.html?historia=centro&amp;idioma=en" data-i18n="nav.historias">Modo historia</a>
+        <span class="navegacion-separador" aria-hidden="true"></span>
+        <a href="reglas.html" data-href-es="reglas.html" data-href-en="reglas.html?idioma=en" data-i18n="nav.reglas">Reglas del juego</a>
+        <a href="datos.html" data-href-es="datos.html" data-href-en="data.html" data-i18n="nav.datos">Datos</a>
+        <a href="metodo.html" data-href-es="metodo.html" data-href-en="method.html" data-i18n="nav.metodo">Método</a>
+      </nav>
+      <div class="buscador" role="search">
+        <label class="oculto" for="buscador-entrada" data-i18n="interfaz.buscador.etiqueta">Buscar municipio o código postal</label>
+        <input id="buscador-entrada" type="search" role="combobox" autocomplete="off" spellcheck="false"
+               aria-autocomplete="list" aria-expanded="false" aria-controls="buscador-lista"
+               data-i18n-placeholder="interfaz.buscador.marcador">
+        <ul id="buscador-lista" class="buscador-lista" role="listbox" hidden></ul>
+      </div>
+      <div class="idioma" role="group" data-i18n-aria="interfaz.idioma">
+        <button type="button" data-idioma="es" aria-pressed="true" lang="es">ES</button>
+        <button type="button" data-idioma="en" aria-pressed="false" lang="en">EN</button>
+      </div>
+    </header>
+
+    <!-- data-modo: «sueldo» o «historia» (js/modos.js; 28-nov-2026): la columna lateral, con «Tu sueldo» o, en el
+         modo historia, con el panel del paso y sin la tarjeta del sueldo -->
+    <main id="contenido" class="explorador" tabindex="-1" data-modo="sueldo">
+      <div class="mapa-columna">
+        <!-- Tarea 50: en pantallas estrechas, la tipología y las descargas se pliegan tras el botón
+             «Más opciones» (movil.js); en escritorio, el botón no se ve y la barra no cambia. -->
+        <div id="barra-vista" class="barra-vista" role="group" data-i18n-aria="interfaz.vista.region" data-plegada="true">
+          <label class="barra-campo barra-campo-mapa">
+            <span id="vista-mapa-titulo" data-i18n="interfaz.vista.mapa">Mapa</span>
+            <select id="vista-mapa" aria-labelledby="vista-mapa-titulo"></select>
+          </label>
+          <label class="barra-campo">
+            <span id="vista-anio-titulo" data-i18n="interfaz.vista.anio">Año</span>
+            <select id="vista-anio" aria-labelledby="vista-anio-titulo"></select>
+          </label>
+          <button id="vista-plegar" type="button" class="boton barra-plegar" aria-expanded="false"
+                  aria-controls="vista-tipologia vista-descargas" data-i18n="interfaz.vista.mas_opciones">Más opciones</button>
+          <div id="vista-tipologia" class="barra-campo barra-plegable" role="group" aria-labelledby="vista-tipologia-titulo" hidden>
+            <span id="vista-tipologia-titulo" data-i18n="interfaz.vista.tipologia">Vivienda</span>
+            <span class="barra-botones">
+              <button type="button" data-tipologia="VC" aria-pressed="true" data-i18n="interfaz.vista.vc" data-i18n-title="vocabulario.tipologia.VC">Colectiva</button>
+              <button type="button" data-tipologia="VU" aria-pressed="false" data-i18n="interfaz.vista.vu" data-i18n-title="vocabulario.tipologia.VU">Unifamiliar</button>
+            </span>
+          </div>
+          <div id="vista-ahorro" class="barra-campo" role="group" aria-labelledby="vista-ahorro-titulo" hidden>
+            <span id="vista-ahorro-titulo" data-i18n="interfaz.vista.ahorro">Ahorro</span>
+            <span class="barra-botones">
+              <button type="button" data-ahorro="10" aria-pressed="false">10 %</button>
+              <button type="button" data-ahorro="20" aria-pressed="true">20 %</button>
+              <button type="button" data-ahorro="30" aria-pressed="false">30 %</button>
+            </span>
+          </div>
+          <div id="vista-descargas" class="barra-campo barra-descargas barra-plegable" role="group" aria-labelledby="exportar-titulo">
+            <span id="exportar-titulo" data-i18n="interfaz.exportar.titulo">Descargar</span>
+            <span class="barra-botones">
+              <button id="exportar-csv" type="button" data-i18n="interfaz.exportar.csv"
+                      data-i18n-aria="interfaz.exportar.csv_largo" data-i18n-title="interfaz.exportar.csv_largo">Datos (CSV)</button>
+              <button id="exportar-png" type="button" data-i18n="interfaz.exportar.png"
+                      data-i18n-aria="interfaz.exportar.png_largo" data-i18n-title="interfaz.exportar.png_largo">Imagen (PNG)</button>
+            </span>
+          </div>
+          <p id="exportar-estado" class="barra-estado oculto" aria-live="polite"></p>
+        </div>
+
+        <section class="mapa-marco" data-i18n-aria="interfaz.mapa.region">
+          <div id="mapa" class="mapa"></div>
+          <!-- Etiqueta con los nombres del territorio bajo el ratón (tarea 25): solo con ratón; lo
+               mismo lo dice la ficha, que es la que leen los lectores de pantalla. -->
+          <div id="mapa-etiqueta" class="mapa-etiqueta" aria-hidden="true" hidden></div>
+          <p id="aviso-ejemplo" class="etiqueta-ejemplo aviso-mapa" hidden
+             data-i18n="avisos.ejemplo" data-i18n-title="interfaz.ejemplo_nota">Datos de ejemplo</p>
+          <!-- F5: etiqueta de dato privado de oferta (capa de portales, indicador 13), con su mapa -->
+          <p id="aviso-privado" class="etiqueta-privado aviso-mapa aviso-mapa-privado" hidden></p>
+          <p id="aviso-escala" class="aviso-escala" role="status" hidden data-i18n="interfaz.mapa.sin_dato_escala">Este mapa no tiene datos a esta escala: acerca el mapa.</p>
+          <p id="aviso-periodo" class="aviso-escala" role="status" hidden></p>
+          <!-- Datos de una vista que no llegan («Reintentar») o historia que no se puede abrir («Cerrar») -->
+          <p id="aviso-error" class="aviso-escala aviso-error" role="alert" hidden>
+            <span id="aviso-error-texto"></span>
+            <button id="aviso-error-boton" type="button" class="boton"></button>
+          </p>
+          <!-- Tarea 51: indicador de carga, visible desde el principio hasta que el mapa queda pintado -->
+          <p id="mapa-cargando" class="mapa-cargando" role="status" data-i18n="interfaz.mapa.cargando">Cargando el mapa…</p>
+          <div id="leyenda" class="leyenda" hidden></div>
+        </section>
+        <!-- La ficha (28-nov-2026): en escritorio, un panel que flota sobre el mapa, a la derecha, con su
+             cierre (× y Escape) y el foco al abrirse por una elección (ficha_flotante.js); en pantallas
+             estrechas, justo debajo del mapa. Se rehace entera en cada repintado: no es región viva. A
+             los lectores de pantalla se les anuncia aparte, y solo cuando cambia, qué territorio es y su
+             cifra (principal.js). data-estado: «vacia», «aviso», «abierta» o «error» (ficha.js). -->
+        <aside id="ficha" class="tarjeta ficha" tabindex="-1" aria-labelledby="ficha-titulo" data-estado="vacia"></aside>
+        <p id="ficha-anuncio" class="oculto" role="status"></p>
+        <!-- Tarea 53: fecha de los datos (la del manifiesto), «Método en dos páginas», fe de erratas y
+             «Avisar de un error» (transparencia.js) -->
+        <p id="mapa-pie" class="mapa-pie"><a href="https://github.com/gastiaso/de-renta-en-renta/issues" data-i18n="interfaz.transparencia.error">Avisar de un error</a></p>
+      </div>
+
+      <div class="lateral">
+        <!-- Tarea 49: recorrido guiado (?historia=…&paso=…), con los textos de datos/historias.json;
+             lo pinta panel_historia.js y, sin historia o sin el fichero, no se ve. -->
+        <section id="historia" class="tarjeta historia" aria-labelledby="historia-titulo" hidden>
+          <header class="tarjeta-cabecera">
+            <p class="historia-etiqueta" data-i18n="interfaz.historia.etiqueta">Historia</p>
+            <h2 id="historia-titulo" class="tarjeta-titulo"></h2>
+          </header>
+          <div class="historia-cuerpo">
+            <label class="campo historia-elegir">
+              <span data-i18n="interfaz.historia.elegir">Historia</span>
+              <select id="historia-elegir"></select>
+            </label>
+            <div id="historia-paso" class="historia-paso" aria-live="polite" tabindex="-1">
+              <p id="historia-entradilla" class="historia-entradilla" hidden></p>
+              <p id="historia-contador" class="historia-contador"></p>
+              <h3 id="historia-paso-titulo" class="historia-paso-titulo"></h3>
+              <p id="historia-texto" class="historia-texto"></p>
+              <p id="historia-fuente" class="nota historia-fuente"></p>
+              <p id="historia-enlace" class="historia-enlace" hidden><a href="#"></a></p>
+            </div>
+            <!-- Matices de método del paso, plegados y fuera de la región viva: quien los quiera, los abre -->
+            <details id="historia-nota" class="historia-nota" hidden>
+              <summary data-i18n="interfaz.historia.nota">Cómo se mide</summary>
+              <p id="historia-nota-texto" class="nota"></p>
+            </details>
+            <div class="acciones historia-acciones">
+              <button id="historia-anterior" type="button" class="boton" data-i18n="interfaz.historia.anterior">Anterior</button>
+              <button id="historia-siguiente" type="button" class="boton boton-principal" data-i18n="interfaz.historia.siguiente">Siguiente</button>
+              <button id="historia-salir" type="button" class="boton historia-salir" data-i18n="interfaz.historia.salir"
+                      data-i18n-title="interfaz.historia.salir_largo">Salir</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="tu-sueldo" class="tarjeta sueldo" aria-labelledby="sueldo-titulo" tabindex="-1">
+          <header class="tarjeta-cabecera">
+            <h2 id="sueldo-titulo" class="tarjeta-titulo" data-i18n="nav.tu_sueldo">Tu sueldo</h2>
+          </header>
+          <div class="sueldo-cuerpo">
+            <p id="sueldo-intro" class="sueldo-intro"></p>
+            <div class="campos">
+              <label class="campo">
+                <span data-i18n="interfaz.sueldo.neto">Ingresos netos al mes</span>
+                <span class="campo-euros"><input id="sueldo-neto" type="text" inputmode="decimal" autocomplete="off"><span aria-hidden="true">€</span></span>
+              </label>
+              <label class="campo">
+                <span data-i18n="interfaz.sueldo.segundo">Segundo ingreso (opcional)</span>
+                <span class="campo-euros"><input id="sueldo-segundo" type="text" inputmode="decimal" autocomplete="off"><span aria-hidden="true">€</span></span>
+              </label>
+            </div>
+            <p id="sueldo-error" class="nota sueldo-error" role="alert" hidden data-i18n="interfaz.sueldo.error">Escribe los ingresos netos al mes en euros, por ejemplo 1500.</p>
+            <div id="sueldo-pagas" class="selector" role="group" aria-labelledby="sueldo-pagas-titulo">
+              <span id="sueldo-pagas-titulo" class="selector-titulo" data-i18n="interfaz.sueldo.pagas">Pagas al año</span>
+              <button type="button" data-pagas="12" aria-pressed="true">12</button>
+              <button type="button" data-pagas="14" aria-pressed="false">14</button>
+            </div>
+            <div id="sueldo-fichas" class="fichas" role="group" aria-labelledby="sueldo-fichas-titulo">
+              <span id="sueldo-fichas-titulo" class="selector-titulo" data-i18n="interfaz.sueldo.fichas">O elige una ficha</span>
+              <div class="fichas-botones"></div>
+            </div>
+            <div id="sueldo-superficie" class="selector" role="group" aria-labelledby="sueldo-superficie-titulo">
+              <span id="sueldo-superficie-titulo" class="selector-titulo" data-i18n="interfaz.sueldo.superficie">Vivienda</span>
+              <button type="button" data-superficie="50" aria-pressed="true">50 m²</button>
+              <button type="button" data-superficie="70" aria-pressed="false">70 m²</button>
+              <button type="button" data-superficie="90" aria-pressed="false">90 m²</button>
+              <button type="button" data-superficie="tipica" aria-pressed="false" data-i18n="interfaz.sueldo.tipica">Típica</button>
+            </div>
+            <p id="sueldo-superficie-nota" class="nota" hidden></p>
+            <div id="sueldo-umbral" class="selector" role="group" aria-labelledby="sueldo-umbral-titulo">
+              <span id="sueldo-umbral-titulo" class="selector-titulo">Umbral (solo alquiler)</span>
+              <button type="button" data-umbral="30" aria-pressed="true">30 %</button>
+              <button type="button" data-umbral="40" aria-pressed="false">40 %</button>
+            </div>
+            <div class="sueldo-gastos">
+              <label class="casilla-gastos">
+                <input id="sueldo-gastos" type="checkbox" aria-describedby="sueldo-gastos-nota">
+                <span data-i18n="interfaz.sueldo.gastos">Añadir otros gastos de vivienda</span>
+              </label>
+              <p id="sueldo-gastos-nota" class="nota"></p>
+            </div>
+            <div id="sueldo-regla" class="selector" role="group" aria-labelledby="sueldo-regla-titulo" hidden>
+              <span id="sueldo-regla-titulo" class="selector-titulo" data-i18n="interfaz.residual.regla">Regla</span>
+              <button type="button" data-regla="porcentaje" aria-pressed="true">30 % del ingreso</button>
+              <button type="button" data-regla="residual" aria-pressed="false" data-i18n="interfaz.residual.regla_residual">Lo que queda</button>
+            </div>
+            <div id="sueldo-linea" class="selector" role="group" aria-labelledby="sueldo-linea-titulo" hidden>
+              <span id="sueldo-linea-titulo" class="selector-titulo" data-i18n="interfaz.residual.linea">Línea</span>
+              <button type="button" data-linea="imv" aria-pressed="true" data-i18n="interfaz.residual.linea_imv">Ingreso mínimo vital</button>
+              <button type="button" data-linea="ecv" aria-pressed="false" data-i18n="interfaz.residual.linea_ecv">Umbral de pobreza</button>
+            </div>
+            <p id="sueldo-linea-nota" class="nota" hidden></p>
+            <p id="sueldo-resumen" class="sueldo-resumen" aria-live="polite" hidden></p>
+            <p id="sueldo-aviso" class="sueldo-aviso" hidden data-i18n="interfaz.sueldo.aviso_parque">Es el alquiler de quien ya tiene contrato; quien busca piso hoy suele pagar más.</p>
+            <p id="sueldo-detalle" class="nota" hidden></p>
+            <div class="acciones">
+              <button id="sueldo-volver" type="button" class="boton" data-i18n="interfaz.sueldo.volver" hidden>Ver el sueldo necesario</button>
+              <button id="sueldo-compartir" type="button" class="boton boton-principal" data-i18n="interfaz.compartir.boton">Compartir</button>
+            </div>
+            <p class="nota" data-i18n="interfaz.sueldo.privacidad">Los ingresos escritos no salen de este dispositivo.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="compartir" class="dialogo" aria-labelledby="compartir-titulo">
+    <h2 id="compartir-titulo" class="tarjeta-titulo" data-i18n="interfaz.compartir.titulo">Compartir esta vista</h2>
+    <p id="compartir-aviso"></p>
+    <input id="compartir-enlace" class="dialogo-enlace" type="text" readonly data-i18n-aria="interfaz.compartir.enlace">
+    <div class="acciones">
+      <button id="compartir-con" type="button" class="boton" data-i18n="interfaz.compartir.copiar_con">Copiar con mi sueldo</button>
+      <button id="compartir-sin" type="button" class="boton boton-principal" data-i18n="interfaz.compartir.copiar_sin">Copiar sin el sueldo</button>
+      <button id="compartir-cerrar" type="button" class="boton" data-i18n="interfaz.compartir.cerrar">Cerrar</button>
+    </div>
+    <p id="compartir-hecho" class="nota" aria-live="polite"></p>
+  </dialog>
+
+  <dialog id="aviso-imagen" class="dialogo" aria-labelledby="aviso-imagen-titulo" aria-describedby="aviso-imagen-texto">
+    <h2 id="aviso-imagen-titulo" class="tarjeta-titulo" data-i18n="interfaz.exportar.aviso_titulo">Descargar la imagen</h2>
+    <p id="aviso-imagen-texto"></p>
+    <div class="acciones">
+      <button id="aviso-imagen-no" type="button" class="boton boton-principal" data-i18n="interfaz.exportar.aviso_no">Cancelar</button>
+      <button id="aviso-imagen-si" type="button" class="boton" data-i18n="interfaz.exportar.aviso_si">Descargar la imagen</button>
+    </div>
+  </dialog>
+
+  <noscript>
+    <p class="sin-js">Esta web necesita JavaScript para dibujar el mapa. · This site needs JavaScript to draw the map.</p>
+  </noscript>
+</body>
+</html>

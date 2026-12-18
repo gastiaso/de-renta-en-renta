@@ -21,7 +21,7 @@ import { join } from 'node:path';
 const raiz = process.cwd();
 const leerTexto = (...ruta) => readFileSync(join(raiz, ...ruta), 'utf8');
 const leerJson = (...ruta) => JSON.parse(leerTexto(...ruta));
-const PAGINAS = ['index.html', 'tablero.html', 'mapa.html', 'sobrecarga.html', 'reglas.html', 'historico.html'];
+const PAGINAS = ['index.html', 'tablero.html', 'mapa.html', 'sueldo.html', 'sobrecarga.html', 'reglas.html', 'historico.html'];   // sueldo.html: tarea 67
 const i18n = { es: leerJson('web', 'i18n', 'es.json'), en: leerJson('web', 'i18n', 'en.json') };
 const clave = (dic, k) => k.split('.').reduce((o, x) => o?.[x], dic);
 
@@ -43,7 +43,7 @@ test('«Saltar al contenido»: primer elemento de cada página con menú y de la
     const primero = /<(a|div|header|main|p|section|nav)\b[^>]*>/.exec(cuerpo.replace(/<!--[\s\S]*?-->/g, ''))?.[0] ?? '';
     assert.equal(primero, '<a class="saltar" href="#contenido" data-i18n="interfaz.saltar">', pagina);
     assert.match(html, /<a class="saltar" href="#contenido" data-i18n="interfaz\.saltar">Saltar al contenido<\/a>/, pagina);
-    assert.match(html, /<main id="contenido" class="[a-z-]+" tabindex="-1"( data-modo="mapa")?>/, pagina);
+    assert.match(html, /<main id="contenido" class="[a-z-]+" tabindex="-1"( data-modo="(mapa|sueldo)")?>/, pagina);
   }
   const plantilla = leerTexto('web', 'herramientas', 'plantilla_documento.html');
   assert.match(plantilla, /<body>\n  <a class="saltar" href="#contenido">\$texto_saltar\$<\/a>/);
@@ -145,12 +145,16 @@ test('«reducir movimiento»: cada animación de CSS y cada desplazamiento suave
 });
 
 test('regiones vivas: los resúmenes que cambian se anuncian (y la ficha, solo qué territorio es y su cifra)', () => {
-  const mapa = leerTexto('web', 'mapa.html');
-  assert.match(mapa, /<p id="sueldo-resumen" class="sueldo-resumen" aria-live="polite" hidden><\/p>/);
-  assert.match(mapa, /<p id="ficha-anuncio" class="oculto" role="status"><\/p>/);
-  assert.match(mapa, /<div id="historia-paso" class="historia-paso" aria-live="polite" tabindex="-1">/);
-  assert.match(mapa, /<p id="exportar-estado" class="barra-estado oculto" aria-live="polite"><\/p>/);
-  assert.match(mapa, /<p id="sueldo-error" class="nota sueldo-error" role="alert"/);
+  // Tarea 67: lo común, en las dos páginas del explorador; «Tu sueldo» y el recorrido, en sueldo.html
+  for (const pagina of ['mapa.html', 'sueldo.html']) {
+    const html = leerTexto('web', pagina);
+    assert.match(html, /<p id="ficha-anuncio" class="oculto" role="status"><\/p>/, pagina);
+    assert.match(html, /<p id="exportar-estado" class="barra-estado oculto" aria-live="polite"><\/p>/, pagina);
+  }
+  const juego = leerTexto('web', 'sueldo.html');
+  assert.match(juego, /<p id="sueldo-resumen" class="sueldo-resumen" aria-live="polite" hidden><\/p>/);
+  assert.match(juego, /<div id="historia-paso" class="historia-paso" aria-live="polite" tabindex="-1">/);
+  assert.match(juego, /<p id="sueldo-error" class="nota sueldo-error" role="alert"/);
   // Máquina del tiempo: la lectura de los bloques con selector, viva desde después del primer pintado
   const historico = leerTexto('web', 'js', 'historico.js');
   const tras = historico.split('  pintarTodo();\n')[1] ?? '';

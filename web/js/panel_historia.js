@@ -1,6 +1,6 @@
-// Panel del recorrido guiado en mapa.html (backlog, tarea 49): título de la historia, «Paso n de N»,
+// Panel del recorrido guiado en sueldo.html (backlog, tarea 49; antes, en mapa.html): título de la historia, «Paso n de N»,
 // título, texto, fuente y enlace del paso, el desplegable «Cómo se mide» (la nota del paso, si la
-// trae), selector de historia y botones Anterior, Siguiente y Salir. La lógica (qué paso, qué cambia en el mapa) está en historias.js y principal.js; aquí solo
+// trae), selector de historia y botones Anterior, Siguiente y Salir. La lógica (qué paso, qué cambia en el mapa) está en historias.js y juego.js; aquí solo
 // el DOM. Accesible: el paso es una región aria-live; las flechas izquierda y derecha, con el foco en
 // el panel (no en el selector), van al paso anterior y al siguiente; si el botón pulsado deja de
 // valer (primer o último paso), el foco pasa al texto del paso.

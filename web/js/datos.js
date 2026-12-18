@@ -8,7 +8,7 @@
 
 const MANIFIESTOS = ['datos/manifiesto.json', 'datos/ejemplo/manifiesto.json'];
 
-// Respuesta que la cabecera de mapa.html ya ha pedido (window.__precarga), una sola vez; sin ella
+// Respuesta que la cabecera de mapa.html o sueldo.html ya ha pedido (window.__precarga), una sola vez; sin ella
 // (otras páginas, pruebas) o si falló, null y se pide aquí.
 function precargado(ruta) {
   const p = globalThis.__precarga?.[ruta];
@@ -214,6 +214,14 @@ export const codificacionDe = (m, serie) => {
   return escala ? { ...m.codificacion, escala } : m.codificacion;
 };
 export const cargarIndicador = (m, serie, periodo) => cargarValores(m, serie, 'sc', periodo);
+
+// Estado de un territorio en varias series, como el gris del mapa: secreto si alguna lo es; si no, sin dato si a
+// alguna le falta; si no, estimado si alguna lo es; si no, dato. `nombres`: el de cada serie (codificacion.estados).
+// Lo usan la ficha, la etiqueta y «Ver como tabla» (antes, en tabla_vista.js, que lo reexporta; tarea 67).
+export function estadoDeFila(nombres) {
+  for (const e of ['secreto', 'ausente', 'estimado']) if (nombres.includes(e)) return e;
+  return nombres.includes('dato') ? 'dato' : 'ausente';
+}
 
 // Valor de un territorio: { valor, estado } o null.
 export async function valorDe(m, serie, nivel, codigo, periodo) {

@@ -261,7 +261,7 @@ escribir_muestra_supuestos <- function(terminos, supuestos = SUPUESTOS_INVENTARI
 # Compuerta del módulo de supuestos.
 comprobar_supuestos <- function(supuestos, terminos, larga_derivados, superficie_tipica,
                                 ruta_js = file.path("web", "js", "supuestos.js"),
-                                ruta_mapa = file.path("web", "mapa.html"),
+                                rutas_paginas = file.path("web", c("mapa.html", "sueldo.html")),
                                 ruta_muestra = file.path("pruebas", "datos", "supuestos_muestra.json")) {
   fila <- function(id, detalle, calculado, referencia) {
     tibble::tibble(id = id, detalle = detalle, calculado = as.numeric(calculado), referencia = as.numeric(referencia))
@@ -297,10 +297,11 @@ comprobar_supuestos <- function(supuestos, terminos, larga_derivados, superficie
   )
   distintas <- names(r)[!vapply(r, function(p) isTRUE(all.equal(unname(unlist(p[1])), unname(unlist(p[2])))), logical(1))]
   constantes <- fila("supuestos_r", paste(c("constantes distintas del CSV:", distintas), collapse = " "), length(distintas), 0)
-  # 3. Web: supuestos.js generado desde el CSV y botones de mapa.html (el manifiesto lleva
+  # 3. Web: supuestos.js generado desde el CSV y botones de mapa.html y sueldo.html (tarea 67: los de
+  # la tarjeta Tu sueldo, en sueldo.html; el ahorro, en la barra de las dos; el manifiesto lleva
   # SUPUESTOS_WEB, ya comprobado en el punto 2).
   js <- if (file.exists(ruta_js)) readLines(ruta_js, encoding = "UTF-8", warn = FALSE) else character(0)
-  mapa <- paste(readLines(ruta_mapa, encoding = "UTF-8", warn = FALSE), collapse = "\n")
+  mapa <- paste(unlist(lapply(rutas_paginas, readLines, encoding = "UTF-8", warn = FALSE)), collapse = "\n")
   botones <- function(atributo) {
     m <- regmatches(mapa, gregexpr(sprintf("data-%s=\"([0-9]+)\"", atributo), mapa))[[1]]
     as.numeric(gsub("[^0-9]", "", m))

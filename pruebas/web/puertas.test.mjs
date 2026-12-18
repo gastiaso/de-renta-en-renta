@@ -3,8 +3,9 @@
 // «Sobrecarga») y Lee (los estudios; «próximamente» hasta el primero).
 //   - la cabecera de cada página: las tres puertas, la de la página marcada, y debajo el menú de esa
 //     puerta y lo común (Reglas del juego, Datos y Método), en ese orden;
-//   - el mapa, con los dos menús: el de Explora en «Mapa» y el de Juega en «Tu sueldo» y en el modo
-//     historia (body[data-puerta], que pone principal.js con puertaDelModo() de modos.js);
+//   - mapa.html, de Explora, y sueldo.html, de Juega («Tu sueldo» y el modo historia; tarea 67), cada una con el
+//     menú de su puerta (body[data-puerta], que pone principal.js con puertaDelModo() de modos.js); la puerta
+//     «Explora» de sueldo.html lleva la vista al mapa (data-con-vista);
 //   - la plantilla de «Método» y «Datos», el flujo de Pages y sus textos;
 //   - el inicio (index.html): las tres puertas, lo común, el pie y lo que precarga; js/inicio.js;
 //   - los textos nuevos en los dos idiomas y los estilos.
@@ -33,7 +34,8 @@ const EXPLORA = ['nav.mapa', 'nav.historico', 'nav.sobrecarga'];
 const CONTRATO = {
   'index.html': { puerta: null, menu: [], propia: null, idioma: 'href' },
   'tablero.html': { puerta: 'juega', menu: JUEGA, propia: 'nav.tablero', idioma: 'href' },
-  'mapa.html': { puerta: 'explora', menu: [...EXPLORA, ...JUEGA], propia: 'nav.mapa', idioma: 'href' },
+  'mapa.html': { puerta: 'explora', menu: EXPLORA, propia: 'nav.mapa', idioma: 'href' },
+  'sueldo.html': { puerta: 'juega', menu: JUEGA, propia: 'nav.tu_sueldo', idioma: 'href', conVista: 'explora' },   // tarea 67
   'historico.html': { puerta: 'explora', menu: EXPLORA, propia: 'nav.historico', idioma: 'pagina' },
   'sobrecarga.html': { puerta: 'explora', menu: EXPLORA, propia: 'nav.sobrecarga', idioma: 'pagina' },
   'reglas.html': { puerta: null, menu: [], propia: 'nav.reglas', idioma: 'pagina' },
@@ -65,7 +67,9 @@ test('cabecera: las tres puertas en orden en todas las páginas con menú; la de
     assert.deepEqual(marcadas, c.puerta ? [c.puerta] : [], pagina);
     // El idioma de los enlaces, como el resto de la página
     for (const e of [juega, explora]) {
-      if (c.idioma === 'href') assert.match(e[3], /data-href-es="[^"]+" data-href-en="[^"]+\?idioma=en"/, pagina);
+      // La puerta que lleva la vista a la otra página (sueldo.html → mapa.html): su enlace lo pone principal.js
+      if (c.conVista === e[2]) assert.match(e[3], /data-con-vista="atlas"/, pagina);
+      else if (c.idioma === 'href') assert.match(e[3], /data-href-es="[^"]+" data-href-en="[^"]+\?idioma=en"/, pagina);
       else assert.match(e[3], /data-pagina="(tablero|mapa)\.html" data-enlace=""/, pagina);
     }
   }
@@ -88,23 +92,22 @@ test('cabecera: el menú de la puerta y lo común (Reglas del juego, Datos y Mé
     assert.ok(cabecera.indexOf('class="puertas"') >= 0 && cabecera.indexOf('class="puertas"') < cabecera.indexOf('class="navegacion"'), pagina);
   }
   // Fuera del inicio, el título lleva a la raíz (el inicio)
-  for (const pagina of ['tablero.html', 'mapa.html', 'historico.html', 'sobrecarga.html', 'reglas.html']) {
+  for (const pagina of ['tablero.html', 'mapa.html', 'sueldo.html', 'historico.html', 'sobrecarga.html', 'reglas.html']) {
     assert.match(leerTexto('web', pagina), /class="marca-titulo[^"]*"><a href="\.\/"/, pagina);
   }
 });
 
-test('mapa: los dos menús, el de Explora en «Mapa» y el de Juega en «Tu sueldo» y el modo historia', () => {
-  const html = leerTexto('web', 'mapa.html');
-  const nav = menuDe(html);
-  const grupo = (puerta) => bloque(nav, new RegExp(`<div class="navegacion-grupo" data-puerta="${puerta}">([\\s\\S]*?)<\\/div>`));
-  assert.deepEqual(claves(grupo('explora')), EXPLORA);
-  assert.deepEqual(claves(grupo('juega')), JUEGA);
-  assert.match(grupo('juega'), /<a href="#tu-sueldo" data-i18n="nav\.tu_sueldo">/);
-  // Sin JavaScript (o hasta que se sabe el modo), el de Explora: el del modo «Mapa»
-  assert.match(html, /<body data-puerta="explora">/);
-  const css = leerTexto('web', 'estilo', 'sitio.css');
-  assert.match(css, /\.navegacion-grupo \{ display: contents; \}/);
-  assert.match(css, /body\[data-puerta="juega"\] \.navegacion-grupo\[data-puerta="explora"\],\s*body:not\(\[data-puerta="juega"\]\) \.navegacion-grupo\[data-puerta="juega"\] \{ display: none; \}/);
+test('mapa.html y sueldo.html (tarea 67): el menú de Explora en «Mapa» y el de Juega en «Tu sueldo» y el modo historia', () => {
+  const atlas = leerTexto('web', 'mapa.html');
+  const juego = leerTexto('web', 'sueldo.html');
+  assert.deepEqual(claves(menuDe(atlas)), [...EXPLORA, ...COMUN]);
+  assert.deepEqual(claves(menuDe(juego)), [...JUEGA, ...COMUN]);
+  assert.match(menuDe(juego), /<a href="sueldo\.html\?historia=centro" data-href-es="sueldo\.html\?historia=centro" data-href-en="sueldo\.html\?historia=centro&amp;idioma=en" data-i18n="nav\.historias">/);
+  // Sin JavaScript, la puerta de cada página; ya sin los dos menús de antes
+  assert.match(atlas, /<body data-puerta="explora">/);
+  assert.match(juego, /<body data-puerta="juega">/);
+  for (const html of [atlas, juego]) assert.doesNotMatch(html, /navegacion-grupo/);
+  assert.doesNotMatch(leerTexto('web', 'estilo', 'sitio.css'), /navegacion-grupo/);
   // La puerta de cada modo, y principal.js la pone en el cuerpo y en la cabecera
   assert.equal(M.puertaDelModo('mapa'), 'explora');
   assert.equal(M.puertaDelModo('sueldo'), 'juega');
@@ -144,7 +147,7 @@ test('inicio (index.html): las tres puertas, con su entrada principal y lo que h
     const li = puertas.split(`data-puerta="${puerta}">`)[1].split('</li>\n        <li class="inicio-puerta')[0];
     return [...li.matchAll(/<a (?:class="[^"]*" )?href="([^"]+)"/g)].map((m) => m[1]);
   };
-  assert.deepEqual(destinos('juega'), ['tablero.html', 'tablero.html', 'mapa.html#tu-sueldo', 'mapa.html?historia=centro']);
+  assert.deepEqual(destinos('juega'), ['tablero.html', 'tablero.html', 'sueldo.html#tu-sueldo', 'sueldo.html?historia=centro']);
   assert.deepEqual(destinos('explora'), ['mapa.html', 'mapa.html', 'historico.html', 'sobrecarga.html']);
   assert.deepEqual(destinos('lee'), []);
   assert.match(puertas, /<li class="inicio-puerta inicio-puerta-pronto" data-puerta="lee">/);
@@ -175,7 +178,7 @@ test('inicio: la redirección de los enlaces viejos, primero; un modulepreload p
     .map((m) => posix.join('js', m[1])).sort();
   assert.deepEqual(precargas, importados);
   const prefetch = [...cabeza.matchAll(/<link rel="prefetch" href="([^"]+)">/g)].map((m) => m[1]);
-  for (const x of ['tablero.html', 'js/portada.js', 'js/principal.js']) assert.ok(prefetch.includes(x), x);
+  for (const x of ['tablero.html', 'js/portada.js', 'js/principal.js', 'js/atlas.js', 'js/juego.js']) assert.ok(prefetch.includes(x), x);
   for (const x of prefetch) assert.ok(existsSync(join(raiz, 'web', x)), x);
   // El tablero ya no redirige: los enlaces viejos llegan a la raíz
   const tablero = leerTexto('web', 'tablero.html');

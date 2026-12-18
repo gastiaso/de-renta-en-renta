@@ -62,12 +62,12 @@ test('js/supuestos.js reproduce inventario/supuestos.csv', () => {
   assert.ok(Object.isFrozen(SUPUESTOS) && Object.isFrozen(SUPUESTOS.superficies));
 });
 
-test('sueldo.js, estado.js y mapa.html usan los supuestos del CSV', () => {
+test('sueldo.js, estado.js y sueldo.html usan los supuestos del CSV', () => {
   assert.deepEqual(sueldo.SUPERFICIES, SUPUESTOS.superficies);
   assert.equal(sueldo.SUPERFICIE_DOS_SUELDOS, SUPUESTOS.superficie_dos_sueldos);
   assert.deepEqual(sueldo.UMBRALES, SUPUESTOS.umbrales);
   assert.deepEqual(sueldo.LIMITES_LLEGA, SUPUESTOS.limites_llega);
-  const html = leer('web', 'mapa.html');
+  const html = leer('web', 'sueldo.html');   // tarea 67: la tarjeta «Tu sueldo», en sueldo.html
   const botones = (a) => [...html.matchAll(new RegExp(`data-${a}="(\\d+)"`, 'g'))].map((m) => Number(m[1]));
   assert.deepEqual(botones('superficie'), [...SUPUESTOS.superficies]);
   assert.deepEqual(botones('umbral'), [...SUPUESTOS.umbrales]);

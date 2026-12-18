@@ -1,17 +1,21 @@
-// Arranque del mapa (mapa.html) y coordinación: estado de la vista (URL), idioma, datos, barra de
-// la vista (mapa, año, tipología y descargas), mapa, leyenda, «Tu sueldo», ficha de sección o de
-// territorio (municipio, provincia o comunidad; tarea 26), etiqueta al pasar el ratón (tarea 25),
-// comparador, buscador, «Compartir» y recorridos guiados (?historia=…&paso=…; tarea 49).
+// Núcleo del explorador (tarea 67, decisiones del autor del 18-dic-2026): lo común a mapa.html (atlas.js) y
+// sueldo.html (juego.js). Estado de la vista (URL), idioma, datos, barra de la vista (mapa, año, tipología y
+// descargas), mapa, leyenda, ficha de sección o de territorio (municipio, provincia o comunidad; tarea 26) con su
+// evolución y su comparador, etiqueta al pasar el ratón (tarea 25), buscador, exportar y «Ver como tabla»
+// (datosTabla()); y el cálculo de «¿te llega?», que va tejido en la leyenda, la ficha, la tabla y las descargas.
+// No arranca solo: cada página llama a iniciar() con su controlador (`pagina`), que pone lo suyo en unos pocos
+// puntos: alEmpezar, preparar, alCargarManifiesto, antesDePintar, pintarPanel, notaGastos, pedirImagen y
+// alCambiarIdioma. A los controladores les llega `api`, con el estado y las acciones del núcleo.
 
 import {
-  leerEstado, guardarEstado, vistaATexto, textoAVista, leerSueldoCompartido, enlaceVista, leerTerritorio, territorioATexto,
+  leerEstado, guardarEstado, vistaATexto, textoAVista, leerSueldoCompartido, leerTerritorio, territorioATexto,
 } from './estado.js';
 import { cargarIdioma, traducirPagina, ordinalIngles } from './i18n.js';
 import {
   cargarManifiesto, cargarSecciones, cargarTerritorios, cargarPerfiles, cargarCajas, cargarSalarios,
   cargarIndice, cargarValores, cargarSeries, valorDe, periodoPara, periodosDe, fueraDeSerie,
   serieDeTipologia, tipologiaDe, tieneTipologia, cargarDetalle, cargarCodigosPostales, cargarOtrosGastos,
-  zoomSecciones, cuartilesSc, cargarLineasResidual, geoRefDe, tramosGeoRef,
+  zoomSecciones, cuartilesSc, cargarLineasResidual, geoRefDe, tramosGeoRef, estadoDeFila,
 } from './datos.js';
 import {
   reglaDe, lineaDe, reglaEn, residualEnLlave, hogarDe, lineaDelAnio, residualFicha, enLimiteResidual, colorResidual, resumenResidual,
@@ -35,8 +39,6 @@ import {
 } from './escala_municipio.js';
 import { seriesFiabilidad, fiabilidadFicha, umbralPocos } from './fiabilidad.js';
 import { percentilSalarial } from './percentil.js';
-import { crearPanelSueldo } from './panel_sueldo.js';
-import { crearCompartir } from './compartir.js';
 import {
   codigoComparado, nombreTerritorio, filasComparador, pintarComparador, nivelesSuperiores, territorioEnNivel,
 } from './comparador.js';
@@ -46,30 +48,26 @@ import { crearBarraVista, ordenarPorMenu } from './barra_vista.js';
 import { tablaCsv, textoCsv, nombreFichero, descargar, nivelParaExportar, decimalesDeEscala, descargaPermitida } from './exportar.js';
 import { imagenMapa } from './imagen.js';
 import { pasosDeRampa, decimalesDeCortes, juegoDe, coloresLlega } from './colores.js';
-import { crearAvisoImagen } from './aviso_imagen.js';
 import { opcionProximamente } from './familias.js';
-import { mostrarFicha, mostrarHistoria, esPantallaEstrecha, prepararPlegado } from './movil.js';
-import { crearFichaFlotante, huecoSobreMapa, formaLeyenda, desplazamientoCentro } from './ficha_flotante.js';   // la ficha sobre el mapa (28-nov-2026)
+import { mostrarFicha, prepararPlegado } from './movil.js';
+import { crearFichaFlotante, huecoSobreMapa, formaLeyenda } from './ficha_flotante.js';   // la ficha sobre el mapa (28-nov-2026)
 import {
-  ANCLA_SUELDO, modoDeDireccion, entradaDelMenu, puertaDelModo, apartarSueldo, devolverSueldo, tieneClavesSueldo, fragmentoDelModo,
-  MAPAS_POR_DEFECTO, mapaPorDefecto, mapaAlCambiarModo,
-} from './modos.js';   // «Mapa», «Tu sueldo» y el modo historia (28-nov-2026); la puerta de cada modo (2-dic-2026)
+  modoDeDireccion, entradaDelMenu, puertaDelModo, mapaPorDefecto, mapaAlCambiarModo, enlaceDePagina,
+} from './modos.js';   // «Mapa», «Tu sueldo» y el modo historia (28-nov-2026); la puerta de cada modo (2-dic-2026); las dos páginas (tarea 67)
 import { lineaTransparencia } from './transparencia.js';
 import { pintarCisFicha } from './cis_ccaa.js';   // tarea 63: la vivienda como problema por comunidad (CIS)
 import {
   variaciones, bandaMargen, pocosContratos, variacionIpc, enEuros, textosVariacion, notasEvolucion, graficoEvolucion, cargarIpc,
   anioBaseIpc, deflactarSerie,
 } from './evolucion.js';
-import { cargarHistorias, buscarHistoria, pasoDe, cambiosDePaso } from './historias.js';
-import { crearPanelHistoria } from './panel_historia.js';
-import { crearTablaVista, codigosEnVista, estadoDeFila } from './tabla_vista.js';   // «Ver como tabla» (29-nov-2026)
 import { notaFoto, avisoSinDescarga, periodoFoto, textoSecretoNotariado, esNotariado } from './notariado.js';   // capa del Notariado (19-nov-2026)
 
 const estado = { idioma: 'es', ...leerEstado() };
 // ¿Eligió alguien el mapa (la dirección, la barra o un paso)? Si no, cada modo pinta el suyo por defecto:
 // «Mapa», el alquiler mensual; «Tu sueldo», el sueldo necesario (modos.js; 29-nov-2026)
 let mapaElegido = Boolean(estado.mapa);
-let sueldo = leerSueldoCompartido();   // solo en memoria; en el enlace, solo con «Compartir»
+// En memoria; en el enlace, solo con «Compartir»; al dejar sueldo.html, en la pestaña (juego.js; 18-dic-2026)
+let sueldo = leerSueldoCompartido();
 // Desde el botón «¿Te llega?» de la portada (decisión del autor, 23-nov-2026): el resumen abre con la
 // cifra del alquiler real, la que da la portada, hasta que se cambie el sueldo o la ficha
 let desdePortada = Boolean(sueldo?.desdePortada);
@@ -78,7 +76,6 @@ if (!estado.historia) estado.paso = undefined;   // tarea 49: un paso sin histor
 
 const el = {
   explorador: document.querySelector('main.explorador'),   // su data-modo dice qué se ve (modos.js)
-  sueldoTarjeta: document.getElementById('tu-sueldo'),
   mapa: document.getElementById('mapa'),
   leyenda: document.getElementById('leyenda'),
   ficha: document.getElementById('ficha'),
@@ -110,16 +107,12 @@ let mapa;          // funciones del mapa (mapa.js)
 let colores;       // colores del mapa (tokens.css)
 let colorPlaca;    // secciones fuera del municipio en la escala relativa: sin color
 let contornos;     // colores del contorno de cada tramo
-let panel;         // tarjeta «Tu sueldo»
 let barra;         // barra de la vista
 let plegado;       // botón que pliega la barra en pantallas estrechas (tarea 50)
-let compartir;     // diálogo «Compartir»
-let tablaVista;    // diálogo «Ver como tabla» (tabla_vista.js; 29-nov-2026)
 let flotante;      // ficha flotante en escritorio: foco, Escape y hueco sobre el mapa (ficha_flotante.js)
-let modoPagina;    // «mapa», «sueldo» o «historia» (modos.js; decisión del autor, 28-nov-2026)
+let pagina = {};   // controlador de la página (atlas.js o juego.js; tarea 67): { nombre, titulo, … y sus ganchos }
+let modoPagina;    // «mapa» (mapa.html), «sueldo» o «historia» (sueldo.html) (modos.js; decisión del autor, 28-nov-2026)
 let leyendaEntera = false;  // «Ver toda la leyenda»: no se compacta hasta que se cierre la ficha (29-nov-2026)
-let sueldoApartado = null;   // en «Mapa», lo del sueldo que se deja a un lado para volver a «Tu sueldo» como estaba
-let avisoImagen;   // aviso antes de la imagen de «¿te llega?» con «Tu ficha»
 const columnas = {};            // serie → { valores, estados, periodo, clave } del periodo activo
 let eligiendoComparada = false; // el siguiente clic en el mapa elige la sección con que comparar
 let sinSeccion = null;          // suelo sin sección pulsado: atributosSinSeccion() (sin sección elegida)
@@ -133,9 +126,6 @@ let turnoIdioma = 0;            // descarta un cambio de idioma superado por otr
 let aviso = null;               // aviso de error sobre el mapa: { tipo, clave, boton, accion }
 let centro = null;              // municipio en el centro de la vista (escala relativa y superficie típica, sin ficha)
 let tipica = null;              // superficie típica del territorio que manda: { clave, nivel, codigo, nombre, valor, anio }
-let historias = null;           // tarea 49: datos/historias.json (solo con ?historia=…), o null
-let historiaActiva = null;      // la historia del recorrido abierto, o null
-let panelHistoria;              // panel del recorrido (panel_historia.js)
 
 const mapaDef = () => m.mapas[estado.mapa];
 const indiceEstado = (nombre) => m.codificacion.estados.indexOf(nombre);
@@ -537,7 +527,7 @@ function seguirCentro() {
   const relativa = estado.escala === 'municipio' && !estado.seccion && terr?.nivel !== 'municipio';
   const conTipica = estado.superficie === SUPERFICIE_TIPICA && !estado.seccion && !terr;
   if (relativa || conTipica) actualizar();
-  else if (!estado.seccion && !terr && panel) panel.notaGastos(notaGastos(vista()));   // la cifra del municipio del centro
+  else if (!estado.seccion && !terr) pagina.notaGastos?.(notaGastos(vista()));   // «Tu sueldo»: la cifra del municipio del centro
 }
 
 // Tarea 51: al acercar o alejar el mapa, si la escala que se ve tiene otro juego de cortes, la
@@ -780,7 +770,8 @@ async function actualizar() {
   }
   pintarLeyenda(el.leyenda, t, leyenda);
   ultimaLeyenda = leyenda;
-  panel.pintar({
+  // La tarjeta «Tu sueldo», solo en sueldo.html (juego.js)
+  pagina.pintarPanel?.({
     t, estado, sueldo, perfiles, modo: v.modo, superficie: v.superficie, umbral: v.umbral, resumen, detalle,
     sinEfecto: v.modo === 'necesario' && !usaSueldo(v.mapa),
     soloMinimo: v.modo === 'necesario' && Boolean(v.mapa.minimo),   // tarea 40: la superficie solo cambia el mínimo
@@ -790,8 +781,7 @@ async function actualizar() {
       soloLinea: v.modo === 'necesario' && Boolean(v.residual) },   // remates: en el sueldo necesario, solo «Línea»
   });
   pintarFicha(v);
-  ajustarFragmento();   // en «Tu sueldo» sin claves del sueldo, #tu-sueldo (modos.js)
-  guardarEstado(estado);
+  guardar();
 }
 
 // --- Ficha, evolución y comparador ---------------------------------------------------------
@@ -1185,7 +1175,7 @@ async function pintarComparadorFicha(hueco, seriesA, v, codigo, yo) {
       estado.comparar = valor && valor !== 'seccion' ? valor : undefined;
       mapa.comparar(null);
       pintarFicha();
-      guardarEstado(estado);
+      guardar();
     },
     alCancelar: () => {
       eligiendoComparada = false;
@@ -1418,7 +1408,7 @@ async function pintarComparadorTerritorio(hueco, nivel, codigo, v, yo) {
     alElegir: (valor) => {
       estado.comparar = valor || undefined;
       pintarFicha();
-      guardarEstado(estado);
+      guardar();
     },
     alCancelar: () => {},
   });
@@ -1645,9 +1635,9 @@ async function exportarPng(v) {
 async function exportar(formato) {
   if (!mapa) return;
   // Pregunta abierta 23: con «Tu ficha», los colores de la imagen dejan deducir el sueldo de forma
-  // aproximada; antes de descargarla, el mismo aviso que con «Compartir». El CSV no lo necesita.
+  // aproximada; antes de descargarla, el mismo aviso que con «Compartir» (juego.js). El CSV no lo necesita.
   if (formato === 'png' && vista().modo === 'llega' && estado.ficha === 'peon') {
-    if (!(await avisoImagen.pedir({ t, sueldo: ingresoPeon(sueldo) }))) {
+    if (!(await (pagina.pedirImagen?.({ t, sueldo: ingresoPeon(sueldo) }) ?? true))) {
       barra.avisar(t('interfaz.exportar.cancelado'));
       return;
     }
@@ -1672,13 +1662,13 @@ async function exportar(formato) {
   }
 }
 
-// --- «Ver como tabla» (29-nov-2026; tabla_vista.js) -------------------------------------------
+// --- «Ver como tabla» (29-nov-2026; tabla_vista.js, que atlas.js importa al pulsar el botón: tarea 67) -----------
 
 // Columnas y filas de la tabla: los territorios del nivel que se ve (el del CSV), los de la parte de España a la
 // vista en los municipios y las secciones, con la cifra que da color al mapa. En «¿te llega?», la parte del
 // ingreso que se iría en la vivienda y lo que queda al mes, como la ficha (con «Tu ficha» la tabla no sale de la
-// página: no es una descarga).
-async function datosTabla(v) {
+// página: no es una descarga). `codigosEnVista`: el de tabla_vista.js, que llega con el módulo.
+async function datosTabla(v, codigosEnVista) {
   const serie = v.seriesColor[0];
   const llega = v.modo === 'llega' && v.calculo;
   const nivel = nivelParaExportar(mapa.nivelVisible(), nivelesDe(serie));
@@ -1768,20 +1758,6 @@ async function datosTabla(v) {
   return { titulo, resumen, notas, columnas: columnasTabla, filas, orden };
 }
 
-let preparandoTabla = false;
-async function abrirTabla() {
-  if (!mapa || !m || preparandoTabla) return;
-  preparandoTabla = true;   // sin desactivar el botón: conserva el foco, al que vuelve al cerrar la tabla
-  try {
-    tablaVista.abrir({ t, ...(await datosTabla(vista())) });
-  } catch (error) {
-    console.error(error);
-    barra.avisar(t('interfaz.tabla.error'), true);
-  } finally {
-    preparandoTabla = false;
-  }
-}
-
 // --- Acciones -------------------------------------------------------------------------------
 
 // `hueco`: el suelo sin sección pulsado (atributosSinSeccion), que ocupa la ficha sin elegir sección.
@@ -1814,140 +1790,44 @@ function elegirTerritorio(nivel, codigo, { pintar = true } = {}) {
   if (pintar) actualizar();
 }
 
-// --- Recorridos guiados (tarea 49; historias.js y panel_historia.js) -------------------------
+// --- Modos y páginas (decisión del autor, 28-nov-2026; tarea 67: dos páginas, modos.js) ----------------------
 
-// Pone en el estado el paso `n` de la historia activa: sus claves (mapa, año, vista, territorio,
-// escala y, si la trae, la ficha de perfil con que se pinta «¿te llega?»), sin las que no trae, y
-// sin sección, comparación ni tipología. Sin ficha en el paso, el mapa queda en el modo «necesario»
-// aunque haya un sueldo escrito; «Tu ficha» (el sueldo de quien visita) nunca la pone un paso.
-function ponerPaso(n) {
-  const r = pasoDe(historiaActiva, n);
-  Object.assign(estado, cambiosDePaso(r.paso), { historia: historiaActiva.id, paso: r.n });
-  mapaElegido = Boolean(m?.mapas[estado.mapa]);
-  if (m && !mapaElegido) estado.mapa = mapaPorDefecto('historia', m.mapas);
-}
-
-// Aplica un paso con el mapa ya en marcha: el territorio (con su marca en el mapa), el encuadre de
-// su vista y un solo repintado. Si la persona ha movido el mapa, el paso vuelve a su vista.
-function irAPaso(n) {
-  if (!historiaActiva || !mapa) return;
-  ponerPaso(n);
-  const terr = leerTerritorio(estado.territorio);
-  elegirTerritorio(terr?.nivel, terr?.codigo, { pintar: false });
-  encuadrarPaso();
-  actualizar();
-  pintarHistoria();
-  mostrarHistoria(el.barra);
-}
-
-// Encuadre del paso (29-nov-2026): su vista, con el centro en medio de lo que deja libre la ficha flotante
-// cuando el paso elige un territorio (a 1280 px el panel tapa algo más de un tercio del mapa); sin ficha o en
-// pantallas estrechas, la vista tal cual. Con `animar: false`, al abrir la página en un paso.
-function encuadrarPaso({ animar = true } = {}) {
-  if (!estado.vista) return;
-  dejarSitioFicha();   // la leyenda, ya en la forma que tendrá con la ficha abierta (compacta o plegada)
-  const camara = { ...textoAVista(estado.vista), offset: desplazamientoCentro(huecoFicha()) };
-  if (animar) mapa.mapa.flyTo(camara);   // sin animación con «reducir movimiento» (MapLibre)
-  else mapa.mapa.easeTo({ ...camara, duration: 0 });
-}
-
-function pintarHistoria() {
-  if (historiaActiva && modoPagina !== 'historia') ponerModo('historia', { pintar: false });
-  marcarMenu();   // «Modo historia» en el menú, mientras haya recorrido
-  // En pantallas estrechas, con recorrido, el mapa queda fijo arriba y el paso debajo (sitio.css)
-  document.body.classList.toggle('con-historia', Boolean(historiaActiva));
-  if (!panelHistoria) return;
-  if (!historiaActiva) { panelHistoria.ocultar(); return; }
-  panelHistoria.pintar({ t, historias: historias.historias, historia: historiaActiva, n: pasoDe(historiaActiva, estado.paso).n });
-}
-
-// Salir: fuera `historia` y `paso` de la dirección y fuera el panel; la vista se queda como está. Después,
-// «Tu sueldo» si el paso dejó algo del sueldo (una ficha de perfil) o había un sueldo escrito y, si no,
-// «Mapa» (28-nov-2026); con `modo`, el que se pide (desde el menú).
-function salirHistoria({ modo = null, enfocar = true } = {}) {
-  historiaActiva = null;
-  estado.historia = undefined;
-  estado.paso = undefined;
-  pintarHistoria();
-  ponerModo(modo ?? modoDeDireccion({ estado, sueldo }));
-  guardarEstado(estado);
-  if (enfocar) el.mapa.querySelector('canvas')?.focus();
-}
-
-// --- Modos «Mapa» y «Tu sueldo» (decisión del autor, 28-nov-2026; modos.js) --------------------
-
-// Pone un modo: en «Mapa», lo del sueldo (las claves de la dirección y el sueldo escrito) se aparta y
-// el mapa se colorea solo por el indicador de la barra; al volver a «Tu sueldo», vuelve como estaba. La
-// columna lateral se ve o no según el modo (sitio.css, main[data-modo]). Con `enfocar` (el menú), el
-// foco va a la tarjeta «Tu sueldo»; con `pintar: false`, sin repintar.
-function ponerModo(nuevo, { enfocar = false, pintar = true } = {}) {
+// Pone un modo de la página: «mapa» en mapa.html; «sueldo» o «historia» en sueldo.html (juego.js). Sin mapa
+// elegido, el del modo nuevo (29-nov-2026; antes de tener el manifiesto, lo pone iniciar()). La columna lateral
+// se ve o no según el modo (sitio.css, main[data-modo]); con `pintar: false`, sin repintar.
+function ponerModo(nuevo, { pintar = true } = {}) {
   const antes = modoPagina;
-  if (nuevo === 'mapa' && antes !== 'mapa') {
-    sueldoApartado = { claves: apartarSueldo(estado), sueldo, desdePortada };
-    sueldo = null;
-    desdePortada = false;
-  } else if (nuevo !== 'mapa' && antes === 'mapa' && sueldoApartado) {
-    devolverSueldo(estado, sueldoApartado.claves);
-    sueldo = sueldo ?? sueldoApartado.sueldo;
-    desdePortada = sueldoApartado.desdePortada;
-    sueldoApartado = null;
-    panel?.ponerSueldo(sueldo);
-  }
   modoPagina = nuevo;
-  // Sin mapa elegido, el del modo nuevo (29-nov-2026); antes de tener el manifiesto, lo pone iniciar()
   if (m && antes !== nuevo) estado.mapa = mapaAlCambiarModo({ mapa: estado.mapa, elegido: mapaElegido, nuevo, mapas: m.mapas });
   if (el.explorador) el.explorador.dataset.modo = nuevo;
-  ajustarFragmento();
   marcarMenu();
   if (antes !== undefined && antes !== nuevo && mapa) {
-    requestAnimationFrame(() => mapa.mapa.resize());   // la columna del mapa cambia de ancho
+    requestAnimationFrame(() => mapa.mapa.resize());
     if (pintar) actualizar();
   }
-  if (enfocar && nuevo === 'sueldo' && el.sueldoTarjeta) {
-    requestAnimationFrame(() => el.sueldoTarjeta.focus({ preventScroll: !esPantallaEstrecha() }));
+}
+
+// La dirección, al día (estado.js), y los enlaces a la otra página con la vista que se ve.
+function guardar() {
+  guardarEstado(estado);
+  enlazarPaginas();
+}
+
+// Enlaces a la otra página con la vista (decisión del autor, 18-dic-2026; modos.js, enlaceDePagina()): los que
+// llevan data-con-vista="atlas" o "juego", como la puerta «Explora» de sueldo.html. Sin data-href-*, para que
+// traducirPagina() no los cambie; sin JavaScript, su href del HTML.
+function enlazarPaginas() {
+  for (const enlace of document.querySelectorAll('a[data-con-vista]')) {
+    enlace.setAttribute('href', enlaceDePagina(enlace.dataset.conVista, estado, { mapaElegido }));
   }
 }
 
-// La dirección dice el modo (modos.js): #tu-sueldo en «Tu sueldo» si no hay ninguna clave del sueldo
-// en la consulta, y sin él en «Mapa».
-function ajustarFragmento() {
-  const fragmento = fragmentoDelModo(modoPagina, estado, location.hash);
-  if (fragmento !== null && fragmento !== location.hash) history.replaceState(null, '', `${location.pathname}${location.search}${fragmento}`);
-}
-
-// Menú de esta misma página: «Mapa» cambia de modo sin recargar (y sale del recorrido, si lo hay);
-// «Tu sueldo» es el ancla #tu-sueldo, y su cambio en la dirección (también con «atrás») pone el modo.
-// La puerta «Explora» de la cabecera hace lo mismo que «Mapa»: desde «Tu sueldo» o el modo historia, pasa al
-// atlas sin recargar (2-dic-2026).
-function prepararModos() {
-  const aMapa = [document.querySelector('.navegacion a[data-i18n="nav.mapa"]'), document.querySelector('.puertas a[data-puerta="explora"]')];
-  for (const enlace of aMapa) enlace?.addEventListener('click', (e) => {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    if (historiaActiva) salirHistoria({ modo: 'mapa', enfocar: false });
-    else ponerModo('mapa');
-    guardarEstado(estado);
-  });
-  window.addEventListener('hashchange', () => {
-    if (location.hash === ANCLA_SUELDO) {
-      if (historiaActiva) salirHistoria({ modo: 'sueldo', enfocar: false });
-      if (modoPagina === 'sueldo') el.sueldoTarjeta?.focus({ preventScroll: !esPantallaEstrecha() });
-      else ponerModo('sueldo', { enfocar: true });
-    } else if (!location.hash && modoPagina === 'sueldo' && !tieneClavesSueldo(estado)) ponerModo('mapa');
-    marcarMenu();
-  });
-  // «Saltar al contenido» sin cambiar el fragmento, que aquí dice el modo
+// «Saltar al contenido» sin tocar el fragmento de la dirección
+function prepararSaltar() {
   document.querySelector('.saltar')?.addEventListener('click', (e) => {
     e.preventDefault();
     el.explorador?.focus();
   });
-}
-
-function elegirHistoria(id) {
-  const elegida = buscarHistoria(historias, id);
-  if (!elegida || elegida === historiaActiva) return;
-  historiaActiva = elegida;
-  irAPaso(1);
 }
 
 // Hay ficha que enseñar: una sección, un territorio o un trozo de suelo sin sección.
@@ -2029,7 +1909,7 @@ function alPulsar(codigo, punto) {
     estado.comparar = codigo;
     mapa.comparar(codigo);
     pintarFicha();
-    guardarEstado(estado);
+    guardar();
     verFicha(punto);
     return;
   }
@@ -2045,28 +1925,6 @@ function alPulsarSinSeccion(hueco, punto) {
   verFicha(punto);
 }
 
-function alCambiarSueldo(cambio) {
-  if (modoPagina === 'mapa') ponerModo('sueldo', { pintar: false });   // lo del sueldo solo se toca en «Tu sueldo»
-  if ('sueldo' in cambio || 'ficha' in cambio) desdePortada = false;
-  if ('sueldo' in cambio) {
-    sueldo = cambio.sueldo;
-    if (cambio.escrito) estado.ficha = sueldo ? 'peon' : estado.ficha === 'peon' ? undefined : estado.ficha;
-  }
-  if ('ficha' in cambio) estado.ficha = cambio.ficha ?? undefined;
-  if ('superficie' in cambio) estado.superficie = cambio.superficie;
-  if ('umbral' in cambio) estado.umbral = cambio.umbral;
-  if ('gastos' in cambio) estado.gastos = cambio.gastos ? 1 : undefined;   // otros gastos de vivienda (12-nov-2026)
-  // Tarea 65: regla de «¿te llega?» y línea de ingreso residual; las de por defecto no van en la dirección
-  if ('regla' in cambio) estado.regla = cambio.regla === 'residual' ? 'residual' : undefined;
-  if ('linea' in cambio) estado.linea = cambio.linea === 'ecv' ? 'ecv' : undefined;
-  // «Ver el sueldo necesario»: vuelve a ese mapa, el de «Tu sueldo» por defecto.
-  if (cambio.volver && m?.mapas[MAPAS_POR_DEFECTO.sueldo]) {
-    estado.mapa = MAPAS_POR_DEFECTO.sueldo;
-    mapaElegido = false;
-  }
-  actualizar();
-}
-
 // Cambios de la barra: mapa (sale de «¿te llega?»), año o periodo, tipología y ahorro (el 33).
 function alCambiarVista(cambio) {
   if ('mapa' in cambio && m.mapas[cambio.mapa]) {
@@ -2079,14 +1937,6 @@ function alCambiarVista(cambio) {
   // Indicador 33: el ahorro de la barra; el de por defecto no va en la dirección (1-dic-2026)
   if ('ahorro' in cambio) estado.ahorro = Math.round(100 * AHORRO_DEFECTO) === cambio.ahorro ? undefined : cambio.ahorro;
   actualizar();
-}
-
-function abrirCompartir() {
-  const sinPeon = { ...estado, ficha: estado.ficha === 'peon' ? undefined : estado.ficha };
-  const conSueldo = ingresoPeon(sueldo) ? enlaceVista({ ...estado, ficha: 'peon' }, sueldo) : null;
-  // Sin el sueldo, el enlace abre también «Tu sueldo» (#tu-sueldo), desde donde se comparte (28-nov-2026)
-  const sinSueldo = enlaceVista(sinPeon) + (tieneClavesSueldo(sinPeon) ? '' : ANCLA_SUELDO);
-  compartir.abrir({ t, conSueldo, sinSueldo, sueldo: ingresoPeon(sueldo) });
 }
 
 function prepararBuscador() {
@@ -2175,11 +2025,14 @@ function anunciarFicha() {
   if (texto !== el.anuncio.textContent) el.anuncio.textContent = texto;
 }
 
-// Cabecera en el idioma activo, lo que traducirPagina() no alcanza: el enlace del menú a esta misma
-// página (sin esto, en inglés «Map» recargaría en castellano) y la descripción de <head>.
+// Cabecera en el idioma activo, lo que traducirPagina() no alcanza: el título, el enlace del menú a esta misma
+// página (sin esto, en inglés «Map» o «Your pay» recargarían en castellano), los enlaces a la otra página con la
+// vista y la descripción de <head>.
 function traducirCabecera() {
-  const propio = document.querySelector('.navegacion a[data-i18n="nav.mapa"]');
-  if (propio) propio.href = t.idioma === 'en' ? 'mapa.html?idioma=en' : 'mapa.html';
+  document.title = `${t(pagina.titulo)} · ${t('sitio.titulo')}`;
+  const propio = document.querySelector(`.navegacion a[data-i18n="${pagina.titulo}"]`);
+  if (propio) propio.href = t.idioma === 'en' ? `${pagina.archivo}?idioma=en` : pagina.archivo;
+  enlazarPaginas();
   document.querySelector('meta[name="description"]')?.setAttribute('content', t('sitio.subtitulo'));
 }
 
@@ -2213,17 +2066,16 @@ async function cambiarIdioma(idioma) {
   estado.idioma = idioma;
   t = nuevo;
   traducirPagina(t);
-  document.title = `${t('nav.mapa')} · ${t('sitio.titulo')}`;
   traducirCabecera();
   marcarIdioma();
   plegado?.traducir(t);
   pintarPie();
   pintarAviso();
-  pintarHistoria();   // tarea 49
+  pagina.alCambiarIdioma?.(api);   // sueldo.html: el panel del recorrido (tarea 49)
   if (mapa) {
     mapa.traducir(t);
     actualizar();
-  } else guardarEstado(estado);
+  } else guardar();
 }
 
 // Rendimiento: los índices y los valores que pintará el primer actualizar(), pedidos antes de crear el
@@ -2251,12 +2103,48 @@ function precargarVista() {
   }
 }
 
-async function iniciar() {
+// Lo que el núcleo deja a los controladores de página (atlas.js y juego.js; tarea 67): el estado de la vista
+// (el mismo objeto, que pueden cambiar), los elementos de la página, lo que se lee (t, m, mapa, sueldo, modo…)
+// y las acciones. Lo que el núcleo vigila (el sueldo, si el mapa lo eligió alguien), con su función.
+const api = {
+  estado,
+  el,
+  get t() { return t; },
+  get m() { return m; },
+  get mapa() { return mapa; },
+  get sueldo() { return sueldo; },
+  get modo() { return modoPagina; },
+  get listo() { return Boolean(mapa && m); },
+  ponerSueldo(nuevo) { sueldo = nuevo; },
+  ponerDesdePortada(si) { desdePortada = Boolean(si); },
+  ponerMapaElegido(si) { mapaElegido = Boolean(si); },
+  ponerModo,
+  actualizar,
+  guardar,
+  avisar,
+  avisarBarra: (texto, error = false) => barra?.avisar(texto, error),
+  marcarMenu,
+  elegirTerritorio,
+  dejarSitioFicha,
+  huecoFicha,
+  datosTabla: (codigosEnVista) => datosTabla(vista(), codigosEnVista),
+};
+
+// Arranque de una página con su controlador (`controlador`): { nombre: «atlas» o «juego», archivo (mapa.html o
+// sueldo.html), titulo (la clave del menú de la página) y sus ganchos }:
+//   - alEmpezar(api): antes que nada (mapa.html quita lo del juego; sueldo.html repone lo guardado en la pestaña
+//     y pide las historias);
+//   - preparar(api): con los textos ya puestos, lo suyo de la página («Ver como tabla»; «Tu sueldo», «Compartir»,
+//     el aviso de la imagen y el panel del recorrido);
+//   - alCargarManifiesto(api): con el manifiesto; si devuelve { vistaDelEnlace: true }, la vista la pone un paso;
+//   - antesDePintar(api): con el mapa creado, antes del primer actualizar();
+//   - pintarPanel(datos), notaGastos(texto), pedirImagen({ t, sueldo }) y alCambiarIdioma(api).
+export async function iniciar(controlador) {
+  pagina = controlador;
+  pagina.alEmpezar?.(api);
   // El modo, antes que nada: la columna lateral se ve o no desde el primer pintado (28-nov-2026)
-  ponerModo(modoDeDireccion({ estado, sueldo, hash: location.hash }));
+  ponerModo(modoDeDireccion({ pagina: pagina.nombre, estado }));
   let vistaDelEnlace = Boolean(estado.vista);
-  // Tarea 49: con ?historia=…, las historias se piden a la vez que el resto (sin el fichero, sin panel)
-  const pedirHistorias = estado.historia ? cargarHistorias() : null;
   try {
     t = await cargarIdiomaInicial();
   } catch (error) {
@@ -2266,11 +2154,10 @@ async function iniciar() {
     return;
   }
   traducirPagina(t);
-  document.title = `${t('nav.mapa')} · ${t('sitio.titulo')}`;
   traducirCabecera();
   marcarIdioma();
   marcarMenu();
-  prepararModos();   // «Mapa» y «Tu sueldo» desde el menú (28-nov-2026)
+  prepararSaltar();
   el.errorBoton?.addEventListener('click', () => aviso?.accion?.());
   let esperaAnuncio = null;
   new MutationObserver(() => {
@@ -2280,42 +2167,17 @@ async function iniciar() {
   for (const boton of el.idiomas) boton.addEventListener('click', () => cambiarIdioma(boton.dataset.idioma));
   flotante = crearFichaFlotante({ ficha: el.ficha, mapa: el.mapa, abierta: hayFicha, alAbrir: dejarSitioFicha, alCerrar: alCerrarFicha });   // 28-nov-2026
   prepararLeyenda();   // leyenda compacta (29-nov-2026)
-  panel = crearPanelSueldo({ alCambiar: alCambiarSueldo, alCompartir: abrirCompartir });
-  panel.ponerSueldo(sueldo);
   barra = crearBarraVista({ alCambiar: alCambiarVista, alExportar: exportar });
-  panelHistoria = crearPanelHistoria({
-    alAnterior: () => irAPaso(estado.paso - 1),
-    alSiguiente: () => irAPaso(estado.paso + 1),
-    alSalir: salirHistoria,
-    alElegir: elegirHistoria,
-  });
   plegado = prepararPlegado(document.getElementById('barra-vista'), document.getElementById('vista-plegar'), t);   // tarea 50
   pintarPie();
-  compartir = crearCompartir();
-  tablaVista = crearTablaVista({ dialogo: document.getElementById('tabla-vista'), origen: document.getElementById('vista-tabla') });
-  document.getElementById('vista-tabla')?.addEventListener('click', abrirTabla);
-  avisoImagen = crearAvisoImagen();
+  pagina.preparar?.(api);
 
   try {
     m = await cargarManifiesto();
     el.ejemplo.hidden = !m.ejemplo;
     pintarPie();
-    // Tarea 49: el paso pedido (el 1 sin paso) manda sobre el resto de la dirección, vista incluida;
-    // si falta el fichero o la historia, fuera las dos claves y la página sigue sin panel
-    if (pedirHistorias) {
-      historias = await pedirHistorias;
-      historiaActiva = buscarHistoria(historias, estado.historia);
-      if (historiaActiva) {
-        ponerPaso(estado.paso);
-        vistaDelEnlace = true;
-      } else {
-        // No se calla: quien llega por el menú «Modo historia» ve por qué solo hay mapa
-        avisar({ tipo: 'historia', clave: 'interfaz.historia.no_disponible', boton: 'interfaz.compartir.cerrar', accion: () => avisar(null) });
-        estado.historia = undefined;
-        estado.paso = undefined;
-        ponerModo(modoDeDireccion({ estado, sueldo, hash: location.hash }), { pintar: false });
-      }
-    }
+    // Tarea 49: el paso pedido manda sobre el resto de la dirección, vista incluida (juego.js)
+    if ((await pagina.alCargarManifiesto?.(api))?.vistaDelEnlace) vistaDelEnlace = true;
     // Sin `mapa=` (o con uno que no existe), el del modo: «Mapa», el alquiler mensual; «Tu sueldo», el sueldo necesario
     if (!m.mapas[estado.mapa]) {
       estado.mapa = mapaPorDefecto(modoPagina, m.mapas);
@@ -2351,7 +2213,7 @@ async function iniciar() {
         etiquetaDe,
         alMover: (mp) => {
           estado.vista = vistaATexto(mp);
-          guardarEstado(estado);
+          guardar();
           if (mapa) {
             avisarMapa();
             leyendaAEscala();   // tarea 51
@@ -2387,13 +2249,7 @@ async function iniciar() {
     if (terr) mapa.seleccionarTerritorio(terr);
     if (esSeccion(estado.comparar)) mapa.comparar(estado.comparar);
     prepararBuscador();
-    // En una pantalla estrecha, con recorrido, la leyenda empieza plegada (deja sitio al paso)
-    if (historiaActiva && esPantallaEstrecha()) plegarLeyenda(el.leyenda);
-    pintarHistoria();   // tarea 49: el panel, antes de esperar a los datos del mapa
-    if (historiaActiva) {
-      mostrarHistoria(el.barra);
-      encuadrarPaso({ animar: false });   // la vista del paso, a un lado de la ficha (29-nov-2026)
-    }
+    pagina.antesDePintar?.(api);   // sueldo.html: el panel del recorrido y el encuadre del paso (tarea 49)
     await actualizar();
     mapa.mapa.once('idle', () => { cargaInicial = false; mostrarCarga(false); seguirCentro(); });   // tarea 51: ya pintado
     // Sin vista en el enlace (desde la portada: el dado o el buscador), el mapa va a lo elegido
@@ -2416,5 +2272,3 @@ async function iniciar() {
     avisar({ tipo: 'arranque', clave: 'interfaz.error_carga', boton: 'interfaz.reintentar', accion: () => location.reload() });
   }
 }
-
-iniciar();

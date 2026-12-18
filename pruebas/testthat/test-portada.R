@@ -86,6 +86,7 @@ test_that("la compuerta de las casillas detecta destinos mal puestos", {
   mal$destino[mal$id == "herencia"] <- "mapa.html"                 # inactiva con destino
   mal$destino[mal$id == "paga_alquiler"] <- "mapa.html?mapa=no_existe"
   mal$destino[mal$id == "mudanza"] <- "mapa.html?clave_rara=1"
+  mal$destino[mal$id == "cobra_smi"] <- "mapa.html?ficha=tartera"   # tarea 67: lo del juego, a sueldo.html
   mal$destino[mal$id == "fianza"] <- "metodo.html#no-existe"
   mal$destino_en[mal$id == "fianza"] <- "method.html#no-existe"
   mal$ayuda_en[mal$id == "mudanza"] <- ""                         # activa sin ayuda en inglés
@@ -97,11 +98,12 @@ test_that("la compuerta de las casillas detecta destinos mal puestos", {
   anclas <- list(metodo.html = "71-alquiler-indicadores-8-y-9", method.html = "71-rent-indicators-8-and-9")
   claves <- claves_estado_web(raiz_portada("web", "js", "estado.js"))
   expect_true(all(comprobar_casillas_portada(cs, mapas = mapas, anclas = anclas, claves_estado = claves)$calculado ==
-                    c(24, rep(0, 13))))
+                    c(24, rep(0, 14))))
   r <- comprobar_casillas_portada(mal, mapas = mapas, anclas = anclas, claves_estado = claves)
   fallos <- r$detalle[r$calculado != r$referencia]
   expect_setequal(fallos, c("ids repetidos", "inactivas con destino", "mapas que no están en el manifiesto",
-                            "claves del mapa que no son de estado.js", "anclas que no están en su página",
+                            "claves del mapa que no son de estado.js", "enlaces del juego a mapa.html (tarea 67)",
+                            "anclas que no están en su página",
                             "esquinas sin la familia especial o especiales fuera de las esquinas",
                             "activas sin ayuda en los dos idiomas"))
 })
@@ -109,7 +111,8 @@ test_that("la compuerta de las casillas detecta destinos mal puestos", {
 test_that("el destino en inglés lleva el idioma o la página inglesa", {
   expect_equal(destino_ingles("mapa.html?mapa=alquiler_mes"), "mapa.html?mapa=alquiler_mes&idioma=en")
   expect_equal(destino_ingles("mapa.html#tu-sueldo"), "mapa.html?idioma=en#tu-sueldo")
-  expect_equal(destino_ingles("mapa.html?superficie=70#tu-sueldo"), "mapa.html?superficie=70&idioma=en#tu-sueldo")
+  expect_equal(destino_ingles("sueldo.html#tu-sueldo"), "sueldo.html?idioma=en#tu-sueldo")   # tarea 67
+  expect_equal(destino_ingles("sueldo.html?superficie=70#tu-sueldo"), "sueldo.html?superficie=70&idioma=en#tu-sueldo")
   expect_equal(destino_ingles("sobrecarga.html"), "sobrecarga.html?idioma=en")
   expect_equal(destino_ingles("datos.html"), "data.html")
   expect_equal(destino_ingles("metodo.html#a", "method.html#b"), "method.html#b")
@@ -127,7 +130,7 @@ test_that("la casilla del Notariado, activa solo con su capa encendida (23-nov-2
   expect_equal(apagada$destino[apagada$id == "notaria"], "")
   expect_identical(apagada[apagada$id != "notaria", ], cs[cs$id != "notaria", ])
   # Apagada, la compuerta sigue limpia: sin destino ni mapa que comprobar
-  expect_equal(comprobar_casillas_portada(apagada)$calculado, c(24, rep(0, 13)))
+  expect_equal(comprobar_casillas_portada(apagada)$calculado, c(24, rep(0, 14)))
 })
 
 test_that("las casillas se escriben en el HTML entre sus marcas, sin enlace las inactivas", {

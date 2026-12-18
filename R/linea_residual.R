@@ -391,7 +391,7 @@ comprobar_residual_navegador <- function(b, evaluar, url, espera = 60, seccion =
     as.numeric(if (idioma == "es") sub(",", ".", gsub(".", "", x, fixed = TRUE), fixed = TRUE) else gsub(",", "", x, fixed = TRUE))
   }
   abrir <- function(consulta, leer_con = leer) {
-    b$Page$navigate(sprintf("%smapa.html%s", url, consulta))
+    b$Page$navigate(sprintf("%ssueldo.html%s", url, consulta))
     ok <- esperar_navegador(evaluar, "document.querySelector('#ficha .ficha-tramo') && document.getElementById('mapa-cargando')?.hidden !== false", espera)
     if (!ok) return(NULL)
     Sys.sleep(1)
@@ -501,7 +501,7 @@ comprobar_remates_residual_navegador <- function(b, evaluar, url, lineas, espera
   listo_sueldo <- "document.querySelector('#ficha .ficha-sueldo-linea') && document.getElementById('mapa-cargando')?.hidden !== false"
   for (k in list(list(idioma = "es", extra = "", col = "sueldo_linea_imv"),
                  list(idioma = "en", extra = "&linea=ecv&gastos=1", col = "sueldo_linea_ecv_gastos"))) {
-    consulta <- sprintf("mapa.html?idioma=%s&mapa=sueldo_necesario&anio=%d%s&seccion=%s", k$idioma, anio, k$extra, seccion)
+    consulta <- sprintf("sueldo.html?idioma=%s&mapa=sueldo_necesario&anio=%d%s&seccion=%s", k$idioma, anio, k$extra, seccion)
     p <- abrir(consulta, listo_sueldo, leer_sueldo)
     esperado <- euros(caso[[k$col]], k$idioma)
     mal <- is.null(p) || is.null(p$texto) || !grepl(esperado, p$texto, fixed = TRUE) || !isTRUE(p$linea) || isTRUE(p$regla)
@@ -510,7 +510,7 @@ comprobar_remates_residual_navegador <- function(b, evaluar, url, lineas, espera
   }
   # Evolucion de la ficha: la linea de cada ano
   leer_evol <- "JSON.stringify([...document.querySelectorAll('#ficha .ficha-tabla tbody tr')].map((tr) => [tr.querySelector('th')?.textContent ?? '', tr.querySelector('.ficha-tabla-linea')?.textContent ?? '']))"
-  p <- abrir(sprintf("mapa.html?ficha=tartera&anio=%d&seccion=%s", anio, seccion), "document.querySelector('#ficha .ficha-tabla-linea')", leer_evol)
+  p <- abrir(sprintf("sueldo.html?ficha=tartera&anio=%d&seccion=%s", anio, seccion), "document.querySelector('#ficha .ficha-tabla-linea')", leer_evol)
   imv <- lineas$imv$anios
   celda <- function(a) {
     x <- imv[[as.character(a)]]
@@ -530,7 +530,7 @@ comprobar_remates_residual_navegador <- function(b, evaluar, url, lineas, espera
   for (k in list(list(idioma = "es", ficha = "tartera", col = "queda_menos_linea", euros = "linea_residual_euros_mes"),
                  list(idioma = "en", ficha = "peon", col = NA, euros = "residual_line_eur_month"))) {
     extra <- if (k$ficha == "peon") "#sueldo=1500" else ""
-    b$Page$navigate(sprintf("%smapa.html?idioma=%s&ficha=%s&anio=%d&seccion=%s%s", url, k$idioma, k$ficha, anio, seccion, extra))
+    b$Page$navigate(sprintf("%ssueldo.html?idioma=%s&ficha=%s&anio=%d&seccion=%s%s", url, k$idioma, k$ficha, anio, seccion, extra))
     ok <- esperar_navegador(evaluar, "document.querySelector('#ficha .ficha-tramo') && document.getElementById('mapa-cargando')?.hidden !== false", espera)
     texto <- if (ok) { Sys.sleep(1); evaluar(csv_js) } else NULL
     if (is.null(texto)) {
@@ -563,7 +563,7 @@ comprobar_remates_residual_navegador <- function(b, evaluar, url, lineas, espera
   }
   # 375 px con el sueldo necesario y la segunda cifra
   b$Emulation$setDeviceMetricsOverride(width = 375, height = 812, deviceScaleFactor = 1, mobile = TRUE)
-  p <- abrir(sprintf("mapa.html?mapa=sueldo_necesario&anio=%d&seccion=%s", anio, seccion), listo_sueldo, leer_sueldo)
+  p <- abrir(sprintf("sueldo.html?mapa=sueldo_necesario&anio=%d&seccion=%s", anio, seccion), listo_sueldo, leer_sueldo)
   b$Emulation$setDeviceMetricsOverride(width = 1280, height = 900, deviceScaleFactor = 1, mobile = FALSE)
   filas[[length(filas) + 1L]] <- fila("375 px con el sueldo necesario y la línea: sin desbordar", is.null(p) || p$ancho[1] > p$ancho[2])
   filas

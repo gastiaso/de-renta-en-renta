@@ -31,7 +31,7 @@ let ayudaCasillas = null;   // la ayuda de las casillas (ayuda_casillas.js)
 
 // --- Utilidades ----------------------------------------------------------------------------
 
-// Enlace interno con el idioma: mapa.html y sobrecarga.html llevan «idioma=en» en la consulta.
+// Enlace interno con el idioma: mapa.html, sueldo.html y sobrecarga.html llevan «idioma=en» en la consulta.
 export function conIdioma(ruta, idioma) {
   if (idioma !== 'en') return ruta;
   const [sinAncla, ...ancla] = ruta.split('#');
@@ -46,7 +46,7 @@ export { leerSueldo };
 // consulta), en 12 pagas, igual que «Compartir».
 export function enlaceTeLlega(neto, idioma) {
   // `desde=portada` (23-nov-2026): el mapa abre su resumen con la misma cifra que da la portada
-  return `${conIdioma('mapa.html?ficha=peon', idioma)}${fragmentoSueldo({ neto, pagas: 12 })}&desde=portada`;
+  return `${conIdioma('sueldo.html?ficha=peon', idioma)}${fragmentoSueldo({ neto, pagas: 12 })}&desde=portada`;
 }
 
 // Texto con marcas «{nombre}» en un elemento: el texto tal cual y cada cifra en su <span>. Con
@@ -116,7 +116,7 @@ export function cartasDe(datos) {
         anio: b.anio, neto: ['numero', b.neto_mensual], pct30: ['pct', b.pct_30], pct40: ['pct', b.pct_40],
         pct30real: ['pct', b.pct_30_real], pct40real: ['pct', b.pct_40_real], superficie: ['numero', b.superficie_m2],
       },
-      enlace: `mapa.html?ficha=${b.ficha ?? 'tartera'}&anio=${b.anio}`,
+      enlace: `sueldo.html?ficha=${b.ficha ?? 'tartera'}&anio=${b.anio}`,
     });
   }
   const o = c.sobrecarga;
@@ -322,7 +322,7 @@ export function entradasHistorias(datos, idioma) {
     id: h.id,
     titulo: textoEn(h.titulo, idioma),
     entradilla: textoEn(h.entradilla, idioma),
-    enlace: conIdioma(`mapa.html?historia=${encodeURIComponent(h.id)}`, idioma),
+    enlace: conIdioma(`sueldo.html?historia=${encodeURIComponent(h.id)}`, idioma),
   })).filter((h) => h.titulo);
 }
 

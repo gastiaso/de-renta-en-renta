@@ -14,7 +14,7 @@ export function ordinalIngles(n) {
 const LOCALES = { es: 'es-ES', en: 'en-GB' };
 const diccionarios = new Map();
 
-// Respuesta que la cabecera de mapa.html ya ha pedido (window.__precarga), una sola vez; sin ella
+// Respuesta que la cabecera de mapa.html o sueldo.html ya ha pedido (window.__precarga), una sola vez; sin ella
 // (otras páginas, pruebas) o si falló, null y se pide aquí.
 function precargado(ruta) {
   const p = globalThis.__precarga?.[ruta];

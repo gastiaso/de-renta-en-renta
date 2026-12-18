@@ -8,8 +8,8 @@ descripcion: "Nota metodológica de De renta en renta: fuentes, geografía const
 portada: "./"
 tablero: "tablero.html"
 mapa: "mapa.html"
-tu_sueldo: "mapa.html#tu-sueldo"
-historias: "mapa.html?historia=centro"
+tu_sueldo: "sueldo.html#tu-sueldo"
+historias: "sueldo.html?historia=centro"
 sobrecarga: "sobrecarga.html"
 reglas: "reglas.html"
 datos: datos.html

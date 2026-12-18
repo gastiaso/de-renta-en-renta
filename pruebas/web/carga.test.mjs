@@ -1,15 +1,16 @@
 // Carga inicial del mapa (tarea 62). Lógica sin DOM y comprobaciones sobre los ficheros de la web:
-//   - mapa.html lleva un modulepreload por cada módulo que importa js/principal.js, ni más ni menos,
-//     después del mapa de importaciones;
-//   - la cabecera de mapa.html pide el diccionario y los manifiestos (rendimiento, 28-nov-2026), que
+//   - mapa.html y sueldo.html llevan un modulepreload por cada módulo que importa su controlador (js/atlas.js y
+//     js/juego.js, con el núcleo, js/principal.js), ni más ni menos, después del mapa de importaciones; cada una,
+//     solo lo suyo (tarea 67);
+//   - la cabecera de las dos pide el diccionario y los manifiestos (rendimiento, 28-nov-2026), que
 //     i18n.js y datos.js recogen una vez; los valores de una serie, a la vez que su índice;
 //   - la ficha de una sección sale del fichero de su municipio o, en los municipios partidos, del de
 //     su distrito; sin las claves nuevas en el manifiesto (datos de la v1.1.0, la muestra), como antes;
 //   - el zoom desde el que se piden las secciones y la banda de la llave con los cuartiles del manifiesto;
 //   - con la exportación del pipeline: los ficheros partidos existen, traen los contratos y el margen,
 //     y los cuartiles del manifiesto son los que la web calcula con los valores de las secciones.
-//   - tablero.html lleva un modulepreload por módulo de la portada y un prefetch por lo que solo usa el mapa
-//     (rendimiento, 28-nov-2026).
+//   - tablero.html lleva un modulepreload por módulo de la portada y un prefetch por lo que solo usan mapa.html
+//     y sueldo.html (rendimiento, 28-nov-2026).
 // Se ejecutan desde la raíz del proyecto, sin paquetes:
 //   node --test pruebas/web/carga.test.mjs
 
@@ -41,27 +42,51 @@ function importaciones(ruta, vistos = new Set()) {
   return vistos;
 }
 
-test('mapa.html: un modulepreload por módulo que importa principal.js, después del mapa de importaciones', () => {
-  const html = leerTexto('web', 'mapa.html');
-  const precargas = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((x) => x[1]);
-  const esperadas = importaciones('js/principal.js');
-  assert.equal(new Set(precargas).size, precargas.length, 'sin repetidos');
-  assert.deepEqual([...precargas].sort(), [...esperadas].sort());
-  assert.ok(esperadas.size > 20, 'el grafo de importaciones se ha leído');
-  assert.ok(html.indexOf('type="importmap"') < html.indexOf('rel="modulepreload"'), 'el mapa de importaciones, antes');
-  for (const ruta of precargas) assert.ok(existsSync(join(raiz, 'web', ruta)), ruta);
+const PAGINAS = { 'mapa.html': 'js/atlas.js', 'sueldo.html': 'js/juego.js' };   // tarea 67
+
+test('mapa.html y sueldo.html: un modulepreload por módulo que importa su controlador, después del mapa de importaciones', () => {
+  for (const [pagina, entrada] of Object.entries(PAGINAS)) {
+    const html = leerTexto('web', pagina);
+    const precargas = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((x) => x[1]);
+    const esperadas = importaciones(entrada);
+    assert.equal(new Set(precargas).size, precargas.length, `${pagina}: sin repetidos`);
+    assert.deepEqual([...precargas].sort(), [...esperadas].sort(), pagina);
+    assert.ok(esperadas.size > 20, `${pagina}: el grafo de importaciones se ha leído`);
+    assert.ok(esperadas.has('js/principal.js'), `${pagina}: el núcleo`);
+    assert.ok(html.includes(`<script type="module" src="${entrada}"></script>`), `${pagina}: su controlador`);
+    assert.ok(html.indexOf('type="importmap"') < html.indexOf('rel="modulepreload"'), `${pagina}: el mapa de importaciones, antes`);
+    for (const ruta of precargas) assert.ok(existsSync(join(raiz, 'web', ruta)), ruta);
+  }
 });
 
-// Rendimiento (28-nov-2026): el diccionario y los manifiestos se piden desde la cabecera de mapa.html,
-// sin esperar a los módulos; i18n.js y datos.js recogen esas respuestas una sola vez.
-test('mapa.html: la cabecera pide ya el diccionario y los manifiestos, con las rutas de i18n.js y datos.js', async () => {
-  const html = leerTexto('web', 'mapa.html');
-  const guion = html.match(/<script>\s*window\.__precarga = [\s\S]*?<\/script>/)?.[0];
-  assert.ok(guion, 'el guion de la cabecera');
-  assert.ok(html.indexOf('window.__precarga') < html.indexOf('rel="modulepreload"'), 'antes de los módulos');
+// Tarea 67 (decisiones del autor del 18-dic-2026): cada página carga solo lo suyo y las dos comparten el núcleo.
+test('cada página, solo lo suyo: el atlas sin lo del juego y el juego sin la tabla; el núcleo, sin ninguno de los dos', () => {
+  const nucleo = importaciones('js/principal.js');
+  const atlas = importaciones('js/atlas.js');
+  const juego = importaciones('js/juego.js');
+  const delJuego = ['js/panel_sueldo.js', 'js/compartir.js', 'js/aviso_imagen.js', 'js/historias.js', 'js/panel_historia.js'];
+  for (const x of [...delJuego, 'js/tabla_vista.js']) assert.ok(!nucleo.has(x), `el núcleo no importa ${x}`);
+  for (const x of delJuego) {
+    assert.ok(!atlas.has(x), `mapa.html no carga ${x}`);
+    assert.ok(juego.has(x), `sueldo.html carga ${x}`);
+  }
+  assert.ok(!atlas.has('js/tabla_vista.js') && !juego.has('js/tabla_vista.js'), '«Ver como tabla», solo al pulsar (atlas.js)');
+  for (const x of nucleo) assert.ok(atlas.has(x) && juego.has(x), `${x}, en las dos`);
+  assert.deepEqual([...atlas].filter((x) => !nucleo.has(x)).sort(), ['js/principal.js'], 'el atlas no trae más que el núcleo');
+});
+
+// Rendimiento (28-nov-2026): el diccionario y los manifiestos se piden desde la cabecera de mapa.html y
+// sueldo.html, sin esperar a los módulos; i18n.js y datos.js recogen esas respuestas una sola vez.
+test('mapa.html y sueldo.html: la cabecera pide ya el diccionario y los manifiestos, con las rutas de i18n.js y datos.js', async () => {
   const { CAPAS } = await modulo('web/js/datos.js');
-  for (const ruta of ['datos/manifiesto.json', ...CAPAS]) assert.ok(guion.includes(`'${ruta}': pedir('${ruta}', sinCache)`), ruta);
-  assert.ok(guion.includes('[`i18n/${idioma}.json`]: pedir(`i18n/${idioma}.json`)'), 'el diccionario del idioma de la dirección');
+  for (const pagina of Object.keys(PAGINAS)) {
+    const html = leerTexto('web', pagina);
+    const guion = html.match(/<script>\s*window\.__precarga = [\s\S]*?<\/script>/)?.[0];
+    assert.ok(guion, `${pagina}: el guion de la cabecera`);
+    assert.ok(html.indexOf('window.__precarga') < html.indexOf('rel="modulepreload"'), `${pagina}: antes de los módulos`);
+    for (const ruta of ['datos/manifiesto.json', ...CAPAS]) assert.ok(guion.includes(`'${ruta}': pedir('${ruta}', sinCache)`), ruta);
+    assert.ok(guion.includes('[`i18n/${idioma}.json`]: pedir(`i18n/${idioma}.json`)'), 'el diccionario del idioma de la dirección');
+  }
 });
 
 test('precarga de la cabecera: el manifiesto y el diccionario la usan una vez; sin ella o si falló, se piden', async () => {
@@ -259,7 +284,7 @@ test('tablero.html: un modulepreload por módulo que importa portada.js y un pre
   assert.deepEqual([...precargas].sort(), [...dePortada].sort());
   assert.ok(dePortada.size > 8, 'el grafo de importaciones se ha leído');
   const prefetch = [...html.matchAll(/<link rel="prefetch" href="([^"]+)">/g)].map((x) => x[1]);
-  const delMapa = new Set([...importaciones('js/principal.js'), 'js/principal.js']);
+  const delMapa = new Set([...importaciones('js/atlas.js'), ...importaciones('js/juego.js'), 'js/atlas.js', 'js/juego.js']);
   const soloMapa = [...delMapa].filter((x) => !dePortada.has(x));
   for (const x of soloMapa) assert.ok(prefetch.includes(x), `prefetch de ${x}`);
   for (const x of prefetch) {

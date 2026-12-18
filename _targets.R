@@ -789,13 +789,13 @@ bloque_derivados <- list(
   tar_target(fichero_supuestos, "inventario/supuestos.csv", format = "file"),
   tar_target(supuestos_inventario, leer_supuestos(fichero_supuestos)),
   tar_target(fichero_supuestos_js, generar_supuestos_js(supuestos_inventario), format = "file"),
-  tar_target(fichero_mapa_html, "web/mapa.html", format = "file"),
+  tar_target(ficheros_explorador_html, c("web/mapa.html", "web/sueldo.html"), format = "file"),   # tarea 67: las dos paginas del explorador
   tar_target(fichero_muestra_supuestos, "pruebas/datos/supuestos_muestra.json", format = "file"),
   tar_target(superficie_tipica, superficie_tipica_serpavi(larga_serpavi)),
   tar_target(terminos_supuestos, muestra_supuestos(larga_serpavi, perfiles)),
   tar_target(validacion_supuestos, validar_referencias(
     comprobar_supuestos(supuestos_inventario, terminos_supuestos, larga_derivados, superficie_tipica,
-                        ruta_js = fichero_supuestos_js, ruta_mapa = fichero_mapa_html,
+                        ruta_js = fichero_supuestos_js, rutas_paginas = ficheros_explorador_html,
                         ruta_muestra = fichero_muestra_supuestos), referencias))
 )
 

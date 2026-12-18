@@ -11,8 +11,9 @@
 // vivienda sumados al alquiler en «Tu sueldo», decisión del autor del 12-nov-2026; historia y paso = recorrido
 // guiado de datos/historias.json y su paso, de 1 a 20, historias.js: tarea 49; ahorro = 10, 20 o 30, el % de la
 // renta que ahorra el hogar en los años de ahorro para la entrada, indicador 33). Solo entran estas claves,
-// validadas al leer y al escribir. El mapa está en mapa.html; la raíz (la portada) manda a mapa.html los enlaces que
-// traen alguna de estas claves salvo el idioma (js/redireccion.js).
+// validadas al leer y al escribir. El mapa está en mapa.html y «Tu sueldo» y los recorridos, en sueldo.html (tarea
+// 67); la raíz (la portada) manda a sueldo.html los enlaces que traen algo del juego y a mapa.html los que traen
+// otra de estas claves salvo el idioma, y mapa.html manda a sueldo.html los del juego (js/redireccion.js).
 //
 // El sueldo de «Tu sueldo» NO entra en la consulta: viaja en el enlace solo si la persona pulsa
 // «Compartir», con aviso previo (plan, §6.6), y entonces va tras «#», que el navegador no envía

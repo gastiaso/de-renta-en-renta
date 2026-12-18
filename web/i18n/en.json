@@ -279,7 +279,7 @@
       "sin_datos": "No tracts with data for this calculation.",
       "anios_distintos": "Income from {ingreso} and rent from {alquiler}: not the same year.",
       "volver": "Show pay needed",
-      "privacidad": "Income typed in never leaves this device: the calculation runs in the browser. It only goes into a link if “Share” is pressed and copying it is chosen."
+      "privacidad": "Income typed in never leaves this device: the calculation runs in the browser, and it is kept in this tab until it is closed, to come back to “Your pay” from the map. It only goes into a link if “Share” is pressed and copying it is chosen."
     },
     "compartir": {
       "boton": "Share",

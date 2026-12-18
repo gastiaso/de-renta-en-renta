@@ -440,8 +440,8 @@ comprobar_historias <- function(historias, cifras, manifiesto, claves_estado, an
   con_enlace <- nzchar(historias$enlace)
   pagina <- sub("[?#].*$", "", historias$enlace[con_enlace])   # la pagina, sin consulta ni ancla
   ancla <- ifelse(grepl("#", historias$enlace[con_enlace]), sub("^[^#]*#", "", historias$enlace[con_enlace]), "")
-  paginas <- c("mapa.html", "sobrecarga.html", "metodo.html", "method.html", "datos.html", "data.html", "historico.html",
-               "metodo_corto.html", "short_method.html")
+  paginas <- c("mapa.html", "sueldo.html", "sobrecarga.html", "metodo.html", "method.html", "datos.html", "data.html",
+               "historico.html", "metodo_corto.html", "short_method.html")   # sueldo.html: tarea 67
   enlace_mal <- sum(!pagina %in% paginas) +
     sum(nzchar(ancla) & !mapply(function(p, a) is.null(anclas[[p]]) || a %in% anclas[[p]], pagina, ancla)) +
     sum(nzchar(ancla) & vapply(pagina, function(p) is.null(anclas[[p]]), TRUE)) +

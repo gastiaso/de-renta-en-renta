@@ -86,16 +86,11 @@ body {
   white-space: nowrap;
 }
 .navegacion a:hover { background: var(--color-placa); }
-/* «page»: la página; «location»: una parte de ella («Tu sueldo» en el mapa) */
+/* «page»: la página; «location»: una parte de ella */
 .navegacion [aria-current] { background: var(--color-tinta); color: var(--color-crema); }
 .navegacion [aria-disabled="true"] { color: var(--color-tenue); cursor: not-allowed; }
 /* Separa el menú de la puerta de lo común (Reglas del juego, Datos y Método) */
 .navegacion .navegacion-separador { min-height: 0; width: 2px; margin: 8px 6px; padding: 0; background: var(--color-tinta); opacity: 0.35; }
-/* El mapa lleva el menú de Explora y el de Juega; se ve el de la puerta del modo (body[data-puerta], que pone
-   principal.js). Sin JavaScript, el de Explora, que es el del modo «Mapa». */
-.navegacion-grupo { display: contents; }
-body[data-puerta="juega"] .navegacion-grupo[data-puerta="explora"],
-body:not([data-puerta="juega"]) .navegacion-grupo[data-puerta="juega"] { display: none; }
 
 /* Las tres puertas (decisión del autor, 2-dic-2026; docs/especificacion_portada.md, §1 bis): Juega,
    Explora y Lee, con la banda de su color debajo; la de la página, marcada (aria-current="true").
@@ -210,9 +205,9 @@ a.puerta-enlace:hover { background: var(--color-crema); }
   gap: 16px;
   padding: 16px;
 }
-/* Modos (decisión del autor, 28-nov-2026; js/modos.js): en «Mapa», para explorar, el mapa a todo el
-   ancho y sin la columna lateral; en el modo historia, la columna con el panel del recorrido y sin la
-   tarjeta «Tu sueldo», que solo sale en su modo */
+/* Modos (decisión del autor, 28-nov-2026; js/modos.js): en «Mapa» (mapa.html), para explorar, el mapa a todo
+   el ancho y sin la columna lateral; en sueldo.html, la columna con «Tu sueldo» o, en el modo historia, con el
+   panel del recorrido y sin la tarjeta «Tu sueldo» (tarea 67: dos páginas) */
 .explorador[data-modo="mapa"] { grid-template-columns: minmax(0, 1fr); }
 .explorador[data-modo="mapa"] > .lateral { display: none; }
 .explorador[data-modo="historia"] #tu-sueldo { display: none; }

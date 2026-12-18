@@ -181,15 +181,16 @@ test('textos de la interfaz del recorrido en los dos idiomas', () => {
   assert.equal(i18n.es.portada.historias_titulo, 'Modo historia');
   assert.equal(i18n.en.portada.historias_titulo, 'Story mode');
   // El texto de reserva del HTML (sin JavaScript), el mismo que el del diccionario; desde el 2-dic-2026,
-  // en la puerta Juega: el inicio, el tablero y el mapa
-  for (const pagina of ['index.html', 'tablero.html', 'mapa.html']) {
+  // en la puerta Juega: el inicio, el tablero y sueldo.html (tarea 67)
+  for (const pagina of ['index.html', 'tablero.html', 'sueldo.html']) {
     assert.match(leerTexto('web', pagina), /data-i18n="nav\.historias">Modo historia<\/a>/, pagina);
   }
   for (const idioma of ['es', 'en']) assert.match(i18n[idioma].interfaz.historia.contador, /\{n\}.*\{total\}/);
 });
 
-test('mapa.html: el panel con región aria-live, los tres botones y el selector; cada data-i18n con su texto', () => {
-  const html = leerTexto('web', 'mapa.html');
+test('sueldo.html: el panel con región aria-live, los tres botones y el selector; cada data-i18n con su texto', () => {
+  const html = leerTexto('web', 'sueldo.html');   // tarea 67: los recorridos, en sueldo.html
+  assert.doesNotMatch(leerTexto('web', 'mapa.html'), /id="historia"/);
   assert.match(html, /<section id="historia" class="tarjeta historia" aria-labelledby="historia-titulo" hidden>/);
   assert.match(html, /<div id="historia-paso" class="historia-paso" aria-live="polite" tabindex="-1">/);
   for (const id of ['historia-elegir', 'historia-anterior', 'historia-siguiente', 'historia-salir', 'historia-texto', 'historia-fuente', 'historia-contador', 'historia-nota', 'historia-nota-texto']) {
@@ -215,19 +216,19 @@ test('mapa.html: el panel con región aria-live, los tres botones y el selector;
   assert.doesNotMatch(movil, /\.historia-acciones \{[^}]*position: (static|relative)/);
 });
 
-// Desde el 2-dic-2026 (tres puertas), «Modo historia» va en el menú de Juega (el tablero y el mapa) y en la
+// Desde el 2-dic-2026 (tres puertas), «Modo historia» va en el menú de Juega (el tablero y sueldo.html) y en la
 // puerta Juega del inicio; el orden de cada menú, en pruebas/web/puertas.test.mjs
-test('menú: «Modo historia» en el menú de Juega y en el inicio, hacia mapa.html?historia=centro', () => {
-  for (const pagina of ['index.html', 'tablero.html', 'mapa.html']) {
+test('menú: «Modo historia» en el menú de Juega y en el inicio, hacia sueldo.html?historia=centro', () => {
+  for (const pagina of ['index.html', 'tablero.html', 'sueldo.html']) {
     const html = leerTexto('web', pagina);
     const enlace = /<a ([^>]*)data-i18n="nav\.historias">/.exec(html)?.[1] ?? '';
-    assert.match(enlace, /href="mapa\.html\?historia=centro"/, pagina);
-    assert.match(enlace, /data-href-es="mapa\.html\?historia=centro" data-href-en="mapa\.html\?historia=centro&amp;idioma=en"/, pagina);
+    assert.match(enlace, /href="sueldo\.html\?historia=centro"/, pagina);
+    assert.match(enlace, /data-href-es="sueldo\.html\?historia=centro" data-href-en="sueldo\.html\?historia=centro&amp;idioma=en"/, pagina);
   }
   // Sin las puertas (diccionarios de antes del 2-dic-2026), la plantilla conserva el menú de antes
   assert.match(leerTexto('web', 'herramientas', 'plantilla_documento.html'), /\$if\(texto_historias\)\$\n\s+<a href="\$historias\$">\$texto_historias\$<\/a>\n\$endif\$/);
-  assert.match(leerTexto('web', 'herramientas', 'documento_es.yaml'), /^historias: "mapa\.html\?historia=centro"$/m);
-  assert.match(leerTexto('web', 'herramientas', 'documento_en.yaml'), /^historias: "mapa\.html\?historia=centro&idioma=en"$/m);
+  assert.match(leerTexto('web', 'herramientas', 'documento_es.yaml'), /^historias: "sueldo\.html\?historia=centro"$/m);
+  assert.match(leerTexto('web', 'herramientas', 'documento_en.yaml'), /^historias: "sueldo\.html\?historia=centro&idioma=en"$/m);
   assert.match(leerTexto('.github', 'workflows', 'pages.yml'), /texto_historias="\$\(jq -r '\.nav\.historias \/\/ empty' "\$dic"\)"/);
 });
 

@@ -12,7 +12,7 @@
 
 - `web/index.html` pasa a ser la portada. El mapa actual se mueve, sin cambios de contenido, a `web/mapa.html`.
 - **Redirección** (script en el `<head>` de `index.html`, antes de pintar): si la consulta trae alguna de las claves de `estado.js` (`CLAVES`) o el fragmento trae un sueldo compartido (`#sueldo=…`), `location.replace('mapa.html' + location.search + location.hash)`. Así siguen funcionando los enlaces ya compartidos al mapa.
-- **Menús**: «Mapa» apunta a `mapa.html` en todas las páginas (mapa, sobrecarga y plantilla de «Método», `web/herramientas/plantilla_documento.html`); el título del sitio, a la portada. «Tu sueldo» apunta a `mapa.html#tu-sueldo`.
+- **Menús**: «Mapa» apunta a `mapa.html` en todas las páginas (mapa, sobrecarga y plantilla de «Método», `web/herramientas/plantilla_documento.html`); el título del sitio, a la portada. «Tu sueldo» apunta a `sueldo.html#tu-sueldo`.
 - Revisar todo lo que construye direcciones del mapa: `compartir.js`, `exportar.js` (PNG y CSV), `estado.js`, `sobrecarga.js`. Los enlaces nuevos se generan hacia `mapa.html`.
 - `pages.yml` copia `web/` entero: comprobar que `mapa.html` se publica y que la página «Método» lleva el menú nuevo.
 
@@ -27,7 +27,7 @@ La web separa lo que es juego de lo que es atlas, con un núcleo de datos común
   - tablero: Tablero · Tu sueldo · Modo historia | Reglas del juego · Datos · Método;
   - Máquina del tiempo y «Sobrecarga»: Mapa · Máquina del tiempo · Sobrecarga | lo común;
   - «Reglas del juego», «Datos» y «Método»: solo lo común;
-  - mapa: los dos menús (`div.navegacion-grupo`), el de Explora en «Mapa» y el de Juega en «Tu sueldo» y el modo historia; `principal.js` pone la puerta del modo (`puertaDelModo()`, `js/modos.js`) en `body[data-puerta]` y en la cabecera.
+  - mapa (`mapa.html`, Explora): Mapa · Máquina del tiempo · Sobrecarga | lo común; «Tu sueldo» y el modo historia (`sueldo.html`, Juega; tarea 67, 18-dic-2026): Tablero · Tu sueldo · Modo historia | lo común, y su puerta «Explora» lleva al mapa con la vista que se ve. `principal.js`, el núcleo de las dos, pone la puerta del modo (`puertaDelModo()`, `js/modos.js`) en `body[data-puerta]` y en la cabecera. Hasta la tarea 67, `mapa.html` llevaba los dos menús (`div.navegacion-grupo`) y se veía el del modo.
 - **En el móvil**, las puertas en su propia fila, en tres partes iguales, y lo común en su línea.
 - **Plantilla de «Método» y «Datos»:** las puertas y solo lo común; con un diccionario sin las claves de las puertas (una referencia anterior), el menú de antes.
 - **Textos:** `nav.juega`, `nav.explora`, `nav.lee`, `nav.tablero`, `interfaz.puertas` e `inicio.*`; en inglés, Play, Explore, Read y Board.
@@ -40,7 +40,7 @@ La web separa lo que es juego de lo que es atlas, con un núcleo de datos común
 - Título, subtítulo (`sitio.subtitulo`), gancho (`sitio.gancho`) y pregunta rectora (`sitio.lema`); el dicho (`sitio.dicho`), al pie. Las claves no se renombran; la confusión entre `lema` (la pregunta) y `dicho` (el lema real) se anota en `web/LEEME.md`.
 - **La cifra del salario mínimo en lugar del lema** (decisión del autor, 12-nov-2026): bajo el gancho, «Con el salario mínimo, el alquiler pasa del 30 % del sueldo en 9 de cada 10 secciones (2024)». Es la cifra de la carta del salario mínimo con el alquiler mensual mediano real de cada sección (`pct_30_real` y `anio` de `portada.json`; `cifraCentro()` de `web/js/portada.js`), así que se actualiza sola. «N de cada 10» cuando el porcentaje queda a menos de 2,5 puntos de una decena (de 10 a 90); si no, el porcentaje (`portada.cifra.decimos` y `portada.cifra.porcentaje`). Sin el dato (la muestra de ejemplo, un fallo de carga o sin JavaScript), el lema (`sitio.lema`, en el mismo elemento).
 - Sin la línea de las familias ni sus dos lecturas («Quedarse · …», «Entrar · …»): ningún lector las entendió (decisión del autor, 12-nov-2026). Las familias siguen en la leyenda del mapa.
-- **«Tu sueldo» (ficha del peón)**: campo «Ingresos netos al mes» (12-nov-2026; antes «Sueldo neto al mes», para que valga una pensión) y botón «¿Te llega?», que abre `mapa.html?ficha=peon` con lo escrito en el fragmento, con el mismo formato que «Compartir» (`#sueldo=…&pagas=…&segundo=…`, `estado.js`), que el mapa lee y quita de la barra. Nunca va en la consulta. Aviso visible: lo escrito no sale del dispositivo (`portada.privacidad`). Lo que no se entiende, al pulsar el botón: aviso y `aria-invalid`.
+- **«Tu sueldo» (ficha del peón)**: campo «Ingresos netos al mes» (12-nov-2026; antes «Sueldo neto al mes», para que valga una pensión) y botón «¿Te llega?», que abre `sueldo.html?ficha=peon` con lo escrito en el fragmento, con el mismo formato que «Compartir» (`#sueldo=…&pagas=…&segundo=…`, `estado.js`), que el mapa lee y quita de la barra. Nunca va en la consulta. Aviso visible: lo escrito no sale del dispositivo (`portada.privacidad`). Lo que no se entiende, al pulsar el botón: aviso y `aria-invalid`.
 - **La cuenta en la portada** (decisión del autor, 12-nov-2026): al escribir, con un retardo corto (300 ms tras la última tecla), debajo del campo y en una región viva: «Con 1.500 € netos al mes, el alquiler normal de cada sección no pasa del 30 % de tus ingresos en el 26,1 % de las secciones con dato (6.809 de 26.137).» y, debajo, la frase fija «Es el alquiler de quien ya tiene contrato; quien busca piso hoy suele pagar más.» (`portada.cuenta.*`). Es la segunda frase del resumen del mapa con «Tu ficha»: alquiler mensual mediano de cada sección (vivienda colectiva, último año del alquiler por m²), lo escrito en 12 pagas y el umbral del 30 %, con `calculoLlega()` y `resumenLlegaReal()` de `web/js/sueldo.js` (`seriesCuenta()` y `cuentaIngresos()` de `portada.js`). Los valores por sección se piden solo al escribir; los ingresos no salen del navegador. Con la muestra de ejemplo no hay cuenta (la portada solo enseña cifras reales).
 - **Buscador**: reutiliza `buscador.js` (municipio o sección) y abre el mapa en el resultado.
 - **«Tira el dado»**: abre una sección al azar con `dato` en el último año del mapa con que abre «Mapa» (el alquiler mensual mediano, desde el 29-nov-2026). Sin animación con `prefers-reduced-motion`.
@@ -48,11 +48,11 @@ La web separa lo que es juego de lo que es atlas, con un núcleo de datos común
 
 ### Fichas («¿para quién?»)
 
-Cinco botones con los iconos de `diseno/fichas/*.svg`: mochila, tartera, transistor, llave y peón. La llave, la última de las fichas de perfil, en la portada y en «Tu sueldo» del mapa (`FICHAS_PERFIL` de `web/js/sueldo.js`; decisión del autor, 12-nov-2026): divide el alquiler de quien alquila entre la renta media de todos los hogares, propietarios incluidos, y apenas distingue barrios (18,3 % en el quinto de secciones con menos renta y 17,5 % en el de más); su línea lo dice. La mochila dice que es lo cobrado en el año, también por quien no trabajó los doce meses. Cada uno abre `mapa.html?ficha=<ficha>` en el modo «¿te llega?». Una ficha sin datos aparece desactivada y rotulada «próximamente». En una fila compacta bajo el tablero, con el icono y el nombre; la línea de método, solo al pasar el ratón o enfocar (y siempre para los lectores de pantalla). En el móvil, lista con la línea a la vista.
+Cinco botones con los iconos de `diseno/fichas/*.svg`: mochila, tartera, transistor, llave y peón. La llave, la última de las fichas de perfil, en la portada y en «Tu sueldo» del mapa (`FICHAS_PERFIL` de `web/js/sueldo.js`; decisión del autor, 12-nov-2026): divide el alquiler de quien alquila entre la renta media de todos los hogares, propietarios incluidos, y apenas distingue barrios (18,3 % en el quinto de secciones con menos renta y 17,5 % en el de más); su línea lo dice. La mochila dice que es lo cobrado en el año, también por quien no trabajó los doce meses. Cada uno abre `sueldo.html?ficha=<ficha>` en el modo «¿te llega?». Una ficha sin datos aparece desactivada y rotulada «próximamente». En una fila compacta bajo el tablero, con el icono y el nombre; la línea de método, solo al pasar el ratón o enfocar (y siempre para los lectores de pantalla). En el móvil, lista con la línea a la vista.
 
 ### Historias
 
-Bajo las fichas, los títulos de las historias de `datos/historias.json` con su entradilla, cada uno enlazado a `mapa.html?historia=<id>` (`&idioma=en` en inglés), en dos columnas (una en el móvil). No depende de cuántas haya. Si el fichero no carga o no cumple su contrato (`web/js/historias.js`), o con la muestra de ejemplo, el bloque no se ve.
+Bajo las fichas, los títulos de las historias de `datos/historias.json` con su entradilla, cada uno enlazado a `sueldo.html?historia=<id>` (`&idioma=en` en inglés), en dos columnas (una en el móvil). No depende de cuántas haya. Si el fichero no carga o no cumple su contrato (`web/js/historias.js`), o con la muestra de ejemplo, el bloque no se ve.
 
 ### Casillas
 
@@ -71,7 +71,7 @@ Tablero vigente (decisión del autor, 12-nov-2026; `inventario/casillas_portada.
 
 | Orden | Casilla (en inglés) | Familia | Destino | Activa |
 |---|---|---|---|---|
-| 1 (esquina, inicio) | Cobra la nómina (Collect your wages) | especial | `mapa.html#tu-sueldo` | sí |
+| 1 (esquina, inicio) | Cobra la nómina (Collect your wages) | especial | `sueldo.html#tu-sueldo` | sí |
 | 2 | Firma el contrato (Sign the lease) | alquiler | `mapa.html?mapa=sueldo_necesario` | sí |
 | 3 | Fianza: un mes (Deposit: one month) | alquiler | `reglas.html#fianza-garantias` (decisión del autor, 28-nov-2026; antes, `metodo.html#…`, con el motivo equivocado de que el alquiler sale de las fianzas: el SERPAVI sale de los contratos declarados en el IRPF) | sí |
 | 4 | Paga el alquiler (Pay the rent) | alquiler | mapa del alquiler mensual | sí |
@@ -79,13 +79,13 @@ Tablero vigente (decisión del autor, 12-nov-2026; `inventario/casillas_portada.
 | 6 | Zona tensionada (Stressed housing market area) | barrio | mapa del 20 con una vista de municipios (`mapa.html?mapa=zona_tensionada&vista=5.20/40.20000/-3.70000`) | sí |
 | 7 (esquina) | Ley de Vivienda (Housing Act) | especial | — («próximamente»: llevará a la pestaña «Reglas del juego», con los resúmenes de las leyes vigentes; decisión del autor, 12-nov-2026) | no |
 | 8 | Tope de alquileres (Rent cap) | alquiler | `mapa.html?mapa=var_alquiler` (variación anual del alquiler); sin ese mapa en el manifiesto, inactiva | sí |
-| 9 | Renueva el contrato (Renew the lease) | alquiler | «¿te llega?» con la llave (`mapa.html?ficha=llave`) | sí |
+| 9 | Renueva el contrato (Renew the lease) | alquiler | «¿te llega?» con la llave (`sueldo.html?ficha=llave`) | sí |
 | 10 | Actualización de la renta (Rent review) | alquiler | — | no |
 | 11 | Vecinos de alquiler (Neighbours who rent) | barrio | mapa de hogares en alquiler (18) | sí |
-| 12 | Compartir piso (Share a flat) | ingresos | `mapa.html?superficie=70#tu-sueldo` (dos sueldos) | sí |
+| 12 | Compartir piso (Share a flat) | ingresos | `sueldo.html?superficie=70#tu-sueldo` (dos sueldos) | sí |
 | 13 (esquina) | Vuelve a casa de tus padres (Move back in with your parents) | especial | `sobrecarga.html#sc-acceso-titulo` (módulo de acceso, indicador 23) | sí |
 | 14 | Mudanza (Moving house) | alquiler | comparador (`?comparar=municipio`) | sí |
-| 15 | Sube el salario mínimo (The minimum wage goes up) | ingresos | `mapa.html?ficha=tartera` | sí |
+| 15 | Sube el salario mínimo (The minimum wage goes up) | ingresos | `sueldo.html?ficha=tartera` | sí |
 | 16 | Ahorra la entrada (Save for the down payment) | compra | `mapa.html?mapa=anios_salario_compra` | sí |
 | 17 | Aval de tus padres (Parents as guarantors) | compra | — | no |
 | 18 | Hipoteca variable (Variable-rate mortgage) | compra | `mapa.html?mapa=esfuerzo_hipotecario` | sí |
@@ -94,7 +94,7 @@ Tablero vigente (decisión del autor, 12-nov-2026; `inventario/casillas_portada.
 | 21 | Notaría (Notary) | compra | — | no |
 | 22 | Comunidad y derramas (Service charges and levies) | barrio | — | no |
 | 23 | Herencia (Inheritance) | compra | — | no |
-| 24 | Suben las pensiones (Pensions go up) | ingresos | `mapa.html?ficha=transistor` | sí |
+| 24 | Suben las pensiones (Pensions go up) | ingresos | `sueldo.html?ficha=transistor` | sí |
 
 Las casillas que siguen conservan su `id` aunque cambie el texto (`cobra_smi`, `cobra_pension`); las nuevas son `ley_vivienda`, `tope_alquileres` y `parque_publico`.
 

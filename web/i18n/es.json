@@ -279,7 +279,7 @@
       "sin_datos": "No hay secciones con dato para este cálculo.",
       "anios_distintos": "Ingreso de {ingreso} y alquiler de {alquiler}: no son del mismo año.",
       "volver": "Ver el sueldo necesario",
-      "privacidad": "Los ingresos escritos no salen de este dispositivo: el cálculo se hace en el navegador. Solo van en un enlace si se pulsa «Compartir» y se elige copiarlos."
+      "privacidad": "Los ingresos escritos no salen de este dispositivo: el cálculo se hace en el navegador y se guardan en esta pestaña, hasta cerrarla, para volver a «Tu sueldo» desde el mapa. Solo van en un enlace si se pulsa «Compartir» y se elige copiarlos."
     },
     "compartir": {
       "boton": "Compartir",

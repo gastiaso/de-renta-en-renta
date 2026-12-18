@@ -125,7 +125,7 @@ test_that("compuerta: pasa con los supuestos del CSV y avisa si la web o una con
   escribir_muestra_supuestos(ter, ruta = tmp)
   st <- superficie_tipica_serpavi(ls_)
   r <- comprobar_supuestos(leer_supuestos(raiz("inventario", "supuestos.csv")), ter, ld, st,
-                           ruta_js = raiz("web", "js", "supuestos.js"), ruta_mapa = raiz("web", "mapa.html"),
+                           ruta_js = raiz("web", "js", "supuestos.js"), rutas_paginas = raiz("web", c("mapa.html", "sueldo.html")),
                            ruta_muestra = tmp)
   v <- function(id) r$calculado[r$id == id]
   expect_equal(c(v("supuestos_inventario"), v("supuestos_r"), v("supuestos_web"), v("supuestos_muestra_fichero")), c(0, 0, 0, 0))
@@ -136,7 +136,7 @@ test_that("compuerta: pasa con los supuestos del CSV y avisa si la web o una con
   s <- leer_supuestos(raiz("inventario", "supuestos.csv"))
   s$valor[s$id == "umbral_sueldo"] <- "0.40"
   r2 <- comprobar_supuestos(s, ter, ld, st, ruta_js = raiz("web", "js", "supuestos.js"),
-                            ruta_mapa = raiz("web", "mapa.html"), ruta_muestra = tmp)
+                            rutas_paginas = raiz("web", c("mapa.html", "sueldo.html")), ruta_muestra = tmp)
   expect_gt(r2$calculado[r2$id == "supuestos_r"], 0)
   expect_gt(r2$calculado[r2$id == "supuestos_web"], 0)
 })

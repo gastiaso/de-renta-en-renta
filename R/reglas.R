@@ -87,8 +87,9 @@ REGLAS_NORMAS_COLUMNAS <- c("id", "nombre_es", "nombre_en", "abreviatura_es", "a
                             "fecha_actualizacion", "notas")
 REGLAS_LITERALES_COLUMNAS <- c("id", "ambito", "objeto", "norma", "bloque", "fragmento", "sostiene", "notas")
 # Páginas del atlas a las que puede enlazar un texto (además del BOE)
-REGLAS_PAGINAS <- c("./", "index.html", "tablero.html", "mapa.html", "sobrecarga.html", "historico.html", "reglas.html",
-                    "metodo.html", "method.html", "metodo_corto.html", "short_method.html", "datos.html", "data.html")
+REGLAS_PAGINAS <- c("./", "index.html", "tablero.html", "mapa.html", "sueldo.html", "sobrecarga.html", "historico.html",
+                    "reglas.html", "metodo.html", "method.html", "metodo_corto.html", "short_method.html", "datos.html",
+                    "data.html")   # sueldo.html: tarea 67
 # Anclas de reglas.html que enlaza el código de la web (web/js/ficha.js: la ficha del indicador 20 y
 # la de la variación del alquiler)
 REGLAS_ANCLAS_WEB <- c("zonas-tensionadas")

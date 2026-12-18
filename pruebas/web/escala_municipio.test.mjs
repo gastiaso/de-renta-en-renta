@@ -115,7 +115,7 @@ test('superficie típica: opción de «Tu ficha»; las fichas de perfil y la lla
   assert.equal(sueldo.superficieDe({ ficha: 'tartera', superficie: 'tipica' }, null, perfiles, 62), 50);
   assert.equal(sueldo.superficieDe({ ficha: 'llave', superficie: 'tipica' }, null, perfiles, 62), null);
   assert.equal(sueldo.superficieDe({}, null, perfiles, 62), 50);   // por defecto, 50 m² (sin cambiar)
-  const html = readFileSync(join(raiz, 'web', 'mapa.html'), 'utf8');
+  const html = readFileSync(join(raiz, 'web', 'sueldo.html'), 'utf8');   // tarea 67: la tarjeta «Tu sueldo», en sueldo.html
   assert.match(html, /data-superficie="tipica"/);
 });
 

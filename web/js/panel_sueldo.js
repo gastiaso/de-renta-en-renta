@@ -1,8 +1,8 @@
 // Tarjeta «Tu sueldo»: ingresos netos (12 o 14 pagas, segundo ingreso opcional; «ingresos» para que
 // valga una pensión, decisión del autor del 12-nov-2026), fichas, superficie, umbral, «Añadir otros
 // gastos de vivienda» con su cifra a la vista, resumen con su aviso fijo y botones. El marcado está en
-// mapa.html (textos con data-i18n); aquí se conectan los controles y se actualiza lo que cambia. Lo
-// escrito solo vive en memoria.
+// sueldo.html (textos con data-i18n); aquí se conectan los controles y se actualiza lo que cambia. Lo
+// escrito vive en memoria y, al dejar la página, en el almacenamiento de la pestaña (juego.js; tarea 67).
 
 import { FICHAS_PERFIL, ingresoPeon, leerSueldo, SUPERFICIE_TIPICA } from './sueldo.js';
 

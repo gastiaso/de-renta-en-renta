@@ -198,7 +198,7 @@ test('la dirección guarda el selector y un paso de una historia lo apaga', () =
 });
 
 test('tarjeta y textos en los dos idiomas', () => {
-  const html = leer('web', 'mapa.html');
+  const html = leer('web', 'sueldo.html');   // tarea 67: la tarjeta «Tu sueldo», en sueldo.html
   for (const id of ['sueldo-gastos', 'sueldo-gastos-nota', 'sueldo-aviso', 'sueldo-umbral-titulo']) assert.ok(html.includes(`id="${id}"`), id);
   assert.match(html, /<input id="sueldo-gastos" type="checkbox"/);
   const textos = { es: JSON.parse(leer('web', 'i18n', 'es.json')), en: JSON.parse(leer('web', 'i18n', 'en.json')) };

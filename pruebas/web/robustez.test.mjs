@@ -20,7 +20,7 @@ const modulo = (ruta) => import(pathToFileURL(join(raiz, ruta)).href);
 const leerTexto = (...ruta) => readFileSync(join(raiz, ...ruta), 'utf8');
 const SITIO = 'https://gastiaso.github.io/de-renta-en-renta/';
 
-test('el sueldo escrito: un punto seguido de tres cifras es de millar, también en «Tu sueldo» del mapa', async () => {
+test('el sueldo escrito: un punto seguido de tres cifras es de millar, también en «Tu sueldo» (sueldo.html)', async () => {
   const { leerSueldo } = await modulo('web/js/sueldo.js');
   assert.equal(leerSueldo('1.500'), 1500);
   assert.equal(leerSueldo('1500'), 1500);
@@ -35,7 +35,7 @@ test('el sueldo escrito: un punto seguido de tres cifras es de millar, también 
   const panel = leerTexto('web', 'js', 'panel_sueldo.js');
   assert.match(panel, /const numero = \(input\) => leerSueldo\(input\.value\);/);
   assert.match(panel, /aria-invalid/);
-  assert.match(leerTexto('web', 'mapa.html'), /<p id="sueldo-error" class="nota sueldo-error" role="alert" hidden data-i18n="interfaz\.sueldo\.error">/);
+  assert.match(leerTexto('web', 'sueldo.html'), /<p id="sueldo-error" class="nota sueldo-error" role="alert" hidden data-i18n="interfaz\.sueldo\.error">/);
 });
 
 test('la vista de la dirección: zoom, latitud y longitud dentro de lo que admite el mapa', async () => {
@@ -142,8 +142,8 @@ test('página de «no existe»: sin rutas relativas (se sirve también en subcar
 });
 
 test('menú: el enlace a la propia página también lleva el idioma, y el mapa marca la entrada que toca', () => {
-  // Sin esto, en inglés «Map» recargaría la página en castellano
-  assert.match(leerTexto('web', 'js', 'principal.js'), /propio\.href = t\.idioma === 'en' \? 'mapa\.html\?idioma=en' : 'mapa\.html';/);
+  // Sin esto, en inglés «Map» o «Your pay» recargarían la página en castellano (tarea 67: la de cada controlador)
+  assert.match(leerTexto('web', 'js', 'principal.js'), /const propio = document\.querySelector\(`\.navegacion a\[data-i18n="\$\{pagina\.titulo\}"\]`\);\s*if \(propio\) propio\.href = t\.idioma === 'en' \? `\$\{pagina\.archivo\}\?idioma=en` : pagina\.archivo;/);
   assert.match(leerTexto('web', 'js', 'sobrecarga.js'), /propio\.href = `sobrecarga\.html\$\{estado\.idioma === 'en' \? '\?idioma=en' : ''\}`;/);
   assert.match(leerTexto('web', 'js', 'historico.js'), /propio\.href = `historico\.html\$\{estado\.idioma === 'en' \? '\?idioma=en' : ''\}`;/);
   // La marca del menú vale para la página y para una parte de ella («Tu sueldo»)
@@ -156,12 +156,14 @@ test('el mapa: una carga superada no pinta, un fallo se dice sobre el mapa y se 
   assert.match(principal, /async function cargarColumnas\(series, referencia, yo\)/);
   assert.match(principal, /if \(yo !== turno\) return false;\n  for \(const pedido of pedidos\)/);
   assert.match(principal, /avisar\(\{ tipo: 'vista', clave: 'interfaz\.error_vista', boton: 'interfaz\.reintentar', accion: actualizar \}\)/);
-  assert.match(principal, /avisar\(\{ tipo: 'historia', clave: 'interfaz\.historia\.no_disponible'/);
-  assert.match(leerTexto('web', 'mapa.html'), /<p id="aviso-error" class="aviso-escala aviso-error" role="alert" hidden>/);
+  assert.match(leerTexto('web', 'js', 'juego.js'), /api\.avisar\(\{ tipo: 'historia', clave: 'interfaz\.historia\.no_disponible'/);   // tarea 67
+  for (const pagina of ['mapa.html', 'sueldo.html']) assert.match(leerTexto('web', pagina), /<p id="aviso-error" class="aviso-escala aviso-error" role="alert" hidden>/, pagina);
   // Intro elige el territorio del centro; la ficha ya no es región viva entera
   assert.match(leerTexto('web', 'js', 'mapa.js'), /if \(e\.key !== 'Enter' \|\| e\.altKey \|\| e\.ctrlKey \|\| e\.metaKey\) return;/);
   // (28-nov-2026: panel flotante, con foco, nombre y estado; ficha_flotante.test.mjs)
-  assert.match(leerTexto('web', 'mapa.html'), /<aside id="ficha" class="tarjeta ficha" tabindex="-1" aria-labelledby="ficha-titulo" data-estado="vacia"><\/aside>\s*<p id="ficha-anuncio" class="oculto" role="status"><\/p>/);
+  for (const pagina of ['mapa.html', 'sueldo.html']) {
+    assert.match(leerTexto('web', pagina), /<aside id="ficha" class="tarjeta ficha" tabindex="-1" aria-labelledby="ficha-titulo" data-estado="vacia"><\/aside>\s*<p id="ficha-anuncio" class="oculto" role="status"><\/p>/, pagina);
+  }
   // Los textos nuevos, en los dos idiomas
   for (const idioma of ['es', 'en']) {
     const dic = JSON.parse(leerTexto('web', 'i18n', `${idioma}.json`));

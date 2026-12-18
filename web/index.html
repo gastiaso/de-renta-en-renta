@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Hasta la portada, la raíz era el mapa: los enlaces ya compartidos (con el estado de la vista o
-       un sueldo) van a mapa.html antes de pintar nada. -->
+  <!-- Hasta la portada, la raíz era el mapa: los enlaces ya compartidos van antes de pintar nada a
+       sueldo.html si traen algo del juego (claves del sueldo, un recorrido o un sueldo; tarea 67) y, si
+       traen otra clave de la vista, a mapa.html. -->
   <script src="js/redireccion.js"></script>
   <title>De renta en renta</title>
   <meta name="description" content="Vivienda y sueldos, sección a sección: un tablero para jugar, un atlas para explorar y estudios para leer.">
@@ -32,13 +33,15 @@
   <link rel="modulepreload" href="js/i18n.js">
   <link rel="modulepreload" href="js/transparencia.js">
   <!-- Las dos puertas con contenido, pedidas en reposo (rel=prefetch) para que el paso las encuentre
-       en la caché HTTP: el tablero y el arranque del mapa -->
+       en la caché HTTP: el tablero y el arranque del mapa y de «Tu sueldo» (tarea 67) -->
   <link rel="prefetch" href="tablero.html">
   <link rel="prefetch" href="estilo/portada.css">
   <link rel="prefetch" href="js/portada.js">
   <link rel="prefetch" href="vendor/maplibre-gl/maplibre-gl.css">
   <link rel="prefetch" href="vendor/maplibre-gl/maplibre-gl.mjs">
   <link rel="prefetch" href="js/principal.js">
+  <link rel="prefetch" href="js/atlas.js">
+  <link rel="prefetch" href="js/juego.js">
   <script type="module" src="js/inicio.js"></script>
 </head>
 <body>
@@ -78,8 +81,8 @@
           <p class="inicio-puerta-texto" data-i18n="inicio.juega.texto">El tablero de la vivienda: firmar el contrato, renovarlo, mudarse, comprar o volver a casa de los padres. Cada casilla abre su mapa o su norma.</p>
           <ul class="inicio-puerta-enlaces">
             <li><a class="boton boton-principal" href="tablero.html" data-href-es="tablero.html" data-href-en="tablero.html?idioma=en" data-i18n="inicio.juega.entrar">Al tablero</a></li>
-            <li><a href="mapa.html#tu-sueldo" data-href-es="mapa.html#tu-sueldo" data-href-en="mapa.html?idioma=en#tu-sueldo" data-i18n="nav.tu_sueldo">Tu sueldo</a></li>
-            <li><a href="mapa.html?historia=centro" data-href-es="mapa.html?historia=centro" data-href-en="mapa.html?historia=centro&amp;idioma=en" data-i18n="nav.historias">Modo historia</a></li>
+            <li><a href="sueldo.html#tu-sueldo" data-href-es="sueldo.html#tu-sueldo" data-href-en="sueldo.html?idioma=en#tu-sueldo" data-i18n="nav.tu_sueldo">Tu sueldo</a></li>
+            <li><a href="sueldo.html?historia=centro" data-href-es="sueldo.html?historia=centro" data-href-en="sueldo.html?historia=centro&amp;idioma=en" data-i18n="nav.historias">Modo historia</a></li>
           </ul>
         </li>
         <li class="inicio-puerta" data-puerta="explora">

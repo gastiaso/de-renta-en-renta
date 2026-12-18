@@ -75,12 +75,14 @@ test('redirección: la lista de claves es la de estado.js sin el idioma', () => 
   assert.deepEqual([...v.CLAVES_MAPA].sort(), CLAVES.filter((c) => c !== 'idioma').sort());
 });
 
-test('redirección: un enlace viejo a la raíz abre mapa.html con la misma consulta y el mismo fragmento', () => {
+test('redirección: un enlace viejo a la raíz abre mapa.html o, con algo del juego, sueldo.html, con la misma consulta y el mismo fragmento', () => {
   assert.equal(redirigir('?mapa=alquiler_mes&anio=2024', '').destino, 'mapa.html?mapa=alquiler_mes&anio=2024');
   assert.equal(redirigir('?seccion=2807901001&idioma=en', '').destino, 'mapa.html?seccion=2807901001&idioma=en');
-  assert.equal(redirigir('', '#sueldo=1500&pagas=14').destino, 'mapa.html#sueldo=1500&pagas=14');
-  assert.equal(redirigir('?ficha=peon', '#sueldo=1500').destino, 'mapa.html?ficha=peon#sueldo=1500');
-  assert.equal(redirigir('', '#tu-sueldo').destino, 'mapa.html#tu-sueldo');
+  // Tarea 67: lo del juego (un sueldo, una clave del sueldo, un recorrido o #tu-sueldo), a sueldo.html
+  assert.equal(redirigir('', '#sueldo=1500&pagas=14').destino, 'sueldo.html#sueldo=1500&pagas=14');
+  assert.equal(redirigir('?ficha=peon', '#sueldo=1500').destino, 'sueldo.html?ficha=peon#sueldo=1500');
+  assert.equal(redirigir('', '#tu-sueldo').destino, 'sueldo.html#tu-sueldo');
+  assert.equal(redirigir('?historia=centro&paso=2', '').destino, 'sueldo.html?historia=centro&paso=2');
   assert.equal(redirigir('?vista=6.00/40.00000/-3.70000', '').destino, 'mapa.html?vista=6.00/40.00000/-3.70000');
   // Sin nada del mapa (o solo el idioma), se queda la portada
   assert.equal(redirigir('', '').destino, null);
@@ -147,11 +149,11 @@ test('historias: una entrada por historia del fichero, con su enlace al mapa en 
     ],
   };
   assert.deepEqual(portada.entradasHistorias(datos, 'es'), [
-    { id: 'centro', titulo: 'Uno', entradilla: 'Entradilla', enlace: 'mapa.html?historia=centro' },
-    { id: 'otra', titulo: 'Dos', entradilla: '', enlace: 'mapa.html?historia=otra' },
+    { id: 'centro', titulo: 'Uno', entradilla: 'Entradilla', enlace: 'sueldo.html?historia=centro' },
+    { id: 'otra', titulo: 'Dos', entradilla: '', enlace: 'sueldo.html?historia=otra' },
   ]);
   const en = portada.entradasHistorias(datos, 'en');
-  assert.deepEqual(en.map((h) => [h.titulo, h.enlace]), [['One', 'mapa.html?historia=centro&idioma=en'], ['Dos', 'mapa.html?historia=otra&idioma=en']]);
+  assert.deepEqual(en.map((h) => [h.titulo, h.enlace]), [['One', 'sueldo.html?historia=centro&idioma=en'], ['Dos', 'sueldo.html?historia=otra&idioma=en']]);
   assert.deepEqual(portada.entradasHistorias(null, 'es'), []);
   assert.deepEqual(portada.entradasHistorias({}, 'es'), []);
   // El bloque está en la portada, oculto hasta que el fichero carga
@@ -171,16 +173,16 @@ test('casillas: cada destino existe (claves del mapa, mapas del manifiesto, ancl
   const capa = real && existsSync(join(raiz, 'web', 'datos', 'notariado', 'manifiesto.json'))
     ? leerJson('web', 'datos', 'notariado', 'manifiesto.json') : null;
   const mapas = { ...(m?.mapas ?? {}), ...(capa?.mapas ?? {}) };
-  const paginas = { 'mapa.html': ids(leerTexto('web', 'mapa.html')), 'sobrecarga.html': ids(leerTexto('web', 'sobrecarga.html')),
-    'historico.html': ids(leerTexto('web', 'historico.html')) };   // F6, histórico
+  const paginas = { 'mapa.html': ids(leerTexto('web', 'mapa.html')), 'sueldo.html': ids(leerTexto('web', 'sueldo.html')),
+    'sobrecarga.html': ids(leerTexto('web', 'sobrecarga.html')), 'historico.html': ids(leerTexto('web', 'historico.html')) };   // F6, histórico; tarea 67
   for (const generada of ['metodo.html', 'method.html', 'datos.html', 'data.html']) {
     if (existsSync(join(raiz, 'web', generada))) paginas[generada] = ids(leerTexto('web', generada));
   }
   for (const c of casillasHtml().filter((x) => x.href)) {
     for (const destino of [c.href, c.hrefEn]) {
       const { pagina, busqueda, ancla } = partes(destino);
-      assert.ok(['mapa.html', 'sobrecarga.html', 'historico.html', 'reglas.html', 'metodo.html', 'method.html', 'datos.html', 'data.html'].includes(pagina), `${c.id}: ${destino}`);   // tarea 64, reglas
-      if (pagina === 'mapa.html') {
+      assert.ok(['mapa.html', 'sueldo.html', 'sobrecarga.html', 'historico.html', 'reglas.html', 'metodo.html', 'method.html', 'datos.html', 'data.html'].includes(pagina), `${c.id}: ${destino}`);   // tarea 64, reglas; tarea 67, sueldo
+      if (pagina === 'mapa.html' || pagina === 'sueldo.html') {
         const p = new URLSearchParams(busqueda);
         const leido = leerEstado(busqueda);
         for (const clave of p.keys()) assert.ok(clave in leido, `${c.id}: clave ${clave} no válida en ${destino}`);
@@ -188,13 +190,13 @@ test('casillas: cada destino existe (claves del mapa, mapas del manifiesto, ancl
       }
       if (ancla && paginas[pagina]) assert.ok(paginas[pagina].has(ancla), `${c.id}: ancla #${ancla} no está en ${pagina}`);
     }
-    if (['mapa.html', 'sobrecarga.html', 'historico.html', 'reglas.html'].includes(partes(c.href).pagina)) {
+    if (['mapa.html', 'sueldo.html', 'sobrecarga.html', 'historico.html', 'reglas.html'].includes(partes(c.href).pagina)) {
       assert.equal(new URLSearchParams(partes(c.hrefEn).busqueda).get('idioma'), 'en', `${c.id}: el enlace inglés lleva el idioma`);
     }
   }
 });
 
-test('fichas de la portada: cinco, cada una al mapa con su ficha en «¿te llega?»; la llave, la última de perfil', () => {
+test('fichas de la portada: cinco, cada una a «Tu sueldo» (sueldo.html) con su ficha en «¿te llega?»; la llave, la última de perfil', () => {
   const html = leerTexto('web', 'tablero.html');
   const fichas = [...html.matchAll(/class="ficha-enlace ficha-enlace-(\w+)" data-ficha="(\w+)" href="([^"]+)"/g)];
   // Decisión del autor (12-nov-2026): la llave, justo antes de «Tu ficha», en la portada y en el mapa
@@ -203,7 +205,7 @@ test('fichas de la portada: cinco, cada una al mapa con su ficha en «¿te llega
   for (const [, clase, ficha, href] of fichas) {
     assert.equal(clase, ficha);
     assert.equal(leerEstado(partes(href).busqueda).ficha, ficha);
-    assert.equal(partes(href).pagina, 'mapa.html');
+    assert.equal(partes(href).pagina, 'sueldo.html');
     assert.ok(existsSync(join(raiz, 'web', 'estilo', 'fichas', `${ficha}.svg`)), `icono de ${ficha}`);
   }
 });
@@ -216,7 +218,7 @@ test('menús: el mapa en mapa.html y el título a la raíz, en todas las página
   assert.match(mapa, /<h1 class="marca-titulo"><a href="\.\/" data-href-es="\.\/" data-href-en="\.\/\?idioma=en"/);
   const portadaHtml = leerTexto('web', 'tablero.html');
   assert.match(portadaHtml, /<a class="puerta-enlace" data-puerta="explora" href="mapa\.html"[^>]*data-i18n="nav\.explora">/);
-  assert.match(portadaHtml, /<a href="mapa\.html#tu-sueldo"[^>]*data-i18n="nav\.tu_sueldo">/);
+  assert.match(portadaHtml, /<a href="sueldo\.html#tu-sueldo"[^>]*data-i18n="nav\.tu_sueldo">/);
   assert.match(portadaHtml, /class="marca-titulo marca-breve"><a href="\.\/" data-href-es="\.\/" data-href-en="\.\/\?idioma=en"/);
   const sc = leerTexto('web', 'sobrecarga.html');
   assert.match(sc, /<a href="mapa\.html" data-pagina="mapa\.html" data-enlace="" data-i18n="nav\.mapa">/);
@@ -230,19 +232,21 @@ test('menús: el mapa en mapa.html y el título a la raíz, en todas las página
     const yaml = leerTexto('web', 'herramientas', `documento_${idioma}.yaml`);
     assert.match(yaml, idioma === 'es' ? /^mapa: "mapa\.html"$/m : /^mapa: "mapa\.html\?idioma=en"$/m);
     assert.match(yaml, /^portada: "\.\/(\?idioma=en)?"$/m);
-    assert.match(yaml, /^tu_sueldo: "mapa\.html(\?idioma=en)?#tu-sueldo"$/m);
+    assert.match(yaml, /^tu_sueldo: "sueldo\.html(\?idioma=en)?#tu-sueldo"$/m);
+    assert.match(yaml, /^historias: "sueldo\.html\?historia=centro(&idioma=en)?"$/m);
   }
   assert.match(leerTexto('.github', 'workflows', 'pages.yml'), /texto_tu_sueldo="\$\(jq -r \.nav\.tu_sueldo "\$dic"\)"/);
   // Ninguna página enlaza ya el mapa en la raíz
-  for (const pagina of ['mapa.html', 'sobrecarga.html', 'index.html', 'tablero.html']) {
+  for (const pagina of ['mapa.html', 'sueldo.html', 'sobrecarga.html', 'index.html', 'tablero.html']) {
     assert.doesNotMatch(leerTexto('web', pagina), /href="\.\/#tu-sueldo"|data-i18n="nav\.mapa"[^>]*href="\.\/"/, pagina);
+    // Tarea 67: nada del juego enlaza ya mapa.html (la redirección sería una carga de más)
+    assert.doesNotMatch(leerTexto('web', pagina), /href="mapa\.html(\?[^"#]*)?(#tu-sueldo|[?&](ficha|superficie|umbral|gastos|regla|linea|historia)=)/, pagina);
   }
 });
 
-test('el mapa tiene el ancla de «Tu sueldo» y el hueco de la etiqueta', () => {
-  const ids_ = ids(leerTexto('web', 'mapa.html'));
-  assert.ok(ids_.has('tu-sueldo'));
-  assert.ok(ids_.has('mapa-etiqueta'));
+test('sueldo.html tiene el ancla de «Tu sueldo»; las dos páginas, el hueco de la etiqueta', () => {
+  assert.ok(ids(leerTexto('web', 'sueldo.html')).has('tu-sueldo'));
+  for (const pagina of ['mapa.html', 'sueldo.html']) assert.ok(ids(leerTexto('web', pagina)).has('mapa-etiqueta'), pagina);
 });
 
 // --- «Tu sueldo», cartas y dado ----------------------------------------------------------------
@@ -257,10 +261,10 @@ test('«Tu sueldo» de la portada: el sueldo va tras «#», nunca en la consulta
   assert.equal(portada.leerSueldo('200000'), null);
   const enlace = portada.enlaceTeLlega(1500, 'es');
   // `desde=portada` (23-nov-2026): el mapa abre su resumen con la cifra de la portada
-  assert.equal(enlace, 'mapa.html?ficha=peon#sueldo=1500&desde=portada');
-  assert.equal(portada.enlaceTeLlega(1500, 'en'), 'mapa.html?ficha=peon&idioma=en#sueldo=1500&desde=portada');
+  assert.equal(enlace, 'sueldo.html?ficha=peon#sueldo=1500&desde=portada');
+  assert.equal(portada.enlaceTeLlega(1500, 'en'), 'sueldo.html?ficha=peon&idioma=en#sueldo=1500&desde=portada');
   const [consultaEnlace] = enlace.split('#');
-  assert.doesNotMatch(consultaEnlace, /1500|sueldo/);
+  assert.doesNotMatch(consultaEnlace.split('?')[1], /1500|sueldo/);   // la página es sueldo.html; la consulta, sin el sueldo
   assert.equal(fragmentoSueldo({ neto: 1500, pagas: 14, segundo: 900 }), '#sueldo=1500&pagas=14&segundo=900');
   assert.equal(fragmentoSueldo(null), '');
 });
@@ -288,7 +292,7 @@ test('cartas: solo las que tienen todos sus términos, nunca «—»', () => {
   assert.equal(cartas[1].enlace, 'mapa.html?mapa=alquiler_mes_nuevos&anio=2025');
   assert.equal(cartas[1].familia, 'entrar');
   assert.deepEqual(cartas[1].valores.euskadi, ['numero', 869]);
-  assert.equal(cartas[2].enlace, 'mapa.html?ficha=tartera&anio=2024');
+  assert.equal(cartas[2].enlace, 'sueldo.html?ficha=tartera&anio=2024');
   assert.deepEqual(portada.cartasDe({ cartas: { nuevos: { ...datos.cartas.nuevos, valenciana: null } } }), []);
   assert.deepEqual(portada.cartasDe(null), []);
   assert.deepEqual(portada.cartasDe({ cartas: { smi: { anio: 2024 } } }), []);
@@ -527,7 +531,8 @@ test('decisiones del 23-nov-2026: desde la portada, el resumen del mapa abre con
   assert.match(estado, /desdePortada: p\.get\('desde'\) === 'portada'/);
   const principal = readFileSync(join(process.cwd(), 'web', 'js', 'principal.js'), 'utf8');
   assert.match(principal, /let desdePortada = Boolean\(sueldo\?\.desdePortada\);/);
-  assert.match(principal, /if \('sueldo' in cambio \|\| 'ficha' in cambio\) desdePortada = false;/);
+  const juego = readFileSync(join(process.cwd(), 'web', 'js', 'juego.js'), 'utf8');   // tarea 67: «Tu sueldo», en juego.js
+  assert.match(juego, /if \('sueldo' in cambio \|\| 'ficha' in cambio\) api\.ponerDesdePortada\(false\);/);
   assert.match(principal, /if \(desdePortada && real && estado\.ficha === 'peon' && !conGastos\) \{/);
   for (const idioma of ['es', 'en']) {
     const d = JSON.parse(readFileSync(join(process.cwd(), 'web', 'i18n', `${idioma}.json`), 'utf8'));
@@ -635,7 +640,7 @@ test('casillas de una capa apagada: sin su mapa en el manifiesto, «próximament
   assert.equal(notaria.dataset.ayudaEs, 'Próximamente.');
   assert.equal(tablero.querySelectorAll(':scope > .casilla:not(.casilla-inactiva)').length, antes - 1);
   // Las que ya eran inactivas no se tocan, y las que no llevan `mapa=` (fichas, anclas, otras páginas) tampoco
-  const fichaLlave = tablero.hijos.find((li) => li.querySelector(':scope > a')?.getAttribute('href') === 'mapa.html?ficha=llave');
+  const fichaLlave = tablero.hijos.find((li) => li.querySelector(':scope > a')?.getAttribute('href') === 'sueldo.html?ficha=llave');
   assert.ok(fichaLlave && !fichaLlave.classList.contains('casilla-inactiva'));
   // Una segunda pasada no la vuelve a convertir
   assert.deepEqual(portada.apagarCasillasSinMapa(tablero, sinNotariado, t), []);

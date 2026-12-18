@@ -4,8 +4,9 @@
 // cifra que da color al mapa, su estado y su código, ordenable por cualquier columna con el teclado (un botón en
 // cada cabecera, aria-sort) y con lo que cambia el orden anunciado a los lectores de pantalla.
 //   - Lógica sin DOM: qué territorios entran (codigosEnVista()), cómo se ordenan (ordenarFilas()) y cuántos se pintan
-//     (LIMITE_FILAS); principal.js arma las columnas y las filas con los datos de la vista.
-//   - crearTablaVista(): el diálogo (<dialog id="tabla-vista"> de mapa.html).
+//     (LIMITE_FILAS); principal.js arma las columnas y las filas con los datos de la vista (datosTabla()).
+//   - crearTablaVista(): el diálogo (<dialog id="tabla-vista"> de mapa.html). Solo en mapa.html: atlas.js importa
+//     este módulo al pulsar el botón (tarea 67, 18-dic-2026).
 
 // Más filas de las que caben con soltura en una tabla: se pintan las primeras en el orden elegido y una nota
 // remite a acercar el mapa o al CSV.
@@ -29,12 +30,9 @@ export function codigosEnVista(nivel, codigos, { limites = null, cajas = null } 
   return todas.filter((i) => toca(String(codigos[i]).slice(0, 5)));
 }
 
-// Estado de una fila, como el gris del mapa: secreto si alguna de sus series lo es; si no, sin dato si a alguna le
-// falta; si no, estimado si alguna lo es; si no, dato. `nombres`: el de cada serie (codificacion.estados).
-export function estadoDeFila(nombres) {
-  for (const e of ['secreto', 'ausente', 'estimado']) if (nombres.includes(e)) return e;
-  return nombres.includes('dato') ? 'dato' : 'ausente';
-}
+// Estado de una fila, como el gris del mapa: el de datos.js, que lo usa también la ficha (tarea 67: la tabla solo
+// se carga en mapa.html, al pulsar «Ver como tabla», y el núcleo no la importa).
+export { estadoDeFila } from './datos.js';
 
 // Orden de las filas: por una columna (su `id`), «asc» o «desc». Las columnas de número ordenan por `orden` (el
 // número sin redondear) y las de texto por `texto`, con el orden del idioma (números dentro del texto como

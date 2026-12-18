@@ -47,6 +47,7 @@ test_that("la web en un navegador recalcula una muestra y coincide con R (plan �
   expect_setequal(unique(r$id), c("navegador_arranque", "navegador_errores", "navegador_sueldo", "navegador_fiabilidad",
                                   "navegador_fichas", "navegador_redireccion", "navegador_portada", "navegador_casillas",
                                   "navegador_tu_sueldo", "navegador_movil", "navegador_territorio", "navegador_clic",
+                                  "navegador_pestana",      # tarea 67: la vista al mapa y el sueldo de vuelta en sueldo.html
                                   "navegador_municipal",    # F5: mapas sin sección y de categorías
                                   "navegador_leyenda",      # tarea 51: juegos de cortes por escala
                                   "navegador_escala_municipio", "navegador_superficie_tipica",
@@ -56,7 +57,8 @@ test_that("la web en un navegador recalcula una muestra y coincide con R (plan �
                                   "navegador_residual",     # tarea 65: línea de ingreso residual
                                   "navegador_inicio"))      # 2-dic-2026: el inicio de las tres puertas
   expect_equal(sum(r$id == "navegador_fichas"), 6L)
-  expect_equal(sum(r$id == "navegador_redireccion"), 2L)
+  expect_equal(sum(r$id == "navegador_redireccion"), 3L)   # y mapa.html con una ficha, a sueldo.html (tarea 67)
+  expect_equal(sum(r$id == "navegador_pestana"), 2L)
   expect_equal(sum(r$id == "navegador_territorio"), 5L)   # y la renta de una provincia, con cifra (29-nov-2026)
   expect_equal(sum(r$id == "navegador_clic"), 5L)    # y «¿te llega?» con la ficha joven a zoom 3,5 (23-nov-2026)
   expect_equal(sum(r$id == "navegador_municipal"), 6L)

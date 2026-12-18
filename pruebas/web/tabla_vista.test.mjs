@@ -94,8 +94,11 @@ test('mapa.html: el botón en la barra de la vista y el diálogo, con nombre, de
   assert.match(html, /<div id="tabla-vista-marco" class="tabla-vista-marco" tabindex="0" role="region" aria-labelledby="tabla-vista-titulo"><\/div>/);
   assert.match(html, /<p id="tabla-vista-estado" class="oculto" aria-live="polite"><\/p>/);
   assert.match(html, /<button id="tabla-vista-cerrar" type="button" class="boton" data-i18n="interfaz\.compartir\.cerrar">Cerrar<\/button>/);
-  assert.match(html, /<link rel="modulepreload" href="js\/tabla_vista\.js">/);
+  // Tarea 67: el módulo se pide al pulsar (atlas.js, import()), sin modulepreload; el tablero lo deja en la caché
+  assert.doesNotMatch(html, /<link rel="modulepreload" href="js\/tabla_vista\.js">/);
   assert.match(leerTexto('web', 'tablero.html'), /<link rel="prefetch" href="js\/tabla_vista\.js">/);
+  // Solo en el atlas: sueldo.html no lleva ni el botón ni el diálogo
+  assert.doesNotMatch(leerTexto('web', 'sueldo.html'), /id="vista-tabla"|id="tabla-vista"/);
   const css = leerTexto('web', 'estilo', 'sitio.css');
   assert.match(css, /\.tabla-vista-tabla thead th \{ position: sticky; top: 0;/);
   assert.match(css, /\.tabla-vista-marco \{[^}]*overflow: auto;/);
@@ -125,18 +128,25 @@ test('principal.js: el nivel del CSV, las series y periodos de la vista, la cifr
   assert.match(datos, /calculoLlega\(\{ ficha: estado\.ficha, perfiles: v\.perfiles, sueldo, superficie: v\.superficie, serie: serieTipo, nivel, gastos: v\.gastos \}\)/);
   assert.match(datos, /const queda = r \? r\.ingreso - r\.alquiler - \(r\.otros \?\? 0\) : null;/);
   assert.match(datos, /const etiqueta = etiquetaVista\(v\);/);   // dato privado o licencia propia, en la cabecera
-  assert.match(js, /tablaVista = crearTablaVista\(\{ dialogo: document\.getElementById\('tabla-vista'\), origen: document\.getElementById\('vista-tabla'\) \}\);/);
-  assert.match(js, /document\.getElementById\('vista-tabla'\)\?\.addEventListener\('click', abrirTabla\);/);
-  assert.doesNotMatch(cuerpo('async function abrirTabla('), /disabled/, 'el botón conserva el foco');
+  // Tarea 67: el diálogo, en atlas.js, con el módulo pedido al pulsar el botón
+  const atlas = leerTexto('web', 'js', 'atlas.js');
+  const abrir = atlas.split('async function abrirTabla(')[1].split('\n}\n')[0];
+  assert.match(abrir, /const modulo = await import\('\.\/tabla_vista\.js'\);/);
+  assert.match(abrir, /tabla \?\?= modulo\.crearTablaVista\(\{ dialogo: document\.getElementById\('tabla-vista'\), origen: boton \}\);/);
+  assert.match(abrir, /tabla\.abrir\(\{ t: api\.t, \.\.\.\(await api\.datosTabla\(modulo\.codigosEnVista\)\) \}\);/);
+  assert.match(atlas, /boton\?\.addEventListener\('click', \(\) => abrirTabla\(api, boton\)\);/);
+  assert.doesNotMatch(abrir, /disabled/, 'el botón conserva el foco');
+  assert.match(js, /datosTabla: \(codigosEnVista\) => datosTabla\(vista\(\), codigosEnVista\),/);
 });
 
 // Segunda tanda (29-nov-2026): el autor decide que «Ver como tabla» salga también con «Tu ficha» (el sueldo escrito por
-// quien visita). Ya era así: la tabla no sale de la página (no es una descarga), así que no lleva el aviso de la imagen
-// ni quita la cifra como el CSV. Esta prueba lo fija.
-test('«Tu ficha»: la tabla sale también con el sueldo escrito, sin aviso ni recorte (no es una descarga)', () => {
+// quien visita): la tabla no sale de la página (no es una descarga), así que no lleva el aviso de la imagen ni quita la
+// cifra como el CSV. Desde la tarea 67 (18-dic-2026), el botón solo está en mapa.html, sin «Tu ficha»; el núcleo sigue
+// sabiendo armar la tabla de «¿te llega?» (datosTabla()), y esta prueba lo fija por si vuelve a sueldo.html.
+test('«Tu ficha»: el núcleo arma la tabla también con el sueldo escrito, sin aviso ni recorte (no es una descarga)', () => {
   const js = leerTexto('web', 'js', 'principal.js');
   const cuerpo = (nombre) => js.split(nombre)[1].split('\n}\n')[0];
-  const abrir = cuerpo('async function abrirTabla(');
+  const abrir = leerTexto('web', 'js', 'atlas.js').split('async function abrirTabla(')[1].split('\n}\n')[0];
   const datos = cuerpo('async function datosTabla(');
   // Ni el botón ni la tabla miran la ficha: con «Tu ficha», como con las demás
   assert.doesNotMatch(abrir, /peon|avisoImagen|ingresoPeon/);
