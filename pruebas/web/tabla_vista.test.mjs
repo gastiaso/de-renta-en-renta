@@ -86,19 +86,19 @@ test('textos: los mismos en castellano y en inglés, con sus marcas', () => {
   for (const c of ['de_mayor', 'de_menor', 'a_z', 'z_a']) assert.ok(es[c] && en[c], c);
 });
 
-test('mapa.html: el botón en la barra de la vista y el diálogo, con nombre, descripción, región desplazable y región viva', () => {
-  const html = leerTexto('web', 'mapa.html');
-  const barra = html.split('id="barra-vista"')[1].split('</div>\n\n')[0];
-  assert.match(barra, /<button id="vista-tabla" type="button" class="boton barra-tabla" aria-haspopup="dialog" data-i18n="interfaz\.tabla\.boton">Ver como tabla<\/button>/);
-  assert.match(html, /<dialog id="tabla-vista" class="dialogo dialogo-tabla" aria-labelledby="tabla-vista-titulo" aria-describedby="tabla-vista-resumen">/);
-  assert.match(html, /<div id="tabla-vista-marco" class="tabla-vista-marco" tabindex="0" role="region" aria-labelledby="tabla-vista-titulo"><\/div>/);
-  assert.match(html, /<p id="tabla-vista-estado" class="oculto" aria-live="polite"><\/p>/);
-  assert.match(html, /<button id="tabla-vista-cerrar" type="button" class="boton" data-i18n="interfaz\.compartir\.cerrar">Cerrar<\/button>/);
-  // Tarea 67: el módulo se pide al pulsar (atlas.js, import()), sin modulepreload; el tablero lo deja en la caché
-  assert.doesNotMatch(html, /<link rel="modulepreload" href="js\/tabla_vista\.js">/);
-  assert.match(leerTexto('web', 'tablero.html'), /<link rel="prefetch" href="js\/tabla_vista\.js">/);
-  // Solo en el atlas: sueldo.html no lleva ni el botón ni el diálogo
-  assert.doesNotMatch(leerTexto('web', 'sueldo.html'), /id="vista-tabla"|id="tabla-vista"/);
+test('mapa.html y sueldo.html: el botón en la barra de la vista y el diálogo, con nombre, descripción, región desplazable y región viva', () => {
+  for (const pagina of ['mapa.html', 'sueldo.html']) {   // tarea 67: en las dos (decisión del autor, 18-dic-2026)
+    const html = leerTexto('web', pagina);
+    const barra = html.split('id="barra-vista"')[1].split('</div>\n\n')[0];
+    assert.match(barra, /<button id="vista-tabla" type="button" class="boton barra-tabla" aria-haspopup="dialog" data-i18n="interfaz\.tabla\.boton">Ver como tabla<\/button>/);
+    assert.match(html, /<dialog id="tabla-vista" class="dialogo dialogo-tabla" aria-labelledby="tabla-vista-titulo" aria-describedby="tabla-vista-resumen">/);
+    assert.match(html, /<div id="tabla-vista-marco" class="tabla-vista-marco" tabindex="0" role="region" aria-labelledby="tabla-vista-titulo"><\/div>/);
+    assert.match(html, /<p id="tabla-vista-estado" class="oculto" aria-live="polite"><\/p>/);
+    assert.match(html, /<button id="tabla-vista-cerrar" type="button" class="boton" data-i18n="interfaz\.compartir\.cerrar">Cerrar<\/button>/);
+    // Tarea 67: el módulo se pide al pulsar (import() del núcleo), sin modulepreload; el tablero lo deja en la caché
+    assert.doesNotMatch(html, /<link rel="modulepreload" href="js\/tabla_vista\.js">/);
+    assert.match(leerTexto('web', 'tablero.html'), /<link rel="prefetch" href="js\/tabla_vista\.js">/);
+  }
   const css = leerTexto('web', 'estilo', 'sitio.css');
   assert.match(css, /\.tabla-vista-tabla thead th \{ position: sticky; top: 0;/);
   assert.match(css, /\.tabla-vista-marco \{[^}]*overflow: auto;/);
@@ -128,25 +128,23 @@ test('principal.js: el nivel del CSV, las series y periodos de la vista, la cifr
   assert.match(datos, /calculoLlega\(\{ ficha: estado\.ficha, perfiles: v\.perfiles, sueldo, superficie: v\.superficie, serie: serieTipo, nivel, gastos: v\.gastos \}\)/);
   assert.match(datos, /const queda = r \? r\.ingreso - r\.alquiler - \(r\.otros \?\? 0\) : null;/);
   assert.match(datos, /const etiqueta = etiquetaVista\(v\);/);   // dato privado o licencia propia, en la cabecera
-  // Tarea 67: el diálogo, en atlas.js, con el módulo pedido al pulsar el botón
-  const atlas = leerTexto('web', 'js', 'atlas.js');
-  const abrir = atlas.split('async function abrirTabla(')[1].split('\n}\n')[0];
+  // Tarea 67: el diálogo, en el núcleo (las dos páginas), con el módulo pedido al pulsar el botón
+  const abrir = cuerpo('async function abrirTabla(');
   assert.match(abrir, /const modulo = await import\('\.\/tabla_vista\.js'\);/);
-  assert.match(abrir, /tabla \?\?= modulo\.crearTablaVista\(\{ dialogo: document\.getElementById\('tabla-vista'\), origen: boton \}\);/);
-  assert.match(abrir, /tabla\.abrir\(\{ t: api\.t, \.\.\.\(await api\.datosTabla\(modulo\.codigosEnVista\)\) \}\);/);
-  assert.match(atlas, /boton\?\.addEventListener\('click', \(\) => abrirTabla\(api, boton\)\);/);
+  assert.match(abrir, /tablaVista \?\?= modulo\.crearTablaVista\(\{ dialogo: document\.getElementById\('tabla-vista'\), origen: boton \}\);/);
+  assert.match(abrir, /tablaVista\.abrir\(\{ t, \.\.\.\(await datosTabla\(vista\(\), modulo\.codigosEnVista\)\) \}\);/);
+  assert.match(js, /botonTabla\?\.addEventListener\('click', \(\) => abrirTabla\(botonTabla\)\);/);
   assert.doesNotMatch(abrir, /disabled/, 'el botón conserva el foco');
-  assert.match(js, /datosTabla: \(codigosEnVista\) => datosTabla\(vista\(\), codigosEnVista\),/);
 });
 
 // Segunda tanda (29-nov-2026): el autor decide que «Ver como tabla» salga también con «Tu ficha» (el sueldo escrito por
 // quien visita): la tabla no sale de la página (no es una descarga), así que no lleva el aviso de la imagen ni quita la
-// cifra como el CSV. Desde la tarea 67 (18-dic-2026), el botón solo está en mapa.html, sin «Tu ficha»; el núcleo sigue
-// sabiendo armar la tabla de «¿te llega?» (datosTabla()), y esta prueba lo fija por si vuelve a sueldo.html.
-test('«Tu ficha»: el núcleo arma la tabla también con el sueldo escrito, sin aviso ni recorte (no es una descarga)', () => {
+// cifra como el CSV. Desde la tarea 67 (18-dic-2026), la tabla es del núcleo y está en las dos páginas: en sueldo.html,
+// con «Tu ficha».
+test('«Tu ficha»: la tabla sale también con el sueldo escrito, sin aviso ni recorte (no es una descarga)', () => {
   const js = leerTexto('web', 'js', 'principal.js');
   const cuerpo = (nombre) => js.split(nombre)[1].split('\n}\n')[0];
-  const abrir = leerTexto('web', 'js', 'atlas.js').split('async function abrirTabla(')[1].split('\n}\n')[0];
+  const abrir = cuerpo('async function abrirTabla(');
   const datos = cuerpo('async function datosTabla(');
   // Ni el botón ni la tabla miran la ficha: con «Tu ficha», como con las demás
   assert.doesNotMatch(abrir, /peon|avisoImagen|ingresoPeon/);

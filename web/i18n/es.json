@@ -618,7 +618,8 @@
     "error_carga": "No se han podido cargar los datos de la sobrecarga (datos/sobrecarga/). Se generan con targets::tar_make(names = ficheros_web_sobrecarga).",
     "formato": {
       "porcentaje": "{x} %",
-      "puesto": "{p}.º"
+      "puesto": "{p}.º",
+      "anios": "{x} años"
     },
     "controles": {
       "region": "Qué muestra el mapa",
@@ -632,7 +633,11 @@
       "medida": "Medida",
       "medidas": {
         "sobrecarga": "Sobrecarga (más del 40 %)",
-        "pobreza": "Pobreza tras pagar la vivienda"
+        "pobreza": "Pobreza tras pagar la vivienda",
+        "alquiler": "Viven de alquiler",
+        "jovenes": "Jóvenes con sus padres",
+        "emancipacion": "Edad de emancipación",
+        "vivienda_social": "Vivienda social"
       },
       "nota_rentas": "Encuesta de {anio}, con las rentas de {anterior}.",
       "nota_desglose": "Con tenencia, edad o grado de urbanización, solo la encuesta de {anio}: Eurostat no publica esos desgloses por regiones.",
@@ -650,7 +655,10 @@
         "Y_GE18": "18 y más años",
         "DEG1": "Ciudades",
         "DEG2": "Pueblos y zonas suburbanas",
-        "DEG3": "Zonas rurales"
+        "DEG3": "Zonas rurales",
+        "Y18-24": "18 a 24 años",
+        "Y25-29": "25 a 29 años",
+        "Y25-34": "25 a 34 años"
       }
     },
     "cifras": {
@@ -658,7 +666,11 @@
       "espana": "España",
       "ue27": "UE-27",
       "muestra": "{n} personas en la muestra",
-      "eurostat": "Eurostat"
+      "eurostat": "Eurostat",
+      "ue_ocde": "UE (media de la OCDE)",
+      "ocde_media": "Media de la OCDE",
+      "ocde": "OCDE",
+      "ocde_anio": "OCDE, dato de {anio}"
     },
     "mapa": {
       "region": "Mapa de Europa de la tasa de sobrecarga",
@@ -684,7 +696,8 @@
       "alejar": "Alejar",
       "gesto_windows": "Ctrl + rueda para ampliar el mapa",
       "gesto_mac": "⌘ + rueda para ampliar el mapa",
-      "gesto_movil": "Dos dedos para mover el mapa"
+      "gesto_movil": "Dos dedos para mover el mapa",
+      "titulo_solo_paises": "Europa por países"
     },
     "leyenda": {
       "titulo": "% de las personas",
@@ -693,7 +706,10 @@
       "o_mas": "{x} % o más",
       "sin_dato": "Sin dato",
       "grueso": "Dato del país o de NUTS 1",
-      "muestra": "Muestra pequeña o poco fiable (EU-SILC: de 20 a 49 observaciones; marca «u» de Eurostat)"
+      "muestra": "Muestra pequeña o poco fiable (EU-SILC: de 20 a 49 observaciones; marca «u» de Eurostat)",
+      "menos_de_anios": "menos de {x} años",
+      "entre_anios": "{a}–{b} años",
+      "o_mas_anios": "{x} años o más"
     },
     "detalle": {
       "region": "Territorio elegido",
@@ -712,7 +728,8 @@
       "bandera": "Marca de Eurostat: {b}",
       "nivel_pais": "Dato del país: Eurostat no publica sus regiones NUTS 2.",
       "nivel_nuts1": "Dato de NUTS 1: Eurostat no publica sus regiones NUTS 2.",
-      "cerrar": "Quitar la selección"
+      "cerrar": "Quitar la selección",
+      "fuente_ocde": "OCDE, Affordable Housing Database (PH4.2) · dato de {anio}"
     },
     "escalera": {
       "titulo": "La escalera",
@@ -797,7 +814,8 @@
       "muestra": "Sin intervalos de confianza: los microdatos públicos no traen el diseño de la muestra. Cada cifra del INE lleva su número de observaciones y la marca de fiabilidad de EU-SILC: sin publicar con menos de 20; con trama, de 20 a 49. Con tres olas agrupadas, las observaciones son personas distintas estimadas: la encuesta repite de un año a otro unas tres cuartas partes de la muestra, y una misma persona no cuenta dos veces.",
       "compuerta": "El cálculo reproduce las cifras de Eurostat de España, de cada comunidad, de los inquilinos a precio de mercado, de cada grupo de edad y de cada grado de urbanización (±0,1 puntos). Por comunidad, la tenencia, la edad y el grado de urbanización agrupan tres olas; Eurostat no publica comunidades por grado de urbanización, y los tres grados rehacen el total de cada comunidad con las mismas olas.",
       "pobreza": "Riesgo de pobreza tras la vivienda (indicador 24): (renta disponible − 12 × gasto mensual en vivienda) ÷ unidades de consumo, por debajo del 60 % de la mediana de la renta por unidad de consumo antes de pagar la vivienda. Es el método de Eurostat (ilc_li48): la cifra de España de 2016 a 2025 reproduce la suya (±0,1 puntos), también por edad (ilc_li45) y por grado de urbanización. Por tenencia y por edad, las comunidades agrupan tres olas, y la tabla de comunidades da también su total con esas tres olas.",
-      "marcas": "Las cifras de Eurostat llevan sus marcas junto al valor: b, ruptura de serie; u, poca fiabilidad (con trama en el mapa); e, estimación; p, provisional."
+      "marcas": "Las cifras de Eurostat llevan sus marcas junto al valor: b, ruptura de serie; u, poca fiabilidad (con trama en el mapa); e, estimación; p, provisional.",
+      "comparativas": "Comparativas europeas (indicadores 56 a 59): la población que vive de alquiler y los jóvenes que viven con sus padres siguen el método de Eurostat (ilc_lvho02 e ilc_lvps08), que la ECV reproduce para España, también por comunidad; la edad de emancipación es una estimación de Eurostat con la Encuesta de Población Activa, y la vivienda social, la cifra de la OCDE, con la definición y el año de cada país."
     },
     "acceso": {
       "titulo": "Quien no consigue entrar",
@@ -875,7 +893,72 @@
       "UA": "Ucrania",
       "UK": "Reino Unido",
       "XK": "Kosovo",
-      "EU27_2020": "UE-27"
+      "EU27_2020": "UE-27",
+      "EU_OCDE": "UE (media de la OCDE)",
+      "OCDE": "OCDE (media)"
+    },
+    "medidas": {
+      "alquiler": {
+        "region": "Mapa de Europa: personas que viven de alquiler",
+        "toda_poblacion": "En alquiler",
+        "nota_controles": "Encuesta de {anio}: personas que viven en una vivienda de alquiler, a precio de mercado o inferior, o cedida gratis.",
+        "nota_desglose": "Por régimen de tenencia, la encuesta de {anio}, también en las comunidades.",
+        "fuente_mapa": "Eurostat (ilc_lvho02), {anio}; España y las comunidades, con los microdatos de la ECV del INE.",
+        "fuente_mapa_grupo": "Eurostat (ilc_lvho02), {anio}; España y las comunidades, con los microdatos de la ECV del INE.",
+        "nota_mapa": "Cuenta personas, no hogares, y suma la cesión gratuita al alquiler inferior al de mercado, como Eurostat. En España, la serie de Eurostat tiene una ruptura en 2009.",
+        "nota_mapa_grupo": "Cuenta personas, no hogares, como Eurostat.",
+        "leyenda_titulo": "% de las personas",
+        "serie_titulo": "España, año a año",
+        "serie_subtitulo": "Personas que viven de alquiler, frente a la UE-27",
+        "serie_fuente": "Eurostat (ilc_lvho02), desde el primer año publicado: en España, 2007; la UE-27, desde 2010. De 2016 a 2025, el cálculo con los microdatos de la ECV reproduce estas cifras (±0,1 puntos en cada régimen de tenencia).",
+        "serie_grafico": "Personas que viven de alquiler en España y en la UE-27, {desde}–{hasta}",
+        "serie_grupo": "En alquiler",
+        "desgloses_titulo": "España, por régimen de tenencia",
+        "nota_desgloses": "Porcentaje de las personas en cada régimen de tenencia sobre todas las que lo declaran, encuesta a encuesta (ECV, factor de cada persona)."
+      },
+      "jovenes": {
+        "region": "Mapa de Europa: jóvenes que viven con sus padres",
+        "todas_edades": "De 18 a 34 años",
+        "nota_controles": "Encuesta de {anio}: personas de 18 a 34 años que viven en el mismo hogar que su padre o su madre.",
+        "nota_desglose": "Por edad, la encuesta de {anio}; las comunidades, con las encuestas de {desde} a {hasta} juntas.",
+        "fuente_mapa": "Eurostat (ilc_lvps08), {anio}; España y las comunidades, con los microdatos de la ECV del INE.",
+        "fuente_mapa_grupo": "Eurostat (ilc_lvps08), {anio}; España, con la ECV de {anio}, y las comunidades, con las de {desde} a {hasta}.",
+        "nota_mapa": "La edad es la del momento de la entrevista, la misma que usa Eurostat.",
+        "nota_mapa_grupo": "La edad es la del momento de la entrevista, la misma que usa Eurostat.",
+        "leyenda_titulo": "% de las personas de la edad",
+        "serie_titulo": "España, año a año",
+        "serie_subtitulo": "Jóvenes de 18 a 34 años que viven con sus padres, frente a la UE-27",
+        "serie_fuente": "Eurostat (ilc_lvps08), desde el primer año publicado: en España, 2004; la UE-27, desde 2010. El cálculo con los microdatos de la ECV reproduce estas cifras: ±0,5 puntos de 2021 a 2025 y ±1 de 2016 a 2020, cuando los ficheros no traen la edad en la entrevista.",
+        "serie_grafico": "Jóvenes de 18 a 34 años que viven con sus padres en España y en la UE-27, {desde}–{hasta}",
+        "serie_grupo": "De 18 a 34 años",
+        "desgloses_titulo": "España, por edad",
+        "nota_desgloses": "Porcentaje de las personas de cada edad que viven con su padre o su madre, encuesta a encuesta (ECV, factor de cada persona)."
+      },
+      "emancipacion": {
+        "region": "Mapa de Europa: edad media de emancipación",
+        "nota_controles": "Año {anio}: edad media a la que los jóvenes dejan el hogar de sus padres, que Eurostat estima con la Encuesta de Población Activa.",
+        "fuente_mapa": "Eurostat (yth_demo_030), {anio}.",
+        "fuente_mapa_grupo": "Eurostat (yth_demo_030), {anio}.",
+        "nota_mapa": "Eurostat la estima por país; no hay cifra por comunidad.",
+        "nota_mapa_grupo": "Eurostat la estima por país; no hay cifra por comunidad.",
+        "leyenda_titulo": "Edad media, en años",
+        "serie_titulo": "España, año a año",
+        "serie_subtitulo": "Edad media de emancipación, frente a la UE-27",
+        "serie_fuente": "Eurostat (yth_demo_030), desde el primer año publicado: en España, 2000; la UE-27, desde 2002.",
+        "serie_grafico": "Edad media de emancipación en España y en la UE-27, {desde}–{hasta}",
+        "serie_grupo": "Edad media"
+      },
+      "vivienda_social": {
+        "region": "Mapa de Europa: vivienda social en alquiler",
+        "nota_controles": "Viviendas sociales en alquiler sobre el total del parque de viviendas, el último año con dato de cada país (2022 o anterior).",
+        "fuente_mapa": "OCDE, Affordable Housing Database (PH4.2), 2022 o el último año con dato de cada país.",
+        "fuente_mapa_grupo": "OCDE, Affordable Housing Database (PH4.2), 2022 o el último año con dato de cada país.",
+        "nota_mapa": "Cada país delimita la vivienda social a su manera y da el dato de un año distinto (España, de 2019). Sin cifra por comunidad: el parque público en alquiler autonómico y municipal está en el mapa (indicadores 54 y 55).",
+        "nota_mapa_grupo": "Cada país delimita la vivienda social a su manera y da el dato de un año distinto.",
+        "leyenda_titulo": "% del parque de viviendas",
+        "periodo": "el último año con dato de cada país",
+        "puesto_nota": "Cada país, con su último año con dato: el orden no compara el mismo año."
+      }
     }
   },
   "historico": {
@@ -1505,6 +1588,34 @@
       "lectura": "Solo el parque del ayuntamiento: no incluye el de la comunidad (54). Las cifras son las que declara cada ayuntamiento, y las del boletín de 2020 son de otra encuesta. Es una foto de 2023, sin serie.",
       "sin_dato": "Sin cifra: el municipio tiene menos de 20.000 habitantes o no dio su parque a la encuesta de vivienda social ni en 2023 ni en 2020."
     },
+    "edad_emancipacion": {
+      "nombre": "Edad media de emancipación",
+      "unidad": "años",
+      "definicion": "Edad media estimada a la que los jóvenes dejan el hogar de sus padres.",
+      "calculo": "Cifra de Eurostat (yth_demo_030), que la estima con la Encuesta de Población Activa de la UE; ambos sexos. Sin cálculo propio.",
+      "lectura": "Es una estimación por país: no hay cifra por comunidad. Se lee junto a los jóvenes que viven con sus padres (57), que la ECV da también por comunidad."
+    },
+    "jovenes_con_padres": {
+      "nombre": "Jóvenes que viven con sus padres",
+      "unidad": "% de las personas de 18 a 34 años",
+      "definicion": "Personas de 18 a 34 años que viven en el mismo hogar que su padre o su madre.",
+      "calculo": "Microdatos de la ECV con el método de Eurostat (ilc_lvps08): la persona tiene en el hogar a su padre o a su madre (RB220 o RB230), con la edad en la entrevista (RB082; hasta 2020, el año de la entrevista menos el de nacimiento, ajustado por el trimestre); ponderación por persona. Reproduce las cifras de España de Eurostat (±0,5 puntos desde 2021; ±1 de 2016 a 2020). Los cruces por comunidad y edad agrupan tres olas.",
+      "lectura": "Cuenta a quien vive con sus padres, no por qué: estudios, falta de ingresos o cuidados pesan igual. Se lee junto a la edad de emancipación (56) y a la sobrecarga (22), que no ve a quien no ha podido irse."
+    },
+    "poblacion_alquiler": {
+      "nombre": "Población que vive de alquiler",
+      "unidad": "% de las personas",
+      "definicion": "Personas que viven en una vivienda de alquiler, a precio de mercado o inferior, o cedida gratis.",
+      "calculo": "Microdatos de la ECV con el método de Eurostat (ilc_lvho02): régimen de tenencia del hogar (HH021) de cada persona; ponderación por persona. Reproduce las cifras de España de Eurostat en cada régimen (±0,1 puntos). Por comunidad, también por régimen de tenencia, con la ola de cada año.",
+      "lectura": "Cuenta personas, no hogares ni viviendas, y suma la cesión gratuita al alquiler inferior al de mercado. Las cifras de viviendas del Censo o del IRPF (45 a 47) miden otra cosa."
+    },
+    "vivienda_social_alquiler": {
+      "nombre": "Vivienda social en alquiler",
+      "unidad": "% del parque de viviendas",
+      "definicion": "Viviendas sociales en alquiler sobre el total del parque de viviendas, según la definición de cada país.",
+      "calculo": "Cifra de la OCDE (Affordable Housing Database, PH4.2): 2022 o el último año con dato de cada país (España, 2019). Sin cálculo propio.",
+      "lectura": "Cada país delimita la vivienda social a su manera y da un año distinto: el orden compara magnitudes, no definiciones. El parque público en alquiler de las comunidades y los ayuntamientos está en los indicadores 54 y 55."
+    },
     "contratos_alquiler": {
       "nombre": "Contratos de alquiler de la mediana",
       "unidad": "contratos",
@@ -1594,7 +1705,11 @@
     "cis_ccaa": "Barómetros mensuales del CIS por comunidad autónoma: microdatos armonizados de Barómetro a barómetro",
     "boe_imv": "Ingreso mínimo vital y pensión no contributiva: cuantías anuales (normas de revalorización)",
     "ine_ecv_umbral": "Encuesta de Condiciones de Vida: umbral de riesgo de pobreza (valores ilustrativos)",
-    "boe_legislacion": "BOE, legislación consolidada (API de datos abiertos)"
+    "boe_legislacion": "BOE, legislación consolidada (API de datos abiertos)",
+    "eurostat_yth_demo_030": "Edad media estimada a la que los jóvenes dejan el hogar de sus padres (yth_demo_030)",
+    "eurostat_ilc_lvps08": "Proporción de jóvenes de 18 a 34 años que viven con sus padres, por edad y sexo (ilc_lvps08)",
+    "eurostat_ilc_lvho02": "Distribución de la población por régimen de tenencia, tipo de hogar y situación de pobreza (ilc_lvho02)",
+    "ocde_vivienda_social": "Affordable Housing Database de la OCDE: parque de vivienda social en alquiler (PH4.2)"
   },
   "vocabulario": {
     "contrato": {
@@ -1631,7 +1746,11 @@
       "Y16-29": "De 16 a 29 años",
       "Y30-44": "De 30 a 44 años",
       "Y45-64": "De 45 a 64 años",
-      "Y26-35": "De 26 a 35 años"
+      "Y26-35": "De 26 a 35 años",
+      "Y18-34": "De 18 a 34 años",
+      "Y18-24": "De 18 a 24 años",
+      "Y25-29": "De 25 a 29 años",
+      "Y25-34": "De 25 a 34 años"
     },
     "estado": {
       "dato": "Dato publicado o calculado sin estimar",

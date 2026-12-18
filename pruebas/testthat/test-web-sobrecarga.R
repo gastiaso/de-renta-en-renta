@@ -456,6 +456,114 @@ test_that("pobreza tras la vivienda por edad (18-nov-2026): países de ilc_li45,
   expect_equal(mal$id, c("web_sobrecarga_valores", "web_sobrecarga_muestra"))
 })
 
+# Comparativas europeas (56 a 59; 18-dic-2026): las cuatro tablas, la ECV y los países con geometría. ZZ no tiene
+# geometría: fuera del mapa.
+comparativas_sc <- function() {
+  eu <- function(geo, anio, valor, ...) tibble::tibble(geo = geo, anio = as.integer(anio), valor = valor, bandera = NA_character_, ...)
+  tenencia <- bind_rows(
+    eu(c("AA", "BB", "ZZ", "ES", "EU27_2020"), 2025, c(40, 20, 50, 26.4, 31.5), tenencia = "RENT"),
+    eu(c("AA", "BB", "ES", "EU27_2020"), 2024, c(39, 21, 26.3, 31.2), tenencia = "RENT"),
+    eu(c("AA", "BB", "ES", "EU27_2020"), 2025, c(30, 10, 17.4, 21), tenencia = "RENT_MKT")
+  ) |> mutate(conjunto = "ilc_lvho02", bandera = if_else(geo == "ES" & anio == 2024, "b", bandera))
+  jovenes <- bind_rows(eu(c("AA", "BB", "ES", "EU27_2020"), 2025, c(45, 70, 68.7, 49.8), edad = "Y18-34", sexo = "T"),
+                       eu(c("AA", "ES"), 2025, c(20, 50.2), edad = "Y25-34", sexo = "T"),
+                       eu("AA", 2025, 44, edad = "Y18-34", sexo = "M")) |> mutate(conjunto = "ilc_lvps08")
+  emancipacion <- eu(c("AA", "BB", "ES", "EU27_2020"), 2025, c(25.1, 28.43, 30.2, 26.3), sexo = "T") |> mutate(conjunto = "yth_demo_030")
+  ocde <- tibble::tibble(geo = c("AA", "BB", "ES", "", "EU_OCDE", "OCDE"), pais = c("A", "B", "Spain", "Japan", "EU", "OECD"),
+                         valor = c(20.04, 3, 1.13, 3.3, 7.99, 7.07), anio = c(2024L, 2020L, 2019L, 2023L, NA, NA))
+  ecv <- function(corte, grupo, valor, n) tibble::tibble(anio = 2025L, ambito = c("ES", "ES30", "ES61"), corte = corte, grupo = grupo,
+                                                         valor = valor, n_personas = n, n_hogares = n %/% 2L, peso = 1)
+  tenencia_ecv <- bind_rows(ecv("total", "RENT", c(26.43, 35.1, 22), c(70000L, 6000L, 5000L)),
+                            ecv("tenencia", "RENT_MKT", c(17.41, 25, 14), c(70000L, 6000L, 5000L)),
+                            ecv("tenencia", "RENT_FR", c(9, 10.1, 8), c(70000L, 6000L, 15L)))
+  jovenes_ecv <- bind_rows(ecv("total", "Y18-34", c(68.7, 70, 62.8), c(9000L, 900L, 700L)),
+                           ecv("edad", "Y25-34", c(50.2, 51, 47), c(5000L, 500L, 400L)))
+  agrupada <- tibble::tibble(region = c("ES30", "ES61", "ES30", "ES61"), corte = "edad", grupo = "Y25-34", valor = c(60, 61, 52.3, 46),
+                             n_personas = c(1500L, 1200L, 1400L, 30L), n_hogares = 100L, anio_inicio = c(2022L, 2022L, 2023L, 2023L),
+                             anio_fin = c(2024L, 2024L, 2025L, 2025L))
+  list(fuentes = list(alquiler = tenencia, jovenes = jovenes, emancipacion = emancipacion, vivienda_social = ocde),
+       tenencia = tenencia_ecv, jovenes = jovenes_ecv, jovenes_agrupada = agrupada, olas = c(2024L, 2025L),
+       paises = c("AA", "BB", "CC", "ES"))
+}
+ind_c_sc <- tibble::tibble(codigo = c("sobrecarga", "poblacion_alquiler", "jovenes_con_padres", "edad_emancipacion", "vivienda_social_alquiler"),
+                           cortes_web = c("4;6;8;10;15|RENT_MKT=15;20;25;30;40", "10;20;30|RENT_MKT=5;10;20", "30;50;70|Y25-34=10;30;50",
+                                          "26;28;30", "2;5;10"))
+
+test_that("comparativas europeas (18-dic-2026): vistas, bloques por medida y compuerta de ida y vuelta", {
+  dir <- tempfile("web_")
+  ruta <- tempfile(fileext = ".gpkg")
+  on.exit(unlink(c(dir, ruta), recursive = TRUE))
+  sf::st_write(nuts_sc(), ruta, quiet = TRUE)
+  europa <- filter(europa_sc(), anio >= 2024)
+  comp <- comparativas_sc()
+  rutas_nuts <- c("2021" = ruta, "2024" = ruta)
+  rutas <- exportar_web_sobrecarga(anual_sc, agrupada_sc, europa, ccaa_sc, modulos_sc(), rutas_nuts, ind_c_sc,
+                                   dir_web = dir, fecha = "2026-12-18", comparativas = comp)
+  x <- jsonlite::fromJSON(rutas[1], simplifyVector = FALSE)
+  claves <- vapply(x$vistas, `[[`, "", "clave")
+  medidas <- vapply(x$vistas, `[[`, "", "medida")
+  expect_equal(claves[medidas != "sobrecarga"],
+               c("alquiler-total-2024", "alquiler-total-2025", "alquiler-tenencia-RENT_MKT-2025", "alquiler-tenencia-RENT_FR-2025",
+                 "jovenes-total-2025", "jovenes-edad-Y25-34-2025", "emancipacion-total-2025", "vivienda_social-total-2024"))
+  # (sin vistas de los grupos sin ninguna cifra: OWN_L, OWN_NL, Y18-24 y Y25-29)
+  filas <- function(clave) x$vistas[[which(claves == clave)]]$filas
+  geo <- function(f) vapply(f, `[[`, "", "geo")
+  de <- function(f, g) f[[which(geo(f) == g)]]
+  a25 <- filas("alquiler-total-2025")
+  expect_setequal(geo(a25), c("AA", "BB", "ES", "EU27_2020", "ES30", "ES61"))       # ZZ, sin geometría, fuera
+  expect_equal(de(a25, "ES")[c("v", "n", "fuente", "bloque")], list(v = 264L, n = 70000L, fuente = "ine_ecv", bloque = "referencia"))
+  expect_equal(de(a25, "AA")[c("puesto", "tabla", "fuente")], list(puesto = 1L, tabla = "ilc_lvho02", fuente = "eurostat_ilc_lvho02"))
+  rfr <- filas("alquiler-tenencia-RENT_FR-2025")
+  expect_setequal(geo(rfr), c("ES", "ES30", "ES61"))                                  # sin cifra de Eurostat del grupo
+  expect_null(de(rfr, "ES61")$v)                                                      # 15 observaciones
+  # Jóvenes por edad: las comunidades del último trienio, con sus olas en la vista
+  j <- x$vistas[[which(claves == "jovenes-edad-Y25-34-2025")]]
+  expect_equal(unlist(j$olas), c(2023L, 2025L))
+  expect_equal(de(j$filas, "ES30")$v, 523L)
+  expect_equal(de(j$filas, "ES61")$fiabilidad, "baja")
+  # Edad de emancipación: años, sin comunidades ni desgloses
+  e <- filas("emancipacion-total-2025")
+  expect_equal(de(e, "BB")$v, 284L)
+  expect_equal(x$emancipacion$unidad, "anios")
+  expect_false("ES30" %in% geo(e))
+  expect_equal(x$emancipacion$espana, list())
+  # Vivienda social: el último año de los países, cada país con el suyo, las medias de la OCDE y sin serie
+  vs <- filas("vivienda_social-total-2024")
+  expect_setequal(geo(vs), c("AA", "BB", "ES", "EU_OCDE", "OCDE"))
+  expect_equal(c(de(vs, "BB")$a, de(vs, "ES")$a), c(2020L, 2019L))
+  expect_null(de(vs, "OCDE")$a)
+  expect_equal(de(vs, "EU_OCDE")$bloque, "referencia")
+  expect_null(x$vivienda_social$serie)
+  # Bloques: grupos, cortes, España por grupo y serie de España y de la UE-27 con sus marcas
+  expect_equal(lapply(x$alquiler$grupos_mapa, unlist), list(tenencia = c("RENT_MKT", "RENT_FR", "OWN_L", "OWN_NL")))
+  expect_equal(lapply(x$alquiler$cortes, unlist), list(general = c(10L, 20L, 30L), RENT_MKT = c(5L, 10L, 20L)))
+  expect_equal(vapply(x$alquiler$espana, `[[`, "", "grupo"), c("RENT_MKT", "RENT_FR"))
+  expect_equal(unlist(x$alquiler$serie$anios), c(2024L, 2025L))
+  expect_equal(x$alquiler$serie$marcas$ES_TOTAL, list("b", NULL))
+  expect_equal(unlist(x$jovenes$olas$agrupadas), c(2023L, 2025L))
+  expect_equal(x$indicadores$vivienda_social_alquiler, 59L)
+
+  comprobar <- function(cmp = comp) comprobar_web_sobrecarga(anual_sc, agrupada_sc, europa, armar_escalera(europa), ccaa_sc, modulos_sc(),
+                                                             ind_c_sc, dir_web = dir, comparativas = cmp)
+  c1 <- comprobar()
+  expect_true(all(c("alquiler: bloque", "vivienda_social: sin serie", "jovenes: serie de España y de la UE-27") %in% c1$detalle))
+  expect_equal(sum(c1$calculado), 0, info = paste(c1$detalle[c1$calculado > 0], collapse = "; "))
+  # Sin `comparativas`, las vistas y los bloques de más se ven
+  sin <- comprobar_web_sobrecarga(anual_sc, agrupada_sc, europa, armar_escalera(europa), ccaa_sc, modulos_sc(), ind_c_sc, dir_web = dir)
+  expect_equal(sin$calculado[grepl("^sin las comparativas", sin$detalle)], 5)
+  # Una cifra de un país, la muestra de una comunidad y el año de un país de la OCDE cambiados: la compuerta lo ve
+  texto <- readLines(rutas[1], warn = FALSE, encoding = "UTF-8")
+  texto <- sub('"geo":"BB","nivel":0,"bloque":"europa","v":284', '"geo":"BB","nivel":0,"bloque":"europa","v":285', texto, fixed = TRUE)
+  texto <- sub('"n":1400', '"n":1401', texto, fixed = TRUE)
+  texto <- sub('"a":2020', '"a":2021', texto, fixed = TRUE)
+  writeLines(texto, rutas[1], useBytes = TRUE)
+  c2 <- comprobar()
+  mal <- c2[c2$calculado > 0, ]
+  expect_equal(mal$detalle, c("jovenes: jovenes-edad-Y25-34-2025", "emancipacion: emancipacion-total-2025",
+                              "vivienda_social: vivienda_social-total-2024"))
+  expect_equal(mal$id, c("web_sobrecarga_muestra", "web_sobrecarga_valores", "web_sobrecarga_valores"))
+})
+
 test_that("las rupturas del atlas en la serie salen de inventario/rupturas.csv (pregunta abierta 34)", {
   r <- tibble::tibble(id = c("a", "b", "c", "d"), fuente = c("ine_ecv", "ine_ecv", "ine_ecv", "ine_vut"),
                       indicador = c("22", "22", "21;22", "19"), anio = c("2013", "2020", "2008;2009", "2024"),

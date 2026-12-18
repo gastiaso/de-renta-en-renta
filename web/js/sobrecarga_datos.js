@@ -8,20 +8,30 @@
 // (`escala`), como en el resto de la web; las del INE llevan su muestra (`n`, `hogares`) y la
 // marca de fiabilidad de EU-SILC; las de Eurostat, su tabla.
 //
-// Dos medidas (tarea 65, parte B): la sobrecarga (indicador 22), con sus años, olas, cortes y grupos
-// en la raíz del fichero, y el riesgo de pobreza tras los gastos de vivienda (24), con los mismos
-// campos en `pobreza`. Cada vista lleva su `medida` (sin ella, la sobrecarga).
+// Medidas: la sobrecarga (indicador 22), con sus años, olas, cortes y grupos en la raíz del fichero; el
+// riesgo de pobreza tras los gastos de vivienda (24; tarea 65, parte B), con los mismos campos en
+// `pobreza`; y las comparativas europeas (decisiones del autor del 18-dic-2026), cada una en su bloque:
+// la población en alquiler (`alquiler`, 58), los jóvenes que viven con sus padres (`jovenes`, 57), la
+// edad de emancipación (`emancipacion`, 56) y la vivienda social en alquiler (`vivienda_social`, 59).
+// Cada bloque lleva su `unidad` («pc», por ciento, o «anios»). Cada vista lleva su `medida` (sin ella, la
+// sobrecarga).
 
 export const RUTA_DATOS = 'datos/sobrecarga/sobrecarga.json';
 // El grado de urbanización (18-nov-2026), solo con la sobrecarga: la pobreza no lo trae en `grupos_mapa`.
 export const CORTES = ['total', 'tenencia', 'edad', 'urbanizacion'];
-export const MEDIDAS = ['sobrecarga', 'pobreza'];
+export const COMPARATIVAS = ['alquiler', 'jovenes', 'emancipacion', 'vivienda_social'];
+export const MEDIDAS = ['sobrecarga', 'pobreza', ...COMPARATIVAS];
+export const esComparativa = (medida) => COMPARATIVAS.includes(medida);
 
-// Años, olas, cortes y grupos de una medida: la raíz para la sobrecarga; `pobreza` para la otra.
-export const confMedida = (datos, medida = 'sobrecarga') => (medida === 'pobreza' && datos?.pobreza ? datos.pobreza : datos);
+// Años, olas, cortes y grupos de una medida: la raíz para la sobrecarga; su bloque para las demás.
+export const confMedida = (datos, medida = 'sobrecarga') => (medida !== 'sobrecarga' && datos?.[medida] ? datos[medida] : datos);
 export const medidaDe = (vista) => vista?.medida ?? 'sobrecarga';
-// Medidas que ofrece el fichero (sin el bloque `pobreza`, solo la sobrecarga).
-export const medidasCon = (datos) => MEDIDAS.filter((m) => m === 'sobrecarga' || datos?.pobreza);
+// Medidas que ofrece el fichero (sin su bloque, una medida no se ofrece; la sobrecarga, siempre).
+export const medidasCon = (datos) => MEDIDAS.filter((m) => m === 'sobrecarga' || datos?.[m]);
+// Unidad de las cifras de una medida: «pc» (por ciento) o «anios»
+export const unidadDe = (datos, medida = 'sobrecarga') => (medida === 'sobrecarga' ? 'pc' : datos?.[medida]?.unidad ?? 'pc');
+// Olas de la ECV de una medida (las de los desgloses); sin ellas, sus años (las medidas solo de Eurostat o de la OCDE)
+export const olasAnuales = (datos, medida = 'sobrecarga') => confMedida(datos, medida).olas?.anuales ?? confMedida(datos, medida).anios;
 
 // Serie de España de cada medida: la de la sobrecarga (ilc_lvho07a e ilc_lvho07c: toda la población e
 // inquilinos a precio de mercado, España y UE-27) o, con la pobreza, la de ilc_li48 (toda la población,
@@ -38,8 +48,10 @@ export const LINEAS_SERIE = {
     { clave: 'EU27_TOTAL', grupo: 'total', zona: 'ue27' },
   ],
 };
-const conSeriePropia = (datos, medida) => medida === 'pobreza' && Boolean(datos?.pobreza?.serie);
-export const serieDe = (datos, medida = 'sobrecarga') => (conSeriePropia(datos, medida) ? datos.pobreza.serie : datos.espana.serie);
+// Las comparativas europeas, como la pobreza: España y la UE-27 (la vivienda social, sin serie).
+const conSeriePropia = (datos, medida) => medida !== 'sobrecarga' && Boolean(datos?.[medida]?.serie);
+export const tieneSerie = (datos, medida = 'sobrecarga') => !esComparativa(medida) || conSeriePropia(datos, medida);
+export const serieDe = (datos, medida = 'sobrecarga') => (conSeriePropia(datos, medida) ? datos[medida].serie : datos.espana.serie);
 export const lineasSerie = (datos, medida = 'sobrecarga') => LINEAS_SERIE[conSeriePropia(datos, medida) ? 'pobreza' : 'sobrecarga'];
 
 // Grupos de los desgloses de España, en orden, por corte. La pobreza tras la vivienda (24) trae
@@ -47,20 +59,21 @@ export const lineasSerie = (datos, medida = 'sobrecarga') => LINEAS_SERIE[conSer
 // 29) y quintil. Cada medida pinta los cortes que traen sus filas.
 export const ORDEN_DESGLOSES = {
   tenencia: ['OWN_NL', 'OWN_L', 'OWN', 'RENT_MKT', 'RENT_FR', 'RENT'],
-  edad: ['Y_LT18', 'Y18-64', 'Y_GE65', 'Y_GE18', 'Y15-29'],
+  edad: ['Y_LT18', 'Y18-64', 'Y_GE65', 'Y_GE18', 'Y15-29', 'Y18-24', 'Y25-29', 'Y25-34'],   // las tres últimas, los jóvenes (57)
   urbanizacion: ['DEG1', 'DEG2', 'DEG3'],
   quintil: ['QU1', 'QU2', 'QU3', 'QU4', 'QU5'],
 };
 // Filas de los desgloses de España de una medida y una ola.
 export const filasDesgloses = (datos, medida, anio) =>
-  ((medida === 'pobreza' ? datos.pobreza?.espana : datos.espana.anual) ?? []).filter((f) => f.anio === anio);
+  ((medida === 'sobrecarga' ? datos.espana.anual : datos[medida]?.espana) ?? []).filter((f) => f.anio === anio);
 // Cortes con alguna fila, en el orden de ORDEN_DESGLOSES.
 export const cortesDesgloses = (filas) =>
   Object.keys(ORDEN_DESGLOSES).filter((c) => filas.some((f) => f.corte === c && ORDEN_DESGLOSES[c].includes(f.grupo)));
 // Notas bajo los desgloses (claves de sobrecarga.desgloses.*; la página las tiene todas y enseña las de
 // la medida): la pobreza, la suya; la sobrecarga, la de los grupos y la del quintil.
+// Las comparativas llevan la suya (sobrecarga.medidas.<medida>.nota_desgloses), en otro sitio.
 export const NOTAS_DESGLOSES = ['nota', 'nota_quintil', 'nota_pobreza'];
-export const notasDesgloses = (medida) => (medida === 'pobreza' ? ['nota_pobreza'] : ['nota', 'nota_quintil']);
+export const notasDesgloses = (medida) => (medida === 'pobreza' ? ['nota_pobreza'] : esComparativa(medida) ? [] : ['nota', 'nota_quintil']);
 
 // Valor real de una cifra (null si no hay).
 export const valorDe = (fila, escala = 10) => (fila?.v === null || fila?.v === undefined ? null : fila.v / escala);
@@ -74,7 +87,8 @@ export function leerEstado(busqueda, datos = null) {
   const p = new URLSearchParams(busqueda);
   const estado = { idioma: p.get('idioma') === 'en' ? 'en' : 'es', medida: 'sobrecarga', corte: 'total', grupo: 'total', anio: null, geo: null };
   if (!datos) return estado;
-  if (p.get('medida') === 'pobreza' && datos.pobreza) estado.medida = 'pobreza';
+  const medida = p.get('medida');
+  if (MEDIDAS.includes(medida) && medidasCon(datos).includes(medida)) estado.medida = medida;
   const c = confMedida(datos, estado.medida);
   const corte = p.get('corte');
   const grupo = p.get('grupo');
@@ -95,7 +109,7 @@ export function consulta(estado, datos) {
   const partes = [];
   const medida = estado.medida ?? 'sobrecarga';
   if (estado.idioma === 'en') partes.push('idioma=en');
-  if (medida === 'pobreza') partes.push('medida=pobreza');
+  if (medida !== 'sobrecarga') partes.push(`medida=${medida}`);
   if (estado.corte !== 'total') partes.push(`corte=${estado.corte}`, `grupo=${estado.grupo}`);
   else if (datos && estado.anio !== ultimoAnio(datos, medida)) partes.push(`anio=${estado.anio}`);
   if (estado.geo && GEO.test(estado.geo)) partes.push(`geo=${estado.geo}`);
@@ -180,13 +194,15 @@ export function tramoDe(valor, cortes) {
   return k;
 }
 
-// Etiquetas de la leyenda: menos de c0, c0–c1, …, cN o más. `t` da el texto y `numero` el formato.
-export function etiquetasTramos(cortes, t, numero) {
+// Etiquetas de la leyenda: menos de c0, c0–c1, …, cN o más. `t` da el texto y `numero` el formato; con la unidad
+// «anios» (la edad de emancipación), los textos en años (sobrecarga.leyenda.*_anios).
+export function etiquetasTramos(cortes, t, numero, unidad = 'pc') {
   const n = (x) => numero(x, Number.isInteger(x) ? 0 : 1);
+  const s = unidad === 'anios' ? '_anios' : '';
   return Array.from({ length: cortes.length + 1 }, (_, k) => {
-    if (k === 0) return t('sobrecarga.leyenda.menos_de', { x: n(cortes[0]) });
-    if (k === cortes.length) return t('sobrecarga.leyenda.o_mas', { x: n(cortes[k - 1]) });
-    return t('sobrecarga.leyenda.entre', { a: n(cortes[k - 1]), b: n(cortes[k]) });
+    if (k === 0) return t(`sobrecarga.leyenda.menos_de${s}`, { x: n(cortes[0]) });
+    if (k === cortes.length) return t(`sobrecarga.leyenda.o_mas${s}`, { x: n(cortes[k - 1]) });
+    return t(`sobrecarga.leyenda.entre${s}`, { a: n(cortes[k - 1]), b: n(cortes[k]) });
   });
 }
 
@@ -234,6 +250,10 @@ export function nombreDe(geo, datos, t, ordenNatural = (x) => x, { conPais = tru
 
 export const porcentaje = (valor, t, decimales = 1) =>
   valor === null || valor === undefined ? '—' : t('sobrecarga.formato.porcentaje', { x: t.numero(valor, decimales) });
+// Una cifra en la unidad de su medida: «26,4 %» o «30,2 años»
+export const cifra = (valor, t, unidad = 'pc', decimales = 1) => (unidad === 'anios'
+  ? (valor === null || valor === undefined ? '—' : t('sobrecarga.formato.anios', { x: t.numero(valor, decimales) }))
+  : porcentaje(valor, t, decimales));
 
 // --- Serie --------------------------------------------------------------------------------------
 

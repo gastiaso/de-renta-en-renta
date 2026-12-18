@@ -1,0 +1,47 @@
+nombre_ocde,geo,notas
+Netherlands,NL,
+Austria,AT,
+Denmark,DK,
+United Kingdom,UK,
+France,FR,
+Ireland,IE,
+Iceland,IS,
+Finland,FI,
+Switzerland,CH,
+Poland,PL,
+Slovenia,SI,
+Belgium,BE,
+Norway,NO,
+Czechia,CZ,
+Hungary,HU,
+Germany,DE,
+Slovak republic,SK,
+Italy,IT,
+Latvia,LV,
+Spain,ES,
+Estonia,EE,
+Portugal,PT,
+Lithuania,LT,
+Luxembourg,LU,
+Sweden,SE,
+Greece,EL,
+Malta,MT,
+Cyprus,CY,
+Croatia,HR,
+Bulgaria,BG,
+Romania,RO,
+EU,EU_OCDE,Media de la OCDE de los países de la UE con dato (no el agregado UE-27 de Eurostat)
+OECD,OCDE,Media de los países de la OCDE con dato
+Korea,,Fuera del mapa de Europa
+New Zealand,,Fuera del mapa de Europa
+United States,,Fuera del mapa de Europa
+Canada,,Fuera del mapa de Europa
+Australia,,Fuera del mapa de Europa
+Japan,,Fuera del mapa de Europa
+Israel,,Fuera del mapa de Europa
+Colombia,,Fuera del mapa de Europa
+Mexico,,Fuera del mapa de Europa
+Chile,,Fuera del mapa de Europa
+Costa Rica,,Fuera del mapa de Europa
+Türkiye,,Fuera del mapa de Europa
+Turkey,,Fuera del mapa de Europa

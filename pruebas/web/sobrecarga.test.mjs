@@ -222,6 +222,95 @@ test('grado de urbanización en el mapa de la sobrecarga y total con el último 
   assert.match(html, /id="sc-comunidades-nota" class="nota" hidden/);
 });
 
+// Las comparativas europeas (18-dic-2026): una en años y otra sin serie ni desgloses
+const DATOS_C = {
+  ...DATOS,
+  emancipacion: { indicador: 56, unidad: 'anios', anios: [2024, 2025], anio_desgloses: 2025, cortes: { general: [26, 28, 30] },
+                  grupos_mapa: {}, espana: [], serie: { anios: [2024, 2025], valores: { ES_TOTAL: [300, 302], EU27_TOTAL: [262, 263] } } },
+  jovenes: { indicador: 57, unidad: 'pc', anios: [2025], anio_desgloses: 2025, olas: { anuales: [2024, 2025], agrupadas: [2023, 2025] },
+             cortes: { general: [33, 44, 53] }, grupos_mapa: { edad: ['Y18-24', 'Y25-34'] },
+             espana: [{ anio: 2025, corte: 'edad', grupo: 'Y25-34', v: 502 }, { anio: 2024, corte: 'edad', grupo: 'Y25-34', v: 499 }] },
+  vivienda_social: { indicador: 59, unidad: 'pc', anios: [2022], anio_desgloses: 2022, cortes: { general: [2, 5, 10] }, grupos_mapa: {}, espana: [] },
+  vistas: [
+    ...DATOS.vistas,
+    { clave: 'emancipacion-total-2024', medida: 'emancipacion', corte: 'total', grupo: 'total', anio: 2024, nuts: '2024', filas: [fila('AT', 1, 254, 'europa', { nivel: 0 })] },
+    { clave: 'emancipacion-total-2025', medida: 'emancipacion', corte: 'total', grupo: 'total', anio: 2025, nuts: '2024', filas: [fila('AT', 1, 255, 'europa', { nivel: 0 })] },
+    { clave: 'jovenes-total-2025', medida: 'jovenes', corte: 'total', grupo: 'total', anio: 2025, nuts: '2024', filas: [fila('ES30', 1, 700, 'comunidad')] },
+    { clave: 'jovenes-edad-Y25-34-2025', medida: 'jovenes', corte: 'edad', grupo: 'Y25-34', anio: 2025, nuts: '2024', olas: [2023, 2025],
+      filas: [fila('ES30', 1, 523, 'comunidad')] },
+    { clave: 'vivienda_social-total-2022', medida: 'vivienda_social', corte: 'total', grupo: 'total', anio: 2022, nuts: '2021',
+      filas: [fila('AT', 1, 236, 'europa', { nivel: 0, a: 2022 }), fila('ES', 2, 11, 'referencia', { nivel: undefined, a: 2019 })] },
+  ],
+};
+
+test('comparativas europeas (18-dic-2026): medidas, unidad, olas, serie, grupos y estado de la URL', () => {
+  assert.deepEqual(S.medidasCon(DATOS_C), ['sobrecarga', 'jovenes', 'emancipacion', 'vivienda_social']);
+  assert.ok(S.COMPARATIVAS.every(S.esComparativa) && !S.esComparativa('pobreza'));
+  assert.deepEqual(['sobrecarga', 'emancipacion', 'jovenes'].map((m) => S.unidadDe(DATOS_C, m)), ['pc', 'anios', 'pc']);
+  assert.deepEqual(S.olasAnuales(DATOS_C, 'emancipacion'), [2024, 2025]);          // sin olas de la ECV: sus años
+  assert.deepEqual(S.olasAnuales(DATOS_C, 'jovenes'), [2024, 2025]);
+  assert.deepEqual([S.tieneSerie(DATOS_C, 'emancipacion'), S.tieneSerie(DATOS_C, 'vivienda_social'), S.tieneSerie(DATOS_C)], [true, false, true]);
+  assert.deepEqual(S.serieDe(DATOS_C, 'emancipacion').valores.ES_TOTAL, [300, 302]);
+  assert.deepEqual(S.lineasSerie(DATOS_C, 'emancipacion').map((l) => l.clave), ['ES_TOTAL', 'EU27_TOTAL']);
+  assert.deepEqual(S.gruposCon(DATOS_C, 'edad', 'jovenes'), ['Y25-34']);                // Y18-24, sin vista
+  assert.deepEqual(S.gruposCon(DATOS_C, 'tenencia', 'vivienda_social'), []);
+  assert.deepEqual(S.filasDesgloses(DATOS_C, 'jovenes', 2025).map((f) => f.v), [502]);
+  assert.deepEqual(S.cortesDesgloses(S.filasDesgloses(DATOS_C, 'jovenes', 2025)), ['edad']);
+  assert.deepEqual(S.filasDesgloses(DATOS_C, 'emancipacion', 2025), []);
+  assert.deepEqual(S.notasDesgloses('jovenes'), []);
+  assert.deepEqual(S.leerEstado('?medida=emancipacion&anio=2024', DATOS_C),
+    { idioma: 'es', medida: 'emancipacion', corte: 'total', grupo: 'total', anio: 2024, geo: null });
+  assert.deepEqual(S.leerEstado('?medida=jovenes&corte=edad&grupo=Y25-34', DATOS_C),
+    { idioma: 'es', medida: 'jovenes', corte: 'edad', grupo: 'Y25-34', anio: 2025, geo: null });
+  assert.equal(S.leerEstado('?medida=alquiler', DATOS_C).medida, 'sobrecarga');      // sin su bloque, no vale
+  assert.equal(S.consulta({ idioma: 'es', medida: 'vivienda_social', corte: 'total', grupo: 'total', anio: 2022 }, DATOS_C), '?medida=vivienda_social');
+  assert.equal(S.vistaDe(DATOS_C, { medida: 'vivienda_social' }).filas[1].a, 2019);
+});
+
+test('cifras y leyenda en años con la edad de emancipación', () => {
+  const tt = (clave, v = {}) => (clave === 'sobrecarga.formato.anios' ? `${v.x} años` : t(clave, v));
+  tt.numero = t.numero;
+  assert.equal(S.cifra(30.2, tt, 'anios'), '30,2 años');
+  assert.equal(S.cifra(26.44, tt), '26,4 %');
+  assert.equal(S.cifra(null, tt, 'anios'), '—');
+  assert.deepEqual(S.etiquetasTramos([26, 28], t, t.numero, 'anios'), [
+    'sobrecarga.leyenda.menos_de_anios {"x":"26"}', 'sobrecarga.leyenda.entre_anios {"a":"26","b":"28"}',
+    'sobrecarga.leyenda.o_mas_anios {"x":"28"}']);
+  assert.equal(S.etiquetasTramos([4], t, t.numero)[0], 'sobrecarga.leyenda.menos_de {"x":"4"}');
+});
+
+test('textos de las comparativas en los dos idiomas, con las mismas claves y marcas', () => {
+  const es = leer('web', 'i18n', 'es.json').sobrecarga;
+  const en = leer('web', 'i18n', 'en.json').sobrecarga;
+  const marcas = (s) => (s.match(/\{[a-z]+\}/g) ?? []).sort().join();
+  for (const m of S.COMPARATIVAS) {
+    assert.ok(es.controles.medidas[m] && en.controles.medidas[m], `${m}: botón`);
+    assert.deepEqual(Object.keys(es.medidas[m]).sort(), Object.keys(en.medidas[m]).sort(), m);
+    for (const k of Object.keys(es.medidas[m])) assert.equal(marcas(es.medidas[m][k]), marcas(en.medidas[m][k]), `${m}.${k}`);
+    // Lo que pinta sobrecarga.js en cada medida
+    for (const k of ['region', 'nota_controles', 'fuente_mapa', 'fuente_mapa_grupo', 'nota_mapa', 'nota_mapa_grupo', 'leyenda_titulo']) {
+      assert.ok(es.medidas[m][k], `${m}.${k}`);
+    }
+  }
+  for (const m of ['alquiler', 'jovenes', 'emancipacion']) {
+    for (const k of ['serie_titulo', 'serie_subtitulo', 'serie_fuente', 'serie_grafico', 'serie_grupo']) assert.ok(es.medidas[m][k], `${m}.${k}`);
+  }
+  for (const m of ['alquiler', 'jovenes']) {
+    for (const k of ['nota_desglose', 'desgloses_titulo', 'nota_desgloses']) assert.ok(es.medidas[m][k], `${m}.${k}`);
+  }
+  assert.ok(es.formato.anios.includes('{x}') && en.formato.anios.includes('{x}'));
+  assert.ok(['menos_de_anios', 'entre_anios', 'o_mas_anios'].every((k) => es.leyenda[k] && en.leyenda[k]));
+  assert.ok(['ue_ocde', 'ocde_media', 'ocde', 'ocde_anio'].every((k) => es.cifras[k] && en.cifras[k]));
+  assert.ok(es.paises.EU_OCDE && en.paises.OCDE && es.detalle.fuente_ocde.includes('{anio}'));
+  // Títulos del mapa: con comunidades, el de siempre; sin ellas, solo los países
+  assert.ok(es.mapa.titulo_solo_paises && en.mapa.titulo_solo_paises);
+  const js = readFileSync(join(raiz, 'web', 'js', 'sobrecarga.js'), 'utf8');
+  assert.ok(js.includes("'sobrecarga.mapa.titulo_solo_paises'"));
+  // Y su línea en la caja «Cómo se calcula»
+  assert.ok(es.metodo.comparativas && en.metodo.comparativas);
+  assert.match(readFileSync(join(raiz, 'web', 'sobrecarga.html'), 'utf8'), /data-i18n="sobrecarga\.metodo\.comparativas"/);
+});
+
 test('consulta: solo lo que no vale por defecto', () => {
   assert.equal(S.consulta({ idioma: 'es', corte: 'total', grupo: 'total', anio: 2025, geo: null }, DATOS), '');
   assert.equal(S.consulta({ idioma: 'en', corte: 'total', grupo: 'total', anio: 2024, geo: 'EL51' }, DATOS), '?idioma=en&anio=2024&geo=EL51');
@@ -327,7 +416,8 @@ test('exportación del pipeline: vistas, escalera, muestra y geometrías', { ski
         assert.ok(['normal', 'baja', 'no publicable'].includes(f.fiabilidad), `${v.clave} ${f.geo}: fiabilidad`);
         if (f.fiabilidad === 'no publicable') assert.equal(f.v, null);
       } else {
-        const tabla = v.medida !== 'pobreza' ? 'ilc_lvho07' : (v.corte === 'edad' ? 'ilc_li45' : 'ilc_li48');
+        const tabla = S.esComparativa(v.medida) ? d[v.medida].tabla
+          : v.medida !== 'pobreza' ? 'ilc_lvho07' : (v.corte === 'edad' ? 'ilc_li45' : 'ilc_li48');
         assert.ok(f.tabla?.startsWith(tabla), `${v.clave} ${f.geo}: tabla de Eurostat`);
         assert.equal(f.n, undefined);
       }
@@ -336,11 +426,15 @@ test('exportación del pipeline: vistas, escalera, muestra y geometrías', { ski
     const comunidades = v.filas.filter((f) => f.bloque === 'comunidad');
     // Por grado de urbanización, una comunidad sin personas de ese grado (Ceuta y Melilla no tienen
     // zonas rurales) no tiene fila
-    if (v.corte === 'urbanizacion') assert.ok(comunidades.length >= 15 && comunidades.length <= 19, `${v.clave}: comunidades`);
+    // Las comparativas: la edad de emancipación y la vivienda social, sin comunidades (18-dic-2026)
+    if (['emancipacion', 'vivienda_social'].includes(v.medida)) assert.equal(comunidades.length, 0, `${v.clave}: comunidades`);
+    else if (v.corte === 'urbanizacion') assert.ok(comunidades.length >= 15 && comunidades.length <= 19, `${v.clave}: comunidades`);
     else assert.equal(comunidades.length, 19, `${v.clave}: comunidades`);
-    // Referencias: España siempre; la UE-27, salvo en la pobreza tras la vivienda por tenencia (Eurostat no la publica)
+    // Referencias: España siempre; la UE-27, salvo en la pobreza tras la vivienda por tenencia (Eurostat no la publica);
+    // con la vivienda social, las dos medias de la OCDE
     assert.ok(S.referencia(v, 'ES'), `${v.clave}: España`);
-    if (!(v.medida === 'pobreza' && v.corte === 'tenencia')) assert.ok(S.referencia(v, 'EU27_2020'), `${v.clave}: UE-27`);
+    if (v.medida === 'vivienda_social') assert.ok(S.referencia(v, 'EU_OCDE') && S.referencia(v, 'OCDE'), `${v.clave}: OCDE`);
+    else if (!(v.medida === 'pobreza' && v.corte === 'tenencia')) assert.ok(S.referencia(v, 'EU27_2020'), `${v.clave}: UE-27`);
   }
   // Nombres (revisión del 17-nov-2026: el Reino Unido de la pobreza de 2016–2018 salía «UK (UK)»): cada
   // territorio que no es una comunidad tiene nombre de país en los dos idiomas, o nombre propio y país
@@ -384,7 +478,7 @@ test('exportación del pipeline: vistas, escalera, muestra y geometrías', { ski
   assert.ok(d.modulo.ccaa.length === 19 && d.modulo.razones.some((r) => r.grupo === 'precio'));
   // Indicador 24 (tarea 65, parte B): vistas propias, bloque `pobreza` y España en total y por tenencia
   assert.equal(d.indicadores.pobreza_tras_vivienda, 24);
-  assert.ok(d.vistas.every((v) => ['sobrecarga', 'pobreza'].includes(v.medida)));
+  assert.ok(d.vistas.every((v) => S.MEDIDAS.includes(v.medida)));
   const p = d.pobreza;
   for (const a of p.anios) assert.ok(S.vistaDe(d, { medida: 'pobreza', anio: a }), `pobreza ${a}`);
   assert.deepEqual(S.gruposCon(d, 'tenencia', 'pobreza'), ['RENT_MKT', 'RENT_FR', 'OWN_L', 'OWN_NL']);
@@ -424,6 +518,29 @@ test('exportación del pipeline: vistas, escalera, muestra y geometrías', { ski
   assert.deepEqual(Object.keys(p.serie.valores).sort(), ['ES_TOTAL', 'EU27_TOTAL']);
   for (const k of Object.keys(p.serie.valores)) assert.equal(p.serie.valores[k].length, p.serie.anios.length, k);
   assert.ok(p.serie.anios[0] <= 2004 && p.serie.anios.at(-1) >= 2025);
+  // Comparativas europeas (56 a 59; 18-dic-2026): cada una con su bloque, sus vistas y su unidad
+  assert.deepEqual(S.medidasCon(d), S.MEDIDAS);
+  assert.deepEqual(['edad_emancipacion', 'jovenes_con_padres', 'poblacion_alquiler', 'vivienda_social_alquiler'].map((k) => d.indicadores[k]),
+    [56, 57, 58, 59]);
+  for (const m of S.COMPARATIVAS) {
+    for (const a of d[m].anios) assert.ok(S.vistaDe(d, { medida: m, anio: a }), `${m} ${a}`);
+    assert.ok(Object.values(d[m].cortes).every((c) => c.length >= 1 && c.length <= 5 && c.every((x, i) => i === 0 || x > c[i - 1])), `${m}: cortes`);
+  }
+  assert.deepEqual(['alquiler', 'jovenes', 'emancipacion', 'vivienda_social'].map((m) => S.unidadDe(d, m)), ['pc', 'pc', 'anios', 'pc']);
+  assert.deepEqual(S.gruposCon(d, 'tenencia', 'alquiler'), ['RENT_MKT', 'RENT_FR', 'OWN_L', 'OWN_NL']);
+  assert.deepEqual(S.gruposCon(d, 'edad', 'jovenes'), ['Y18-24', 'Y25-29', 'Y25-34']);
+  assert.ok(S.vistaDe(d, { medida: 'jovenes', corte: 'edad', grupo: 'Y25-34' }).olas.length === 2, 'jóvenes por edad: trienio');
+  assert.ok(d.alquiler.anios[0] <= 2016 && d.jovenes.anios[0] <= 2016, 'comparativas: olas desde 2016');
+  for (const m of ['alquiler', 'jovenes', 'emancipacion']) {
+    assert.ok(S.tieneSerie(d, m) && d[m].serie.anios.length >= 15, `${m}: serie`);
+    assert.deepEqual(Object.keys(d[m].serie.valores).sort(), ['ES_TOTAL', 'EU27_TOTAL']);
+  }
+  assert.equal(S.tieneSerie(d, 'vivienda_social'), false);
+  const vs = S.vistaDe(d, { medida: 'vivienda_social' });
+  assert.ok(vs.filas.filter((f) => f.bloque === 'europa').every((f) => Number.isInteger(f.a) && f.a <= vs.anio), 'vivienda social: año de cada país');
+  assert.deepEqual(S.cortesDesgloses(S.filasDesgloses(d, 'alquiler', d.alquiler.anio_desgloses)), ['tenencia']);
+  assert.deepEqual(S.cortesDesgloses(S.filasDesgloses(d, 'jovenes', d.jovenes.anio_desgloses)), ['edad']);
+  assert.deepEqual(S.filasDesgloses(d, 'emancipacion', d.emancipacion.anio_desgloses), []);
 });
 
 test('«Puesto X de N»: debajo, en letra de nota, qué vale ese orden, en los dos idiomas', () => {
@@ -452,7 +569,7 @@ test('lectura del sitio (23-nov-2026): rótulos de «Sobrecarga» y de MapLibre 
     assert.ok(d.sobrecarga.mapa.region_pobreza && d.sobrecarga.mapa.lienzo && d.interfaz.mapa.atribucion);
   }
   const js = readFileSync(join(process.cwd(), 'web', 'js', 'sobrecarga.js'), 'utf8');
-  assert.match(js, /setAttribute\('aria-label', t\(pobreza\(\) \? 'sobrecarga\.mapa\.region_pobreza' : 'sobrecarga\.mapa\.region'\)\)/);
+  assert.match(js, /setAttribute\('aria-label', comparativa\(\) \? tm\('region'\)\s*: t\(pobreza\(\) \? 'sobrecarga\.mapa\.region_pobreza' : 'sobrecarga\.mapa\.region'\)\)/);   // y cada comparativa, el suyo (18-dic-2026)
   assert.match(js, /'AttributionControl\.ToggleAttribution': t\('interfaz\.mapa\.atribucion'\)/);
   assert.match(js, /'Map\.Title': t\('sobrecarga\.mapa\.lienzo'\)/);
   assert.match(readFileSync(join(process.cwd(), 'web', 'js', 'mapa.js'), 'utf8'), /'AttributionControl\.ToggleAttribution': t\('interfaz\.mapa\.atribucion'\)/);

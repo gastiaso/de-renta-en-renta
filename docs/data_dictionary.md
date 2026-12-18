@@ -75,6 +75,10 @@ Breakdown value, by `corte`.
 | `edad` | `Y30-44` | 30 to 44 |
 | `edad` | `Y45-64` | 45 to 64 |
 | `edad` | `Y26-35` | 26 to 35 |
+| `edad` | `Y18-34` | 18 to 34 |
+| `edad` | `Y18-24` | 18 to 24 |
+| `edad` | `Y25-29` | 25 to 29 |
+| `edad` | `Y25-34` | 25 to 34 |
 | `sexo` | `M` | Men |
 | `sexo` | `F` | Women |
 | `tipologia` | `VC` | Flat in a multi-dwelling building |
@@ -155,10 +159,14 @@ Sources cited by the indicator inventory; `calculo_propio` marks derived figures
 | `ine_ipc` | Consumer Price Index (CPI): annual averages of the general index (base 2025) |
 | `boe_imv` | Minimum living income and non-contributory pension: annual amounts (uprating rules) |
 | `ine_ecv_umbral` | Living Conditions Survey: at-risk-of-poverty threshold (illustrative values) |
+| `eurostat_yth_demo_030` | Estimated average age of young people leaving the parental household (yth\_demo\_030) |
+| `eurostat_ilc_lvps08` | Share of young adults aged 18-34 living with their parents by age and sex (ilc\_lvps08) |
+| `eurostat_ilc_lvho02` | Distribution of population by tenure status, type of household and poverty status (ilc\_lvho02) |
+| `ocde_vivienda_social` | OECD Affordable Housing Database: social rental housing stock (PH4.2) |
 
 ## Indicator dictionary
 
-The 55 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
+The 59 indicators of the plan and 5 auxiliaries (rent reliability and residual income lines), in the order of `inventario/indicadores.csv`. The `indicador` column of the long table holds the code. “Version” is the atlas version in which each indicator is added: those added in a version later than the release are not in the long table yet. “Website only” marks those from sources with their own licence (the Notaries) and those of the portals layer, private asking-price data (switched off today): they appear only on the map, never in the long table, the downloads or the release (`LICENCIA_DATOS.md`).
 
 | No. | Code | Name | Unit | Version |
 | --- | --- | --- | --- | --- |
@@ -217,6 +225,10 @@ The 55 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 | 53 | [`rehabilitacion_protegida`](#rehabilitacion_protegida) | Dwellings with subsidised renovation approved in the year | dwellings per 10,000 inhabitants | v1.4 |
 | 54 | [`parque_autonomico_alquiler`](#parque_autonomico_alquiler) | Regional public rental housing stock | dwellings per 10,000 inhabitants | v1.4 |
 | 55 | [`parque_municipal_alquiler`](#parque_municipal_alquiler) | Municipal public rental housing stock | dwellings per 10,000 inhabitants | v1.4 |
+| 56 | [`edad_emancipacion`](#edad_emancipacion) | Average age of leaving the parental home | years | v1.4 |
+| 57 | [`jovenes_con_padres`](#jovenes_con_padres) | Young people living with their parents | % of people aged 18 to 34 | v1.4 |
+| 58 | [`poblacion_alquiler`](#poblacion_alquiler) | Population living in rented housing | % of people | v1.4 |
+| 59 | [`vivienda_social_alquiler`](#vivienda_social_alquiler) | Social rental housing | % of the housing stock | v1.4 |
 | Auxiliary | [`contratos_alquiler`](#contratos_alquiler) | Rental contracts behind the median | contracts | v0.1 |
 | Auxiliary | [`margen_alquiler_mes`](#margen_alquiler_mes) | Approximate margin of the median monthly rent | % of the median | v0.1 |
 | Auxiliary | [`margen_alquiler_m2`](#margen_alquiler_m2) | Approximate margin of the median rent per m² | % of the median | v0.1 |
@@ -882,6 +894,54 @@ The 55 indicators of the plan and 5 auxiliaries (rent reliability and residual i
 - **Definition:** Dwellings owned by the council and its dependent bodies under a rental regime, including low-price lending and temporary accommodation, in 2023, per 10,000 inhabitants, in municipalities above 20,000 inhabitants with a figure.
 - **Calculation:** Dwellings under a rental regime in table 2.8 of the MIVAU Social housing special bulletin 2024 (Social housing survey 2023) over the 2023 population the same table gives, per 10,000. Municipalities that did not answer in 2023 repeat the figure of the 2020 bulletin (with an asterisk in the table): they are included, and this is said alongside. Shown alongside, the number of dwellings.
 - **Reading:** Only the council's stock: it does not include the region's (54). The figures are those each council reports, and those from the 2020 bulletin come from another survey. It is a 2023 snapshot, with no series.
+
+### `edad_emancipacion`
+
+**56 · Average age of leaving the parental home**
+
+- **Unit:** years
+- **Family:** Overburden and access (survey)
+- **Sources:** `eurostat_yth_demo_030`
+- **Version:** v1.4
+- **Definition:** Estimated average age at which young people leave their parents’ household.
+- **Calculation:** Eurostat figure (yth\_demo\_030), estimated from the EU Labour Force Survey; both sexes. No own computation.
+- **Reading:** It is a country-level estimate: there is no figure for the regions. Read it alongside young people living with their parents (57), which the ECV also gives by region.
+
+### `jovenes_con_padres`
+
+**57 · Young people living with their parents**
+
+- **Unit:** % of people aged 18 to 34
+- **Family:** Overburden and access (survey)
+- **Sources:** `ine_ecv`, `eurostat_ilc_lvps08`
+- **Version:** v1.4
+- **Definition:** People aged 18 to 34 living in the same household as their father or mother.
+- **Calculation:** EU-SILC microdata (INE) with Eurostat’s method (ilc\_lvps08): the person has their father or mother in the household (RB220 or RB230), with age at interview (RB082; up to 2020, interview year minus birth year, adjusted by quarter); person weights. Reproduces Eurostat’s figures for Spain (±0.5 points from 2021; ±1 from 2016 to 2020). Region × age breakdowns pool three waves.
+- **Reading:** It counts who lives with their parents, not why: studies, lack of income or care all weigh the same. Read it alongside the age of leaving home (56) and the overburden rate (22), which misses those unable to leave.
+
+### `poblacion_alquiler`
+
+**58 · Population living in rented housing**
+
+- **Unit:** % of people
+- **Family:** Overburden and access (survey)
+- **Sources:** `ine_ecv`, `eurostat_ilc_lvho02`
+- **Version:** v1.4
+- **Definition:** People living in a rented dwelling, at market price or below, or rent-free.
+- **Calculation:** EU-SILC microdata (INE) with Eurostat’s method (ilc\_lvho02): household tenure status (HH021) of each person; person weights. Reproduces Eurostat’s figures for Spain for each tenure status (±0.1 points). By region, also by tenure status, with each year’s wave.
+- **Reading:** It counts people, not households or dwellings, and adds rent-free housing to below-market renting. Dwelling counts from the Census or income-tax returns (45 to 47) measure something else.
+
+### `vivienda_social_alquiler`
+
+**59 · Social rental housing**
+
+- **Unit:** % of the housing stock
+- **Family:** Overburden and access (survey)
+- **Sources:** `ocde_vivienda_social`
+- **Version:** v1.4
+- **Definition:** Social rental dwellings as a share of the total housing stock, as each country defines them.
+- **Calculation:** OECD figure (Affordable Housing Database, PH4.2): 2022 or each country’s latest year with data (Spain, 2019). No own computation.
+- **Reading:** Each country defines social housing in its own way and reports a different year: the ranking compares magnitudes, not definitions. The regional and municipal public rental stock is in indicators 54 and 55.
 
 ### `contratos_alquiler`
 

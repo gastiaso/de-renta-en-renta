@@ -134,6 +134,50 @@ bloque_pobreza_vivienda <- list(
   })
 )
 
+# Comparativas europeas (indicadores 56 a 59; decisiones del autor, 18-dic-2026): edad de emancipación (Eurostat
+# yth_demo_030), jóvenes que viven con sus padres (ilc_lvps08), población en alquiler (ilc_lvho02) y vivienda social
+# en alquiler (OCDE, Affordable Housing Database, PH4.2; países en inventario/ocde_paises.csv). El 57 y el 58, también
+# por comunidad con la ECV (R/fuente_ine_ecv_jovenes.R), con su compuerta de España frente a Eurostat; el 57 por
+# comunidad y edad, con tres olas. R/fuente_eurostat_juventud.R y R/fuente_ocde_vivienda_social.R. España, a la tabla
+# larga; los países, a la sección «Sobrecarga» (R/web_sobrecarga_comparativas.R).
+#   targets::tar_make(names = c(validacion_comparativas, ficheros_web_sobrecarga, validacion_web_sobrecarga))
+bloque_comparativas <- list(
+  tarchetypes::tar_combine(olas_ecv_jovenes, olas_ecv$csv_ine_ecv, command = lapply(list(!!!.x), leer_ine_ecv_jovenes)),
+  tar_target(tenencia_ecv, dplyr::bind_rows(lapply(olas_ecv_jovenes, calcular_tenencia_ecv))),
+  tar_target(jovenes_padres_ecv, dplyr::bind_rows(lapply(olas_ecv_jovenes, calcular_jovenes_padres_ecv))),
+  tar_target(jovenes_padres_agrupada, agrupar_trienios_jovenes(olas_ecv_jovenes)),   # comunidad × edad, un trienio por ola
+  tar_target(fichero_eurostat_emancipacion, descargar_eurostat_yth_demo_030(), format = "file"),
+  tar_target(eurostat_emancipacion, leer_eurostat_yth_demo_030(fichero_eurostat_emancipacion)),
+  tar_target(fichero_eurostat_jovenes, descargar_eurostat_ilc_lvps08(), format = "file"),
+  tar_target(eurostat_jovenes, leer_eurostat_ilc_lvps08(fichero_eurostat_jovenes)),
+  tar_target(fichero_eurostat_tenencia, descargar_eurostat_ilc_lvho02(), format = "file"),
+  tar_target(eurostat_tenencia, leer_eurostat_ilc_lvho02(fichero_eurostat_tenencia)),
+  tar_target(fichero_ocde_paises, RUTA_OCDE_PAISES, format = "file"),
+  tar_target(fichero_ocde_vivienda_social, descargar_ocde_vivienda_social(), format = "file"),
+  tar_target(ocde_vivienda_social, leer_ocde_vivienda_social(fichero_ocde_vivienda_social, leer_ocde_paises(fichero_ocde_paises))),
+  tar_target(validacion_comparativas, validar_referencias(bind_rows(
+    comprobar_juventud_tenencia(tenencia_ecv, jovenes_padres_ecv, eurostat_tenencia, eurostat_jovenes),
+    comprobar_referencias_comparativas(eurostat_emancipacion, eurostat_jovenes, eurostat_tenencia, ocde_vivienda_social)),
+    referencias)),
+  tar_target(larga_comparativas, {
+    validacion_comparativas   # la compuerta va antes que la tabla larga
+    bind_rows(
+      armonizar_edad_emancipacion(eurostat_emancipacion, version = version_de(fichero_eurostat_emancipacion)),
+      armonizar_jovenes_padres(jovenes_padres_ecv, jovenes_padres_agrupada, ccaa, version = version_de(csv_ine_ecv_2025)),
+      armonizar_poblacion_alquiler(tenencia_ecv, ccaa, version = version_de(csv_ine_ecv_2025)),
+      armonizar_vivienda_social_alquiler(ocde_vivienda_social, version = version_de(fichero_ocde_vivienda_social))
+    ) |>
+      validar_tabla_larga(indicadores, fuentes, vocabulario)
+  }),
+  # Para la sección «Sobrecarga»: las cuatro tablas, la ECV y los países con geometría NUTS
+  tar_target(comparativas_sobrecarga, list(
+    fuentes = list(alquiler = eurostat_tenencia, jovenes = eurostat_jovenes, emancipacion = eurostat_emancipacion,
+                   vivienda_social = ocde_vivienda_social),
+    tenencia = tenencia_ecv, jovenes = jovenes_padres_ecv, jovenes_agrupada = jovenes_padres_agrupada,
+    olas = sort(unique(tenencia_ecv$anio)),
+    paises = paises_nuts(c("2021" = fichero_nuts_2021, "2024" = fichero_nuts_2024))))
+)
+
 # F1, geografía constante (backlog, tarea 6; probada en Madrid y extendida a toda España el
 # 7-nov-2026). Referencia: seccionado de 2021. El año t del ADRH está en el seccionado de 1 de enero de t + 1
 # (el ADRH 2020 es nativo; el 2015, primer año, también: va con el de 2016, plan §6.3). Una tabla de paso
@@ -1146,7 +1190,8 @@ bloque_tabla_larga <- list(
       larga_fianzas,           # 44 (15-dic-2026): alquiler de los contratos nuevos según las fianzas; en PROVINCIA, nada
       larga_irpf_vivienda,     # 45 a 49 (16-dic-2026): uso del parque, rentabilidad y alquiler declarados en el IRPF; en PROVINCIA, nada
       larga_vivienda_protegida, # 50 a 53 (16-dic-2026): vivienda protegida y rehabilitación protegida; en PROVINCIA, nada
-      larga_vivienda_social    # 54 y 55 (17-dic-2026): parque público de vivienda en alquiler; en PROVINCIA, nada
+      larga_vivienda_social,   # 54 y 55 (17-dic-2026): parque público de vivienda en alquiler; en PROVINCIA, nada
+      larga_comparativas       # 56 a 59 (18-dic-2026): comparativas europeas, España y, en el 57 y el 58, comunidades
     ) |>
       validar_tabla_larga(indicadores, fuentes, vocabulario)
   }),
@@ -1213,6 +1258,7 @@ bloque_web <- list(
   tar_target(ficheros_web_sobrecarga, {
     validacion_sobrecarga; validacion_modulo; validacion_nuts; validacion_quintil    # las compuertas van antes
     validacion_pobreza_vivienda   # tarea 65, parte B
+    validacion_comparativas       # comparativas europeas (18-dic-2026)
     exportar_web_sobrecarga(sobrecarga_ecv, sobrecarga_agrupada, eurostat_europa, ccaa,
                             list(ccaa = modulo_ccaa, edad = modulo_edad, tenencia = modulo_tenencia),
                             c("2021" = fichero_nuts_2021, "2024" = fichero_nuts_2024), indicadores,
@@ -1220,7 +1266,8 @@ bloque_web <- list(
                             pobreza = list(anual = pobreza_vivienda_ecv, agrupada = pobreza_vivienda_agrupada,
                                            eurostat = eurostat_ahc, rupturas = rupturas_serie_pobreza(rupturas),
                                            edad = eurostat_ahc_edad),   # tarea 65, parte B; por edad, 18-nov-2026
-                            urbanizacion = eurostat_sobrecarga_urbanizacion)   # 22 por grado de urbanización (18-nov-2026)
+                            urbanizacion = eurostat_sobrecarga_urbanizacion,   # 22 por grado de urbanización (18-nov-2026)
+                            comparativas = comparativas_sobrecarga)            # 56 a 59 (18-dic-2026)
   }, format = "file"),
   tar_target(validacion_web_sobrecarga, {
     ficheros_web_sobrecarga
@@ -1231,7 +1278,8 @@ bloque_web <- list(
                                                  pobreza = list(anual = pobreza_vivienda_ecv, agrupada = pobreza_vivienda_agrupada,
                                                                 eurostat = eurostat_ahc, rupturas = rupturas_serie_pobreza(rupturas),
                                                                 edad = eurostat_ahc_edad),   # tarea 65, parte B; por edad, 18-nov-2026
-                                                 urbanizacion = eurostat_sobrecarga_urbanizacion),   # 18-nov-2026
+                                                 urbanizacion = eurostat_sobrecarga_urbanizacion,   # 18-nov-2026
+                                                 comparativas = comparativas_sobrecarga),           # 18-dic-2026
                         referencias)
   }),
   # Portada (tarea 24; R/web_portada.R): cifras de las cartas en datos/portada.json, desde la tabla
@@ -1682,6 +1730,7 @@ list(inventario, sobrecarga, prueba_f1, mapa_base, bloque_renta_adrh, bloque_adr
      bloque_vivienda_social,          # parque público de vivienda en alquiler (54 y 55; 17-dic-2026)
      bloque_residual,                 # tarea 65, línea de ingreso residual
      bloque_pobreza_vivienda,         # tarea 65, parte B, riesgo de pobreza tras la vivienda (24)
+     bloque_comparativas,             # comparativas europeas (56 a 59; 18-dic-2026)
      bloque_ipc,                      # tarea 45, IPC
      bloque_historias,                # tarea 49, primeras historias
      bloque_reglas,                   # tarea 64, reglas del juego

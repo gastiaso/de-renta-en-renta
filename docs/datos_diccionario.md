@@ -75,6 +75,10 @@ Valor del desglose, según el `corte`.
 | `edad` | `Y30-44` | De 30 a 44 años |
 | `edad` | `Y45-64` | De 45 a 64 años |
 | `edad` | `Y26-35` | De 26 a 35 años |
+| `edad` | `Y18-34` | De 18 a 34 años |
+| `edad` | `Y18-24` | De 18 a 24 años |
+| `edad` | `Y25-29` | De 25 a 29 años |
+| `edad` | `Y25-34` | De 25 a 34 años |
 | `sexo` | `M` | Hombres |
 | `sexo` | `F` | Mujeres |
 | `tipologia` | `VC` | Vivienda colectiva |
@@ -155,10 +159,14 @@ Fuentes que cita el inventario de indicadores; `calculo_propio` marca los deriva
 | `ine_ipc` | Índice de Precios de Consumo (IPC): medias anuales del índice general (base 2025) |
 | `boe_imv` | Ingreso mínimo vital y pensión no contributiva: cuantías anuales (normas de revalorización) |
 | `ine_ecv_umbral` | Encuesta de Condiciones de Vida: umbral de riesgo de pobreza (valores ilustrativos) |
+| `eurostat_yth_demo_030` | Edad media estimada a la que los jóvenes dejan el hogar de sus padres (yth\_demo\_030) |
+| `eurostat_ilc_lvps08` | Proporción de jóvenes de 18 a 34 años que viven con sus padres, por edad y sexo (ilc\_lvps08) |
+| `eurostat_ilc_lvho02` | Distribución de la población por régimen de tenencia, tipo de hogar y situación de pobreza (ilc\_lvho02) |
+| `ocde_vivienda_social` | Affordable Housing Database de la OCDE: parque de vivienda social en alquiler (PH4.2) |
 
 ## Diccionario de indicadores
 
-Los 55 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
+Los 59 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas de ingreso residual), en el orden de `inventario/indicadores.csv`. La columna `indicador` de la tabla larga lleva el código. «Versión» es la del atlas en que entra cada indicador: los que entran en una versión posterior a la del release todavía no están en la tabla larga. «Solo web» marca los de fuentes con licencia propia (el Notariado) y los de la capa de portales, dato privado de oferta (hoy, apagada): salen solo en el mapa, nunca en la tabla larga, las descargas ni el release (`LICENCIA_DATOS.md`).
 
 | Nº | Código | Nombre | Unidad | Versión |
 | --- | --- | --- | --- | --- |
@@ -217,6 +225,10 @@ Los 55 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 | 53 | [`rehabilitacion_protegida`](#rehabilitacion_protegida) | Viviendas con rehabilitación protegida aprobada en el año | viviendas por 10.000 habitantes | v1.4 |
 | 54 | [`parque_autonomico_alquiler`](#parque_autonomico_alquiler) | Parque autonómico de vivienda en alquiler | viviendas por 10.000 habitantes | v1.4 |
 | 55 | [`parque_municipal_alquiler`](#parque_municipal_alquiler) | Parque municipal de vivienda en alquiler | viviendas por 10.000 habitantes | v1.4 |
+| 56 | [`edad_emancipacion`](#edad_emancipacion) | Edad media de emancipación | años | v1.4 |
+| 57 | [`jovenes_con_padres`](#jovenes_con_padres) | Jóvenes que viven con sus padres | % de las personas de 18 a 34 años | v1.4 |
+| 58 | [`poblacion_alquiler`](#poblacion_alquiler) | Población que vive de alquiler | % de las personas | v1.4 |
+| 59 | [`vivienda_social_alquiler`](#vivienda_social_alquiler) | Vivienda social en alquiler | % del parque de viviendas | v1.4 |
 | Auxiliar | [`contratos_alquiler`](#contratos_alquiler) | Contratos de alquiler de la mediana | contratos | v0.1 |
 | Auxiliar | [`margen_alquiler_mes`](#margen_alquiler_mes) | Margen aproximado de la mediana del alquiler mensual | % de la mediana | v0.1 |
 | Auxiliar | [`margen_alquiler_m2`](#margen_alquiler_m2) | Margen aproximado de la mediana del alquiler por m² | % de la mediana | v0.1 |
@@ -882,6 +894,54 @@ Los 55 indicadores del plan y 5 auxiliares (de fiabilidad del alquiler y líneas
 - **Definición:** Viviendas de titularidad del ayuntamiento y sus entes dependientes en régimen de arrendamiento, con la cesión a bajo precio y el alojamiento temporal, en 2023, por cada 10.000 habitantes, en los municipios de más de 20.000 habitantes con cifra.
 - **Cálculo:** Viviendas en régimen de arrendamiento de la tabla 2.8 del Boletín especial Vivienda social 2024 del MIVAU (Encuesta sobre vivienda social 2023) entre la población de 2023 que da la misma tabla, por 10.000. Los municipios que no respondieron en 2023 repiten la cifra del boletín de 2020 (con asterisco en la tabla): entran, y al lado se dice. Al lado, el número de viviendas.
 - **Lectura:** Solo el parque del ayuntamiento: no incluye el de la comunidad (54). Las cifras son las que declara cada ayuntamiento, y las del boletín de 2020 son de otra encuesta. Es una foto de 2023, sin serie.
+
+### `edad_emancipacion`
+
+**56 · Edad media de emancipación**
+
+- **Unidad:** años
+- **Familia:** Sobrecarga y acceso (encuesta)
+- **Fuentes:** `eurostat_yth_demo_030`
+- **Versión:** v1.4
+- **Definición:** Edad media estimada a la que los jóvenes dejan el hogar de sus padres.
+- **Cálculo:** Cifra de Eurostat (yth\_demo\_030), que la estima con la Encuesta de Población Activa de la UE; ambos sexos. Sin cálculo propio.
+- **Lectura:** Es una estimación por país: no hay cifra por comunidad. Se lee junto a los jóvenes que viven con sus padres (57), que la ECV da también por comunidad.
+
+### `jovenes_con_padres`
+
+**57 · Jóvenes que viven con sus padres**
+
+- **Unidad:** % de las personas de 18 a 34 años
+- **Familia:** Sobrecarga y acceso (encuesta)
+- **Fuentes:** `ine_ecv`, `eurostat_ilc_lvps08`
+- **Versión:** v1.4
+- **Definición:** Personas de 18 a 34 años que viven en el mismo hogar que su padre o su madre.
+- **Cálculo:** Microdatos de la ECV con el método de Eurostat (ilc\_lvps08): la persona tiene en el hogar a su padre o a su madre (RB220 o RB230), con la edad en la entrevista (RB082; hasta 2020, el año de la entrevista menos el de nacimiento, ajustado por el trimestre); ponderación por persona. Reproduce las cifras de España de Eurostat (±0,5 puntos desde 2021; ±1 de 2016 a 2020). Los cruces por comunidad y edad agrupan tres olas.
+- **Lectura:** Cuenta a quien vive con sus padres, no por qué: estudios, falta de ingresos o cuidados pesan igual. Se lee junto a la edad de emancipación (56) y a la sobrecarga (22), que no ve a quien no ha podido irse.
+
+### `poblacion_alquiler`
+
+**58 · Población que vive de alquiler**
+
+- **Unidad:** % de las personas
+- **Familia:** Sobrecarga y acceso (encuesta)
+- **Fuentes:** `ine_ecv`, `eurostat_ilc_lvho02`
+- **Versión:** v1.4
+- **Definición:** Personas que viven en una vivienda de alquiler, a precio de mercado o inferior, o cedida gratis.
+- **Cálculo:** Microdatos de la ECV con el método de Eurostat (ilc\_lvho02): régimen de tenencia del hogar (HH021) de cada persona; ponderación por persona. Reproduce las cifras de España de Eurostat en cada régimen (±0,1 puntos). Por comunidad, también por régimen de tenencia, con la ola de cada año.
+- **Lectura:** Cuenta personas, no hogares ni viviendas, y suma la cesión gratuita al alquiler inferior al de mercado. Las cifras de viviendas del Censo o del IRPF (45 a 47) miden otra cosa.
+
+### `vivienda_social_alquiler`
+
+**59 · Vivienda social en alquiler**
+
+- **Unidad:** % del parque de viviendas
+- **Familia:** Sobrecarga y acceso (encuesta)
+- **Fuentes:** `ocde_vivienda_social`
+- **Versión:** v1.4
+- **Definición:** Viviendas sociales en alquiler sobre el total del parque de viviendas, según la definición de cada país.
+- **Cálculo:** Cifra de la OCDE (Affordable Housing Database, PH4.2): 2022 o el último año con dato de cada país (España, 2019). Sin cálculo propio.
+- **Lectura:** Cada país delimita la vivienda social a su manera y da un año distinto: el orden compara magnitudes, no definiciones. El parque público en alquiler de las comunidades y los ayuntamientos está en los indicadores 54 y 55.
 
 ### `contratos_alquiler`
 

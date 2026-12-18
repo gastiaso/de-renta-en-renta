@@ -70,7 +70,7 @@ test('cada página, solo lo suyo: el atlas sin lo del juego y el juego sin la ta
     assert.ok(!atlas.has(x), `mapa.html no carga ${x}`);
     assert.ok(juego.has(x), `sueldo.html carga ${x}`);
   }
-  assert.ok(!atlas.has('js/tabla_vista.js') && !juego.has('js/tabla_vista.js'), '«Ver como tabla», solo al pulsar (atlas.js)');
+  assert.ok(!atlas.has('js/tabla_vista.js') && !juego.has('js/tabla_vista.js'), '«Ver como tabla», solo al pulsar (import() del núcleo)');
   for (const x of nucleo) assert.ok(atlas.has(x) && juego.has(x), `${x}, en las dos`);
   assert.deepEqual([...atlas].filter((x) => !nucleo.has(x)).sort(), ['js/principal.js'], 'el atlas no trae más que el núcleo');
 });

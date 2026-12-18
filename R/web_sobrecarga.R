@@ -530,11 +530,12 @@ respaldos_geometria <- function(vistas, rutas_nuts) {
 # módulo de acceso; `rutas_nuts`: c("2021" = fichero_nuts_2021, "2024" = fichero_nuts_2024);
 # `indicadores`: inventario/indicadores.csv (cortes del mapa); `quintil`: sobrecarga de España por
 # quintil de renta (calcular_sobrecarga_quintil()); `urbanizacion`: ilc_lvho07d
-# (leer_eurostat_ilc_lvho07d(); con ella, el mapa también va por grado de urbanización, 18-nov-2026).
-# Borra antes lo exportado la vez anterior.
+# (leer_eurostat_ilc_lvho07d(); con ella, el mapa también va por grado de urbanización, 18-nov-2026);
+# `comparativas`: las comparativas europeas (56 a 59; 18-dic-2026), como en comparativas_web()
+# (R/web_sobrecarga_comparativas.R). Borra antes lo exportado la vez anterior.
 exportar_web_sobrecarga <- function(anual, agrupada, europa, ccaa, modulos, rutas_nuts, indicadores, quintil = NULL,
                                     rupturas = NULL, dir_web = "web", fecha = format(Sys.Date()), pobreza = NULL,
-                                    urbanizacion = NULL) {
+                                    urbanizacion = NULL, comparativas = NULL) {
   dir <- file.path(dir_web, "datos", DIR_SOBRECARGA_WEB)
   cortes <- cortes_de_indicadores(indicadores)
   unlink(dir, recursive = TRUE)
@@ -549,7 +550,8 @@ exportar_web_sobrecarga <- function(anual, agrupada, europa, ccaa, modulos, ruta
   vistas_p <- if (is.null(pobreza)) list() else
     vistas_pobreza(pobreza$eurostat, pobreza$anual, pobreza$agrupada, pobreza$edad)
   de_sobrecarga <- vistas
-  vistas <- c(vistas, vistas_p)
+  comp <- if (!is.null(comparativas)) comparativas_web(comparativas, indicadores)
+  vistas <- c(vistas, vistas_p, comp$vistas)
 
   # Geometrías por versión NUTS, solo las versiones que usa alguna vista
   respaldos <- respaldos_geometria(vistas, rutas_nuts)
@@ -575,7 +577,9 @@ exportar_web_sobrecarga <- function(anual, agrupada, europa, ccaa, modulos, ruta
   datos <- list(
     version = fecha,
     escala = 10L,
-    indicadores = c(list(sobrecarga = 22L, busqueda_sin_exito = 23L), if (length(vistas_p)) list(pobreza_tras_vivienda = 24L)),
+    indicadores = c(list(sobrecarga = 22L, busqueda_sin_exito = 23L), if (length(vistas_p)) list(pobreza_tras_vivienda = 24L),
+                    if (!is.null(comp)) stats::setNames(lapply(COMPARATIVAS_WEB, `[[`, "indicador"),
+                                                        vapply(COMPARATIVAS_WEB, `[[`, "", "codigo"))),
     anios = I(sort(unique(vapply(de_sobrecarga[vapply(de_sobrecarga, function(x) x$corte == "total", TRUE)], `[[`, 0L, "anio")))),
     anio_desgloses = max(vapply(de_sobrecarga, `[[`, 0L, "anio")),
     olas = list(anuales = I(sort(unique(anual$anio))), agrupadas = I(c(unique(agrupada$anio_inicio), unique(agrupada$anio_fin)))),
@@ -584,8 +588,12 @@ exportar_web_sobrecarga <- function(anual, agrupada, europa, ccaa, modulos, ruta
     geometrias = stats::setNames(as.list(file.path("datos", DIR_SOBRECARGA_WEB, basename(rutas_geo))), names(rutas_geo)),
     limites = I(limites_sobrecarga()),
     recuadros = I(RECUADROS_SOBRECARGA),
-    vistas = lapply(vistas, function(x) list(clave = x$clave, medida = x$medida, corte = x$corte, grupo = x$grupo, anio = x$anio,
-                                             nuts = x$nuts, filas = filas_json_sobrecarga(x$filas))),
+    vistas = lapply(vistas, function(x) {
+      v <- list(clave = x$clave, medida = x$medida, corte = x$corte, grupo = x$grupo, anio = x$anio, nuts = x$nuts,
+                filas = if ("a" %in% names(x$filas)) filas_json_comparativa(x$filas) else filas_json_sobrecarga(x$filas))
+      if (!is.null(x$olas)) v$olas <- I(x$olas)   # comparativas con las comunidades de un trienio
+      v
+    }),
     espana = list(
       serie = list(anios = I(serie$anios), fuente = "eurostat_ilc_lvho07",
                    valores = lapply(serie$valores, function(v) I(valor_web(v))),
@@ -606,6 +614,7 @@ exportar_web_sobrecarga <- function(anual, agrupada, europa, ccaa, modulos, ruta
                   ccaa = con_v(modulo$ccaa, "geo"), edad = con_v(modulo$edad), sexo = con_v(modulo$sexo),
                   tenencia = con_v(modulo$tenencia), razones = con_v(modulo$razones))
   )
+  for (m in names(comp$bloques)) datos[[m]] <- comp$bloques[[m]]
   if (length(vistas_p)) {
     datos$pobreza <- datos_pobreza_web(pobreza$anual, pobreza$agrupada, vistas_p, indicadores, pobreza$eurostat, pobreza$rupturas,
                                        pobreza$edad)
@@ -628,7 +637,8 @@ exportar_web_sobrecarga <- function(anual, agrupada, europa, ccaa, modulos, ruta
 # `indicadores` (cortes del mapa), `quintil` (España por quintil de renta) y `urbanizacion`
 # (ilc_lvho07d), como en la exportación.
 comprobar_web_sobrecarga <- function(anual, agrupada, europa, escalera, ccaa, modulos, indicadores, quintil = NULL,
-                                     rupturas = NULL, dir_web = "web", pobreza = NULL, urbanizacion = NULL) {
+                                     rupturas = NULL, dir_web = "web", pobreza = NULL, urbanizacion = NULL,
+                                     comparativas = NULL) {
   dir <- file.path(dir_web, "datos", DIR_SOBRECARGA_WEB)
   x <- jsonlite::fromJSON(file.path(dir, "sobrecarga.json"), simplifyVector = FALSE)
   agrupada <- ultima_agrupacion(agrupada)   # el trienio que pinta la web, como en la exportación
@@ -680,7 +690,7 @@ comprobar_web_sobrecarga <- function(anual, agrupada, europa, escalera, ccaa, mo
   # Vistas del mapa
   ine_leidas <- list()
   for (vista in x$vistas) {
-    if (identical(vista$medida, "pobreza")) next   # indicador 24: aparte, más abajo
+    if (!identical(vista$medida, "sobrecarga")) next   # indicador 24 y comparativas: aparte, más abajo
     f <- vista$filas
     geo <- campo(f, "geo", ""); bloque <- campo(f, "bloque", ""); fuente <- campo(f, "fuente", "")
     v <- vapply(f, function(r) num(r$v), 0); puesto <- campo(f, "puesto", NA_integer_)
@@ -827,6 +837,15 @@ comprobar_web_sobrecarga <- function(anual, agrupada, europa, escalera, ccaa, mo
   } else {
     anota("web_sobrecarga_valores", "sin la pobreza tras la vivienda: vistas o bloque de más",
           c(any(vapply(x$vistas, function(v) identical(v$medida, "pobreza"), TRUE)), !is.null(x$pobreza)))
+  }
+
+  # Comparativas europeas (56 a 59; 18-dic-2026): R/web_sobrecarga_comparativas.R
+  if (!is.null(comparativas)) {
+    filas <- c(filas, comprobar_web_comparativas(x, comparativas, indicadores, dir_web, geometrias))
+  } else {
+    anota("web_sobrecarga_valores", "sin las comparativas: vistas o bloques de m\u00e1s",
+          c(any(vapply(x$vistas, function(v) v$medida %in% names(COMPARATIVAS_WEB), TRUE)),
+            vapply(names(COMPARATIVAS_WEB), function(m) !is.null(x[[m]]), TRUE)))
   }
 
   bind_rows(filas) |>

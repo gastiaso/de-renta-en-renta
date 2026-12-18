@@ -2,7 +2,7 @@
 // sueldo.html (juego.js). Estado de la vista (URL), idioma, datos, barra de la vista (mapa, año, tipología y
 // descargas), mapa, leyenda, ficha de sección o de territorio (municipio, provincia o comunidad; tarea 26) con su
 // evolución y su comparador, etiqueta al pasar el ratón (tarea 25), buscador, exportar y «Ver como tabla»
-// (datosTabla()); y el cálculo de «¿te llega?», que va tejido en la leyenda, la ficha, la tabla y las descargas.
+// (abrirTabla(), con tabla_vista.js pedido al pulsar); y el cálculo de «¿te llega?», que va tejido en la leyenda, la ficha, la tabla y las descargas.
 // No arranca solo: cada página llama a iniciar() con su controlador (`pagina`), que pone lo suyo en unos pocos
 // puntos: alEmpezar, preparar, alCargarManifiesto, antesDePintar, pintarPanel, notaGastos, pedirImagen y
 // alCambiarIdioma. A los controladores les llega `api`, con el estado y las acciones del núcleo.
@@ -1662,7 +1662,8 @@ async function exportar(formato) {
   }
 }
 
-// --- «Ver como tabla» (29-nov-2026; tabla_vista.js, que atlas.js importa al pulsar el botón: tarea 67) -----------
+// --- «Ver como tabla» (29-nov-2026; tabla_vista.js, pedido al pulsar el botón: tarea 67) --------------------------
+// En las dos páginas (decisión del autor, 18-dic-2026): en sueldo.html, también con «Tu ficha» (29-nov-2026).
 
 // Columnas y filas de la tabla: los territorios del nivel que se ve (el del CSV), los de la parte de España a la
 // vista en los municipios y las secciones, con la cifra que da color al mapa. En «¿te llega?», la parte del
@@ -1756,6 +1757,23 @@ async function datosTabla(v, codigosEnVista) {
     ? { columna: llega ? 'del_ingreso' : 'valor', tipo: 'numero', sentido: 'desc' }
     : { columna: 'territorio', tipo: 'texto', sentido: 'asc' };
   return { titulo, resumen, notas, columnas: columnasTabla, filas, orden };
+}
+
+let tablaVista = null;         // diálogo «Ver como tabla», al primer uso
+let preparandoTabla = false;   // sin desactivar el botón: conserva el foco, al que vuelve al cerrar la tabla
+async function abrirTabla(boton) {
+  if (!mapa || !m || preparandoTabla) return;
+  preparandoTabla = true;
+  try {
+    const modulo = await import('./tabla_vista.js');
+    tablaVista ??= modulo.crearTablaVista({ dialogo: document.getElementById('tabla-vista'), origen: boton });
+    tablaVista.abrir({ t, ...(await datosTabla(vista(), modulo.codigosEnVista)) });
+  } catch (error) {
+    console.error(error);
+    barra.avisar(t('interfaz.tabla.error'), true);
+  } finally {
+    preparandoTabla = false;
+  }
 }
 
 // --- Acciones -------------------------------------------------------------------------------
@@ -2127,15 +2145,14 @@ const api = {
   elegirTerritorio,
   dejarSitioFicha,
   huecoFicha,
-  datosTabla: (codigosEnVista) => datosTabla(vista(), codigosEnVista),
 };
 
 // Arranque de una página con su controlador (`controlador`): { nombre: «atlas» o «juego», archivo (mapa.html o
 // sueldo.html), titulo (la clave del menú de la página) y sus ganchos }:
 //   - alEmpezar(api): antes que nada (mapa.html quita lo del juego; sueldo.html repone lo guardado en la pestaña
 //     y pide las historias);
-//   - preparar(api): con los textos ya puestos, lo suyo de la página («Ver como tabla»; «Tu sueldo», «Compartir»,
-//     el aviso de la imagen y el panel del recorrido);
+//   - preparar(api): con los textos ya puestos, lo suyo de la página («Tu sueldo», «Compartir», el aviso de la
+//     imagen y el panel del recorrido);
 //   - alCargarManifiesto(api): con el manifiesto; si devuelve { vistaDelEnlace: true }, la vista la pone un paso;
 //   - antesDePintar(api): con el mapa creado, antes del primer actualizar();
 //   - pintarPanel(datos), notaGastos(texto), pedirImagen({ t, sueldo }) y alCambiarIdioma(api).
@@ -2169,6 +2186,8 @@ export async function iniciar(controlador) {
   prepararLeyenda();   // leyenda compacta (29-nov-2026)
   barra = crearBarraVista({ alCambiar: alCambiarVista, alExportar: exportar });
   plegado = prepararPlegado(document.getElementById('barra-vista'), document.getElementById('vista-plegar'), t);   // tarea 50
+  const botonTabla = document.getElementById('vista-tabla');
+  botonTabla?.addEventListener('click', () => abrirTabla(botonTabla));
   pintarPie();
   pagina.preparar?.(api);
 

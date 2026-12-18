@@ -1,8 +1,11 @@
 // Sección «Sobrecarga» (sobrecarga.html, v0.0): un solo mapa de Europa con MapLibre que cambia de
 // escala según el corte, «la escalera», la serie y los desgloses de España, el módulo de acceso y
 // la caja de método. El mapa, la escalera, la tabla de comunidades y los desgloses cambian con la
-// medida: la sobrecarga (22) o el riesgo de pobreza tras los gastos de vivienda (24; tarea 65, parte B). Datos: datos/sobrecarga/ (R/web_sobrecarga.R); lógica sin DOM en
-// sobrecarga_datos.js.
+// medida: la sobrecarga (22), el riesgo de pobreza tras los gastos de vivienda (24; tarea 65, parte B) y las
+// comparativas europeas (56 a 59; decisiones del autor del 18-dic-2026: la población en alquiler, los jóvenes que viven
+// con sus padres, la edad de emancipación y la vivienda social en alquiler), estas con sus textos en
+// sobrecarga.medidas.<medida>. Datos: datos/sobrecarga/ (R/web_sobrecarga.R y R/web_sobrecarga_comparativas.R); lógica
+// sin DOM en sobrecarga_datos.js.
 //
 // El mapa no lleva teselas de fondo: el mar es el color de fondo y la tierra, las geometrías NUTS
 // de GISCO (© EuroGeographics para los límites administrativos), en la proyección de Europa de
@@ -60,14 +63,21 @@ function svg(etiqueta, atributos = {}, texto = null) {
 
 const vista = () => S.vistaDe(datos, estado);
 const esc = (fila) => S.valorDe(fila, datos.escala);
-const pct = (v) => S.porcentaje(v, t);
+const unidad = () => S.unidadDe(datos, estado.medida);
+const pct = (v) => S.cifra(v, t, unidad());   // en la unidad de la medida: «26,4 %» o «30,2 años»
 const nombre = (geo, opciones) => S.nombreDe(geo, datos, t, ordenNatural, opciones);
 const conf = () => S.confMedida(datos, estado.medida);
 const pobreza = () => estado.medida === 'pobreza';
+const comparativa = () => S.esComparativa(estado.medida);
+// Texto propio de una comparativa europea (sobrecarga.medidas.<medida>.<clave>)
+const tm = (clave, parametros) => t(`sobrecarga.medidas.${estado.medida}.${clave}`, parametros);
+const tieneTm = (clave) => comparativa() && t.existe(`sobrecarga.medidas.${estado.medida}.${clave}`);
 // Vista sin países: la pobreza tras la vivienda por tenencia (Eurostat no la publica por tenencia).
 // Por edad, la pobreza va como la sobrecarga: países de Eurostat (ilc_li45) y comunidades agrupadas.
 const soloEspana = (v) => pobreza() && v.corte === 'tenencia';
-const olas = () => ({ desde: conf().olas.agrupadas[0], hasta: conf().olas.agrupadas[1] });
+const olas = () => ({ desde: conf().olas?.agrupadas?.[0], hasta: conf().olas?.agrupadas?.[1] });
+// Olas de las comunidades de una vista de las comparativas (las agrupadas llevan `olas`: [desde, hasta])
+const olasVista = (v) => (v.olas ? { desde: v.olas[0], hasta: v.olas[1] } : olas());
 // Marcas de Eurostat con su significado: «b (ruptura de serie), u (poca fiabilidad)»
 const textoMarcas = (bandera) => S.marcasDe(bandera)
   .map((l) => (t.existe(`sobrecarga.marcas.${l}`) ? `${l} (${t(`sobrecarga.marcas.${l}`)})` : l)).join(', ');
@@ -97,7 +107,7 @@ async function iniciar() {
   }
   estado = S.leerEstado(location.search, datos);
   anioTotal = estado.corte === 'total' ? estado.anio : S.ultimoAnio(datos, estado.medida);
-  anioDesgloses = Math.max(...conf().olas.anuales);
+  anioDesgloses = Math.max(...S.olasAnuales(datos, estado.medida));
   $('sc-estado').hidden = true;
   $('sc-contenido').hidden = false;
   $('sc-escalera-modo').addEventListener('click', () => {
@@ -152,7 +162,8 @@ function guardarEstado() {
 
 function pintarTodo() {
   // El mapa se nombra por la medida que enseña (23-nov-2026): la sobrecarga o la pobreza tras la vivienda
-  document.getElementById('sc-mapa')?.setAttribute('aria-label', t(pobreza() ? 'sobrecarga.mapa.region_pobreza' : 'sobrecarga.mapa.region'));
+  document.getElementById('sc-mapa')?.setAttribute('aria-label', comparativa() ? tm('region')
+    : t(pobreza() ? 'sobrecarga.mapa.region_pobreza' : 'sobrecarga.mapa.region'));
   pintarControles();
   pintarCifras();
   pintarCabeceraMapa();
@@ -239,7 +250,7 @@ function elegirMedida(medida) {
     Object.assign(estado, { corte: 'total', grupo: 'total' });
   }
   estado.anio = estado.corte === 'total' ? anioTotalEn(c) : c.anio_desgloses;
-  if (!c.olas.anuales.includes(anioDesgloses)) anioDesgloses = Math.max(...c.olas.anuales);
+  if (!S.olasAnuales(datos, medida).includes(anioDesgloses)) anioDesgloses = Math.max(...S.olasAnuales(datos, medida));
   pintarTodo();
 }
 
@@ -256,19 +267,30 @@ function pintarControles() {
       activo: estado.corte === corte && estado.grupo === g,
     })),
   ];
-  botones($('sc-tenencia'), opcionesDe('tenencia', 'sobrecarga.controles.toda_poblacion'), (g) => elegir('tenencia', g));
-  botones($('sc-edad'), opcionesDe('edad', 'sobrecarga.controles.todas_edades'), (g) => elegir('edad', g));
+  // «Todos»: el de la medida si lo tiene (los jóvenes: de 18 a 34 años; la población en alquiler: en alquiler)
+  const todos = (k) => (tieneTm(k) ? `sobrecarga.medidas.${estado.medida}.${k}` : `sobrecarga.controles.${k}`);
+  botones($('sc-tenencia'), opcionesDe('tenencia', todos('toda_poblacion')), (g) => elegir('tenencia', g));
+  $('sc-tenencia-grupo').hidden = !S.gruposCon(datos, 'tenencia', estado.medida).length;
+  botones($('sc-edad'), opcionesDe('edad', todos('todas_edades')), (g) => elegir('edad', g));
   $('sc-edad-grupo').hidden = !S.gruposCon(datos, 'edad', estado.medida).length;   // sin grupos de edad, sin el selector
   // Grado de urbanización (18-nov-2026): solo la sobrecarga lo trae en el mapa
   botones($('sc-urbanizacion'), opcionesDe('urbanizacion', 'sobrecarga.controles.todos_grados'), (g) => elegir('urbanizacion', g));
   $('sc-urbanizacion-grupo').hidden = !S.gruposCon(datos, 'urbanizacion', estado.medida).length;
   const total = estado.corte === 'total';
+  // Con un solo año (la vivienda social: el último de cada país), sin deslizador
+  $('sc-anio').closest('fieldset').hidden = conf().anios.length < 2;
   // Con un desglose elegido, el año es el de los desgloses y el deslizador se queda quieto (la nota lo dice)
   deslizador($('sc-anio'), conf().anios, estado.anio, (a) => {
     if (!total || a === estado.anio) return;
     estado.anio = anioTotal = a;
     pintarTodo();
   }, { etiqueta: t('sobrecarga.controles.anio'), desactivado: !total });
+  if (comparativa()) {
+    const notasC = [tm('nota_controles', { anio: estado.anio })];
+    if (!total) notasC.push(tm('nota_desglose', { anio: conf().anio_desgloses, ...olasVista(vista()) }));
+    $('sc-nota-controles').textContent = notasC.join(' ');
+    return;
+  }
   const notas = [t('sobrecarga.controles.nota_rentas', { anio: estado.anio, anterior: estado.anio - 1 })];
   if (pobreza()) {
     const umbral = S.umbralDe(datos, estado.anio);
@@ -288,13 +310,17 @@ function pintarCifras() {
       el('dd', {}, pct(esc(fila))),
       nota ? el('dd', { class: 'sc-cifra-nota' }, nota) : null),
   ];
-  const es = S.referencia(v, 'ES');
-  const ue = S.referencia(v, 'EU27_2020');
-  $('sc-cifras').replaceChildren(
-    ...(es ? cifra('sc-cifra-espana', t('sobrecarga.cifras.espana'), es,
-                   es.n ? t('sobrecarga.cifras.muestra', { n: t.numero(es.n) }) : t('sobrecarga.cifras.eurostat')) : []),
-    ...(ue ? cifra('sc-cifra-ue', t('sobrecarga.cifras.ue27'), ue, t('sobrecarga.cifras.eurostat')) : []),
-  );
+  // De dónde sale cada cifra: la muestra de la ECV, Eurostat o la OCDE (con el año de su dato)
+  const origen = (fila) => (fila.n ? t('sobrecarga.cifras.muestra', { n: t.numero(fila.n) })
+    : fila.fuente?.startsWith('ocde') ? t(fila.a ? 'sobrecarga.cifras.ocde_anio' : 'sobrecarga.cifras.ocde', { anio: fila.a })
+      : t('sobrecarga.cifras.eurostat'));
+  // España y la UE-27; con la vivienda social, las medias de la OCDE (la de sus países de la UE y la de todos)
+  const referencias = [['ES', 'sc-cifra-espana', 'espana'], ['EU27_2020', 'sc-cifra-ue', 'ue27'],
+    ['EU_OCDE', 'sc-cifra-ue', 'ue_ocde'], ['OCDE', 'sc-cifra-ue', 'ocde_media']];
+  $('sc-cifras').replaceChildren(...referencias.flatMap(([geo, clase, clave]) => {
+    const fila = S.referencia(v, geo);
+    return fila ? cifra(clase, t(`sobrecarga.cifras.${clave}`), fila, origen(fila)) : [];
+  }));
 }
 
 // --- Mapa ---------------------------------------------------------------------------------------
@@ -467,6 +493,12 @@ function seleccionar(geo) {
 function pintarCabeceraMapa() {
   const v = vista();
   const total = v.corte === 'total';
+  if (comparativa()) {
+    const conComunidades = v.filas.some((f) => f.bloque === 'comunidad');
+    $('sc-mapa-titulo').textContent = t(conComunidades ? 'sobrecarga.mapa.titulo_paises' : 'sobrecarga.mapa.titulo_solo_paises');
+    $('sc-mapa-fuente').textContent = tm(total ? 'fuente_mapa' : 'fuente_mapa_grupo', { anio: v.anio, ...olasVista(v) });
+    return;
+  }
   if (pobreza() && v.corte !== 'edad') {
     // Eurostat publica la pobreza tras la vivienda solo por país y sin tenencia (por edad, como la sobrecarga)
     $('sc-mapa-titulo').textContent = t(total ? 'sobrecarga.mapa.titulo_paises' : 'sobrecarga.mapa.titulo_pobreza_tenencia');
@@ -491,7 +523,7 @@ function pintarNotaMapa(geojson) {
   const clave = pobreza()
     ? ({ total: 'sobrecarga.mapa.nota_pobreza', edad: 'sobrecarga.mapa.nota_pobreza_edad' }[v.corte] ?? 'sobrecarga.mapa.nota_pobreza_tenencia')
     : (v.corte === 'total' ? 'sobrecarga.mapa.nota_regiones' : 'sobrecarga.mapa.nota_paises');
-  const partes = [t(clave, olas())];
+  const partes = [comparativa() ? tm(v.corte === 'total' ? 'nota_mapa' : 'nota_mapa_grupo', olasVista(v)) : t(clave, olas())];
   if (sinMapa.length) partes.push(t('sobrecarga.mapa.sin_mapa', { lista: sinMapa.join(', ') }));
   $('sc-nota-mapa').textContent = partes.join(' ');
 }
@@ -500,14 +532,14 @@ function pintarLeyenda() {
   const v = vista();
   const cortes = S.cortesDe(datos, v.grupo, estado.medida);
   const colores = coloresTramos(cortes.length + 1);
-  const etiquetas = S.etiquetasTramos(cortes, t, t.numero);
+  const etiquetas = S.etiquetasTramos(cortes, t, t.numero, unidad());
   const muestra = (clase, estilo = null) => el('span', { class: `sc-muestra ${clase}`, style: estilo, 'aria-hidden': 'true' });
   const items = etiquetas.map((texto, i) => el('li', {}, muestra('', `background:${colores[i]}`), texto));
   items.push(el('li', {}, muestra('sc-muestra-sin-dato'), t('sobrecarga.leyenda.sin_dato')));
   if (S.conTramaGruesa(v).length) items.push(el('li', {}, muestra('sc-muestra-grueso'), t('sobrecarga.leyenda.grueso')));
   if (S.conMuestraPequena(v).length) items.push(el('li', {}, muestra('sc-muestra-pequena'), t('sobrecarga.leyenda.muestra')));
   $('sc-leyenda').replaceChildren(
-    el('p', { class: 'sc-leyenda-titulo' }, t('sobrecarga.leyenda.titulo')),
+    el('p', { class: 'sc-leyenda-titulo' }, comparativa() ? tm('leyenda_titulo') : t('sobrecarga.leyenda.titulo')),
     el('ul', { class: 'sc-leyenda-lista' }, items),
   );
 }
@@ -519,9 +551,17 @@ function pintarLeyenda() {
 // la población, todos los territorios del mismo año de encuesta (armar_escalera()); con tenencia o
 // edad, los países y España con el último año y las comunidades con las olas agrupadas de la ECV (la
 // pobreza por tenencia, sin países).
-const notaPuesto = (v) => (v.corte === 'total'
-  ? t('sobrecarga.detalle.puesto_nota', { anio: v.anio })
-  : t(soloEspana(v) ? 'sobrecarga.detalle.puesto_nota_pobreza_olas' : 'sobrecarga.detalle.puesto_nota_olas', { anio: v.anio, ...olas() }));
+const notaPuesto = (v) => {
+  // Las comparativas: la vivienda social, cada país con su año; las demás, con el año y, si sus comunidades van
+  // agrupadas, con sus olas
+  if (comparativa()) {
+    if (tieneTm('puesto_nota')) return tm('puesto_nota');
+    return v.olas ? t('sobrecarga.detalle.puesto_nota_olas', { anio: v.anio, ...olasVista(v) }) : t('sobrecarga.detalle.puesto_nota', { anio: v.anio });
+  }
+  return v.corte === 'total'
+    ? t('sobrecarga.detalle.puesto_nota', { anio: v.anio })
+    : t(soloEspana(v) ? 'sobrecarga.detalle.puesto_nota_pobreza_olas' : 'sobrecarga.detalle.puesto_nota_olas', { anio: v.anio, ...olas() });
+};
 
 function pintarDetalle() {
   const v = vista();
@@ -535,9 +575,11 @@ function pintarDetalle() {
   const lineas = [];
   if (fila.fuente === 'ine_ecv') {
     lineas.push(t('sobrecarga.detalle.fuente_ine'));
-    lineas.push(fila.bloque === 'comunidad' && v.corte !== 'total'
-      ? t('sobrecarga.detalle.olas', olas()) : t('sobrecarga.detalle.anio', { anio: v.anio }));
+    const agrupada = fila.bloque === 'comunidad' && v.corte !== 'total' && (!comparativa() || v.olas);
+    lineas.push(agrupada ? t('sobrecarga.detalle.olas', comparativa() ? olasVista(v) : olas()) : t('sobrecarga.detalle.anio', { anio: v.anio }));
     if (fila.n) lineas.push(`${t('sobrecarga.detalle.muestra', { n: t.numero(fila.n), h: t.numero(fila.hogares) })} · ${t(`vocabulario.fiabilidad.${fila.fiabilidad}`)}`);
+  } else if (fila.fuente?.startsWith('ocde')) {
+    lineas.push(t('sobrecarga.detalle.fuente_ocde', { anio: fila.a ?? v.anio }));
   } else {
     lineas.push(`${t('sobrecarga.detalle.fuente_eurostat', { tabla: fila.tabla })} · ${t('sobrecarga.detalle.anio', { anio: v.anio })}`);
     if (fila.bandera) lineas.push(t('sobrecarga.detalle.bandera', { b: textoMarcas(fila.bandera) }));
@@ -547,8 +589,9 @@ function pintarDetalle() {
   if (tri) {
     lineas.push(t('sobrecarga.detalle.trienio', { ...olas(), v: pct(esc(tri)), n: t.numero(tri.n), fiabilidad: t(`vocabulario.fiabilidad.${tri.fiabilidad}`) }));
   }
-  if (v.corte === 'total' && !pobreza() && fila.nivel === 0) lineas.push(t('sobrecarga.detalle.nivel_pais'));
-  if (v.corte === 'total' && !pobreza() && fila.nivel === 1) lineas.push(t('sobrecarga.detalle.nivel_nuts1'));
+  const deSobrecarga = estado.medida === 'sobrecarga';   // la única con regiones de Eurostat
+  if (v.corte === 'total' && deSobrecarga && fila.nivel === 0) lineas.push(t('sobrecarga.detalle.nivel_pais'));
+  if (v.corte === 'total' && deSobrecarga && fila.nivel === 1) lineas.push(t('sobrecarga.detalle.nivel_nuts1'));
   if (valor === null) lineas.unshift(t('sobrecarga.detalle.sin_valor'));
   caja.replaceChildren(
     el('div', { class: 'sc-detalle-cabecera' },
@@ -568,6 +611,7 @@ function pintarDetalle() {
 function pintarComunidades() {
   const v = vista();
   const filas = v.filas.filter((f) => f.bloque === 'comunidad').sort((a, b) => (a.puesto ?? 1e9) - (b.puesto ?? 1e9));
+  $('sc-comunidades').hidden = !filas.length;   // la edad de emancipación y la vivienda social, solo por país
   const c = (k) => t(`sobrecarga.comunidades.${k}`);
   const conTrienio = pobreza() && v.corte === 'total' && Boolean(datos.pobreza?.trienio?.length);
   const cifra = (fila) => (esc(fila) === null ? '—' : t.numero(esc(fila), 1));
@@ -600,8 +644,10 @@ function pintarEscalera() {
   const colores = coloresTramos(cortes.length + 1);
   const valores = v.filas.map(esc).filter((x) => x !== null);
   const maximo = Math.max(...valores, 1);
-  const periodo = v.corte === 'total' ? String(v.anio)
-    : t(soloEspana(v) ? 'sobrecarga.escalera.periodo_pobreza' : 'sobrecarga.escalera.periodo_paises', { anio: v.anio, ...olas() });
+  const periodo = comparativa()
+    ? (tieneTm('periodo') ? tm('periodo') : v.olas ? t('sobrecarga.escalera.periodo_paises', { anio: v.anio, ...olasVista(v) }) : String(v.anio))
+    : v.corte === 'total' ? String(v.anio)
+      : t(soloEspana(v) ? 'sobrecarga.escalera.periodo_pobreza' : 'sobrecarga.escalera.periodo_paises', { anio: v.anio, ...olas() });
   $('sc-escalera-sub').textContent = t('sobrecarga.escalera.subtitulo', { n: t.numero(S.puestos(v)), periodo });
 
   const peldano = (fila) => {
@@ -616,7 +662,8 @@ function pintarEscalera() {
           el('span', { class: 'sc-barra', 'aria-hidden': 'true' },
             valor === null ? null : el('span', { style: `width:${((100 * valor) / maximo).toFixed(1)}%;background:${colores[tramo]}` }))),
         el('span', { class: `sc-etiqueta sc-etiqueta-${tipo}` }, t(`sobrecarga.escalera.etiquetas.${tipo}`)),
-        el('span', { class: 'sc-valor' }, pct(valor), marca(fila.bandera))));
+        el('span', { class: 'sc-valor' }, pct(valor), marca(fila.bandera),
+          fila.a ? el('small', { class: 'sc-anio-dato' }, ` (${fila.a})`) : null)));   // la vivienda social: el año de cada país
   };
   const cuerpo = $('sc-escalera-cuerpo');
   if (escaleraCompleta) {
@@ -629,7 +676,7 @@ function pintarEscalera() {
       ? [el('h3', { class: 'sc-bloque-titulo' }, t(`sobrecarga.escalera.${clave}`)), el('ol', { class: 'sc-peldanos' }, filas.map(peldano))]
       : []);
     cuerpo.replaceChildren(
-      ...bloque(v.corte === 'total' && !pobreza() ? 'europa_regiones' : 'europa_paises', b.europa),
+      ...bloque(v.corte === 'total' && estado.medida === 'sobrecarga' ? 'europa_regiones' : 'europa_paises', b.europa),
       ...bloque('referencias', b.referencias),
       ...bloque('comunidades', b.comunidades));
   }
@@ -641,9 +688,16 @@ function pintarEscalera() {
 // Con la pobreza tras la vivienda, la serie de ilc_li48 (España y UE-27, toda la población), con sus
 // propios textos; con la sobrecarga, la de ilc_lvho07a e ilc_lvho07c.
 function pintarSerie() {
+  // La vivienda social no tiene serie: la sección no se ve
+  const seccion = $('sc-serie').closest('section');
+  seccion.hidden = !S.tieneSerie(datos, estado.medida);
+  if (seccion.hidden) return;
   const s = S.serieDe(datos, estado.medida);
   const conPobreza = s !== datos.espana.serie;
-  const texto = (clave, parametros) => t(conPobreza ? `${clave}_pobreza` : clave, parametros);
+  const propias = { 'sobrecarga.serie.titulo': 'serie_titulo', 'sobrecarga.serie.subtitulo': 'serie_subtitulo',
+    'sobrecarga.serie.fuente': 'serie_fuente', 'sobrecarga.serie.grafico': 'serie_grafico' };
+  const texto = (clave, parametros) => (comparativa() ? tm(propias[clave], parametros) : t(conPobreza ? `${clave}_pobreza` : clave, parametros));
+  $('sc-serie-titulo').textContent = comparativa() ? tm('serie_titulo') : t('sobrecarga.serie.titulo');
   for (const clave of ['sobrecarga.serie.subtitulo', 'sobrecarga.serie.fuente']) {
     const nodo = document.querySelector(`[data-i18n="${clave}"]`);
     if (nodo) nodo.textContent = texto(clave);
@@ -657,7 +711,7 @@ function pintarSerie() {
     marcas: s.marcas?.[x.clave] ?? [],
     rupturas: S.rupturasSerie(anios, s.marcas?.[x.clave], s.rupturas_atlas?.[x.clave]),
     rupturasEurostat: S.rupturasDe(anios, s.marcas?.[x.clave]),
-    nombre: `${t(`sobrecarga.serie.${x.zona}`)} · ${t(`sobrecarga.serie.${x.grupo}`)}`,
+    nombre: `${t(`sobrecarga.serie.${x.zona}`)} · ${comparativa() ? tm('serie_grupo') : t(`sobrecarga.serie.${x.grupo}`)}`,
   }));
   // Ancho del dibujo = ancho del contenedor, para que el texto salga a su tamaño en el móvil
   const caja = $('sc-serie');
@@ -673,7 +727,7 @@ function pintarSerie() {
   for (let v = 0; v <= techo; v += 10) {
     grafico.append(svg('line', { class: v === 0 ? 'eje' : 'rejilla', x1: m.izq, x2: ancho - m.der, y1: y(v), y2: y(v) }));
     grafico.append(svg('text', { class: 'texto-eje', x: m.izq - 6, y: y(v) + 4, 'text-anchor': 'end' },
-                       t('sobrecarga.formato.porcentaje', { x: t.numero(v, 0) })));
+                       unidad() === 'anios' ? t.numero(v, 0) : t('sobrecarga.formato.porcentaje', { x: t.numero(v, 0) })));
   }
   const cada = ancho < 480 ? 4 : 3;
   anios.forEach((a, i) => {
@@ -761,23 +815,28 @@ const etiquetaDesglose = (corte, grupo) =>
   (corte === 'quintil' ? t(`sobrecarga.desgloses.quintiles.${grupo}`) : t(`vocabulario.${corte}.${grupo}`));
 
 // Lista de barras: cada elemento { texto, valor, nota, titulo, clase }; escala común `maximo`.
-function barras(items, maximo) {
+function barras(items, maximo, formato = pct) {
   return el('ul', { class: 'sc-barras' }, items.map((it) => el('li', { title: it.titulo ?? null },
     el('span', { class: 'sc-barras-nombre' }, el('span', {}, it.texto), it.nota ? el('span', { class: 'sc-barras-n' }, it.nota) : null),
     el('span', { class: `sc-barras-pista ${it.clase ?? ''}`, 'aria-hidden': 'true' },
       it.valor === null ? null : el('span', { class: it.fiabilidad === 'baja' ? 'muestra-pequena' : null, style: `width:${((100 * it.valor) / maximo).toFixed(1)}%` })),
-    el('span', { class: 'sc-valor' }, pct(it.valor)))));
+    el('span', { class: 'sc-valor' }, formato(it.valor)))));
 }
 
 function pintarDesgloses() {
-  deslizador($('sc-desgloses-anio'), conf().olas.anuales, anioDesgloses, (a) => {
+  // Las comparativas sin desgloses de España (la edad de emancipación y la vivienda social): la sección no se ve
+  const seccion = $('sc-desgloses').closest('section');
+  seccion.hidden = comparativa() && !(conf().espana?.length);
+  if (seccion.hidden) return;
+  deslizador($('sc-desgloses-anio'), S.olasAnuales(datos, estado.medida), anioDesgloses, (a) => {
     if (a === anioDesgloses) return;
     anioDesgloses = a;
     pintarDesgloses();
   }, { etiqueta: t('sobrecarga.desgloses.anio') });
   // Con la pobreza tras la vivienda, España en total y por tenencia, edad (ilc_li45) y grado de
   // urbanización, sin quintil; cada medida con su nota de los grupos
-  $('sc-desgloses-titulo').textContent = t(pobreza() ? 'sobrecarga.desgloses.titulo_pobreza' : 'sobrecarga.desgloses.titulo');
+  $('sc-desgloses-titulo').textContent = comparativa() ? tm('desgloses_titulo')
+    : t(pobreza() ? 'sobrecarga.desgloses.titulo_pobreza' : 'sobrecarga.desgloses.titulo');
   const visibles = S.notasDesgloses(estado.medida);
   for (const n of S.NOTAS_DESGLOSES) document.querySelector(`[data-i18n="sobrecarga.desgloses.${n}"]`).hidden = !visibles.includes(n);
   const filas = S.filasDesgloses(datos, estado.medida, anioDesgloses);
@@ -798,12 +857,14 @@ function pintarDesgloses() {
       el('h3', {}, t(`sobrecarga.desgloses.${corte}`)),
       barras([...(total ? [item(total, t('sobrecarga.desgloses.total'), 'sc-barras-total')] : []), ...grupos], maximo));
   };
-  $('sc-desgloses').replaceChildren(...S.cortesDesgloses(filas).map(bloque).filter(Boolean));
+  $('sc-desgloses').replaceChildren(...S.cortesDesgloses(filas).map(bloque).filter(Boolean),
+    comparativa() ? el('p', { class: 'nota' }, tm('nota_desgloses')) : null);
 }
 
 // --- Módulo de acceso (indicador 23) ------------------------------------------------------------
 
 function pintarAcceso() {
+  const porc = (x) => S.porcentaje(x, t);   // el módulo de acceso, siempre en % (sea cual sea la medida)
   const m = datos.modulo;
   $('sc-acceso-sub').textContent = t('sobrecarga.acceso.subtitulo', { anio: m.anio });
   const v = (x) => (x.v === null ? null : x.v / datos.escala);
@@ -813,19 +874,19 @@ function pintarAcceso() {
   const precio = m.razones.find((r) => r.grupo === 'precio');
   $('sc-acceso').replaceChildren(
     el('p', {}, t('sobrecarga.acceso.definicion')),
-    el('p', { class: 'sc-acceso-cifra' }, el('span', {}, t('sobrecarga.acceso.espana')), el('b', {}, pct(m.total / datos.escala))),
+    el('p', { class: 'sc-acceso-cifra' }, el('span', {}, t('sobrecarga.acceso.espana')), el('b', {}, S.porcentaje(m.total / datos.escala, t))),
     precio ? el('p', {}, t('sobrecarga.acceso.razon', { x: t.numero(v(precio), 1) })) : null,
     el('h3', {}, t('sobrecarga.acceso.comunidades')),
-    barras(comunidades.slice(0, 5), maximo),
+    barras(comunidades.slice(0, 5), maximo, porc),
     el('details', { class: 'sc-plegable' },
       el('summary', {}, t('sobrecarga.acceso.mas', { n: comunidades.length })),
-      barras(comunidades.slice(5), maximo)),
+      barras(comunidades.slice(5), maximo, porc)),
     el('h3', {}, t('sobrecarga.acceso.edad')),
-    barras(m.edad.map((x) => ({ texto: t(`vocabulario.edad.${x.grupo}`), valor: v(x) })), maximo),
+    barras(m.edad.map((x) => ({ texto: t(`vocabulario.edad.${x.grupo}`), valor: v(x) })), maximo, porc),
     el('h3', {}, t('sobrecarga.acceso.tenencia')),
-    barras(m.tenencia.map((x) => ({ texto: t(`vocabulario.tenencia.${x.grupo}`), valor: v(x) })), maximo),
+    barras(m.tenencia.map((x) => ({ texto: t(`vocabulario.tenencia.${x.grupo}`), valor: v(x) })), maximo, porc),
     el('h3', {}, t('sobrecarga.acceso.sexo')),
-    barras(m.sexo.map((x) => ({ texto: t(`vocabulario.sexo.${x.grupo}`), valor: v(x) })), maximo),
+    barras(m.sexo.map((x) => ({ texto: t(`vocabulario.sexo.${x.grupo}`), valor: v(x) })), maximo, porc),
     el('p', { class: 'nota' }, t('sobrecarga.acceso.fuente', { anio: m.anio })),
   );
 }

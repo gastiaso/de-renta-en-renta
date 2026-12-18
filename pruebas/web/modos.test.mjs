@@ -216,7 +216,7 @@ test('mapa.html, sueldo.html y sitio.css: el modo en <main data-modo>; la column
   assert.doesNotMatch(atlas, /class="lateral"|id="tu-sueldo"|id="historia"|<dialog id="compartir"|<dialog id="aviso-imagen"/);
   assert.match(juego, /<section id="tu-sueldo" class="tarjeta sueldo" aria-labelledby="sueldo-titulo" tabindex="-1">/);
   assert.match(juego, /<section id="historia" class="tarjeta historia"/);
-  assert.doesNotMatch(juego, /id="vista-tabla"|<dialog id="tabla-vista"/);   // «Ver como tabla», solo en el atlas
+  for (const html of [atlas, juego]) assert.match(html, /id="vista-tabla"[\s\S]*<dialog id="tabla-vista"/);   // «Ver como tabla», en las dos
   assert.match(atlas, /<body data-puerta="explora">/);
   assert.match(juego, /<body data-puerta="juega">/);
   for (const html of [atlas, juego]) assert.match(html, /<link rel="modulepreload" href="js\/modos\.js">/);
@@ -249,7 +249,7 @@ test('principal.js, atlas.js y juego.js: el núcleo arranca con el controlador d
   const atlas = leerTexto('web', 'js', 'atlas.js');
   assert.match(atlas, /nombre: 'atlas',\s*archivo: PAGINAS\.atlas,\s*titulo: 'nav\.mapa',/);
   assert.match(cuerpo(atlas, 'alEmpezar(api)'), /for \(const k of CLAVES_SUELDO\) api\.estado\[k\] = undefined;[\s\S]*api\.ponerSueldo\(null\);/);
-  assert.match(atlas, /await import\('\.\/tabla_vista\.js'\)/);
+  assert.match(js, /await import\('\.\/tabla_vista\.js'\)/);   // «Ver como tabla», del núcleo: pedido al pulsar
   const juego = leerTexto('web', 'js', 'juego.js');
   assert.match(juego, /nombre: 'juego',\s*archivo: PAGINAS\.juego,\s*titulo: 'nav\.tu_sueldo',/);
   assert.match(juego, /const sueldo = reponerDePestana\(estado, api\.sueldo, leerDePestana\(pestana\(\)\)\);/);
