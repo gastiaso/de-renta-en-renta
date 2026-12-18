@@ -6,7 +6,7 @@
 
 [![Screenshot of De renta en renta: «Can you make rent?» with €1,500 net a month in the Barcelona area, census tract by census tract, in 2024](docs/capturas/en/cabecera.png)](https://gastiaso.github.io/de-renta-en-renta/sueldo.html?idioma=en)
 
-*De renta en renta, y pago porque me toca* («from rent to rent, and I pay because it's my turn»). The name is left untranslated: it plays on a rhyme from the Spanish Game of the Goose («de oca a oca, y tiro porque me toca»), and *renta* means both rent and income. The atlas sets the two against each other in Spain's 36,333 census tracts, from 2015 to the latest data, with five tokens that change the reference income (a neighbourhood household, a young adult, the minimum wage, a pension and your own income), a time machine going back to 1987 and a European board on housing cost overburden.
+*De renta en renta, y pago porque me toca* («from rent to rent, and I pay because it's my turn»). The name is left untranslated: it plays on a rhyme from the Spanish Game of the Goose («de oca a oca, y tiro porque me toca»), and *renta* means both rent and income. The atlas sets the two against each other in Spain's 36,333 census tracts, from 2015 to the latest data, with five tokens that change the reference income (a neighbourhood household, a young adult, the minimum wage, a pension and your own income), a time machine going back to 1987 and a European board on housing cost overburden, with comparisons between Spain and Europe. The website has three doors: **Play** (the board, «Your pay» and story mode), **Explore** (the map, the time machine and «Overburden») and **Read** (studies, coming soon).
 
 | | |
 |---|---|
@@ -43,25 +43,26 @@ The game uses two families of figures that **never mix**:
 | | **Staying** | **Moving in** |
 |---|---|---|
 | Who it measures | Those already renting | Those looking for a flat today |
-| Source | SERPAVI (Ministry of Housing): current leases declared to the Tax Agency | Portal asking prices; INE index of new leases |
-| What the figure is | Median rent of current leases | What listings ask for |
-| Scale | Census tract | Municipalities with published listings, and larger areas |
-| On the board | Maps, profiles and downloads | Coming soon ([squares under construction](#8-squares-under-construction)) |
+| Source | SERPAVI (Ministry of Housing): current leases declared to the Tax Agency | Regional deposit registers; portal asking prices; INE index of new leases |
+| What the figure is | Median rent of current leases | The average rent of leases signed in the year; what listings ask for |
+| Scale | Census tract | Municipalities with leases or published listings, and larger areas |
+| On the board | Maps, profiles and downloads | The rent of new leases in Catalonia, the Valencian Community and the Basque Country; portal asking prices, coming soon ([squares under construction](#8-squares-under-construction)) |
 
 ## 2. What's in the box
 
-- **1 home board** with 24 squares: 21 lead to a map, a profile or a page (four to «Rules of the game», with provisional summaries); the 3 striped ones are under construction.
+- **1 home page** with three doors: Play, Explore and Read.
+- **1 board** with 24 squares: 21 lead to a map, a profile or a page (four to «Rules of the game», with provisional summaries); the 3 striped ones are under construction.
 - **36,333 map squares**: the 2021 census tracts, with their 8,131 municipalities, 52 provinces and 19 autonomous communities and cities.
 - **5 profile tokens**, each with its own income and home.
-- **17 maps** in the selector, plus a «Can you make rent?» for each token.
-- **24 indicators**, each at the scale its source publishes.
+- **More than 40 maps** in the selector, grouped by topic, plus a «Can you make rent?» for each token.
+- **59 indicators**, each at the scale its source publishes.
 - **4 guided stories**, step by step, inside the map.
 - **1 time machine**: national series since 1987.
-- **1 European board**: housing cost overburden, with the Eurostat method.
+- **1 European board**: housing cost overburden and poverty after paying for housing, with the Eurostat method, and four comparisons with Europe.
 - **1 long table** in Parquet with every figure that passes the validation gate.
 
 <details>
-<summary><b>The 24 indicators</b></summary>
+<summary><b>The 59 indicators</b></summary>
 
 | # | Indicator | Finest scale | Years | Where to see it |
 |---|---|---|---|---|
@@ -89,6 +90,41 @@ The game uses two families of figures that **never mix**:
 | 22 | Housing cost overburden rate (Eurostat method) | European region; autonomous community in Spain | Spain since 2004; autonomous communities, 2016–2025; regions, 2021–2025 | Overburden |
 | 23 | Unsuccessful housing search | Autonomous community | 2025 | Overburden |
 | 24 | At-risk-of-poverty rate after housing costs | Autonomous community | 2016–2025; Spain since 2004 and EU-27 since 2010 | Overburden |
+| 25 | Notarised sale price per square metre | Municipality | Last 12 months | Map (Notaries' layer) |
+| 26 | Average notarised price per home sale | Municipality | Last 12 months | Map (Notaries' layer) |
+| 27 | Home sales notarised over 12 months | Municipality | Last 12 months | Map (Notaries' layer) |
+| 28 | Mortgages for home purchase | Province | Since 2007 | Map (Notaries' layer) |
+| 29 | Average amount of home-purchase mortgages | Province | Since 2007 | Map (Notaries' layer) |
+| 30 | Average notarised value of open-market home sales | Province | 2004–2025 | Map |
+| 31 | Home sales notarised in the year | Municipality | 2004–2025 | Map |
+| 32 | Gap between moving and renewing a tenancy | Tract | 2022–2024 | Map |
+| 33 | Years of saving for the deposit | Province | 2015–2024 | Map |
+| 34 | Non-main dwellings | Tract | 2021 | Map |
+| 35 | Empty dwellings | Municipality over 1,000 inhabitants | 2021 | Map |
+| 36 | Occasionally used dwellings | Municipality over 1,000 inhabitants | 2021 | Map |
+| 37 | Average rent burden over average income | Autonomous community | 2016–2025 | Map |
+| 38 | Average mortgage burden over average income | Autonomous community | 2016–2025 | Map |
+| 39 | Renters spending over 30% of income on housing | Autonomous community | 2016–2025 | Map |
+| 40 | Mortgage holders whose payment exceeds 30% of income | Autonomous community | 2016–2025 | Map |
+| 41 | Five-year rent rise above the CPI rise | District of provincial capitals | 2016–2024 | Map |
+| 42 | Five-year appraised value rise above the CPI rise | Municipality over 25,000 inhabitants | 2015–2025 | Map |
+| 43 | Five-year sale price rise above the CPI rise | Province | 2015–2025 | Map |
+| 44 | Average monthly rent of new tenancies | Municipality in Catalonia, the Valencian Community and the Basque Country | Since 2005, 2016 or 2020, depending on the region | Map |
+| 45 | Dwellings at the owner's disposal | Municipality over 20,000 inhabitants | 2023–2024 | Map |
+| 46 | Dwellings let as a main residence | Municipality over 20,000 inhabitants | 2023–2024 | Map |
+| 47 | Dwellings let for other uses | Municipality over 20,000 inhabitants | 2023–2024 | Map |
+| 48 | Gross rental yield of main-residence lets | Municipality over 20,000 inhabitants | 2023–2024 | Map |
+| 49 | Average declared monthly rent | Municipality over 20,000 inhabitants | 2023–2024 | Map |
+| 50 | Subsidised dwellings certified in the year | Province | 1996 and 1998–2025 | Map |
+| 51 | Subsidised rental dwellings certified in the year | Province | 2014–2025 | Map |
+| 52 | Subsidised share of completed dwellings | Province | 1991–2025 | Map |
+| 53 | Dwellings with subsidised renovation approved in the year | Province | 2011–2025 | Map |
+| 54 | Regional public rental housing stock | Autonomous community | 2023 | Map |
+| 55 | Municipal public rental housing stock | Municipality over 20,000 inhabitants | 2023 | Map |
+| 56 | Average age of leaving the parental home | Country | Spain since 2000 | Overburden |
+| 57 | Young people living with their parents | Autonomous community | 2016–2025; Spain since 2004 | Overburden |
+| 58 | Population living in rented housing | Autonomous community | 2016–2025; Spain since 2007 | Overburden |
+| 59 | Social rental housing | Country | Each country's latest year (Spain, 2019) | Overburden |
 
 Definition, calculation and reading of each one: [dictionary on the «Data» page](https://gastiaso.github.io/de-renta-en-renta/data.html) and [`inventario/indicadores.csv`](inventario/indicadores.csv).
 
@@ -110,27 +146,39 @@ The key measures something different from the others: the weight of rent in the 
 
 ## 4. Quick game
 
-1. **Place your token.** Open the [board](https://gastiaso.github.io/de-renta-en-renta/?idioma=en) and type your net monthly income in the centre. The home page does the sum without leaving the page.
-2. **Ask «Can you make rent?».** The map colours each tract in three bands: rent takes up to 30% of your income, 30 to 40%, or more than 40%.
-3. **Switch tokens.** In «For whom?», or in the «Your pay» card on the map, see the same map with someone else's income. With «Neighbourhood household» (the mean income of all households in the tract), the first band is split in three (up to 20%, 20 to 25% and 25 to 30%): with that income, rent hardly ever goes over 30%.
+1. **Place your token.** Open the [board](https://gastiaso.github.io/de-renta-en-renta/tablero.html?idioma=en) (on the home page, «Play») and type your net monthly income in the centre. The board does the sum without leaving the page.
+2. **Ask «Can you make rent?».** «Your pay» colours each tract in three bands: rent takes up to 30% of your income, 30 to 40%, or more than 40%.
+3. **Switch tokens.** In «For whom?», or in the «Your pay» card, see the same map with someone else's income. With «Neighbourhood household» (the mean income of all households in the tract), the first band is split in three (up to 20%, 20 to 25% and 25 to 30%): with that income, rent hardly ever goes over 30%.
 4. **Land on a square.** Zoom in and click a tract: its profile gives the figure, how many leases are behind it, how it has changed since 2015 and what it compares with.
-5. **Save your move.** Share the view with a link or download the map as CSV or PNG.
+5. **Save your move.** Share the view with a link, download the map as CSV or PNG, or view it as a table.
 
-No plan? **«Roll the die»** on the home page and start from a random tract.
+No plan? **«Roll the die»** on the board and start from a random tract.
 
 ## 5. How to play
 
 Each block expands. Names in quotation marks are those of the website's buttons.
 
 <details>
-<summary><b>The board (home page)</b></summary>
+<summary><b>The home page: three doors</b></summary>
 
-![The home board: 24 squares around the centre, with the income field, the search box and the die](docs/capturas/en/portada.png)
+![The home page: the three doors, Play, Explore and Read, with their links, and below «Rules of the game», «Data» and «Method»](docs/capturas/en/inicio.png)
 
-- **The centre.** The question, a minimum-wage figure that updates itself and the «Net monthly income» field. As you type, the home page says in what share of tracts the median rent stays within 30% of what you typed; «Can you make rent?» opens the map with that figure.
+- **Play**: the board, «Your pay» and story mode, in `tablero.html` and `sueldo.html`.
+- **Explore**: the map (`mapa.html`), the time machine and «Overburden».
+- **Read**: dated studies with their method on specific questions, made with the same data. Coming soon.
+- Below, «Rules of the game», «Data» and «Method». Each page's header carries the three doors and the menu of its own.
+
+</details>
+
+<details>
+<summary><b>The board</b></summary>
+
+![The board: 24 squares around the centre, with the income field, the search box and the die](docs/capturas/en/portada.png)
+
+- **The centre.** The question, a minimum-wage figure that updates itself and the «Net monthly income» field. As you type, the board says in what share of tracts the median rent stays within 30% of what you typed; «Can you make rent?» opens «Your pay» with that figure.
 - **«Search municipality or postcode»** opens the map with the municipality's profile. **«Roll the die»** takes you to a random tract with published rent.
 - **The squares.** Each one opens its map, profile or page. The colour band gives its family (income, renting, buying or neighbourhood); striped squares, «coming soon», do not lead anywhere yet.
-- **Below:** «For whom?», with the five tokens (hover to see which income each one uses); the stories; and the «Atlas cards», three figures from the latest year with a link to their map.
+- **Below:** «For whom?», with the five tokens (hover to see which income each one uses); the stories; and the «Atlas cards», four figures from the latest year with a link to their map.
 
 <details>
 <summary>Guide to the squares</summary>
@@ -166,16 +214,19 @@ Each block expands. Names in quotation marks are those of the website's buttons.
 <details>
 <summary><b>The map</b></summary>
 
-![The map on opening: net monthly pay needed by province in 2024, with the legend and the «Your pay» card](docs/capturas/en/mapa.png)
+![The map on opening: median monthly rent by province in 2024, full width, with the legend](docs/capturas/en/mapa.png)
+
+`mapa.html` (Explore) takes the full width and is coloured by the chosen indicator. «Your pay» has its own page, `sueldo.html` (Play), with the same map and the pay card alongside.
 
 - **View bar**, above the map:
-  - **«Map»**: the indicator that gives the colour. In «Map» it opens on the median monthly rent, and in «Your pay» on the net monthly pay needed so that the median rent stays within 30% of pay.
+  - **«Map»**: the indicator that gives the colour, in a drop-down grouped by topic (renting, buying, stressed housing markets, income and wages, tourism, use of dwellings, subsidised and social housing). The map opens on the median monthly rent, and «Your pay» on the net monthly pay needed so that the median rent stays within 30% of pay.
   - **«Year»**: if none is chosen, the latest of each series. If you choose a year before a series starts, that series shows no data and a notice says when it begins.
   - **«Housing»**: «Flats» or «Houses», only for series that tell them apart. They never mix.
   - **«Download»**: «Data (CSV)» and «Image (PNG)» (details in «Search, share and download», below).
-- **Scales.** Zoomed out you see autonomous communities, provinces and municipalities; zoomed in, tracts. Each level shows the figure published for it: tracts are never added up to make a municipality. If an indicator does not reach the scale on screen, a notice asks you to zoom in or out.
+  - **«View as table»**: the map as text, with the figure, status and code of each area on screen.
+- **Scales.** Zoomed out you see autonomous communities, provinces and municipalities; zoomed in, tracts. Each level shows the figure published for it: tracts are never added up to make a municipality. If an indicator does not reach the scale on screen, a notice asks you to zoom in or out; those published only by region or by province have a map at that scale only.
 - **Legend**, collapsible. It holds the colour bands, the source and, on maps in euros, a ruler with the tokens: where each reference income falls. For tracts, «Bands: Spain · *municipality*» switches to the municipality's own bands (septiles of its tracts), useful in cities where everything falls in the top band; they are not comparable with other municipalities.
-- **Gaps.** Grey: no data. Striped: statistical confidentiality (there are leases, but fewer than 10, and the source does not publish the median).
+- **Gaps.** Grey: no data, with its reason in the legend, the label and the profile; below the legend, how many areas have a figure and what share of the population lives in them. Striped: statistical confidentiality (there are leases, but fewer than 10, and the source does not publish the median).
 - **With the mouse**, a label gives the name of what is underneath; **clicking** opens its profile. With the keyboard: the map takes focus, the arrows move it and Enter picks the area in the centre, marked with a cross.
 
 </details>
@@ -183,27 +234,28 @@ Each block expands. Names in quotation marks are those of the website's buttons.
 <details>
 <summary><b>«Your pay» and «Can you make rent?»</b></summary>
 
-<p align="center"><img src="docs/capturas/en/tu_sueldo.png" width="360" alt="«Can you make rent?» result with €1,500 net a month: rent for 50 m² stays within 30% in 68.6% of tracts with data"></p>
+<p align="center"><img src="docs/capturas/en/tu_sueldo.png" width="346" alt="«Can you make rent?» result with €1,500 net a month: rent for 50 m² stays within 30% in 68.6% of tracts with data"></p>
 
-The card to the right of the map (below it on a phone).
+In `sueldo.html`, the card to the right of the map (below it on a phone).
 
 - **«Net monthly income»** and, if there are two salaries or a pension and a salary, **«Second income (optional)»**. **«Payments a year»**: 12 or 14; with 14, the two extra payments are spread over 12.
 - **«Or choose a token»**: swaps your income for a token's.
 - **«Home size»**: 50, 70 or 90 m², or **«Typical»**, the typical size of rented flats in the municipality (its median rent divided by its median rent per m²).
 - **«Threshold»**: 30 or 40%. It is a convention, not a law, and it only counts rent.
 - **«Add other housing costs»**: adds to rent what households renting at market price in your region pay on top each month (utilities, service charges, insurance…), from the Living Conditions Survey. With the minimum wage and 50 m², the tracts where rent stays within 30% fall from 51.6% to 13.4% (2024).
+- **«Rule»**: «30% of income» or **«What is left»**, which shows what rent leaves against a **«Line»**: the minimum living income or the poverty threshold.
 - **The result** says what and how much: in what share of tracts rent for 50 m² stays within the threshold and, next to it, the same sum with the median flat rented in each tract. Always with the reminder that this is the rent of those who already have a lease: those looking for a flat today usually pay more.
 - **«Show pay needed»** returns to the opening map, which does the sum the other way round: how much you need to earn in each tract.
-- **Your income never leaves your device.** The calculation runs in the browser; it is not in the address and it is not stored.
+- **Your income never leaves your device.** The calculation runs in the browser and it is not in the address. It is kept in the tab, until you close it, so that you can come back to «Your pay» from the map.
 
 </details>
 
 <details>
 <summary><b>The profile of a tract or an area</b></summary>
 
-![Profile of a tract in València: net monthly pay needed, leases, margin, minimum with 50 m², rent over neighbourhood income and changes since 2015](docs/capturas/en/ficha.png)
+![Profile of a tract in València, over the map: net monthly pay needed, leases, margin, minimum with 50 m², the minimum living income line and what it would be in 14 payments and with two salaries](docs/capturas/en/ficha.png)
 
-It opens when you click the map, search, or follow a link.
+It opens when you click the map, search, or follow a link. On a computer it floats over the map, on the right.
 
 - **The map's figure**, with its **reliability**: «Median of N contracts · approximate margin ±X%» and the range that margin gives. Below 30 leases, the «few contracts» mark. In «Can you make rent?», if the margin puts the share on both sides of the threshold, the profile says it is «on the edge between two bands».
 - **For pay needed, always two figures:** with the tract's actual median rent and, next to it, the theoretical minimum with a 50 m² flat. Also what it would be in 14 payments, each person's share between two equal salaries, and which percentile of wages in the region it falls on.
@@ -228,7 +280,7 @@ At the end of the profile. **«Compare» → «With»**: its district, its munic
 
 ![Step 3 of the story about Madrid: monthly rent by tract with Madrid's own bands and the text of the step](docs/capturas/en/historia.png)
 
-Guided tours inside the map: each step moves the map, the year, the scale or the profile and tells one thing, with a named place. **«Previous»**, **«Next»** and **«Exit»** (which leaves you on the map as it is); **«How it is measured»** expands the caveats of each step. Every figure in the texts is calculated by the pipeline: if an update moves one, the story is not published until it has been reviewed.
+Guided tours inside the map, in «Story mode» (`sueldo.html`): each step moves the map, the year, the scale or the profile and tells one thing, with a named place. **«Previous»**, **«Next»** and **«Exit»** (which leaves you on the map as it is); **«How it is measured»** expands the caveats of each step. Every figure in the texts is calculated by the pipeline: if an update moves one, the story is not published until it has been reviewed.
 
 | Story | Steps |
 |---|---|
@@ -251,13 +303,14 @@ National series for Spain since 1987, with no map and a shared year axis: **year
 <details>
 <summary><b>Overburden: the European board</b></summary>
 
-![Housing cost overburden: map of Europe by region in 2025 and «The ladder»](docs/capturas/en/sobrecarga.png)
+![Housing cost overburden: the measure selector, map of Europe by region in 2025 and «The ladder»](docs/capturas/en/sobrecarga.png)
 
 Another board: a survey, not a register; regions and countries, not tracts. It measures people living in households that spend more than 40% of their disposable income on housing, with the Eurostat method.
 
-- **«Tenure status»**, **«Age»** and **«Survey»** (2021 to 2025). For the whole population, the map shows European regions; with a breakdown, which Eurostat does not publish by region, it shows countries, and Spain always by autonomous community (INE microdata).
+- **«Measure»**: overburden, **poverty after housing costs** and four comparisons with Europe: people **renting**, **young people aged 18 to 34 living with their parents**, the **age of leaving home** and **social** rental **housing** (OECD, with each country's year). The first two comparisons also go by region; the age of leaving home and social housing, by country only.
+- **«Tenure status»**, **«Age»**, **«Degree of urbanisation»** and **«Survey»**. For the whole population, the overburden map shows European regions; with a breakdown, which Eurostat does not publish by region, it shows countries, and Spain always by autonomous community (INE microdata).
 - **«The ladder»** ranks in one list what the map shows: the highest in Europe, the references (EU-27 and Spain) and the autonomous communities at their rank. The rank is indicative: figures come without a margin of error.
-- Below: the series for Spain and the EU-27, Spain's breakdowns by tenure, age and income quintile, and **«Those who cannot get in»**: unsuccessful housing searches from the 2025 module of the Living Conditions Survey.
+- Below: the series for Spain and the EU-27, Spain's breakdowns by tenure, age, degree of urbanisation and income quintile, and **«Those who cannot get in»**: unsuccessful housing searches from the 2025 module of the Living Conditions Survey.
 - Overburden looks at those who already have a home: for the whole population the figure is low (7.2% in Spain in 2025), but among those renting at market price it rises to 26.8%. That is why the headline is market-rate tenants, with those who cannot get in alongside.
 
 </details>
@@ -266,10 +319,11 @@ Another board: a survey, not a register; regions and countries, not tracts. It m
 <summary><b>Search, share and download</b></summary>
 
 - **Search**: by municipality name (accents optional; «Las Palmas» or «Palmas de Gran Canaria, Las»), by postcode (five digits: «28013 · Madrid») or by tract code (ten digits).
-- **The address keeps your move.** Map, year, housing type, token, home size, threshold, tract, comparison, framing and language go in the URL: copying it is enough to come back to the same place. Example: [`mapa.html?mapa=alquiler_mes&seccion=4625001001&comparar=municipio&idioma=en`](https://gastiaso.github.io/de-renta-en-renta/mapa.html?mapa=alquiler_mes&seccion=4625001001&comparar=municipio&idioma=en).
+- **The address keeps your move.** Map, year, housing type, token, home size, threshold, tract, comparison, framing and language go in the URL: copying it is enough to come back to the same place. Old game links to `mapa.html` still reach `sueldo.html`. Example: [`mapa.html?mapa=alquiler_mes&seccion=4625001001&comparar=municipio&idioma=en`](https://gastiaso.github.io/de-renta-en-renta/mapa.html?mapa=alquiler_mes&seccion=4625001001&comparar=municipio&idioma=en).
 - **«Share»** prepares the link. Your income only goes with it if you choose «Copy with my pay», after a warning, and travels after «#», the part of the address the browser does not send to the server.
 - **«Data (CSV)»**: the map's series at the level on screen, one row per area, with code, name, value, unit, status, source and, for rent, the leases and the margin. In «Can you make rent?» it carries the rent rather than the share, from which the pay could be worked out.
 - **«Image (PNG)»**: the map as shown, with title, legend, source and data date. With your token it warns first: the colours let the pay be guessed.
+- **«View as table»**: the areas at the level on screen, with figure, status and code, sortable with the keyboard. It also works with your token: it is for reading, not a download.
 - Below the map: the date of the data, «Method in two pages», «Errata» and «Report an error».
 
 </details>
@@ -295,7 +349,7 @@ Everything fits in one column. The bar folds into «More options»; the map move
 8. **Four statuses**: data, estimated (rebuilt with a written rule), statistical confidentiality and no data.
 9. **Fixed geography.** Every series is brought to the 2021 tracts, so that years can be compared without boundaries moving.
 10. **Euros of each year**, except where you choose otherwise (the profile's changes over time and the time machine).
-11. **What does not add up does not go out.** More than 250 checks test the pipeline against the figures published by the sources and against itself; if a blocking check fails, nothing is published.
+11. **What does not add up does not go out.** More than 350 checks test the pipeline against the figures published by the sources and against itself; if a blocking check fails, nothing is published.
 
 ## 7. What the board does not see
 
@@ -304,15 +358,16 @@ Everything fits in one column. The bar folds into «More options»; the map move
 - **Tax Agency wages** are what was received in the year, including by those who worked only a few months, and do not cover the Basque Country or Navarre.
 - **«Money left over»** is a subtraction: income minus rent. It does not say whether it is enough to live on.
 - **It runs one or two years behind.** Income and rent reach 2024; wages and pensions, 2025.
-- **Overburden** comes from a survey: a sample, not a register, and it counts people, not households.
+- **Overburden** comes from a survey: a sample, not a register, and it counts people, not households. In the European comparisons, OECD social housing follows each country's definition and gives a different year for each.
 
 All the caveats, in the [«Method in two pages»](https://gastiaso.github.io/de-renta-en-renta/short_method.html) and the [methodological note](https://gastiaso.github.io/de-renta-en-renta/method.html).
 
 ## 8. Squares under construction
 
-- **«Moving in»**: Idealista's asking prices by municipality and what moving in costs compared with staying. The pipeline has it ready as a removable layer, switched off; it will go live when Idealista authorises it in writing, and it will never be in the downloads.
+- **«Moving in»**: Idealista's asking prices by municipality and what moving in costs compared with staying. The pipeline has it ready as a removable layer, switched off; it will go live when Idealista authorises it in writing, and it will never be in the downloads. Meanwhile, the rent of new leases from deposit registers is already on the map in three regions.
 - **«Rules of the game»**: summaries of the national rules on renting and buying, with their articles of the consolidated BOE. The «Housing Act», «Rent review» and «Service charges and levies» squares already lead to the page, but the summaries are provisional: until their legal review, only their titles are published.
-- **«Parents as guarantors»**, **«Public housing»** (subsidised housing) and **«Inheritance»**: striped squares on the board.
+- **«Parents as guarantors»**, **«Public housing»** and **«Inheritance»**: striped squares on the board. The maps of subsidised housing and of the public rental stock are already in the «Map» drop-down; the square, not yet.
+- **«Read»**: the studies, the home page's third door.
 
 ## 9. Playing with the data
 
@@ -327,7 +382,7 @@ geo_id | nivel | anio | indicador | corte | grupo | valor | estado | fuente | ge
 | [`tabla_larga.parquet`](https://gastiaso.github.io/de-renta-en-renta/descargas/tabla_larga.parquet) | The indicators, from tract to Spain |
 | [`historico.parquet`](https://gastiaso.github.io/de-renta-en-renta/descargas/historico.parquet) | The time machine series |
 | [`version.json`](https://gastiaso.github.io/de-renta-en-renta/descargas/version.json) | Date, commit, coverage by indicator, licences and SHA-256 sums |
-| [Release `v1.2.0`](https://github.com/gastiaso/de-renta-en-renta/releases/tag/v1.2.0) | All of the above, the website data and the base map, with `SHA256SUMS` |
+| [Release `v1.4.0`](https://github.com/gastiaso/de-renta-en-renta/releases/tag/v1.4.0) | All of the above, the website data and the base map, with `SHA256SUMS` |
 
 ```r
 library(arrow); library(dplyr)
@@ -344,7 +399,7 @@ rent = pd.read_parquet("tabla_larga.parquet", filters=[
     ("corte", "==", "tipologia"), ("grupo", "==", "VC")])
 ```
 
-Data model, column values and indicator dictionary: the [«Data»](https://gastiaso.github.io/de-renta-en-renta/data.html) page. Portal asking prices are not in any download.
+Data model, column values and indicator dictionary: the [«Data»](https://gastiaso.github.io/de-renta-en-renta/data.html) page. Portal asking prices and the Notaries' layer are not in any download.
 
 ## 10. Under the board
 
@@ -394,12 +449,15 @@ More documentation: [methodological note](docs/methodology.md) · [method in two
 | Household income by tract | INE, Household Income Distribution Atlas (ADRH) |
 | Rent by tract | Ministry of Housing and Urban Agenda, State Reference System for Housing Rental Prices (SERPAVI) |
 | Wages and pensions | Tax Agency, *Mercado de trabajo y pensiones en las fuentes tributarias*; Social Security, contributory pensions |
+| Declared dwellings, rental yield and declared rent | Tax Agency, statistics on dwellings declared in income tax returns |
+| Rent of new leases | Deposit registers of Catalonia (Incasòl), the Valencian Community and the Basque Country |
 | Minimum wage | Official State Gazette (BOE), each year's royal decree |
-| Change in rents, renting households, tourist dwellings, mortgages and CPI | INE |
-| Sales | Spanish Land Registrars (ODbL); appraised value, Ministry of Housing |
+| Change in rents, renting households, empty and occasionally used dwellings, tourist dwellings, mortgages and CPI | INE |
+| Sales | Spanish Land Registrars (ODbL); appraised value and property transactions, Ministry of Housing; General Council of Notaries (website-only layer, non-commercial use) |
+| Subsidised housing and public stock | Ministry of Housing: subsidised housing statistics and the Social housing special bulletin 2024 |
 | Stressed areas | Declarations published in the BOE and by the autonomous communities |
 | Geography | INE (tracts, street index and population register), IGN, Cadastre and foral cadastres |
-| Overburden and access | INE, Living Conditions Survey (microdata and 2025 module); Eurostat; GISCO geometries |
+| Overburden, access and European comparisons | INE, Living Conditions Survey (microdata and 2025 module); Eurostat; OECD, Affordable Housing Database; GISCO geometries |
 | Time machine | Bank of Spain, Ministry of Housing, INE and CIS |
 
 Full list, with each source's licence and frequency: [`inventario/fuentes.csv`](inventario/fuentes.csv).
@@ -418,6 +476,7 @@ GitHub offers the citation in other formats (APA, BibTeX) from the *Cite this re
 - **Derived data, texts and inventory:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). They can be reused for any purpose, crediting the author and publishing anything derived under the same licence.
 - **Sale price (Land Registrars):** [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - **European geometries (GISCO):** non-commercial use, with the notice «© EuroGeographics for the administrative boundaries».
+- **Notaries' layer:** «© Consejo General del Notariado, non-commercial use only»; on the website only, with no download.
 - **Source data:** each source's own terms; cite it as well.
 - **Portal asking prices:** not redistributed.
 
