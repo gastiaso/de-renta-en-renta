@@ -2080,7 +2080,7 @@ Las ventanas son de años naturales: la ley cuenta los cinco años anteriores a 
 
 **Por estado:** `dato`, 9.118.355 filas; `ausente`, 1.868.870; `secreto`, 1.357.102; `estimado`, 87.849.
 
-**Publicación.** La tabla larga se publica en el release de GitHub de cada versión (desde el `v0.1.0`, 9-nov-2026; hoy, `v1.2.0`), y la web, en `https://gastiaso.github.io/de-renta-en-renta/` (`docs/publicacion.md`).
+**Publicación.** La tabla larga se publica en el release de GitHub de cada versión (desde el `v0.1.0`, 9-nov-2026; hoy, `v1.4.0`), y la web, en `https://gastiaso.github.io/de-renta-en-renta/` (`docs/publicacion.md`).
 
 ### 9.2 Datos de la web
 

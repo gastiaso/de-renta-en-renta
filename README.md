@@ -4,7 +4,7 @@
 
 ### → [gastiaso.github.io/de-renta-en-renta](https://gastiaso.github.io/de-renta-en-renta/)
 
-[![Captura de De renta en renta: «¿te llega?» con 1.500 € netos al mes en el área de Barcelona, sección censal a sección censal, en 2024](docs/capturas/cabecera.png)](https://gastiaso.github.io/de-renta-en-renta/mapa.html#tu-sueldo)
+[![Captura de De renta en renta: «¿te llega?» con 1.500 € netos al mes en el área de Barcelona, sección censal a sección censal, en 2024](docs/capturas/cabecera.png)](https://gastiaso.github.io/de-renta-en-renta/sueldo.html)
 
 *De renta en renta, y pago porque me toca.* El nombre juega con el «de oca a oca» y con los dos sentidos de *renta*: lo que se paga por la casa y lo que se cobra. El atlas pone las dos cosas frente a frente en las 36.333 secciones censales de España, de 2015 al último dato, con cinco fichas que cambian el ingreso de referencia (un hogar del barrio, una persona joven, el salario mínimo, una pensión y tus propios ingresos), una máquina del tiempo desde 1987 y un tablero europeo de sobrecarga por gastos de vivienda.
 
@@ -14,7 +14,7 @@
 | **Edad recomendada** | A partir de la primera nómina |
 | **Duración** | De un minuto («¿te llega?») a una tarde (la tabla larga en R, Python o DuckDB) |
 | **Material** | Un navegador. No hay que instalar nada, y los ingresos que escribes no salen de tu dispositivo |
-| **Edición** | v1.2.0, 18 de noviembre de 2026 ([registro de cambios](CHANGELOG.md)) |
+| **Edición** | v1.4.0, 18 de diciembre de 2026 ([registro de cambios](CHANGELOG.md)) |
 
 > **Tablero en construcción.** Las cifras, los métodos y este reglamento son provisionales y se revisan con cada edición. Si algo no cuadra, [avisa](#contacto).
 
@@ -232,10 +232,10 @@ Recorridos guiados dentro del mapa: cada paso mueve el mapa, el año, la escala 
 
 | Historia | Pasos |
 |---|---|
-| [Lo que en 2015 era un alquiler caro en Madrid hoy es casi toda la ciudad](https://gastiaso.github.io/de-renta-en-renta/mapa.html?historia=centro) | 7 |
-| [Tres años de renta en 1987, más de ocho hoy](https://gastiaso.github.io/de-renta-en-renta/mapa.html?historia=anios) | 7 |
-| [El salario mínimo abrió medio mapa del alquiler y se paró en 2020](https://gastiaso.github.io/de-renta-en-renta/mapa.html?historia=minimo) | 8 |
-| [Para la entrada, tus padres necesitaron siete meses de ingresos; tú, veinte](https://gastiaso.github.io/de-renta-en-renta/mapa.html?historia=padres) | 7 |
+| [Lo que en 2015 era un alquiler caro en Madrid hoy es casi toda la ciudad](https://gastiaso.github.io/de-renta-en-renta/sueldo.html?historia=centro) | 7 |
+| [Tres años de renta en 1987, más de ocho hoy](https://gastiaso.github.io/de-renta-en-renta/sueldo.html?historia=anios) | 7 |
+| [El salario mínimo abrió medio mapa del alquiler y se paró en 2020](https://gastiaso.github.io/de-renta-en-renta/sueldo.html?historia=minimo) | 8 |
+| [Para la entrada, tus padres necesitaron siete meses de ingresos; tú, veinte](https://gastiaso.github.io/de-renta-en-renta/sueldo.html?historia=padres) | 7 |
 
 </details>
 

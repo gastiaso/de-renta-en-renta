@@ -2080,7 +2080,7 @@ Windows are calendar years: the law counts the five years before the date of eac
 
 **By status:** `dato`, 9,118,355 rows; `ausente`, 1,868,870; `secreto`, 1,357,102; `estimado`, 87,849.
 
-**Publication.** The long table is published in the GitHub release of each version (since `v0.1.0`, 9 Nov 2026; currently `v1.2.0`), and the website at `https://gastiaso.github.io/de-renta-en-renta/` (`docs/publicacion.md`).
+**Publication.** The long table is published in the GitHub release of each version (since `v0.1.0`, 9 Nov 2026; currently `v1.4.0`), and the website at `https://gastiaso.github.io/de-renta-en-renta/` (`docs/publicacion.md`).
 
 ### 9.2 Website data
 

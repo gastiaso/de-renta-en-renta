@@ -4,6 +4,17 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+## [1.4.0] · 18-dic-2026
+
+Lo hecho desde la v1.3.0. Novedades principales:
+- la web en tres puertas (Juega, Explora y Lee), con un inicio nuevo en la raíz y el tablero en `tablero.html`;
+- «Tu sueldo» y el modo historia en `sueldo.html`, con el sueldo guardado en la pestaña, y `mapa.html` para explorar; «Ver como tabla» en las dos;
+- 30 indicadores nuevos, del 30 al 59: series del precio escriturado y de las compraventas desde 2004, renovar o mudarse, años de ahorro para la entrada, uso de las viviendas, carga de la vivienda con el umbral del 30 %, subida del precio frente al IPC, alquiler de los contratos nuevos según las fianzas, viviendas declaradas en el IRPF, vivienda protegida y parque público en alquiler (595.148 cifras nuevas; ninguna de la v1.3.0 cambia ni desaparece);
+- comparativas con Europa en «Sobrecarga»: población que vive de alquiler, jóvenes que viven con sus padres, edad de emancipación y vivienda social;
+- el desplegable de mapas, agrupado por tipo, y los mapas solo de comunidades.
+
+Release `v1.4.0` (datos y código del commit `c290196`, sin cambios sin commit), publicada el 18-dic-2026. Contra el sitio publicado, la prueba en el navegador (`comprobar_web_navegador()`, 300 secciones) da 0 en sus 79 comprobaciones de 22 tipos y el PMTiles se sirve por rangos.
+
 ### Añadido (18-dic-2026, decisiones del autor: comparativas europeas)
 
 - **Cuatro comparativas con Europa en la sección «Sobrecarga» (indicadores 56 a 59)**, como medidas del selector «Medida», cada una con su mapa de Europa, su escalera y la serie de España y de la UE-27: la población que vive de alquiler (58; Eurostat `ilc_lvho02`), también por régimen de tenencia; los jóvenes de 18 a 34 años que viven con sus padres (57; `ilc_lvps08`), también por edad; la edad media de emancipación (56; `yth_demo_030`), en años, y la vivienda social en alquiler sobre el parque de viviendas (59; OCDE, Affordable Housing Database, ficha PH4.2), con el año de cada país, las medias de la OCDE como referencia y sin serie. El 57 y el 58 van también por comunidad, con los microdatos de la ECV de 2016 a 2025 (`R/fuente_ine_ecv_jovenes.R`), que reproducen las cifras de España de Eurostat; comunidad × edad, con tres olas. A la tabla larga van España y, en el 57 y el 58, las comunidades. En 2025, el 26,3 % de las personas de España vive de alquiler (UE-27, 31,5) y el 68,7 % de los jóvenes de 18 a 34 años, con sus padres (UE-27, 49,8); la edad media de emancipación es de 30,2 años (UE-27, 26,3), y la vivienda social, el 1,13 % del parque (2019; media de los países de la UE de la OCDE, 7,99).

@@ -4,7 +4,7 @@
 
 ### → [gastiaso.github.io/de-renta-en-renta](https://gastiaso.github.io/de-renta-en-renta/?idioma=en)
 
-[![Screenshot of De renta en renta: «Can you make rent?» with €1,500 net a month in the Barcelona area, census tract by census tract, in 2024](docs/capturas/en/cabecera.png)](https://gastiaso.github.io/de-renta-en-renta/mapa.html?idioma=en#tu-sueldo)
+[![Screenshot of De renta en renta: «Can you make rent?» with €1,500 net a month in the Barcelona area, census tract by census tract, in 2024](docs/capturas/en/cabecera.png)](https://gastiaso.github.io/de-renta-en-renta/sueldo.html?idioma=en)
 
 *De renta en renta, y pago porque me toca* («from rent to rent, and I pay because it's my turn»). The name is left untranslated: it plays on a rhyme from the Spanish Game of the Goose («de oca a oca, y tiro porque me toca»), and *renta* means both rent and income. The atlas sets the two against each other in Spain's 36,333 census tracts, from 2015 to the latest data, with five tokens that change the reference income (a neighbourhood household, a young adult, the minimum wage, a pension and your own income), a time machine going back to 1987 and a European board on housing cost overburden.
 
@@ -14,7 +14,7 @@
 | **Recommended age** | From your first payslip |
 | **Playing time** | From one minute («Can you make rent?») to an afternoon (the long table in R, Python or DuckDB) |
 | **What you need** | A web browser. Nothing to install, and the income you type never leaves your device |
-| **Edition** | v1.2.0, 18 November 2026 ([changelog](CHANGELOG.md), in Spanish) |
+| **Edition** | v1.4.0, 18 December 2026 ([changelog](CHANGELOG.md), in Spanish) |
 
 > **Board under construction.** Figures, methods and this rulebook are provisional and are revised with each edition. If something does not add up, [let us know](#contact).
 
@@ -232,10 +232,10 @@ Guided tours inside the map: each step moves the map, the year, the scale or the
 
 | Story | Steps |
 |---|---|
-| [What was a high rent in Madrid in 2015 is now almost the whole city](https://gastiaso.github.io/de-renta-en-renta/mapa.html?historia=centro&idioma=en) | 7 |
-| [Three years of income in 1987, more than eight today](https://gastiaso.github.io/de-renta-en-renta/mapa.html?historia=anios&idioma=en) | 7 |
-| [The minimum wage opened up half the rental map, then stalled in 2020](https://gastiaso.github.io/de-renta-en-renta/mapa.html?historia=minimo&idioma=en) | 8 |
-| [For the deposit, your parents needed seven months of income; you need twenty](https://gastiaso.github.io/de-renta-en-renta/mapa.html?historia=padres&idioma=en) | 7 |
+| [What was a high rent in Madrid in 2015 is now almost the whole city](https://gastiaso.github.io/de-renta-en-renta/sueldo.html?historia=centro&idioma=en) | 7 |
+| [Three years of income in 1987, more than eight today](https://gastiaso.github.io/de-renta-en-renta/sueldo.html?historia=anios&idioma=en) | 7 |
+| [The minimum wage opened up half the rental map, then stalled in 2020](https://gastiaso.github.io/de-renta-en-renta/sueldo.html?historia=minimo&idioma=en) | 8 |
+| [For the deposit, your parents needed seven months of income; you need twenty](https://gastiaso.github.io/de-renta-en-renta/sueldo.html?historia=padres&idioma=en) | 7 |
 
 </details>
 
