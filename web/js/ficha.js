@@ -26,6 +26,7 @@ import { eurosQueQuedan, SUPERFICIE_DOS_SUELDOS, SUPERFICIES, etiquetasTramosLle
 import { claveLinea, esInicioImv } from './residual.js';
 import { daSueldo, textoSupuestos, factorOtrosGastos } from './formulas.js';
 import { lineaTransparencia } from './transparencia.js';
+import { cifrasConUnidad } from './i18n.js';
 
 const crear = (etiqueta, clase, texto) => {
   const el = document.createElement(etiqueta);
@@ -338,15 +339,20 @@ function bloqueValor({ t, modo, mapaId, mapaDef, ficha, supuestos, anio, valor, 
     if (categorias && valor !== null) {
       cifra.append(crear('span', 'ficha-categoria', t(`vocabulario.${categorias.vocabulario}.${valor}`)));
     } else {
-      cifra.append(crear('span', claseNumero, valor === null ? sinCifra : t.numero(valor, mapaDef.decimales ?? 0)));
-      if (!sinNivel && !categorias) cifra.append(crear('span', 'ficha-unidad', t(`indicadores.${mapaId}.unidad`)));
+      // En inglés, «€869» y «per month»; «19.6%» y «of household income» (cifrasConUnidad(), 18-dic-2026)
+      const conUnidad = cifrasConUnidad(t.idioma, [valor === null ? sinCifra : t.numero(valor, mapaDef.decimales ?? 0)],
+        t(`indicadores.${mapaId}.unidad`));
+      const [texto] = valor === null ? [sinCifra] : conUnidad.cifras;
+      const unidad = valor === null ? t(`indicadores.${mapaId}.unidad`) : conUnidad.unidad;
+      cifra.append(crear('span', claseNumero, texto));
+      if (!sinNivel && !categorias && unidad) cifra.append(crear('span', 'ficha-unidad', unidad));
     }
     bloque.append(cifra);
     if (intervalo) {
       const d = mapaDef.decimales ?? 0;
-      bloque.append(crear('p', 'ficha-intervalo', t('interfaz.ficha.intervalo', {
-        desde: t.numero(intervalo.desde, d), hasta: t.numero(intervalo.hasta, d), unidad: t(`indicadores.${mapaId}.unidad`),
-      })));
+      const { cifras: [desde, hasta], unidad } = cifrasConUnidad(t.idioma, [t.numero(intervalo.desde, d), t.numero(intervalo.hasta, d)],
+        t(`indicadores.${mapaId}.unidad`));
+      bloque.append(crear('p', 'ficha-intervalo', t('interfaz.ficha.intervalo', { desde, hasta, unidad }).replace(/ ,/, ',')));
     }
     const lineaF = lineaFiabilidad(t, fiabilidad);
     if (lineaF) bloque.append(lineaF);
@@ -487,8 +493,10 @@ export function fichaResidentes(contenedor, { t, valor, estado, estados, anio })
   const bloque = crear('section', 'ficha-residentes');
   bloque.append(crear('h3', 'ficha-indicador', t('indicadores.esfuerzo_residentes.nombre')));
   const cifra = crear('p', 'ficha-cifra ficha-cifra-secundaria');
-  cifra.append(crear('span', 'ficha-residentes-cifra', `${t.numero(valor, 1)} %`),
-    crear('span', 'ficha-unidad', t('indicadores.esfuerzo_residentes.unidad')));
+  // La unidad ya lleva el % (antes salía dos veces, «19,6 % % de la renta del hogar»); en inglés, «19.6%» y
+  // «of household income» (cifrasConUnidad(), 18-dic-2026)
+  const { cifras: [texto], unidad } = cifrasConUnidad(t.idioma, [t.numero(valor, 1)], t('indicadores.esfuerzo_residentes.unidad'));
+  cifra.append(crear('span', 'ficha-residentes-cifra', texto), crear('span', 'ficha-unidad', unidad));
   bloque.append(cifra);
   const nombre = estados[estado];
   const partes = [t('interfaz.ficha.anio', { anio: t.periodo(anio) })];

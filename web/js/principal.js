@@ -10,7 +10,7 @@
 import {
   leerEstado, guardarEstado, vistaATexto, textoAVista, leerSueldoCompartido, leerTerritorio, territorioATexto,
 } from './estado.js';
-import { cargarIdioma, traducirPagina, ordinalIngles } from './i18n.js';
+import { cargarIdioma, traducirPagina, ordinalIngles, cifrasConUnidad } from './i18n.js';
 import {
   cargarManifiesto, cargarSecciones, cargarTerritorios, cargarPerfiles, cargarCajas, cargarSalarios,
   cargarIndice, cargarValores, cargarSeries, valorDe, periodoPara, periodosDe, fueraDeSerie,
@@ -922,7 +922,9 @@ async function contextoSinMediana(v, codigo, x) {
     if (alquiler === null || alquiler === undefined) return null;
     if (v.modo === 'necesario') {
       const d = v.mapa.decimales ?? 0;
-      return `${t.numero(formulaDe(v.mapa).calcular(alquiler, supuestosDe(v, codigo, 'sc')), d)} ${t(`indicadores.${estado.mapa}.unidad`)}`;
+      const { cifras: [c], unidad } = cifrasConUnidad(t.idioma, [t.numero(formulaDe(v.mapa).calcular(alquiler, supuestosDe(v, codigo, 'sc')), d)],
+        t(`indicadores.${estado.mapa}.unidad`));
+      return unidad ? `${c} ${unidad}` : c;
     }
     const r = v.calculo.calcular(codigo, (s) => (s === base ? alquiler : x(s)));
     return r ? `${t.porcentaje(r.ratio)} ${t(Number.isFinite(r.otros) ? 'interfaz.ficha.del_ingreso_gastos' : 'interfaz.ficha.del_ingreso')}` : null;

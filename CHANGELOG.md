@@ -4,6 +4,10 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Corregido (18-dic-2026, web en inglés)
+
+- **La ficha en inglés pone el euro delante y el % pegado a la cifra**, como el resto de la web en inglés (revisión del 23-nov-2026, punto 2): «€2,572 net per month», «Between €2,374 and €2,770 net per month», «16.3% of household income», en lugar de «2,572 net € per month», «Between 2,374 and 2,770 net € per month» y «16.3 %». Lo hace `cifrasConUnidad()` (`web/js/i18n.js`) en la cifra principal, en el intervalo con el margen de la mediana, en el alquiler sobre la renta del barrio (indicador 14) y en el contexto de las secciones sin mediana; la unidad del indicador se queda con lo demás («per month», «of household income»). En castellano no cambia nada, salvo el indicador 14, que repetía el %: «16,3 % % de la renta del hogar» pasa a «16,3 % de la renta del hogar». Prueba: `datos.test.mjs`.
+
 ## [1.4.0] · 18-dic-2026
 
 Lo hecho desde la v1.3.0. Novedades principales:

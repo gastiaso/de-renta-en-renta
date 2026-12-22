@@ -914,6 +914,27 @@ test('§6.5: el sueldo necesario que calcula la página coincide con el de R', {
   assert.deepEqual(resultado.diferencias.slice(0, 5), [], `${resultado.diferencias.length} diferencias`);
 });
 
+test('inglés (18-dic-2026): la ficha pone el euro delante y el % pegado a la cifra', async () => {
+  const { cifrasConUnidad } = await modulo('web/js/i18n.js');
+  assert.deepEqual(cifrasConUnidad('en', ['867', '871'], '€ per month'), { cifras: ['€867', '€871'], unidad: 'per month' });
+  assert.deepEqual(cifrasConUnidad('en', ['2,374'], 'net € per month'), { cifras: ['€2,374'], unidad: 'net per month' });
+  assert.deepEqual(cifrasConUnidad('en', ['11.4'], '€ per m² per month'), { cifras: ['€11.4'], unidad: 'per m² per month' });
+  assert.deepEqual(cifrasConUnidad('en', ['19.6'], '% of household income'), { cifras: ['19.6%'], unidad: 'of household income' });
+  assert.deepEqual(cifrasConUnidad('en', ['3.2'], 'annual % change'), { cifras: ['3.2'], unidad: 'annual % change' });
+  assert.deepEqual(cifrasConUnidad('es', ['867'], '€ por mes'), { cifras: ['867'], unidad: '€ por mes' });
+  // Todas las unidades inglesas en euros o en % quedan con la cifra delante del resto
+  const en = JSON.parse(readFileSync(join(raiz, 'web', 'i18n', 'en.json'), 'utf8'));
+  for (const [id, ind] of Object.entries(en.indicadores)) {
+    const { cifras: [c], unidad } = cifrasConUnidad('en', ['1'], ind.unidad);
+    if (/€|%/.test(ind.unidad) && !/^annual|\(/.test(ind.unidad)) assert.ok(/^€1$|^1%$/.test(c) && !/^(net )?€|^%/.test(unidad), id);
+  }
+  // Y la ficha lo usa en la cifra, en el intervalo y en el indicador 14 (sin el «%» escrito a mano)
+  const ficha = readFileSync(join(raiz, 'web', 'js', 'ficha.js'), 'utf8');
+  assert.equal((ficha.match(/cifrasConUnidad\(t\.idioma/g) ?? []).length, 3);
+  assert.doesNotMatch(ficha, /\} %`/);
+  assert.match(readFileSync(join(raiz, 'web', 'js', 'principal.js'), 'utf8'), /cifrasConUnidad\(t\.idioma/);
+});
+
 test('inglés (23-nov-2026): el percentil, ordinal', async () => {
   const { ordinalIngles } = await modulo('web/js/i18n.js');
   assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 94, 101, 111].map(ordinalIngles),

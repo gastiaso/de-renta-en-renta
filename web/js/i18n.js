@@ -11,6 +11,20 @@ export function ordinalIngles(n) {
   const sufijo = resto100 >= 11 && resto100 <= 13 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th';
   return `${n}${sufijo}`;
 }
+// Cifras ya escritas con la unidad de un indicador (indicadores.<id>.unidad), para ponerlas juntas (18-dic-2026):
+// en inglés, el euro va delante de cada cifra y el % pegado a ella, como en el resto de la web en inglés
+// («€867», «19.6%»; revisión del 23-nov-2026, punto 2), y la unidad se queda con lo demás («per month», «net
+// per month», «of household income»). En castellano y con otras unidades, nada cambia («867 € por mes»).
+// Devuelve { cifras, unidad }.
+export function cifrasConUnidad(idioma, cifras, unidad) {
+  if (idioma !== 'en' || typeof unidad !== 'string') return { cifras, unidad };
+  const euros = /^(net )?€(?: (.*))?$/.exec(unidad);
+  if (euros) return { cifras: cifras.map((c) => `€${c}`), unidad: [euros[1]?.trim(), euros[2]].filter(Boolean).join(' ') };
+  const pct = /^%(?: (.*))?$/.exec(unidad);
+  if (pct) return { cifras: cifras.map((c) => `${c}%`), unidad: pct[1] ?? '' };
+  return { cifras, unidad };
+}
+
 const LOCALES = { es: 'es-ES', en: 'en-GB' };
 const diccionarios = new Map();
 
