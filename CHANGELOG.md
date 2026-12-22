@@ -7,6 +7,7 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 ### Corregido (22-dic-2026, pruebas en cada push)
 
 - **Las pruebas de R volvían a fallar en GitHub desde el 17-dic-2026** sin llegar a correr: el flujo pedía a Posit Package Manager la instantánea del día del último cambio de `renv.lock` (18-dic-2026), que aún no estaba publicada («cannot open URL …/2026-12-18/src/contrib/PACKAGES»), y no se instalaba ni renv. Ahora toma la publicada más reciente, hasta siete días antes (`.github/workflows/pruebas.yml`). Instala además poppler y libjpeg, que necesitan los binarios de pdftools y qpdf, en `renv.lock` desde los indicadores 54 y 55. La publicación de la v1.4.0 (`pages.yml`) no se vio afectada.
+- **El sitio, con el código de `a87196d`** y los datos de la v1.4.0 (22-dic-2026), para llevar a la web el formato inglés de la ficha: la prueba en el navegador contra el sitio da 0 en sus 79 comprobaciones. Es la `ref` por defecto de `pages.yml`.
 
 ### Corregido (18-dic-2026, web en inglés)
 

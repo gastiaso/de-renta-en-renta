@@ -24,8 +24,9 @@ name: Publicar en Pages
 
 # Un push a main no publica nada (plan §11, pregunta 42). Se lanza a mano y monta el código y la
 # nota de la referencia `ref` con los datos del último release: por defecto, el commit de la última
-# publicación, la v1.4.0 (c290196, 18-dic-2026); antes, la v1.3.0 (e0ec90e, 29-nov-2026), b7de592, con
-# los datos de la v1.2.0 y la capa del Notariado (decisión del autor, 21-nov-2026), la v1.2.0 (4354766,
+# publicación, a87196d (22-dic-2026), con los datos de la v1.4.0 y el formato inglés de la ficha;
+# antes, la v1.4.0 (c290196, 18-dic-2026), la v1.3.0 (e0ec90e, 29-nov-2026), b7de592, con los datos
+# de la v1.2.0 y la capa del Notariado (decisión del autor, 21-nov-2026), la v1.2.0 (4354766,
 # 18-nov-2026), la v1.1.0 (8f356db, 12-nov-2026), la v1.0.0 (df67c1b, 11-nov-2026) y la v0.4.0
 # (e04c643, 10-nov-2026). Del 9 al 10-nov-2026 el sitio estuvo congelado en la v0.1 (cdd9892).
 on:
@@ -34,7 +35,7 @@ on:
       ref:
         description: Commit o etiqueta del código y la nota que se publican
         required: true
-        default: c290196eb7420f2fb7ac83ffff155a6160d9c932
+        default: a87196dd43c633ac60eb794b720ad02dd16e6cff
 
 permissions: {}
 
