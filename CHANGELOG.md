@@ -4,6 +4,10 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+### Corregido (22-dic-2026, pruebas en cada push)
+
+- **Las pruebas de R volvían a fallar en GitHub desde el 17-dic-2026** sin llegar a correr: el flujo pedía a Posit Package Manager la instantánea del día del último cambio de `renv.lock` (18-dic-2026), que aún no estaba publicada («cannot open URL …/2026-12-18/src/contrib/PACKAGES»), y no se instalaba ni renv. Ahora toma la publicada más reciente, hasta siete días antes (`.github/workflows/pruebas.yml`). Instala además poppler y libjpeg, que necesitan los binarios de pdftools y qpdf, en `renv.lock` desde los indicadores 54 y 55. La publicación de la v1.4.0 (`pages.yml`) no se vio afectada.
+
 ### Corregido (18-dic-2026, web en inglés)
 
 - **La ficha en inglés pone el euro delante y el % pegado a la cifra**, como el resto de la web en inglés (revisión del 23-nov-2026, punto 2): «€2,572 net per month», «Between €2,374 and €2,770 net per month», «16.3% of household income», en lugar de «2,572 net € per month», «Between 2,374 and 2,770 net € per month» y «16.3 %». Lo hace `cifrasConUnidad()` (`web/js/i18n.js`) en la cifra principal, en el intervalo con el margen de la mediana, en el alquiler sobre la renta del barrio (indicador 14) y en el contexto de las secciones sin mediana; la unidad del indicador se queda con lo demás («per month», «of household income»). En castellano no cambia nada, salvo el indicador 14, que repetía el %: «16,3 % % de la renta del hogar» pasa a «16,3 % de la renta del hogar». Prueba: `datos.test.mjs`.

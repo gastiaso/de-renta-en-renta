@@ -63,13 +63,15 @@ jobs:
           [ -z "$dobles" ] || { echo "::error::Funciones definidas dos veces en R/ (invalidan objetivos): $dobles"; exit 1; }
 
       # GLPK: el binario de igraph de Posit Package Manager la enlaza y sin ella no carga (primera
-      # ejecucion, 11-nov-2026: "error testing if 'igraph' can be loaded").
-      - name: Locale y bibliotecas del sistema (GDAL, GEOS, PROJ, udunits, GLPK)
+      # ejecucion, 11-nov-2026: "error testing if 'igraph' can be loaded"). Poppler y libjpeg, lo mismo
+      # con los de pdftools y qpdf (renv.lock desde el 18-dic-2026, indicadores 54 y 55).
+      - name: Locale y bibliotecas del sistema (GDAL, GEOS, PROJ, udunits, GLPK, poppler, libjpeg)
         run: |
           sudo locale-gen es_ES.UTF-8 > /dev/null
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends \
-            libgdal-dev libgeos-dev libproj-dev libudunits2-dev libglpk-dev libxml2-dev > /dev/null
+            libgdal-dev libgeos-dev libproj-dev libudunits2-dev libglpk-dev libxml2-dev \
+            libpoppler-cpp-dev poppler-data libjpeg-dev > /dev/null
           gdal-config --version
 
       - name: Instalar R (la versión de renv.lock)
@@ -79,12 +81,21 @@ jobs:
           use-public-rspm: true
 
       # Paquetes compilados de Posit Package Manager, en la instantánea del día del último cambio de
-      # renv.lock: las versiones del fichero, sin compilar desde el código fuente.
+      # renv.lock: las versiones del fichero, sin compilar desde el código fuente. La del día puede no
+      # estar publicada aún (del 17 al 18-dic-2026, cuatro ejecuciones fallaron sin instalar renv: «cannot
+      # open URL …/2026-12-18/src/contrib/PACKAGES»): entonces, la publicada más reciente, hasta siete
+      # días antes.
       - name: Repositorio de paquetes de la fecha de renv.lock
         run: |
           fecha=$(git log -1 --format=%cs -- renv.lock)
-          echo "RENV_CONFIG_REPOS_OVERRIDE=https://packagemanager.posit.co/cran/__linux__/$(lsb_release -cs)/$fecha" >> "$GITHUB_ENV"
-          echo "renv.lock: $fecha"
+          base="https://packagemanager.posit.co/cran/__linux__/$(lsb_release -cs)"
+          for i in 0 1 2 3 4 5 6 7; do
+            dia=$(date -u -d "$fecha - $i day" +%F)
+            if curl -sfI --retry 2 "$base/$dia/src/contrib/PACKAGES" > /dev/null; then break; fi
+            echo "::notice::Sin instantánea de Posit del $dia; se prueba la del día anterior"
+          done
+          echo "RENV_CONFIG_REPOS_OVERRIDE=$base/$dia" >> "$GITHUB_ENV"
+          echo "renv.lock: $fecha; instantánea: $dia"
 
       - name: Restaurar renv (con caché)
         uses: r-lib/actions/setup-renv@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
