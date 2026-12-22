@@ -1161,6 +1161,153 @@
       "patrocinio": "La AEBOE no participa en este atlas ni lo patrocina."
     }
   },
+  "gordo": {
+    "titulo_pagina": "¿Dónde te compras un piso con el Gordo? · De renta en renta",
+    "descripcion": "Lo que deja un décimo del Gordo de Navidad frente a lo que cuesta un piso a valor de tasación: en España, por provincia y por municipio, sorteo a sorteo desde 2005",
+    "antetitulo": "Especial del Sorteo de Navidad",
+    "titulo": "¿Dónde te compras un piso con el Gordo?",
+    "carga": "Cargando los datos…",
+    "error_carga": "No se han podido cargar los datos de la página (datos/gordo/). Se generan con targets::tar_make(names = fichero_web_gordo).",
+    "entrada": "Un décimo del Gordo son {bruto}: {neto} después del gravamen. En {anio}, a valor de tasación, eso paga un piso de {piso} m² en {llega} de las {total} provincias.",
+    "entrada_no_llega": " No llega en {lista}.",
+    "periodo_parcial": "{desde} a {hasta}",
+    "rango_uno": "en {anio}",
+    "rango_varios": "de {desde} a {hasta}",
+    "sorteo": {
+      "rotulo": "Sorteo de",
+      "ver": "Ver los {n} sorteos",
+      "parar": "Parar",
+      "nota": "Premio del sorteo del 22 de diciembre de {anio} frente al valor de tasación de {anio}.",
+      "nota_parcial": "* El año {anio} no ha terminado: el valor de tasación es el de {periodo}, los cuatro últimos trimestres publicados."
+    },
+    "piso": {
+      "rotulo": "Un piso de"
+    },
+    "cifras": {
+      "decimo": "Lo que deja un décimo",
+      "decimo_gravamen": "{bruto} menos {gravamen} de gravamen",
+      "decimo_sin": "{bruto}, sin gravamen",
+      "espana": "En España da para",
+      "espana_nota": "A {m2} de valor de tasación; un piso de {piso} m², {importe}",
+      "provincias": "Provincias donde paga un piso de {piso} m²",
+      "capitales": "Capitales donde lo paga",
+      "municipios": "Municipios de más de 25.000 habitantes donde lo paga",
+      "de": "{a} de {b}",
+      "no_llega": "No llega en {lista}",
+      "no_llega_n": "No llega en {n}",
+      "todas": "Llega en todas las que tienen cifra"
+    },
+    "mapa": {
+      "titulo": "Un décimo, de la provincia al municipio",
+      "region": "Mapa del especial",
+      "aria": "Mapa de provincias y municipios. Las flechas lo mueven; más y menos, lo acercan y lo alejan. Las mismas cifras están en las listas de debajo.",
+      "sin_mapa": "El mapa no se ha podido cargar. Las cifras están en las listas de debajo.",
+      "nivel_provincias": "Provincias. Acerca el mapa para ver los municipios de más de 25.000 habitantes.",
+      "nivel_municipios": "Municipios de más de 25.000 habitantes. Los demás, sin dato: el Ministerio no publica su valor de tasación.",
+      "pie": "La misma cuenta en las dos escalas: la superficie del piso por el valor de tasación por metro cuadrado de la vivienda libre (Ministerio de Vivienda y Agenda Urbana), de la provincia o del municipio. La cifra de una provincia resume también sus municipios pequeños, que no se publican por separado. No baja a sección censal: no hay valor publicado por debajo del municipio. Entre paréntesis, los territorios de cada tramo. Pasa el ratón o toca un territorio para ver sus cifras."
+    },
+    "leyenda": {
+      "titulo_provincias": "Pisos de {piso} m² que paga un décimo del Gordo de {anio} · provincias",
+      "titulo_municipios": "Pisos de {piso} m² que paga un décimo del Gordo de {anio} · municipios de más de 25.000 habitantes",
+      "sin_dato": "Sin dato",
+      "tramos": {
+        "tres": "3 o más",
+        "dos": "De 2 a 3",
+        "uno_y_medio": "De 1,5 a 2",
+        "uno": "De 1 a 1,5",
+        "no_llega": "No llega a uno"
+      }
+    },
+    "globo": {
+      "tasado": "Valor de tasación",
+      "piso": "Un piso de {piso} m²",
+      "sobran": "Sobran",
+      "faltan": "Faltan",
+      "metros": "El décimo da para",
+      "piso_en": "Un piso de {piso} m² en {nombre}",
+      "sin_dato": "Sin dato: el valor de tasación solo se publica para los municipios de más de 25.000 habitantes."
+    },
+    "lista": {
+      "provincias_titulo": "Las {n} provincias, de la más cara a la más barata · piso de {piso} m² · {anio}",
+      "leer": "La barra es lo que cuesta un piso de {piso} m² a valor de tasación; la raya negra, lo que deja el décimo después del gravamen. Si la barra pasa de la raya, el premio no llega. La última columna son los metros cuadrados que compra el décimo.",
+      "capitales_titulo": "Las {n} capitales · piso de {piso} m² · {anio}",
+      "capitales_leer": "La misma cuenta, con el valor de tasación de cada capital. Una capital suele ser más cara que su provincia, que promedia también los municipios pequeños.",
+      "provincia": "Provincia",
+      "capital": "Capital",
+      "barra": "Piso de {piso} m² y premio",
+      "importe": "El piso",
+      "metros": "m²",
+      "sin_dato": "sin dato",
+      "fila_title": "{nombre}: {m2} de valor de tasación; el décimo paga {veces} pisos de {piso} m²"
+    },
+    "historico": {
+      "titulo": "{n} sorteos: el premio se quedó quieto",
+      "p1": "El décimo del Gordo paga {bruto} desde {anio_subida}; antes pagaba {bruto_antes}. Desde {anio_gravamen} lleva un gravamen del {tipo} % sobre lo que pasa de la cuantía exenta, que hoy son {exento}: al ganador le quedan {neto}. Esa cifra no cambia desde {anio_neto}. El valor de la vivienda, sí.",
+      "p2_no": "A valor de tasación, el décimo de {anio} no paga un piso de {piso} m² en {n} de las {total} provincias: {lista}.",
+      "p2_si": "A valor de tasación, el décimo de {anio} paga un piso de {piso} m² en todas las provincias.",
+      "p2_todas": " Lo pagó en todas las que tienen cifra {tramos}.",
+      "p3": "En el conjunto de España, el décimo de {anio_max} daba para {m_max}, el máximo de la serie. El de {anio_ult} da para {m_ult}.",
+      "p3_minimo": " Es el mínimo desde {primero}.",
+      "p3_otro": " El mínimo fue el de {anio_min}: {m_min}."
+    },
+    "grafico": {
+      "titulo": "Lo que deja un décimo del Gordo y lo que cuesta un piso de {piso} m²",
+      "aria": "Premio neto del décimo y coste de un piso de {piso} m² a valor de tasación en España y en las provincias, por sorteo. Las cifras de España están en la tabla «Sorteo a sorteo».",
+      "pie": "Euros de cada año. Línea negra: lo que queda de un décimo del primer premio después del gravamen. Las demás: lo que cuesta un piso de {piso} m² a valor de tasación en España (a trazos) y en cada provincia; en color, las {n} más caras hoy; en gris, las demás.",
+      "hito_subida": "{anio}: el décimo sube a {importe}",
+      "hito_gravamen": "{anio}: gravamen del {tipo} %",
+      "premio": "Décimo del Gordo, neto",
+      "espana": "España",
+      "nota_ultimo": " * {anio}: {periodo}.",
+      "recorre": "Recorre los sorteos con las flechas"
+    },
+    "capitales": {
+      "p1": "En las capitales la cuenta es la misma, con el valor de tasación de cada ciudad.",
+      "p2_no": "El décimo de {anio} no paga un piso de {piso} m² en {n} de las {total} capitales: {lista}.",
+      "p2_si": "El décimo de {anio} paga un piso de {piso} m² en todas las capitales.",
+      "p2_todas": " Lo pagó en todas las que tienen cifra {tramos}.",
+      "p2_peor": " En {nombre} no ha llegado en {k} de los {n} sorteos.",
+      "p3": "En {cara}, el décimo da para {m_cara}; en {barata}, para {m_barata}.",
+      "grafico_titulo": "Lo que deja un décimo y lo que cuesta un piso de {piso} m² en las capitales",
+      "resaltar": "Resaltar una capital",
+      "ninguna": "Ninguna más",
+      "grafico_aria": "Premio neto del décimo y coste de un piso de {piso} m² a valor de tasación en las capitales de provincia, por sorteo. Las cifras del sorteo elegido están en la lista de capitales.",
+      "pie": "Euros de cada año. Línea negra: lo que queda del décimo. Las demás: lo que cuesta un piso de {piso} m² a valor de tasación en cada capital; en color, las {n} más caras hoy; en gris, las demás."
+    },
+    "tabla": {
+      "titulo": "Sorteo a sorteo",
+      "leer": "Pulsa una fila para llevar el mapa y las listas a ese sorteo.",
+      "ninguna": "Ninguna",
+      "n_lista": "{n}: {lista}",
+      "col": {
+        "sorteo": "Sorteo",
+        "decimo": "Décimo del Gordo",
+        "gravamen": "Gravamen",
+        "queda": "Queda",
+        "tasado": "Valor de tasación en España, € por m²",
+        "metros": "m² que compra",
+        "provincias": "Provincias donde no paga un piso de {piso} m²",
+        "capitales": "Capitales donde no paga un piso de {piso} m²"
+      }
+    },
+    "metodo": {
+      "titulo": "Cómo se mide",
+      "precio": "El precio. Valor tasado medio por metro cuadrado de la vivienda libre, del Ministerio de Vivienda y Agenda Urbana: lo que valoran las sociedades de tasación, casi siempre para una hipoteca. No es el precio de venta. Donde se compra mucho sin hipoteca, como en la costa y en las islas, suele quedar por debajo de lo que se escritura.",
+      "escalas": "Las escalas. España, las provincias y los municipios de más de 25.000 habitantes, cada uno con la cifra que publica el Ministerio: nada se reparte hacia abajo. Es la única fuente pública con la misma medida en las tres escalas, y por eso se usa en todas. La cifra de una provincia incluye sus municipios pequeños, que no se publican por separado: puede quedar por debajo de todos los que se ven en el mapa.",
+      "piso": "El piso. De {pisos} m², a elegir, como en «Tu sueldo»; al abrir la página, {defecto} m². Lo que cuesta es la superficie por el valor de tasación por metro cuadrado.",
+      "anio": "El año. Media de los cuatro trimestres del año, ponderada por el número de tasaciones; sin los cuatro, sin dato.",
+      "anio_parcial": " El sorteo de {anio} lleva los cuatro últimos publicados, de {periodo}.",
+      "premio": "El premio. Un décimo del primer premio del Sorteo de Navidad: {bruto_antes} de {primero} a {anio_antes} y {bruto} desde {anio_subida}. Desde {anio_gravamen} paga el gravamen especial sobre los premios de loterías, el {tipo} % de lo que pasa de la cuantía exenta: {lista}.",
+      "exento_item": "{exento} desde el sorteo de {anio}",
+      "fuera": "Lo que no entra. Los impuestos y los gastos de comprar (transmisiones patrimoniales o IVA, notaría, registro), que van aparte del precio. Tampoco la inflación: los dos lados van en euros de cada año, y la cuenta es un cociente.",
+      "compuerta": "La comprobación. Las cifras salen del mismo proceso que el resto del atlas: el fichero del Ministerio pasa las comprobaciones del indicador de valor tasado, y el premio neto se contrasta con el que publica la Agencia Tributaria."
+    },
+    "pie": {
+      "fuentes": "Fuentes: Ministerio de Vivienda y Agenda Urbana (valor tasado de la vivienda libre, Boletín estadístico en línea), Agencia Tributaria (gravamen especial sobre premios de determinadas loterías y apuestas) y Loterías y Apuestas del Estado (programa de premios del Sorteo de Navidad). Mapa: INE, seccionado del Censo de 2021.",
+      "licencia": "Datos y textos: CC BY-SA 4.0.",
+      "version": "Fichero de valor tasado del {tasado}. Página generada el {fecha}."
+    }
+  },
   "indicadores": {
     "renta_persona": {
       "nombre": "Renta neta media por persona",

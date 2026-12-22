@@ -589,6 +589,10 @@ Para crecer en datos y en análisis sin que el tablero lo cargue todo, la web se
 **68. Estudios («Lee»).** Formato (carpeta por estudio con su guion de R, su texto, sus figuras y una salida HTML estática; índice en `estudios.html`), reglas de los estudios en la guía de trabajo (fechados, con método, foto fija, sin recomendaciones; los delicados, desmontables como la capa de portales) y un primer estudio con datos del núcleo.
 - **Hecho cuando:** «Lee» lista un estudio publicado y reproducible desde el *release*.
 
+**69. Especial del Sorteo de Navidad · HECHA (22-dic-2026).** «¿Dónde te compras un piso con el Gordo?» (`gordo.html`): el premio neto de un décimo frente a lo que cuesta un piso de 50, 70 o 90 m² a valor tasado (MIVAU), con la misma vara en España, las provincias y los municipios de más de 25.000 habitantes, sorteo a sorteo desde 2005, con mapa de provincias a municipios, capitales en el histórico y los textos en los dos idiomas. Detalle en el registro de cambios.
+- **Decisiones del autor (22-dic-2026):** una sola fuente en todas las escalas, el valor tasado (la primera versión mezclaba Registradores en las provincias y valor tasado en los municipios); el mapa para en el municipio (no hay valor por sección censal); y la pieza es una página del sitio.
+- **Queda, del autor:** publicarla (necesita un *release* con `datos/gordo/gordo.json`) y si entra en el menú o en el inicio.
+
 ## Por decidir
 
 Lo que queda, y de quién depende:

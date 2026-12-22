@@ -1161,6 +1161,153 @@
       "patrocinio": "The AEBOE does not take part in or sponsor this atlas."
     }
   },
+  "gordo": {
+    "titulo_pagina": "Where does El Gordo buy you a flat? · De renta en renta",
+    "descripcion": "What one ticket of Spain's Christmas lottery jackpot is worth against the cost of a flat at appraised value: in Spain, by province and by municipality, draw by draw since 2005",
+    "antetitulo": "Christmas Lottery special",
+    "titulo": "Where does El Gordo buy you a flat?",
+    "carga": "Loading the data…",
+    "error_carga": "The page data could not be loaded (datos/gordo/). They are generated with targets::tar_make(names = fichero_web_gordo).",
+    "entrada": "A décimo, the one-tenth ticket most people hold, of El Gordo pays {bruto}: {neto} after the lottery levy. In {anio}, at appraised value, that pays for a {piso} m² flat in {llega} of the {total} provinces.",
+    "entrada_no_llega": " It falls short in {lista}.",
+    "periodo_parcial": "{desde} to {hasta}",
+    "rango_uno": "in {anio}",
+    "rango_varios": "from {desde} to {hasta}",
+    "sorteo": {
+      "rotulo": "Draw of",
+      "ver": "Play all {n} draws",
+      "parar": "Stop",
+      "nota": "Prize of the draw of 22 December {anio} against the appraised value of {anio}.",
+      "nota_parcial": "* {anio} is not over: the appraised value is that of {periodo}, the last four quarters published."
+    },
+    "piso": {
+      "rotulo": "A flat of"
+    },
+    "cifras": {
+      "decimo": "What a décimo leaves",
+      "decimo_gravamen": "{bruto} less {gravamen} of levy",
+      "decimo_sin": "{bruto}, with no levy",
+      "espana": "In Spain it buys",
+      "espana_nota": "At {m2} of appraised value; a {piso} m² flat, {importe}",
+      "provincias": "Provinces where it pays for a {piso} m² flat",
+      "capitales": "Capitals where it does",
+      "municipios": "Municipalities with more than 25,000 inhabitants where it does",
+      "de": "{a} of {b}",
+      "no_llega": "It falls short in {lista}",
+      "no_llega_n": "It falls short in {n}",
+      "todas": "Enough in all those with a figure"
+    },
+    "mapa": {
+      "titulo": "One décimo, from province to municipality",
+      "region": "Map of the special",
+      "aria": "Map of provinces and municipalities. Arrow keys move it; plus and minus zoom in and out. The same figures are in the lists below.",
+      "sin_mapa": "The map could not be loaded. The figures are in the lists below.",
+      "nivel_provincias": "Provinces. Zoom in to see the municipalities with more than 25,000 inhabitants.",
+      "nivel_municipios": "Municipalities with more than 25,000 inhabitants. The rest, no data: the Ministry does not publish their appraised value.",
+      "pie": "The same calculation at both scales: the floor area of the flat times the appraised value per square metre of open-market housing (Ministry of Housing and Urban Agenda), for the province or the municipality. A province's figure also covers its small municipalities, which are not published separately. It does not go down to census tract: no value is published below the municipality. In brackets, the areas in each band. Hover over or tap an area to see its figures."
+    },
+    "leyenda": {
+      "titulo_provincias": "{piso} m² flats one décimo of the {anio} El Gordo pays for · provinces",
+      "titulo_municipios": "{piso} m² flats one décimo of the {anio} El Gordo pays for · municipalities with more than 25,000 inhabitants",
+      "sin_dato": "No data",
+      "tramos": {
+        "tres": "3 or more",
+        "dos": "2 to 3",
+        "uno_y_medio": "1.5 to 2",
+        "uno": "1 to 1.5",
+        "no_llega": "Less than one"
+      }
+    },
+    "globo": {
+      "tasado": "Appraised value",
+      "piso": "A {piso} m² flat",
+      "sobran": "Left over",
+      "faltan": "Short by",
+      "metros": "The décimo buys",
+      "piso_en": "A {piso} m² flat in {nombre}",
+      "sin_dato": "No data: appraised values are only published for municipalities with more than 25,000 inhabitants."
+    },
+    "lista": {
+      "provincias_titulo": "The {n} provinces, from the most to the least expensive · {piso} m² flat · {anio}",
+      "leer": "The bar is what a {piso} m² flat costs at appraised value; the black line, what the décimo leaves after the levy. If the bar goes past the line, the prize falls short. The last column is the square metres the décimo buys.",
+      "capitales_titulo": "The {n} capitals · {piso} m² flat · {anio}",
+      "capitales_leer": "The same calculation, with each capital's appraised value. A capital is usually dearer than its province, which also averages in the small municipalities.",
+      "provincia": "Province",
+      "capital": "Capital",
+      "barra": "{piso} m² flat and prize",
+      "importe": "The flat",
+      "metros": "m²",
+      "sin_dato": "no data",
+      "fila_title": "{nombre}: {m2} of appraised value; the décimo pays for {veces} flats of {piso} m²"
+    },
+    "historico": {
+      "titulo": "{n} draws: the prize stood still",
+      "p1": "A décimo of El Gordo has paid {bruto} since {anio_subida}; before that it paid {bruto_antes}. Since {anio_gravamen} it carries a levy of {tipo}% on whatever exceeds the exempt amount, now {exento}: the winner keeps {neto}. That figure has not changed since {anio_neto}. The value of housing has.",
+      "p2_no": "At appraised value, the {anio} décimo does not pay for a {piso} m² flat in {n} of the {total} provinces: {lista}.",
+      "p2_si": "At appraised value, the {anio} décimo pays for a {piso} m² flat in every province.",
+      "p2_todas": " It did in all those with a figure {tramos}.",
+      "p3": "For Spain as a whole, the {anio_max} décimo bought {m_max}, the most in the series. The {anio_ult} one buys {m_ult}.",
+      "p3_minimo": " That is the least since {primero}.",
+      "p3_otro": " The least was in {anio_min}: {m_min}."
+    },
+    "grafico": {
+      "titulo": "What a décimo of El Gordo leaves and what a {piso} m² flat costs",
+      "aria": "Net prize of the décimo and cost of a {piso} m² flat at appraised value in Spain and in the provinces, by draw. The figures for Spain are in the “Draw by draw” table.",
+      "pie": "Euros of each year. Black line: what is left of a décimo of the first prize after the levy. The others: what a {piso} m² flat costs at appraised value in Spain (dashed) and in each province; in colour, the {n} dearest today; in grey, the rest.",
+      "hito_subida": "{anio}: the décimo rises to {importe}",
+      "hito_gravamen": "{anio}: {tipo}% levy",
+      "premio": "Décimo of El Gordo, net",
+      "espana": "Spain",
+      "nota_ultimo": " * {anio}: {periodo}.",
+      "recorre": "Move through the draws with the arrow keys"
+    },
+    "capitales": {
+      "p1": "For the provincial capitals the calculation is the same, with each city's appraised value.",
+      "p2_no": "The {anio} décimo does not pay for a {piso} m² flat in {n} of the {total} capitals: {lista}.",
+      "p2_si": "The {anio} décimo pays for a {piso} m² flat in every capital.",
+      "p2_todas": " It did in all those with a figure {tramos}.",
+      "p2_peor": " In {nombre} it has fallen short in {k} of the {n} draws.",
+      "p3": "In {cara}, the décimo buys {m_cara}; in {barata}, {m_barata}.",
+      "grafico_titulo": "What a décimo leaves and what a {piso} m² flat costs in the capitals",
+      "resaltar": "Highlight a capital",
+      "ninguna": "No other",
+      "grafico_aria": "Net prize of the décimo and cost of a {piso} m² flat at appraised value in the provincial capitals, by draw. The figures for the chosen draw are in the list of capitals.",
+      "pie": "Euros of each year. Black line: what is left of the décimo. The others: what a {piso} m² flat costs at appraised value in each capital; in colour, the {n} dearest today; in grey, the rest."
+    },
+    "tabla": {
+      "titulo": "Draw by draw",
+      "leer": "Click a row to move the map and the lists to that draw.",
+      "ninguna": "None",
+      "n_lista": "{n}: {lista}",
+      "col": {
+        "sorteo": "Draw",
+        "decimo": "Décimo of El Gordo",
+        "gravamen": "Levy",
+        "queda": "Left",
+        "tasado": "Appraised value in Spain, € per m²",
+        "metros": "m² it buys",
+        "provincias": "Provinces where it does not pay for a {piso} m² flat",
+        "capitales": "Capitals where it does not pay for a {piso} m² flat"
+      }
+    },
+    "metodo": {
+      "titulo": "How it is measured",
+      "precio": "The price. Average appraised value per square metre of open-market housing, from the Ministry of Housing and Urban Agenda: what appraisal companies value, almost always for a mortgage. It is not the sale price. Where many homes are bought without a mortgage, as on the coast and the islands, it tends to be below what is notarised.",
+      "escalas": "The scales. Spain, the provinces and the municipalities with more than 25,000 inhabitants, each with the figure the Ministry publishes: nothing is split downwards. It is the only public source with the same measure at all three scales, which is why it is used throughout. A province's figure includes its small municipalities, which are not published separately: it can be below every one shown on the map.",
+      "piso": "The flat. Of {pisos} m², your choice, as in “Your pay”; on opening the page, {defecto} m². Its cost is the floor area times the appraised value per square metre.",
+      "anio": "The year. Mean of the year's four quarters, weighted by the number of appraisals; without all four, no data.",
+      "anio_parcial": " The {anio} draw uses the last four published, {periodo}.",
+      "premio": "The prize. A décimo (a one-tenth ticket) of the first prize of the Christmas Lottery: {bruto_antes} from {primero} to {anio_antes} and {bruto} since {anio_subida}. Since {anio_gravamen} it pays the special levy on lottery prizes, {tipo}% of whatever exceeds the exempt amount: {lista}.",
+      "exento_item": "{exento} from the {anio} draw",
+      "fuera": "What is left out. The taxes and costs of buying (transfer tax or VAT, notary, registry), which come on top of the price. Nor inflation: both sides are in euros of each year, and the calculation is a ratio.",
+      "compuerta": "The check. The figures come out of the same process as the rest of the atlas: the Ministry's file passes the checks of the appraised-value indicator, and the net prize is checked against the one published by the Spanish Tax Agency."
+    },
+    "pie": {
+      "fuentes": "Sources: Ministry of Housing and Urban Agenda (appraised value of open-market housing, online statistical bulletin), Spanish Tax Agency (special levy on prizes from certain lotteries and bets) and Loterías y Apuestas del Estado (prize schedule of the Christmas Lottery). Map: INE, 2021 Census tracts.",
+      "licencia": "Data and texts: CC BY-SA 4.0.",
+      "version": "Appraised-value file of {tasado}. Page generated on {fecha}."
+    }
+  },
   "indicadores": {
     "renta_persona": {
       "nombre": "Average net income per person",

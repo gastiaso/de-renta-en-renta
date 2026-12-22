@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>¿Dónde te compras un piso con el Gordo? · De renta en renta</title>
+  <meta name="description" content="Lo que deja un décimo del Gordo de Navidad frente a lo que cuesta un piso a valor de tasación: en España, por provincia y por municipio, sorteo a sorteo desde 2005">
+  <link rel="icon" href="estilo/fichas/llave.svg" type="image/svg+xml">
+  <!-- Dirección de la página, sus dos idiomas y la tarjeta que enseñan la mensajería y las redes al
+       pegar un enlace (estilo/tarjeta.png). Direcciones absolutas: las piden quienes leen estas etiquetas. -->
+  <link rel="canonical" href="https://gastiaso.github.io/de-renta-en-renta/gordo.html">
+  <link rel="alternate" hreflang="es" href="https://gastiaso.github.io/de-renta-en-renta/gordo.html">
+  <link rel="alternate" hreflang="en" href="https://gastiaso.github.io/de-renta-en-renta/gordo.html?idioma=en">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="De renta en renta">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="¿Dónde te compras un piso con el Gordo? · De renta en renta">
+  <meta property="og:description" content="Lo que deja un décimo del Gordo de Navidad frente a lo que cuesta un piso a valor de tasación: en España, por provincia y por municipio, sorteo a sorteo desde 2005">
+  <meta property="og:url" content="https://gastiaso.github.io/de-renta-en-renta/gordo.html">
+  <meta property="og:image" content="https://gastiaso.github.io/de-renta-en-renta/estilo/tarjeta.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="De renta en renta: vivienda y sueldos, sección a sección">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="vendor/maplibre-gl/maplibre-gl.css">
+  <link rel="stylesheet" href="estilo/tokens.css">
+  <link rel="stylesheet" href="estilo/sitio.css">
+  <link rel="stylesheet" href="estilo/gordo.css">
+  <!-- Nombres de las librerías: el código importa «maplibre-gl», como lo haría con un empaquetador. -->
+  <script type="importmap">
+    { "imports": { "maplibre-gl": "./vendor/maplibre-gl/maplibre-gl.mjs" } }
+  </script>
+  <script src="vendor/pmtiles/pmtiles.js" defer></script>
+  <script type="module" src="js/gordo.js"></script>
+</head>
+<body data-puerta="explora">
+  <a class="saltar" href="#contenido" data-i18n="interfaz.saltar">Saltar al contenido</a>
+  <div class="tablero tablero-largo">
+    <header class="cabecera">
+      <div class="marca">
+        <p class="marca-titulo"><a href="./" data-pagina="./" data-enlace="" data-i18n="sitio.titulo">De renta en renta</a></p>
+        <p class="marca-subtitulo" data-i18n="sitio.subtitulo">Vivienda y sueldos, sección a sección</p>
+      </div>
+      <!-- Tres puertas (decisión del autor, 2-dic-2026). El especial no está en el menú: se llega por su
+           dirección; la cabecera es la de la puerta Explora, sin página marcada. -->
+      <nav class="puertas" data-i18n-aria="interfaz.puertas">
+        <a class="puerta-enlace" data-puerta="juega" href="tablero.html" data-pagina="tablero.html" data-enlace="" data-i18n="nav.juega">Juega</a>
+        <a class="puerta-enlace" data-puerta="explora" href="mapa.html" aria-current="true" data-pagina="mapa.html" data-enlace="" data-i18n="nav.explora">Explora</a>
+        <span class="puerta-enlace puerta-pronto" data-puerta="lee" aria-disabled="true"><span data-i18n="nav.lee">Lee</span> <small data-i18n="portada.proximamente">próximamente</small></span>
+      </nav>
+      <nav class="navegacion" data-i18n-aria="interfaz.navegacion">
+        <a href="mapa.html" data-pagina="mapa.html" data-enlace="" data-i18n="nav.mapa">Mapa</a>
+        <a href="historico.html" data-pagina="historico.html" data-enlace="" data-i18n="nav.historico">Máquina del tiempo</a>
+        <a href="sobrecarga.html" data-pagina="sobrecarga.html" data-enlace="" data-i18n="nav.sobrecarga">Sobrecarga</a>
+        <span class="navegacion-separador" aria-hidden="true"></span>
+        <a href="reglas.html" data-pagina="reglas.html" data-enlace="" data-i18n="nav.reglas">Reglas del juego</a>
+        <a href="datos.html" data-href-es="datos.html" data-href-en="data.html" data-i18n="nav.datos">Datos</a>
+        <a href="metodo.html" data-href-es="metodo.html" data-href-en="method.html" data-i18n="nav.metodo">Método</a>
+      </nav>
+      <div class="idioma" role="group" data-i18n-aria="interfaz.idioma">
+        <button type="button" data-idioma="es" aria-pressed="true" lang="es">ES</button>
+        <button type="button" data-idioma="en" aria-pressed="false" lang="en">EN</button>
+      </div>
+    </header>
+
+    <main id="contenido" class="gordo" tabindex="-1">
+      <section class="go-intro">
+        <p class="go-antetitulo" data-i18n="gordo.antetitulo">Especial del Sorteo de Navidad</p>
+        <h1 class="go-titulo" data-i18n="gordo.titulo">¿Dónde te compras un piso con el Gordo?</h1>
+        <p class="go-entradilla" id="go-entrada"></p>
+      </section>
+
+      <p id="go-estado" class="go-estado" role="status" data-i18n="gordo.carga">Cargando los datos…</p>
+
+      <div id="go-contenido" class="go-contenido" hidden>
+        <section class="go-seccion" aria-labelledby="go-mapa-titulo">
+          <h2 id="go-mapa-titulo" class="go-h2" data-i18n="gordo.mapa.titulo"></h2>
+          <!-- El sorteo: mueve las cifras, el mapa y las dos listas -->
+          <div class="tarjeta go-sorteo">
+            <div class="go-sorteo-fila">
+              <label for="go-anio" data-i18n="gordo.sorteo.rotulo"></label>
+              <output id="go-anio-salida" for="go-anio"></output>
+              <input type="range" id="go-anio" step="1">
+              <button type="button" id="go-reproducir"></button>
+            </div>
+            <!-- La superficie del piso: las de «Tu sueldo» (js/supuestos.js); los botones los pone gordo.js -->
+            <div class="go-sorteo-fila">
+              <span class="go-rotulo" id="go-pisos-rotulo" data-i18n="gordo.piso.rotulo"></span>
+              <div class="go-pisos" id="go-pisos" role="group" aria-labelledby="go-pisos-rotulo"></div>
+            </div>
+            <p class="nota" id="go-anio-nota" aria-live="polite"></p>
+          </div>
+          <div class="go-cifras" id="go-cifras"></div>
+          <div class="tarjeta go-figura">
+            <div class="go-leyenda" id="go-leyenda"></div>
+            <div class="go-mapa-marco" id="go-mapa-marco">
+              <div class="go-mapa" id="go-mapa" role="region" data-i18n-aria="gordo.mapa.region"></div>
+              <div class="go-globo" id="go-globo" hidden></div>
+            </div>
+            <p class="go-estado" id="go-mapa-aviso" data-i18n="gordo.mapa.sin_mapa" hidden></p>
+            <p class="nota go-nivel" id="go-mapa-nivel" aria-live="polite"></p>
+            <p class="nota" data-i18n="gordo.mapa.pie"></p>
+          </div>
+          <div class="tarjeta go-figura">
+            <h3 class="go-h3" id="go-lista-titulo"></h3>
+            <p class="nota" id="go-lista-leer"></p>
+            <div class="go-lista" id="go-lista"></div>
+          </div>
+          <div class="tarjeta go-figura">
+            <h3 class="go-h3" id="go-capitales-titulo"></h3>
+            <p class="nota" data-i18n="gordo.lista.capitales_leer"></p>
+            <div class="go-lista" id="go-lista-capitales"></div>
+          </div>
+        </section>
+
+        <section class="go-seccion" aria-labelledby="go-historico-titulo">
+          <h2 id="go-historico-titulo" class="go-h2"></h2>
+          <div class="go-texto" id="go-historico-texto"></div>
+          <div class="tarjeta go-figura">
+            <h3 class="go-h3" id="go-grafico-titulo"></h3>
+            <div class="go-grafico" id="go-grafico"></div>
+            <p class="nota" id="go-grafico-pie"></p>
+          </div>
+          <div class="go-texto" id="go-capitales-texto"></div>
+          <div class="tarjeta go-figura">
+            <h3 class="go-h3" id="go-grafico-capitales-titulo"></h3>
+            <label class="go-selector">
+              <span data-i18n="gordo.capitales.resaltar"></span>
+              <select id="go-capital"></select>
+            </label>
+            <div class="go-grafico" id="go-grafico-capitales"></div>
+            <p class="nota" id="go-capitales-pie"></p>
+          </div>
+          <div class="tarjeta go-figura">
+            <h3 class="go-h3" id="go-tabla-titulo" data-i18n="gordo.tabla.titulo"></h3>
+            <div class="go-tabla-marco" tabindex="0" role="region" aria-labelledby="go-tabla-titulo"><table class="go-tabla" id="go-tabla"></table></div>
+            <p class="nota" data-i18n="gordo.tabla.leer"></p>
+          </div>
+        </section>
+
+        <section class="tarjeta go-figura" aria-labelledby="go-metodo-titulo">
+          <h2 id="go-metodo-titulo" class="go-h2" data-i18n="gordo.metodo.titulo"></h2>
+          <ul class="go-metodo" id="go-metodo"></ul>
+        </section>
+      </div>
+    </main>
+
+    <footer class="go-pie">
+      <p data-i18n="gordo.pie.fuentes"></p>
+      <p data-i18n="gordo.pie.licencia"></p>
+      <p id="go-pie-version"></p>
+    </footer>
+  </div>
+
+  <noscript>
+    <p class="sin-js">Esta página necesita JavaScript para hacer las cuentas y dibujar el mapa. · This page needs JavaScript to do the sums and draw the map.</p>
+  </noscript>
+</body>
+</html>

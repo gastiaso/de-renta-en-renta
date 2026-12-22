@@ -1718,6 +1718,30 @@ bloque_reglas <- list(
              validar_referencias(reglas_comprobar_web(reglas, reglas_normas, fichero_web_reglas), referencias))
 )
 
+# Especial del Sorteo de Navidad (gordo.html; decisiones del autor, 22-dic-2026): dónde paga un piso un
+# décimo del Gordo, con una sola vara en todas las escalas: el valor tasado por m² del MIVAU de España,
+# las provincias y los municipios de más de 25.000 habitantes, sorteo a sorteo desde 2005
+# (R/especial_gordo.R). No es un indicador: sale solo a datos/gordo/gordo.json. Con PROVINCIA no se
+# calcula (cuelga del bloque de la compraventa, que es nacional).
+#   targets::tar_make(names = c(fichero_web_gordo, validacion_web_gordo))
+bloque_gordo <- if (AMBITO != "") list() else list(
+  tar_target(fichero_premios_gordo, "inventario/premios_gordo.csv", format = "file"),
+  tar_target(premios_gordo, gordo_leer_premios(fichero_premios_gordo)),
+  tar_target(fichero_capitales, "inventario/capitales_provincia.csv", format = "file"),
+  tar_target(capitales, gordo_leer_capitales(fichero_capitales)),
+  tar_target(gordo, {
+    validacion_valor_tasado   # la compuerta de su fuente va antes
+    gordo_armar(valor_tasado_trim, premios_gordo, capitales, territorios_2021,
+                versiones = c(mivau_valor_tasado = version_de(ficheros_valor_tasado)))
+  }),
+  tar_target(validacion_gordo, validar_referencias(gordo_comprobar(gordo), referencias)),
+  tar_target(fichero_web_gordo, {
+    validacion_gordo   # la compuerta va antes
+    gordo_exportar_web(gordo, dir_web = DIR_WEB)
+  }, format = "file"),
+  tar_target(validacion_web_gordo, validar_referencias(gordo_comprobar_web(gordo, fichero_web_gordo), referencias))
+)
+
 list(inventario, sobrecarga, prueba_f1, mapa_base, bloque_renta_adrh, bloque_adrh_distribucion, bloque_serpavi, bloque_censo2021, bloque_vut, bloque_paso2011, modulo_acceso, bloque_salarios, bloque_mochila, bloque_percentil, bloque_transistor, bloque_derivados, bloque_compraventa, bloque_zonas_tensionadas, bloque_portales, bloque_tabla_larga, bloque_web, bloque_historico,
      bloque_cis, bloque_calendario,   # F6, CIS y calendario
      bloque_cis_ccaa,                 # tarea 63, CIS por comunidad
@@ -1734,4 +1758,5 @@ list(inventario, sobrecarga, prueba_f1, mapa_base, bloque_renta_adrh, bloque_adr
      bloque_ipc,                      # tarea 45, IPC
      bloque_historias,                # tarea 49, primeras historias
      bloque_reglas,                   # tarea 64, reglas del juego
+     bloque_gordo,                    # especial del Sorteo de Navidad (22-dic-2026)
      bloque_notariado)                # Notariado, solo web (19-nov-2026)
