@@ -23,6 +23,7 @@ function traductor(idioma) {
     return texto.replace(/\{(\w+)\}/g, (m, n) => (n in valores ? valores[n] : m));
   };
   t.idioma = idioma;
+  t.existe = (clave) => typeof clave.split('.').reduce((nodo, parte) => nodo?.[parte], dic) === 'string';
   t.numero = (x, d = 0) => new Intl.NumberFormat(idioma === 'en' ? 'en-GB' : 'es-ES',
     { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: 'always' }).format(x);
   return t;
@@ -99,7 +100,22 @@ test('periodos, cifras, márgenes y notas en castellano y en inglés', () => {
   const notas26 = C.notasCis(C.tablaAnio(filas, 2026, 'espana'), en);
   assert.equal(notas26.length, 2);
   assert.match(notas26[0], /up to October/);
-  assert.match(C.notasCis(C.tablaAnio(filas, 2025, 'personal'), es)[0], /noviembre de 2023/);
+  // la ruptura: sin saber cuál, la nota genérica; con las del JSON, la de cada una que cruza el periodo
+  const personal25 = C.tablaAnio(filas, 2025, 'personal');
+  assert.match(C.notasCis(personal25, es)[0], /Cambio de método/);
+  assert.match(C.notasCis(personal25, es, [{ mes: '2025-06', id: 'R10' }])[0], /noviembre de 2023/);
+  assert.match(C.notasCis(personal25, en, [{ mes: '2025-06', id: 'R35' }])[0], /April 2020/);
+  assert.match(C.notasCis(personal25, es, [{ mes: '2023-11', id: 'R10' }])[0], /Cambio de método/);   // no cruza 2025
+  assert.match(C.notasCis(personal25, es, [{ mes: '2025-06', id: 'R99' }])[0], /Cambio de método/);   // sin nota propia
+  assert.equal(C.notasCis(personal25, es, [{ mes: '2025-03', id: 'R35' }, { mes: '2025-06', id: 'R10' }]).length, 2);
+});
+
+test('las rupturas del JSON se leen como lista, con una sola o con varias (22-dic-2026)', () => {
+  assert.deepEqual(C.rupturasCis({ rupturas: { mes: '2023-11', id: 'R10' } }), [{ mes: '2023-11', id: 'R10' }]);
+  assert.deepEqual(C.rupturasCis({ rupturas: { mes: ['2020-04', '2023-11'], id: ['R35', 'R10'] } }),
+    [{ mes: '2020-04', id: 'R35' }, { mes: '2023-11', id: 'R10' }]);
+  assert.deepEqual(C.rupturasCis({ rupturas: { mes: [], id: [] } }), []);
+  assert.deepEqual(C.rupturasCis(null), []);
 });
 
 test('la línea de la ficha de comunidad da la cifra más reciente, con su periodo, margen y entrevistas', () => {
@@ -122,7 +138,7 @@ test('los textos de la tabla y de la ficha están en los dos idiomas', () => {
     const dic = leerJson('web', 'i18n', `${idioma}.json`);
     for (const k of ['titulo', 'subtitulo', 'anio', 'pregunta', 'tabla', 'col_comunidad', 'col_cifra', 'col_intervalo', 'col_margen',
       'col_entrevistas', 'periodo_dos', 'periodo_en_curso', 'sin_cifra', 'margen', 'intervalo', 'marca_ruptura', 'nota_en_curso',
-      'nota_ruptura', 'nota_agrupadas', 'nota_margen', 'fuente', 'csv', 'metodo']) {
+      'nota_ruptura', 'nota_ruptura_r10', 'nota_ruptura_r35', 'nota_agrupadas', 'nota_margen', 'fuente', 'csv', 'metodo']) {
       assert.equal(typeof dic.historico.cis_ccaa[k], 'string', `${idioma}: historico.cis_ccaa.${k}`);
     }
     for (const k of ['titulo', 'linea', 'nota']) assert.equal(typeof dic.interfaz.ficha.cis_ccaa[k], 'string', `${idioma}: ficha ${k}`);
@@ -151,7 +167,8 @@ test('contrato del JSON exportado por el pipeline', { skip: !existsSync(exportad
       assert.equal(new Set(del.map((f) => f.codigo)).size, 20, `${anio} ${pregunta}`);
     }
   }
-  assert.ok(C.aniosCis(filas)[0] <= 2021);
+  // desde 2006, todo el Parquet (decisión del autor, 22-dic-2026)
+  assert.equal(C.aniosCis(filas)[0], 2006);
   // cifras dentro de su intervalo y nada con menos de 50 entrevistas
   for (const f of filas) {
     if (f.valor === null) {
@@ -163,8 +180,9 @@ test('contrato del JSON exportado por el pipeline', { skip: !existsSync(exportad
   }
   // Ceuta y Melilla, de dos en dos años (salvo el primero)
   assert.ok(filas.filter((f) => ['18', '19'].includes(f.codigo) && f.anio > C.aniosCis(filas)[0]).every((f) => f.anios === 2));
-  // 2023 (ruptura R10) marcado
-  assert.ok(filas.filter((f) => f.anio === 2023).every((f) => f.ruptura));
+  // 2020 (ruptura R35, teléfono) y 2023 (R10, ponderación) marcados, y las dos en el JSON
+  assert.ok(filas.filter((f) => f.anio === 2020 || f.anio === 2023).every((f) => f.ruptura));
+  assert.deepEqual(C.rupturasCis(json).map((r) => r.id).sort(), ['R10', 'R35']);
 });
 
 test('ficha de comunidad: el enlace lleva a la tabla por comunidad de la Máquina del tiempo (23-nov-2026)', () => {

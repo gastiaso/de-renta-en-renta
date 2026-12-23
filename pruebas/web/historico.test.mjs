@@ -433,7 +433,8 @@ test('datos exportados por el pipeline: contrato de cis_vivienda.json', { skip: 
   // Las cifras que cita la nota metodológica (§7.10)
   const espana = H.extremos(H.puntosCis(d, 'espana'));
   assert.deepEqual([espana.primero.clave, espana.primero.v], ['2014-01', 1.5]);
-  assert.equal(espana.maximo.v, 55.7);
+  assert.equal(espana.maximo.v, 59.5);   // noviembre de 2026, desde los microdatos (22-dic-2026)
+  assert.equal(espana.maximo.clave, '2026-11');
   assert.equal(H.extremos(H.puntosCis(d, 'personal')).primero.v, 1.6);
   // Sin los seis meses solo en PDF, que ya van transcritos (pregunta 48 a), ni los cinco de título
   // alargado (inventario/cis_url_excepciones.csv): abril y octubre de 2019 (macrobarómetros sin

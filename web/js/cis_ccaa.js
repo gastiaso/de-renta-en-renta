@@ -84,14 +84,33 @@ export const textoMargenCis = (f, t) => (f.margen === null ? '' : t('historico.c
 export const textoIntervaloCis = (f, t) => (f.inferior === null ? ''
   : t('historico.cis_ccaa.intervalo', { inf: t.numero(f.inferior, 1), sup: t.numero(f.superior, 1) }));
 
-// Notas al pie de la tabla de un año: año en curso, ruptura de la ponderación (R10) y Ceuta y Melilla
-// agrupadas, solo las que tocan a las filas que se ven.
-export function notasCis(tabla, t) {
+// Rupturas del JSON ({ mes: [...], id: [...] }, listas paralelas; un valor suelto si solo hay una)
+// como [{ mes, id }]; [] si no hay.
+export function rupturasCis(json) {
+  const r = json?.rupturas;
+  if (!r || r.mes === undefined || r.mes === null) return [];
+  const meses = [].concat(r.mes);
+  const ids = [].concat(r.id ?? []);
+  return meses.map((mes, i) => ({ mes: String(mes), id: String(ids[i] ?? '') }));
+}
+
+// Notas al pie de la tabla de un año: año en curso, rupturas de método que cruzan las filas que se ven
+// (una nota por ruptura: R35, entrevista por teléfono desde abril de 2020; R10, ponderación por nivel
+// de estudios desde noviembre de 2023; la genérica si no se sabe cuál, 22-dic-2026) y Ceuta y Melilla
+// agrupadas, solo las que tocan a las filas que se ven. `rupturas`: rupturasCis(json).
+export function notasCis(tabla, t, rupturas = []) {
   const filas = [tabla.espana, ...tabla.comunidades].filter(Boolean);
   const notas = [];
   const curso = filas.find((f) => f.en_curso);
   if (curso) notas.push(t('historico.cis_ccaa.nota_en_curso', { mes: nombreMes(curso.hasta, t.idioma) }));
-  if (filas.some((f) => f.ruptura)) notas.push(t('historico.cis_ccaa.nota_ruptura'));
+  const marcadas = filas.filter((f) => f.ruptura);
+  if (marcadas.length) {
+    const cruzan = rupturas.filter((r) => marcadas.some((f) => f.desde && f.hasta && r.mes > f.desde && r.mes <= f.hasta));
+    const propias = cruzan.map((r) => `historico.cis_ccaa.nota_ruptura_${r.id.toLowerCase()}`)
+      .filter((clave) => typeof t.existe === 'function' && t.existe(clave));
+    if (propias.length) notas.push(...[...new Set(propias)].map((clave) => t(clave)));
+    else notas.push(t('historico.cis_ccaa.nota_ruptura'));
+  }
   if (filas.some((f) => f.anios > 1)) notas.push(t('historico.cis_ccaa.nota_agrupadas'));
   return notas;
 }

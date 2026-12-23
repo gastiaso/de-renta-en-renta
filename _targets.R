@@ -1390,7 +1390,9 @@ bloque_historias <- if (AMBITO != "") list() else list(
 # F6, CIS: la vivienda entre los tres principales problemas de España y entre los que más afectan
 # personalmente, por barómetro mensual (R/fuente_cis_barometros.R). Serie nacional en una tabla propia
 # (no va a la tabla larga), desde enero de 2014: los resultados abiertos de cada barómetro (tabulaciones
-# en XLSX o resultados en HTML; sin registro). Compuerta cis_vivienda_* (notas de prensa del CIS, suma de
+# en XLSX o resultados en HTML; sin registro), los meses solo en PDF transcritos a mano y, sin
+# transcripción, la cifra de España de los microdatos armonizados de bloque_cis_ccaa (decisión del autor,
+# 22-dic-2026: noviembre de 2026). Compuerta cis_vivienda_* (notas de prensa del CIS, suma de
 # menciones, rango y huecos) y JSON para la página del histórico (datos/cis_vivienda.json, fuera de
 # datos/historico/, que su exportación borra). cis_estudios busca los barómetros nuevos cuando el
 # calendario dice que toca (señal de R/calendario_fuentes.R).
@@ -1408,12 +1410,14 @@ bloque_cis <- list(
   tar_target(fichero_cis_transcripcion, "inventario/cis_transcripcion_pdf.csv", format = "file"),
   tar_target(cis_transcripcion, cis_leer_transcripcion(fichero_cis_transcripcion)),
   tar_target(cis_barometros_completos, cis_aplicar_transcripcion(cis_barometros, cis_transcripcion)),
+  # Meses sin resultados abiertos ni transcripción: España desde los microdatos (22-dic-2026)
+  tar_target(cis_barometros_microdatos, cis_aplicar_microdatos(cis_barometros_completos, cis_ccaa_espana_desglose)),
   tar_target(validacion_cis, validar_referencias(bind_rows(
-    cis_comprobar_vivienda(cis_barometros_completos),
+    cis_comprobar_vivienda(cis_barometros_microdatos),
     cis_comprobar_transcripcion(cis_barometros, cis_transcripcion)), referencias)),
   tar_target(cis_vivienda, {
     validacion_cis   # la compuerta va antes
-    cis_serie_vivienda(cis_barometros_completos)
+    cis_serie_vivienda(cis_barometros_microdatos)
   }),
   tar_target(fichero_cis_vivienda, {
     ruta <- file.path("datos", "intermedios", "cis", "cis_vivienda.csv")
@@ -1421,16 +1425,20 @@ bloque_cis <- list(
     readr::write_csv(cis_vivienda, ruta)
     ruta
   }, format = "file"),
-  tar_target(ficheros_web_cis, cis_exportar_vivienda(cis_vivienda, dir_web = DIR_WEB), format = "file"),
+  tar_target(ficheros_web_cis, cis_exportar_vivienda(cis_vivienda, dir_web = DIR_WEB,
+                                                     edicion = cis_ccaa_edicion(cis_ccaa_ficheros)$edicion[1]), format = "file"),
   tar_target(validacion_web_cis, validar_referencias(cis_comprobar_web(cis_vivienda, ficheros_web_cis), referencias))
 )
 
 # Tarea 63, CIS por comunidad autónoma (R/fuente_cis_ccaa.R; docs/especificacion_cis_comunidad.md): la
 # vivienda entre los tres principales problemas de España y entre los que más afectan personalmente, por
-# comunidad y año desde 2021, con su intervalo de Wilson al 95 %, desde los microdatos armonizados de
+# comunidad y año desde marzo de 2006 (decisión del autor, 22-dic-2026: todo el Parquet de la edición
+# v2026-11; antes, desde 2021), con su intervalo de Wilson al 95 %, desde los microdatos armonizados de
 # Barómetro a barómetro (edición fechada de inventario/cis_ccaa_ficheros.csv, con su SHA-256). Tabla
 # propia cis_vivienda_ccaa (no va a la tabla larga), CSV y JSON para la Máquina del tiempo y la ficha de
-# comunidad del mapa. Compuerta cis_ccaa_*: cada mes de España frente a la serie nacional (cis_vivienda).
+# comunidad del mapa. Compuerta cis_ccaa_*: cada mes de España frente a la serie nacional (cis_vivienda),
+# con las excepciones de inventario/cis_ccaa_excepciones.csv. cis_ccaa_espana_desglose da a bloque_cis la
+# cifra de España, con el reparto por mención, de los meses sin resultados abiertos del CIS.
 #   targets::tar_make(names = c(fichero_cis_vivienda_ccaa, validacion_web_cis_ccaa))
 bloque_cis_ccaa <- list(
   tar_target(fichero_cis_ccaa_ficheros, "inventario/cis_ccaa_ficheros.csv", format = "file"),
@@ -1441,12 +1449,15 @@ bloque_cis_ccaa <- list(
   tar_target(cis_ccaa_leido, cis_ccaa_leer(ficheros_cis_ccaa)),
   tar_target(cis_ccaa_largo, cis_ccaa_menciones(cis_ccaa_leido, cis_ccaa_comunidades)),
   tar_target(cis_ccaa_espana_mensual, cis_ccaa_mensual(cis_ccaa_largo)),
+  tar_target(cis_ccaa_espana_desglose, cis_ccaa_espana_menciones(cis_ccaa_leido)),
+  tar_target(fichero_cis_ccaa_excepciones, "inventario/cis_ccaa_excepciones.csv", format = "file"),
+  tar_target(cis_ccaa_excepciones, cis_ccaa_leer_excepciones(fichero_cis_ccaa_excepciones)),
   tar_target(cis_ccaa_anual, cis_ccaa_por_anio(cis_ccaa_largo)),
   tar_target(cis_ccaa_calculada, cis_ccaa_tabla(cis_ccaa_largo, cis_ccaa_comunidades, cis_ccaa_leido$rupturas, ccaa)),
   tar_target(validacion_cis_ccaa, validar_referencias(bind_rows(
     cis_ccaa_comprobar_ficheros(ficheros_cis_ccaa, cis_ccaa_ficheros),
     cis_ccaa_comprobar(cis_ccaa_leido, cis_ccaa_largo, cis_ccaa_espana_mensual, cis_ccaa_anual, cis_ccaa_calculada,
-                       cis_ccaa_comunidades, cis_vivienda)), referencias)),
+                       cis_ccaa_comunidades, cis_vivienda, cis_ccaa_excepciones)), referencias)),
   tar_target(cis_vivienda_ccaa, {
     validacion_cis_ccaa   # la compuerta va antes
     cis_ccaa_calculada

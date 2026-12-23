@@ -18,11 +18,14 @@
 # julio de 2025) se transcriben a mano, sin lector de PDF en el proyecto (plan §11, pregunta 48 a
 # revisada): inventario/cis_transcripcion_pdf.csv, con el enlace a cada PDF, su tamaño y su suma
 # SHA-256, la página y la comprobación de cada fila (cis_aplicar_transcripcion(), compuerta
-# cis_vivienda_pdf). Un mes solo en PDF sin transcribir queda como hueco y sale en la alerta
-# cis_vivienda_cobertura.
+# cis_vivienda_pdf). Un mes solo en PDF sin transcribir toma la cifra de España de los microdatos
+# armonizados de Barómetro a barómetro (R/fuente_cis_ccaa.R, cis_ccaa_espana_menciones(); decisión del
+# autor, 22-dic-2026: noviembre de 2026), con formato «microdatos» y la alerta cis_vivienda_microdatos;
+# sin transcripción ni microdatos, queda como hueco y sale en la alerta cis_vivienda_cobertura.
 # No se usan: el catálogo de series del CIS (protegido frente a accesos automatizados), los datos
-# de sus fichas de serie (se sirven por /ws/, que robots.txt excluye) ni los microdatos, que piden
-# un formulario con correo y la aceptación de condiciones (con ellos saldría el dato por comunidad).
+# de sus fichas de serie (se sirven por /ws/, que robots.txt excluye) ni los microdatos de la web del
+# CIS, que piden un formulario con correo y la aceptación de condiciones: los microdatos llegan ya
+# armonizados por Barómetro a barómetro (R/fuente_cis_ccaa.R).
 # Condiciones de reutilización: inventario/fuentes.csv (cis_barometros).
 # No entra en la tabla larga por sección: tabla propia (cis_vivienda) y JSON para la web.
 
@@ -33,14 +36,19 @@ CIS_WEB <- "https://www.cis.es"
 
 # Cifras publicadas por el CIS en sus notas de prensa (compuerta cis_vivienda_publicada). Julio de
 # 2026 sale de la nota de septiembre: «37,5 %, 5,5 puntos menos que el mes anterior» (no hay
-# barómetro en agosto).
+# barómetro en agosto). `medida`: el total de las tres menciones o, en noviembre de 2026, cuya cifra
+# sale de los microdatos, la primera mención que da el avance de resultados del CIS (P.6R y P.7R,
+# «primer problema»; recogida en inventario/referencias_cis.csv de Barómetro a barómetro, edición
+# v2026-11; 22-dic-2026).
 CIS_REFERENCIAS <- tibble::tribble(
-  ~anio, ~mes, ~pregunta,  ~referencia, ~detalle,
-  2026L, 1L,   "espana",   42.6,        "nota del CIS de 28-1-2026 (bar\u00f3metro de enero)",
-  2026L, 1L,   "personal", 28.2,        "nota del CIS de 28-1-2026 (bar\u00f3metro de enero)",
-  2026L, 9L,   "espana",   37.5,        "nota del CIS de 14-9-2026 (bar\u00f3metro de septiembre)",
-  2026L, 9L,   "personal", 27.9,        "nota del CIS de 14-9-2026 (bar\u00f3metro de septiembre)",
-  2026L, 7L,   "espana",   43.0,        "nota del CIS de 14-9-2026: 37,5 + 5,5 puntos (julio)"
+  ~anio, ~mes, ~pregunta,  ~medida,   ~referencia, ~detalle,
+  2026L, 1L,   "espana",   "total",   42.6,        "nota del CIS de 28-1-2026 (bar\u00f3metro de enero)",
+  2026L, 1L,   "personal", "total",   28.2,        "nota del CIS de 28-1-2026 (bar\u00f3metro de enero)",
+  2026L, 9L,   "espana",   "total",   37.5,        "nota del CIS de 14-9-2026 (bar\u00f3metro de septiembre)",
+  2026L, 9L,   "personal", "total",   27.9,        "nota del CIS de 14-9-2026 (bar\u00f3metro de septiembre)",
+  2026L, 7L,   "espana",   "total",   43.0,        "nota del CIS de 14-9-2026: 37,5 + 5,5 puntos (julio)",
+  2026L, 11L,  "espana",   "primero", 33.3,        "avance de resultados del CIS, estudio 3587 (P.6R)",
+  2026L, 11L,  "personal", "primero", 15.1,        "avance de resultados del CIS, estudio 3587 (P.7R)"
 )
 
 # Dirección de la página de un barómetro. Algunos estudios llevan un título alargado (julio de 2016,
@@ -463,21 +471,25 @@ cis_un_decimal <- function(x) {
 
 # Compuerta (inventario/referencias_validacion.csv):
 #   cis_vivienda_publicada (bloqueo): total de España y personal frente a las notas del CIS
-#     (CIS_REFERENCIAS), redondeado a un decimal; una nota cuyo mes falta en la serie pasa a la
-#     alerta de cobertura con su cifra (bloqueo solo si no se puede contrastar ninguna);
+#     (CIS_REFERENCIAS), redondeado a un decimal, o la primera mención frente al avance de resultados
+#     donde la nota no da el total; una nota cuyo mes falta en la serie pasa a la alerta de cobertura
+#     con su cifra (bloqueo solo si no se puede contrastar ninguna);
 #   cis_vivienda_suma (bloqueo): total menos primero + segundo + tercero (tres redondeos en el HTML);
 #   cis_vivienda_rango (bloqueo): cifras fuera de 0-100, N por debajo de 1.000 o meses con las dos
 #     preguntas incompletas (una sin la otra), y estudios repetidos;
 #   cis_vivienda_categoria (alerta): barometros leidos sin la fila «La vivienda» (el mes no entra en la serie);
 #   cis_vivienda_cobertura (alerta): barometros sin resultados en XLSX ni HTML (solo PDF), hueco;
-#   cis_vivienda_meses (alerta): meses sin barómetro entre el primero y el último (salvo agosto).
+#   cis_vivienda_meses (alerta): meses sin barómetro entre el primero y el último (salvo agosto);
+#   cis_vivienda_microdatos (alerta; 22-dic-2026): meses cuya cifra sale de los microdatos armonizados
+#     (cis_aplicar_microdatos()), hasta que el CIS publique sus resultados.
 cis_comprobar_vivienda <- function(barometros) {
   serie <- dplyr::filter(barometros, !is.na(pregunta))
   publicada <- CIS_REFERENCIAS |>
-    dplyr::left_join(dplyr::select(serie, anio, mes, pregunta, total), by = c("anio", "mes", "pregunta")) |>
+    dplyr::left_join(dplyr::select(serie, anio, mes, pregunta, total, primero), by = c("anio", "mes", "pregunta")) |>
     dplyr::transmute(id = "cis_vivienda_publicada", anio,
-                     detalle = sprintf("%d-%02d %s, %s", anio, mes, pregunta, detalle),
-                     calculado = cis_un_decimal(total), referencia)
+                     detalle = sprintf("%d-%02d %s%s, %s", anio, mes, pregunta,
+                                       ifelse(medida == "primero", " (primer problema)", ""), detalle),
+                     calculado = cis_un_decimal(ifelse(medida == "primero", primero, total)), referencia)
   # Una nota cuyo mes falta en la serie (sin resultados abiertos o con la descarga fallida) no se puede
   # contrastar: pasa a la alerta de cobertura con su cifra. Si no se puede contrastar ninguna, bloqueo.
   sin_contraste <- is.na(publicada$calculado)
@@ -516,14 +528,30 @@ cis_comprobar_vivienda <- function(barometros) {
     dplyr::filter(is.na(pregunta)) |>
     dplyr::transmute(id = "cis_vivienda_cobertura", anio, detalle = sprintf("%d-%02d (estudio %s, %s)", anio, mes, estudio, formato),
                      calculado = 1, referencia = 0)
-  dplyr::bind_rows(publicada, suma, rango, categoria, huecos, meses) |>
+  de_microdatos <- serie[serie$formato %in% "microdatos", ]
+  microdatos <- tibble::tibble(id = "cis_vivienda_microdatos", anio = de_microdatos$anio,
+                               detalle = sprintf("%d-%02d %s (estudio %s): %s %% desde los microdatos armonizados, sin resultados abiertos del CIS",
+                                                 de_microdatos$anio, de_microdatos$mes, de_microdatos$pregunta, de_microdatos$estudio,
+                                                 format(cis_un_decimal(de_microdatos$total), nsmall = 1)),
+                               calculado = rep(1, nrow(de_microdatos)), referencia = rep(0, nrow(de_microdatos)))
+  dplyr::bind_rows(publicada, suma, rango, categoria, huecos, meses, microdatos) |>
     dplyr::mutate(calculado = as.numeric(calculado), referencia = as.numeric(referencia))
+}
+
+# Meses de un formato en texto: «julio de 2014 y febrero, abril, mayo, junio y julio de 2025».
+cis_texto_meses <- function(serie, formato) {
+  x <- dplyr::distinct(serie[serie$formato %in% formato, ], anio, mes) |> dplyr::arrange(anio, mes)
+  if (!nrow(x)) return("")
+  lista <- function(v) if (length(v) == 1) v else paste(paste(utils::head(v, -1), collapse = ", "), "y", utils::tail(v, 1))
+  por_anio <- vapply(split(x$mes, x$anio), function(m) paste(lista(CIS_MESES[m]), "de"), character(1))
+  lista(paste(por_anio, names(por_anio)))
 }
 
 # JSON para la web (pagina del historico): datos/cis_vivienda.json, con la serie por pregunta,
 # un decimal, el estudio y la fuente. Los meses sin dato abierto no van (la web corta la linea
-# donde falta un mes).
-cis_exportar_vivienda <- function(serie, dir_web = "web") {
+# donde falta un mes). `edicion`: la de Barómetro a barómetro, para la nota de los meses que salen
+# de sus microdatos.
+cis_exportar_vivienda <- function(serie, dir_web = "web", edicion = NULL) {
   ruta <- file.path(dir_web, "datos", "cis_vivienda.json")
   dir.create(dirname(ruta), recursive = TRUE, showWarnings = FALSE)
   pregunta <- function(p) {
@@ -535,8 +563,15 @@ cis_exportar_vivienda <- function(serie, dir_web = "web") {
     fuente = "CIS, bar\u00f3metros mensuales (resultados y tabulaciones de cada estudio)",
     licencia = "CC BY 4.0; reutilizaci\u00f3n citando al CIS (Ley 37/2007)",
     unidad = "% de entrevistados que cita la vivienda entre los tres principales problemas",
-    nota = paste("Respuesta espont\u00e1nea, hasta tres problemas. Sin bar\u00f3metro en agosto. Los meses publicados solo en PDF",
-                 "(julio de 2014 y cinco de 2025) se transcribieron a mano: inventario/cis_transcripcion_pdf.csv."),
+    nota = paste0("Respuesta espont\u00e1nea, hasta tres problemas. Sin bar\u00f3metro en agosto.",
+                  if (nzchar(pdf <- cis_texto_meses(serie, "pdf_transcrito"))) {
+                    paste0(" Los meses publicados solo en PDF (", pdf, ") se transcribieron a mano: inventario/cis_transcripcion_pdf.csv.")
+                  } else "",
+                  if (nzchar(mic <- cis_texto_meses(serie, "microdatos"))) {
+                    paste0(" Sin resultados abiertos del CIS, ", mic, if (grepl(" y ", mic)) " salen" else " sale",
+                           " de sus microdatos, armonizados por Bar\u00f3metro a ",
+                           "bar\u00f3metro", if (!is.null(edicion)) paste0(" (edici\u00f3n ", edicion, ")") else "", ".")
+                  } else ""),
     actualizado = format(max(as.Date(serie$publicado), na.rm = TRUE)),
     series = list(espana = pregunta("espana"), personal = pregunta("personal"))
   )
@@ -591,6 +626,25 @@ cis_aplicar_transcripcion <- function(barometros, transcripcion) {
                               transcripcion[c("anio", "mes", "estudio", "pregunta", "primero", "segundo", "tercero", "total", "n")],
                               by = c("anio", "mes", "estudio")) |>
     dplyr::mutate(formato = "pdf_transcrito", categoria = TRUE)
+  quitar <- is.na(barometros$pregunta) & clave(barometros) %in% clave(usar)
+  dplyr::bind_rows(barometros[!quitar, ], nuevas) |>
+    dplyr::arrange(anio, mes, pregunta)
+}
+
+# Los meses que siguen sin resultados abiertos ni transcripción (formato «pdf» o «fallo», sin
+# pregunta) y están en los microdatos armonizados (`microdatos`: cis_ccaa_espana_menciones(), una
+# fila por mes, estudio y pregunta) pasan a la serie con su cifra de España, formato «microdatos»
+# (decisión del autor, 22-dic-2026). Tienen que ser el mismo estudio del barómetro de su mes.
+cis_aplicar_microdatos <- function(barometros, microdatos) {
+  if (is.null(microdatos) || !nrow(microdatos)) return(barometros)
+  clave <- function(d) paste(d$anio, d$mes, d$estudio)
+  m <- dplyr::transmute(microdatos, anio = as.integer(anio), mes = as.integer(mes_num), estudio = as.character(estudio),
+                        pregunta, primero, segundo, tercero, total, n = as.numeric(n), categoria)
+  huecos <- barometros[is.na(barometros$pregunta) & barometros$formato %in% c("pdf", "fallo"), ]
+  usar <- huecos[clave(huecos) %in% clave(m), ]
+  if (!nrow(usar)) return(barometros)
+  nuevas <- dplyr::inner_join(dplyr::distinct(usar, anio, mes, estudio, publicado, licencia), m, by = c("anio", "mes", "estudio")) |>
+    dplyr::mutate(formato = "microdatos")
   quitar <- is.na(barometros$pregunta) & clave(barometros) %in% clave(usar)
   dplyr::bind_rows(barometros[!quitar, ], nuevas) |>
     dplyr::arrange(anio, mes, pregunta)

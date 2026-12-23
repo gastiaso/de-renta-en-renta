@@ -296,7 +296,7 @@ Guided tours inside the map, in «Story mode» (`sueldo.html`): each step moves 
 
 ![Time machine: years of income to buy a home in Spain, 1987 to 2026](docs/capturas/en/maquina_del_tiempo.png)
 
-National series for Spain since 1987, with no map and a shared year axis: **years of income** to buy a home and theoretical first-year **burden** (Bank of Spain), reference **interest rates**, **appraised value** per square metre (Ministry of Housing; also by region), **average wage** per employee (INE) and, at the end, **housing as a problem** in the CIS barometers, month by month since 2014. Each chart can be read with the mouse or the keyboard, marks its key dates and has its table under «Show all figures». Appraised value and wages, in 2025 euros or euros of each year.
+National series for Spain since 1987, with no map and a shared year axis: **years of income** to buy a home and theoretical first-year **burden** (Bank of Spain), reference **interest rates**, **appraised value** per square metre (Ministry of Housing; also by region), **average wage** per employee (INE) and, at the end, **housing as a problem** in the CIS barometers, month by month since 2014 and, by region, year by year since 2006. Each chart can be read with the mouse or the keyboard, marks its key dates and has its table under «Show all figures». Appraised value and wages, in 2025 euros or euros of each year.
 
 </details>
 
@@ -488,7 +488,7 @@ Errors, questions or better sources: open an [issue](https://github.com/gastiaso
 
 ## Related projects
 
-- [Barómetro a barómetro](https://github.com/gastiaso/barometros): series from the CIS monthly barometers since 2021, calculated from the microdata.
+- [Barómetro a barómetro](https://github.com/gastiaso/barometros): series from the CIS monthly barometers since 2006, calculated from the microdata.
 - [Historias con los barómetros del CIS](https://github.com/gastiaso/historias): among them, how housing became Spain's top problem.
 - [ineAtlas](https://github.com/pablogguz/ineAtlas), by Pablo García Guzmán: the Household Income Distribution Atlas data from R.
 - [mapSpain](https://github.com/rOpenSpain/mapSpain), by rOpenSpain: Spain's administrative boundaries for R.

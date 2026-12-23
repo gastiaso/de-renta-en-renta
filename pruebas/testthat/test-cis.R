@@ -114,11 +114,11 @@ barometros_inventados <- function() {
 test_that("cis_comprobar_vivienda: notas de prensa, suma de menciones, rango y huecos", {
   r <- cis_comprobar_vivienda(barometros_inventados())
   pub <- r[r$id == "cis_vivienda_publicada", ]
-  expect_equal(nrow(pub), nrow(CIS_REFERENCIAS))
+  expect_equal(nrow(pub), sum(CIS_REFERENCIAS$mes != 11L))   # noviembre no está en los inventados
   expect_equal(pub$calculado, pub$referencia)          # redondeo a un decimal: 42,6; 28,2; 37,5; 27,9; 43,0
   expect_equal(max(r$calculado[r$id == "cis_vivienda_suma"]), 0, tolerance = 1e-9)
   expect_equal(sum(r$calculado[r$id == "cis_vivienda_rango"]), 0)
-  expect_equal(sum(r$id == "cis_vivienda_cobertura"), 1L)     # mayo, solo PDF
+  expect_equal(sum(r$id == "cis_vivienda_cobertura"), 3L)     # mayo, solo PDF, y las dos cifras de noviembre sin contrastar
   expect_equal(sort(r$detalle[r$id == "cis_vivienda_meses"]),  # sin estudio: febrero, marzo, abril y junio (agosto no cuenta)
                paste(c("2026-02", "2026-03", "2026-04", "2026-06"), "sin barómetro encontrado"))
   # una nota cuyo mes falta (julio) pasa a la alerta de cobertura con su cifra; sin ninguna, bloqueo
@@ -179,7 +179,9 @@ test_that("meses solo en PDF: la transcripción llena el hueco y su compuerta (p
   expect_equal(unique(mayo$formato), "pdf_transcrito")
   expect_equal(mayo$total[mayo$pregunta == "espana"], 30)
   r <- cis_comprobar_vivienda(completos)
-  expect_equal(sum(r$id == "cis_vivienda_cobertura"), 0L)          # el hueco de mayo ya no está
+  cobertura <- r$detalle[r$id == "cis_vivienda_cobertura"]
+  expect_false(any(grepl("2026-05", cobertura, fixed = TRUE)))     # el hueco de mayo ya no está
+  expect_equal(length(cobertura), 2L)   # solo las dos cifras de noviembre, sin mes en los inventados
   expect_equal(sum(cis_comprobar_transcripcion(b, tr)$calculado), 0)
   expect_equal(nrow(cis_serie_vivienda(completos)), 8L)
   # Una transcripción que pisa un mes abierto, de otro estudio, que no suma o con un enlace ajeno
@@ -277,4 +279,58 @@ test_that("excepciones de dirección: la tabla del inventario y la página de un
   expect_true(is.na(httr2::with_mocked_responses(pagina("3410"),
     cis_descargar_estudio(2023, 6, dir = dir, hoy = as.Date("2026-11-17"), pausa = 0))))
   expect_length(pedidas, 0L)
+})
+
+test_that("un mes solo en PDF sin transcripción toma la cifra de España de los microdatos (22-dic-2026)", {
+  b <- barometros_inventados()   # mayo de 2026 (3560), solo en PDF
+  micro <- tibble::tibble(mes = c("2026-05", "2026-05", "2026-09", "2026-09"), anio = 2026L, mes_num = c(5L, 5L, 9L, 9L),
+                          estudio = c("3560", "3560", "3577", "3577"), pregunta = c("espana", "personal", "espana", "personal"),
+                          primero = c(20, 10, 1, 1), segundo = c(12, 8, 1, 1), tercero = c(6, 5, 1, 1), total = c(38, 23, 3, 3),
+                          n = c(4100L, 4100L, 4000L, 4000L), categoria = TRUE)
+  con <- cis_aplicar_microdatos(b, micro)
+  mayo <- con[con$mes == 5L, ]
+  expect_equal(nrow(mayo), 2L)
+  expect_equal(mayo$formato, c("microdatos", "microdatos"))
+  expect_equal(mayo$total, c(38, 23))
+  expect_equal(mayo$publicado, c("2026-09-14", "2026-09-14"))
+  # los meses con resultados abiertos no se tocan
+  expect_equal(con[con$mes == 9L, ]$total, b[b$mes == 9L, ]$total)
+  # otro estudio en los microdatos para ese mes: no entra
+  otro <- micro
+  otro$estudio[1:2] <- "9999"
+  expect_equal(sum(cis_aplicar_microdatos(b, otro)$formato == "microdatos"), 0L)
+  # compuerta: deja de ser hueco, la suma cuadra y sale la alerta propia
+  r <- cis_comprobar_vivienda(con)
+  expect_equal(sum(r$id == "cis_vivienda_cobertura"), 2L)   # solo las dos cifras de noviembre, sin mes en los inventados
+  expect_equal(r$calculado[r$id == "cis_vivienda_suma" & r$detalle == "formato microdatos"], 0)
+  expect_equal(sum(r$id == "cis_vivienda_microdatos"), 2L)
+  expect_match(r$detalle[r$id == "cis_vivienda_microdatos"][1], "2026-05 espana (estudio 3560): 38.0 %", fixed = TRUE)
+  refs <- readr::read_csv(file.path("..", "..", "inventario", "referencias_validacion.csv"), show_col_types = FALSE)
+  expect_equal(refs$tipo[refs$id == "cis_vivienda_microdatos"], "alerta")
+  # la nota del JSON lo dice, con la edición
+  serie <- cis_serie_vivienda(con)
+  ruta <- cis_exportar_vivienda(serie, tempfile("web"), edicion = "v2099-01")
+  nota <- jsonlite::read_json(ruta)$nota
+  expect_match(nota, "mayo de 2026 sale de sus microdatos", fixed = TRUE)
+  expect_match(nota, "(edici\u00f3n v2099-01)", fixed = TRUE)
+  expect_false(grepl("transcribieron", nota))
+  expect_equal(cis_texto_meses(tibble::tibble(anio = c(2014L, 2025L, 2025L), mes = c(7L, 2L, 4L), formato = "pdf_transcrito"),
+                               "pdf_transcrito"), "julio de 2014 y febrero y abril de 2025")
+})
+
+test_that("noviembre de 2026, desde los microdatos, se contrasta con la primera mención del avance del CIS", {
+  b <- barometros_inventados()
+  nov <- tibble::tibble(anio = 2026L, estudio = "3587", mes = 11L, publicado = "2026-12-17", licencia = "cc", formato = "microdatos",
+                        pregunta = c("espana", "personal"), total = c(59.49, 35.09), n = 8034, categoria = TRUE,
+                        primero = c(33.295, 15.149), segundo = c(18.147, 12.232), tercero = c(8.049, 7.707))
+  r <- cis_comprobar_vivienda(dplyr::bind_rows(b, nov))
+  pub <- r[r$id == "cis_vivienda_publicada", ]
+  expect_equal(nrow(pub), nrow(CIS_REFERENCIAS))
+  expect_equal(pub$calculado, pub$referencia)
+  expect_true(all(grepl("primer problema", pub$detalle[grepl("^2026-11", pub$detalle)])))
+  # con otra primera mención, no pasa
+  nov$primero[1] <- 30
+  r2 <- cis_comprobar_vivienda(dplyr::bind_rows(b, nov))
+  p2 <- r2[r2$id == "cis_vivienda_publicada" & grepl("^2026-11 espana", r2$detalle), ]
+  expect_equal(p2$calculado, 30)
 })

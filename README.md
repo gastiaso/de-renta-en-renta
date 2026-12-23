@@ -296,7 +296,7 @@ Recorridos guiados dentro del mapa, en «Modo historia» (`sueldo.html`): cada p
 
 ![Máquina del tiempo: años de renta para comprar una vivienda en España, de 1987 a 2026](docs/capturas/maquina_del_tiempo.png)
 
-Series de España desde 1987, sin mapa, con el mismo eje de años: **años de renta** para comprar una vivienda y **esfuerzo** teórico del primer año (Banco de España), **tipos de interés** de referencia, **valor tasado** del metro cuadrado (MIVAU; también por comunidad), **sueldo medio** por asalariado (INE) y, al final, la **vivienda como problema** en los barómetros del CIS, mes a mes desde 2014. Cada gráfico se lee con el ratón o con el teclado, marca sus fechas clave y trae la tabla en «Ver todas las cifras». El valor tasado y el sueldo, en euros de 2025 o de cada año.
+Series de España desde 1987, sin mapa, con el mismo eje de años: **años de renta** para comprar una vivienda y **esfuerzo** teórico del primer año (Banco de España), **tipos de interés** de referencia, **valor tasado** del metro cuadrado (MIVAU; también por comunidad), **sueldo medio** por asalariado (INE) y, al final, la **vivienda como problema** en los barómetros del CIS, mes a mes desde 2014 y, por comunidad, año a año desde 2006. Cada gráfico se lee con el ratón o con el teclado, marca sus fechas clave y trae la tabla en «Ver todas las cifras». El valor tasado y el sueldo, en euros de 2025 o de cada año.
 
 </details>
 
@@ -488,7 +488,7 @@ Errores, dudas o fuentes mejores: abre una [incidencia](https://github.com/gasti
 
 ## Proyectos relacionados
 
-- [Barómetro a barómetro](https://github.com/gastiaso/barometros): las series de los barómetros mensuales del CIS desde 2021, calculadas desde los microdatos.
+- [Barómetro a barómetro](https://github.com/gastiaso/barometros): las series de los barómetros mensuales del CIS desde 2006, calculadas desde los microdatos.
 - [Historias con los barómetros del CIS](https://github.com/gastiaso/historias): entre ellas, cómo la vivienda se convirtió en el primer problema de España.
 - [ineAtlas](https://github.com/pablogguz/ineAtlas), de Pablo García Guzmán: los datos del Atlas de Distribución de Renta de los Hogares desde R.
 - [mapSpain](https://github.com/rOpenSpain/mapSpain), de rOpenSpain: límites administrativos de España para R.

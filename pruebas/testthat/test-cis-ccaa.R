@@ -263,11 +263,11 @@ test_that("un peso 0 deja fuera a la persona y no para la compuerta (18-nov-2026
     l <- le
     l$microdatos$peso_ccaa[seq_along(x)] <- x
     k <- cis_ccaa_comprobar(l, m, mens, pa, tab, com, cv)
-    k$calculado[k$id == "cis_ccaa_codigos" & grepl("peso_ccaa", k$detalle)]
+    sum(k$calculado[k$id == "cis_ccaa_codigos" & grepl("peso_ccaa", k$detalle)])
   }
   expect_equal(pesos(0), 0)
   expect_equal(pesos(-1), 1)
-  expect_equal(pesos(NA_real_), 1)
+  expect_equal(pesos(NA_real_), 1)   # un hueco en parte de un estudio (22-dic-2026)
   expect_equal(pesos(c(0, -1, NA_real_)), 2)
 })
 
@@ -307,4 +307,163 @@ test_that("peso_ccaa tiene compuerta propia: su suma por estudio y comunidad, y 
   l$microdatos$peso_ccaa[l$microdatos$ccaa == "Madrid (Comunidad de)"] <- 1.2
   v <- suppressWarnings(tryCatch(compuerta(l), error = function(e) conditionMessage(e)))
   expect_match(v, "Madrid", fixed = TRUE)
+})
+
+# --- Revisión del 22-dic-2026: desde 2006 (edición v2026-11) ---------------------------------------
+
+test_that("sin peso_ccaa (antes de 2021), las comunidades van con peso, si es constante en cada comunidad", {
+  le <- cis_ccaa_leer(edicion_inventada())
+  com <- comunidades_inventadas()
+  l <- le
+  de3001 <- l$microdatos$estudio == "3001"
+  l$microdatos$peso_ccaa[de3001] <- NA_real_
+  m <- cis_ccaa_menciones(l, com)
+  expect_equal(m$peso_comunidad[m$estudio == "3001"], m$peso[m$estudio == "3001"])
+  expect_equal(m$peso_comunidad[m$estudio != "3001"], m$peso_ccaa[m$estudio != "3001"])
+  tab <- cis_ccaa_tabla(m, com, l$rupturas, nombres_inventados())
+  mad22 <- tab[tab$codigo == "13" & tab$anio == 2022 & tab$pregunta == "espana", ]
+  base <- m[m$codigo == "13" & m$anio == 2022 & m$pregunta == "espana" & m$en_base, ]
+  expect_false(is.na(mad22$entrevistas))
+  expect_equal(mad22$entrevistas, 40L)
+  mens <- cis_ccaa_mensual(m)
+  pa <- cis_ccaa_por_anio(m)
+  cv <- tibble::tibble(periodo = character(), pregunta = character(), total = numeric(), n = numeric())
+  codigos <- function(x) {
+    k <- cis_ccaa_comprobar(x, m, mens, pa, tab, com, cv)
+    stats::setNames(k$calculado[k$id == "cis_ccaa_codigos"], k$detalle[k$id == "cis_ccaa_codigos"])
+  }
+  # 3001 sin peso_ccaa y con peso 0,5 y 1,5 dentro de cada comunidad: la cifra cambiaría, bloqueo
+  expect_equal(codigos(l)[["estudios sin peso_ccaa con un peso distinto dentro de una comunidad"]], 1)
+  # con un peso constante en cada comunidad (el de los estudios del CIS anteriores a 2020), pasa
+  l2 <- l
+  l2$microdatos$peso[de3001] <- ifelse(l2$microdatos$ccaa[de3001] == "Andaluc\u00eda", 1.2, 0.8)
+  expect_equal(codigos(l2)[["estudios sin peso_ccaa con un peso distinto dentro de una comunidad"]], 0)
+  expect_equal(codigos(l2)[["estudios con peso_ccaa en solo una parte de sus entrevistas"]], 0)
+  # la compuerta de peso_ccaa solo mira los estudios que lo traen
+  k <- cis_ccaa_comprobar(l2, m, mens, pa, tab, com, cv)
+  expect_false(any(grepl("3001", k$detalle[k$id == "cis_ccaa_peso_ccaa"])))
+  expect_equal(sum(k$id == "cis_ccaa_peso_ccaa"), 6L)
+})
+
+test_that("una pregunta de un estudio sin ninguna mención de la vivienda queda fuera, no cuenta como cero", {
+  le <- cis_ccaa_leer(edicion_inventada())
+  com <- comunidades_inventadas()
+  l <- le
+  de3003 <- l$microdatos$estudio == "3003"
+  l$microdatos$prob_esp_2[de3003] <- "PROB_008"   # en 2023-11, nadie cita la vivienda entre los de España
+  sin <- cis_ccaa_sin_categoria(l)
+  expect_equal(sin$estudio, "3003")
+  expect_equal(sin$pregunta, "espana")
+  expect_equal(sin$entrevistas, 90L)
+  m <- cis_ccaa_menciones(l, com)
+  expect_equal(nrow(m[m$estudio == "3003" & m$pregunta == "espana", ]), 0L)
+  expect_equal(nrow(m[m$estudio == "3003" & m$pregunta == "personal", ]), 90L)
+  mens <- cis_ccaa_mensual(m)
+  expect_false(any(mens$mes == "2023-11" & mens$pregunta == "espana"))
+  # el desglose de España lo marca sin categoría (la serie nacional no lo toma)
+  des <- cis_ccaa_espana_menciones(l)
+  expect_false(des$categoria[des$estudio == "3003" & des$pregunta == "espana"])
+  expect_true(all(des$categoria[des$estudio != "3003"]))
+  # y sale en la alerta de meses
+  pa <- cis_ccaa_por_anio(m)
+  tab <- cis_ccaa_tabla(m, com, l$rupturas, nombres_inventados())
+  cv <- tibble::tibble(periodo = character(), pregunta = character(), total = numeric(), n = numeric())
+  k <- cis_ccaa_comprobar(l, m, mens, pa, tab, com, cv)
+  expect_true(any(grepl("2023-11 espana (estudio 3003): sin la categor", k$detalle[k$id == "cis_ccaa_meses"], fixed = TRUE)))
+})
+
+test_that("el desglose de España por mención suma el total y usa peso sobre toda la base", {
+  le <- cis_ccaa_leer(edicion_inventada())
+  des <- cis_ccaa_espana_menciones(le)
+  expect_equal(nrow(des), 6L)   # 3 meses, 2 preguntas
+  expect_equal(des$total, des$primero + des$segundo + des$tercero)
+  # 2022-10, España: la vivienda en la segunda mención, 33 de 110, con pesos 0,5 y 1,5 alternos
+  d <- le$microdatos[le$microdatos$mes == "2022-10", ]
+  esp <- des[des$mes == "2022-10" & des$pregunta == "espana", ]
+  expect_equal(esp$segundo, 100 * sum(d$peso * (d$prob_esp_2 == "PROB_007")) / sum(d$peso))
+  expect_equal(c(esp$primero, esp$tercero), c(0, 0))
+  expect_equal(esp$n, 110L)
+  expect_equal(c(esp$anio, esp$mes_num), c(2022L, 10L))
+  # coincide con la cifra mensual de España de la compuerta
+  mens <- cis_ccaa_mensual(cis_ccaa_menciones(le, comunidades_inventadas()))
+  expect_equal(des$total[des$mes == "2023-10" & des$pregunta == "espana"],
+               mens$valor[mens$mes == "2023-10" & mens$pregunta == "espana"])
+})
+
+test_that("las excepciones sacan el mes de la compuerta con su motivo y avisan si sobran", {
+  le <- cis_ccaa_leer(edicion_inventada())
+  com <- comunidades_inventadas()
+  m <- cis_ccaa_menciones(le, com)
+  mens <- cis_ccaa_mensual(m)
+  pa <- cis_ccaa_por_anio(m)
+  tab <- cis_ccaa_tabla(m, com, le$rupturas, nombres_inventados())
+  v <- function(mes, pregunta) round(mens$valor[mens$mes == mes & mens$pregunta == pregunta], 1)
+  cv <- tibble::tibble(periodo = c("2022-10", "2022-10", "2023-10", "2023-10"), pregunta = c("espana", "personal", "espana", "personal"),
+                       total = c(v("2022-10", "espana") + 0.6, v("2022-10", "personal"), v("2023-10", "espana"), v("2023-10", "personal")),
+                       n = c(114, 114, 90, 90), formato = "html")
+  ruta <- withr::local_tempfile(fileext = ".csv")
+  readr::write_csv(tibble::tibble(mes = c("2022-10", "2022-10", "2023-10"), estudio = c("3001", "3001", "3002"),
+                                  pregunta = c("espana", NA, "personal"), comprobacion = c("espana", "muestra", "espana"),
+                                  motivo = c("otro fichero", "otro fichero", "ya cuadra")), ruta, na = "")
+  exc <- cis_ccaa_leer_excepciones(ruta)
+  sin <- cis_ccaa_comprobar(le, m, mens, pa, tab, com, cv)
+  expect_equal(sum(abs(sin$calculado - sin$referencia)[sin$id == "cis_ccaa_espana"] > 0.1 + 1e-9), 1L)
+  expect_equal(sin$calculado[sin$id == "cis_ccaa_muestra"], c(0, 1))
+  con <- cis_ccaa_comprobar(le, m, mens, pa, tab, com, cv, exc)
+  esp <- con[con$id == "cis_ccaa_espana", ]
+  expect_equal(nrow(esp), 3L)
+  expect_true(all(abs(esp$calculado - esp$referencia) <= 0.1 + 1e-9))
+  expect_equal(con$calculado[con$id == "cis_ccaa_muestra"], c(0, 0))
+  ex <- con[con$id == "cis_ccaa_excepcion", ]
+  expect_equal(nrow(ex), 3L)
+  expect_true(any(grepl("2022-10 espana (estudio 3001):", ex$detalle, fixed = TRUE) & grepl("otro fichero", ex$detalle)))
+  expect_true(any(grepl("114 del CIS; otro fichero", ex$detalle, fixed = TRUE)))
+  expect_true(any(grepl("2023-10 personal (estudio 3002): la excepci", ex$detalle, fixed = TRUE)))
+  refs <- readr::read_csv(file.path("..", "..", "inventario", "referencias_validacion.csv"), show_col_types = FALSE)
+  expect_equal(refs$tipo[refs$id == "cis_ccaa_excepcion"], "alerta")
+  # filas no válidas
+  mal <- withr::local_tempfile(fileext = ".csv")
+  readr::write_csv(tibble::tibble(mes = "2022-13", estudio = "3001", pregunta = "espana", comprobacion = "espana", motivo = "x"), mal)
+  expect_error(cis_ccaa_leer_excepciones(mal), "no v")
+  readr::write_csv(tibble::tibble(mes = "2022-10", estudio = "3001", pregunta = "espana", comprobacion = "muestra", motivo = "x"), mal)
+  expect_error(cis_ccaa_leer_excepciones(mal), "no v")
+  # el inventario del proyecto se lee y trae septiembre de 2016 en las dos comprobaciones
+  inv <- cis_ccaa_leer_excepciones(file.path("..", "..", "inventario", "cis_ccaa_excepciones.csv"))
+  expect_setequal(inv$comprobacion[inv$mes == "2016-09"], c("espana", "muestra"))
+})
+
+test_that("los meses que la serie nacional toma de los microdatos no se contrastan consigo mismos", {
+  le <- cis_ccaa_leer(edicion_inventada())
+  com <- comunidades_inventadas()
+  m <- cis_ccaa_menciones(le, com)
+  mens <- cis_ccaa_mensual(m)
+  pa <- cis_ccaa_por_anio(m)
+  tab <- cis_ccaa_tabla(m, com, le$rupturas, nombres_inventados())
+  cv <- tibble::tibble(periodo = c("2022-10", "2022-10", "2023-11", "2023-11"), pregunta = c("espana", "personal", "espana", "personal"),
+                       total = mens$valor[match(paste(c("2022-10", "2022-10", "2023-11", "2023-11"), c("espana", "personal", "espana", "personal")),
+                                                paste(mens$mes, mens$pregunta))],
+                       n = c(110, 110, 90, 90), formato = c("html", "html", "microdatos", "microdatos"))
+  k <- cis_ccaa_comprobar(le, m, mens, pa, tab, com, cv)
+  expect_false(any(grepl("2023-11", k$detalle[k$id == "cis_ccaa_espana"])))
+  expect_equal(sum(grepl("2023-11 .* sin cifra nacional publicada", k$detalle[k$id == "cis_ccaa_meses"])), 2L)
+  # los meses anteriores a la serie nacional van en una sola fila
+  cv2 <- cv[3:4, ]
+  cv2$formato <- "html"
+  k2 <- cis_ccaa_comprobar(le, m, mens, pa, tab, com, cv2)
+  antes <- k2$detalle[k2$id == "cis_ccaa_meses" & grepl("anteriores a la serie nacional", k2$detalle)]
+  expect_equal(length(antes), 1L)
+  expect_match(antes, "2022-10 a 2023-10: 2 meses anteriores a la serie nacional (2023)", fixed = TRUE)
+})
+
+test_that("el JSON lleva las rupturas como listas aunque haya una sola", {
+  le <- cis_ccaa_leer(edicion_inventada())
+  com <- comunidades_inventadas()
+  tab <- cis_ccaa_tabla(cis_ccaa_menciones(le, com), com, le$rupturas, nombres_inventados())
+  ficheros <- tibble::tibble(edicion = "v2099-01", tipo = c("microdatos", "metadatos"), fichero = c("a.parquet", "b.json"),
+                            url = c("https://example.org/a.parquet", "https://example.org/b.json"), bytes = 1, sha256 = "x")
+  rutas <- cis_ccaa_exportar(tab, le$rupturas, ficheros, dir_web = withr::local_tempdir())
+  x <- jsonlite::read_json(rutas[["json"]])
+  expect_type(x$rupturas$mes, "list")
+  expect_equal(unlist(x$rupturas$mes), "2023-11")
+  expect_equal(unlist(x$rupturas$id), "R10")
 })

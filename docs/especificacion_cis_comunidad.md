@@ -4,6 +4,22 @@
 
 **Estado: decidido (13-nov-2026), por hacer: las ocho preguntas del final, con la opción recomendada (decisión del autor).** Revisado el 13-nov-2026. La fuente cambia: en lugar de los microdatos del CIS, que piden un formulario, los microdatos armonizados de *Barómetro a barómetro*, publicados con licencia CC BY 4.0 y sin registro (apartado «Revisión del 13-nov-2026»). Lo que sigue a ese apartado queda como antecedente. Nada de esto está en el pipeline.
 
+## Revisión del 22-dic-2026: desde 2006 y noviembre de 2026
+
+**Decisiones del autor (22-dic-2026).** La edición `v2026-11` de *Barómetro a barómetro* (22-dic-2026) añade el barómetro de noviembre de 2026 (estudio 3587, 8.034 entrevistas) y trae ya la ampliación de la `v2026-10.1` (12-dic-2026): 225 barómetros, de marzo de 2006 a noviembre de 2026, y 691.769 entrevistas. Dos preguntas, con su respuesta:
+
+1. **¿Desde qué año sale el CIS por comunidad?** «Desde 2006, todo el Parquet» (la pregunta 1 de abajo decía «desde 2021»). Las cifras de 2021 a 2025 no cambian; sí las de Ceuta y Melilla de 2021, que ahora se agrupan con 2020, y las de 2026, que suman noviembre. El cambio de «Ninguno», N.S. y N.C. de la `v2026-10.1` (solo cuentan en la primera mención) no toca a la vivienda.
+2. **¿Cómo entra noviembre de 2026 en la serie nacional, cuyos resultados solo están en PDF?** «De *Barómetro a barómetro*»: la cifra de España sale de los microdatos armonizados, con `peso` y toda la base, en lugar de transcribirse del PDF.
+
+**Lo que trae la ampliación y cómo se resuelve** (leído de la `v2026-11` el 22-dic-2026; registros de la exploración fuera de git):
+
+- **`peso_ccaa`.** El CIS no publica PESOCCAA antes de 2021, salvo en marzo, noviembre y diciembre de 2020. En los demás estudios las comunidades van con `peso`: vale 1 («Ponderación: no procede») o, en cuatro (noviembre de 2011, noviembre y diciembre de 2019 y junio de 2020), es un peso territorial constante dentro de cada comunidad, que dentro de ella no cambia la cifra. Ningún estudio trae `peso_ccaa` a medias. La compuerta `cis_ccaa_codigos` lo comprueba.
+- **Abril y mayo de 2020.** La lista de problemas de España de esos dos barómetros no trae «La vivienda» (en la tabla del CIS tampoco está la fila): nadie la cita. Esa pregunta de esos estudios queda fuera, no cuenta como cero (`cis_ccaa_sin_categoria()`).
+- **Contraste con la serie nacional, 2014–2020.** Cuadran a un decimal todos los meses salvo septiembre de 2016 (estudio 3149): los microdatos que publica el CIS traen 2.483 entrevistas y sus resultados 2.479, y la vivienda entre los problemas de España da 0,8 % frente a 1,4 %. Son dos ficheros distintos: el mes va en `inventario/cis_ccaa_excepciones.csv`, con su motivo, y pasa de la compuerta a la alerta `cis_ccaa_excepcion`. Marzo de 2019 (estudio 3242) no está en el Parquet. De 2006 a 2013 no hay serie nacional con que contrastar cada mes: una sola fila de alerta.
+- **Rupturas.** La R35 (abril de 2020: la entrevista pasa a ser telefónica) es de tipo C, como la R10: marca 2020 (y 2021 en Ceuta y Melilla), y la web da una nota por ruptura. La R33 (mayo de 2019: precódigo de los problemas) es de tipo B y no se marca, como en *Barómetro a barómetro*.
+- **Muestra.** Ceuta y Melilla no entran en la muestra hasta julio de 2013 (20 entrevistas cada una ese año): sin cifra de 2006 a 2013. La Rioja y Navarra, con 160 a 365 entrevistas al año de 2006 a 2008, pasan de ±5 puntos de margen (alerta `cis_ccaa_margen`).
+- **Noviembre de 2026 en la serie nacional.** `cis_ccaa_espana_menciones()` da la cifra de España con el reparto por mención y `cis_aplicar_microdatos()` la suma a la serie con el formato `microdatos` (alerta `cis_vivienda_microdatos`): 59,5 % (España) y 35,1 % (personal). La compuerta `cis_vivienda_publicada` contrasta la primera mención con el avance de resultados del CIS (33,3 y 15,1 %, que recoge el inventario de referencias de *Barómetro a barómetro*): coinciden. En la compuerta por comunidad, ese mes no se contrasta consigo mismo.
+
 ## Revisión del 13-nov-2026: los microdatos armonizados
 
 *Barómetro a barómetro* (<https://gastiaso.github.io/barometros/>, repositorio `gastiaso/barometros`) publica los barómetros mensuales del CIS de enero de 2021 a octubre de 2026 armonizados en un solo fichero: `barometros_armonizados.parquet`, una fila por entrevista (64 barómetros, 264.081 entrevistas, unos 19 MB), con `metadatos.json` (rupturas, fechas de campo y efecto de diseño de cada estudio). Licencia CC BY 4.0 para la armonización; los datos de origen, con las condiciones del CIS. Se descarga sin formulario desde su sitio y en ediciones fechadas (release `vAAAA-MM`; la primera, `v2026-10`). Eso resuelve la pregunta del formulario para 2021 en adelante.
@@ -148,7 +164,7 @@ Las `cis_ccaa_*` de `inventario/referencias_validacion.csv` (`espana`, `suma`, `
 
 **Cerradas (13-nov-2026), decisión del autor: las ocho con la opción recomendada.** Además, el bloque del CIS de la «Máquina del tiempo» enlaza ya a la historia «Cómo la vivienda se convirtió en el primer problema de España» (<https://gastiaso.github.io/historias/vivienda/>) y a *Barómetro a barómetro* (<https://gastiaso.github.io/barometros/#vivienda>). Revisadas el 13-nov-2026, con la fuente nueva. Las del 12-nov-2026 (formulario, periodo, agregación, Ceuta y Melilla, dónde se guarda, dónde se ve y Barómetro de Vivienda) quedan absorbidas aquí.
 
-1. **Fuente.** Los microdatos armonizados de *Barómetro a barómetro* (edición fechada, CC BY 4.0, citando la armonización y al CIS), desde 2021; de 2014 a 2020, fuera hasta que se decida bajar los del CIS con su formulario. Recomendada: **sí**.
+1. **Fuente.** Los microdatos armonizados de *Barómetro a barómetro* (edición fechada, CC BY 4.0, citando la armonización y al CIS), desde 2021; de 2014 a 2020, fuera hasta que se decida bajar los del CIS con su formulario. Recomendada: **sí**. Ampliada el 22-dic-2026: desde marzo de 2006, con la edición `v2026-11`.
 2. **Peso.** `peso`, el de las tabulaciones del CIS, que reproduce la serie nacional publicada; no `peso_ccaa`. Recomendado: **`peso`**. Sustituida el 18-nov-2026: las comunidades, con `peso_ccaa`.
 3. **Ruptura R10 (noviembre de 2023).** Tabla anual desde 2021 con 2023 marcado (mezcla los dos métodos) y sin variaciones a través de él. Recomendado: **sí**.
 4. **Agregación.** Media anual de las entrevistas del año, con el año en curso rotulado «hasta {mes}». Recomendada: **sí**.
@@ -159,6 +175,6 @@ Las `cis_ccaa_*` de `inventario/referencias_validacion.csv` (`espana`, `suma`, `
 
 ## Hecho cuando
 
-- La tabla `cis_vivienda_ccaa` trae las 19 comunidades por año desde 2021, con cifra, margen y entrevistas, y pasan las compuertas `cis_ccaa_*`.
+- La tabla `cis_vivienda_ccaa` trae las 19 comunidades por año desde 2021 (desde 2006 tras la revisión del 22-dic-2026), con cifra, margen y entrevistas, y pasan las compuertas `cis_ccaa_*`.
 - La «Máquina del tiempo» muestra la tabla por comunidad con sus intervalos, en castellano e inglés, y la nota (§7.10) explica el cálculo y los márgenes.
 - El Parquet se descarga solo, de una edición fechada, y la compuerta `cis_ccaa_espana` reproduce la serie nacional publicada mes a mes.

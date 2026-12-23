@@ -498,7 +498,7 @@ function pintarCisCcaa() {
     el('th', { scope: 'col' }, t('historico.cis_ccaa.col_margen')),
     el('th', { scope: 'col' }, t('historico.cis_ccaa.col_entrevistas')))),
   el('tbody', {}, todas.map(fila))));
-  caja.querySelector('.hi-cis-ccaa-notas').replaceChildren(...[...C.notasCis(tabla, t), t('historico.cis_ccaa.nota_margen')].map((n) => el('li', {}, n)));
+  caja.querySelector('.hi-cis-ccaa-notas').replaceChildren(...[...C.notasCis(tabla, t, C.rupturasCis(cisCcaa)), t('historico.cis_ccaa.nota_margen')].map((n) => el('li', {}, n)));
   caja.querySelector('.hi-cis-ccaa-fuente').textContent = t('historico.cis_ccaa.fuente', { edicion: cisCcaa.edicion ?? '' });
 }
 
