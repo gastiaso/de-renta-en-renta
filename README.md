@@ -14,7 +14,7 @@
 | **Edad recomendada** | A partir de la primera nómina |
 | **Duración** | De un minuto («¿te llega?») a una tarde (la tabla larga en R, Python o DuckDB) |
 | **Material** | Un navegador. No hay que instalar nada, y los ingresos que escribes no salen de tu dispositivo |
-| **Edición** | v1.4.0, 18 de diciembre de 2026 ([registro de cambios](CHANGELOG.md)) |
+| **Edición** | v1.5.0, 23 de diciembre de 2026 ([registro de cambios](CHANGELOG.md)) |
 
 > **Tablero en construcción.** Las cifras, los métodos y este reglamento son provisionales y se revisan con cada edición. Si algo no cuadra, [avisa](#contacto).
 

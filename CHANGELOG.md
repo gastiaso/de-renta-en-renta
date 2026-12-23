@@ -4,6 +4,15 @@ Formato inspirado en *Keep a Changelog*, en castellano. Versiones previstas: v0.
 
 ## [Sin publicar]
 
+## [1.5.0] · 23-dic-2026
+
+Lo hecho desde la v1.4.0. Novedades principales:
+- página nueva, `gordo.html`, «¿Dónde te compras un piso con el Gordo?»: lo que deja un décimo del primer premio del Sorteo de Navidad frente al valor tasado de un piso, de 2005 a 2026, en España, las provincias y los municipios de más de 25.000 habitantes;
+- la vivienda como problema (CIS) por comunidad autónoma desde 2006, con los microdatos armonizados por *Barómetro a barómetro* y los dos cambios de método marcados;
+- noviembre de 2026 en la serie nacional del CIS, desde esos microdatos.
+
+Release `v1.5.0` (datos y código del commit `136d218`, sin cambios sin commit), publicada el 23-dic-2026. Ninguna cifra de la tabla larga ni del histórico cambia respecto a la v1.4.0. Contra el sitio publicado, la prueba en el navegador (`comprobar_web_navegador()`, 300 secciones) da 0 en sus 79 comprobaciones de 22 tipos, el PMTiles se sirve por rangos y `gordo.html` y la Máquina del tiempo abren en los dos idiomas sin errores.
+
 ### Cambiado (22-dic-2026, decisiones del autor: el CIS por comunidad desde 2006 y noviembre de 2026)
 
 - **El CIS por comunidad empieza en marzo de 2006** («desde 2006, todo el Parquet»; hasta ahora, desde 2021). Fuente: la edición `v2026-11` de *Barómetro a barómetro* (22-dic-2026), con 225 barómetros, de marzo de 2006 a noviembre de 2026, y 691.769 entrevistas; trae la ampliación a 2006–2020 de la `v2026-10.1`. La tabla `cis_vivienda_ccaa` pasa de 240 a 840 filas (19 comunidades y España, 2006–2026, dos preguntas), 808 con cifra. De 2021 a 2025 no cambia ninguna cifra salvo Ceuta y Melilla en 2021, que ahora se agrupan con 2020; 2026 suma noviembre (España, 47,1 % hasta noviembre). España pasa del 25,1 % de 2006 y el 32,1 % de 2007 al 2,0 % de 2013.

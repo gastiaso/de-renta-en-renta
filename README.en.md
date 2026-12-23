@@ -14,7 +14,7 @@
 | **Recommended age** | From your first payslip |
 | **Playing time** | From one minute («Can you make rent?») to an afternoon (the long table in R, Python or DuckDB) |
 | **What you need** | A web browser. Nothing to install, and the income you type never leaves your device |
-| **Edition** | v1.4.0, 18 December 2026 ([changelog](CHANGELOG.md), in Spanish) |
+| **Edition** | v1.5.0, 23 December 2026 ([changelog](CHANGELOG.md), in Spanish) |
 
 > **Board under construction.** Figures, methods and this rulebook are provisional and are revised with each edition. If something does not add up, [let us know](#contact).
 
