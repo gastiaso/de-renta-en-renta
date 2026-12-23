@@ -1076,7 +1076,7 @@
     "cis_estudio_col": "Estudio",
     "cis_entrevistas_col": "Entrevistas",
     "cis_aviso": "Opinión, no registro: la serie mide cuánta gente nombra la vivienda como problema, no su precio ni lo que cuesta pagarla.",
-    "cis_fuente": "Fuente: elaboración propia con datos del Centro de Investigaciones Sociológicas (CIS, www.cis.es), barómetros mensuales, con licencia CC BY 4.0. Cambios: cifras redondeadas a un decimal; los seis meses publicados solo en PDF (julio de 2014 y cinco de 2025), transcritos a mano. El CIS no participa en este atlas ni lo patrocina.",
+    "cis_fuente": "Fuente: elaboración propia con datos del Centro de Investigaciones Sociológicas (CIS, www.cis.es), barómetros mensuales, con licencia CC BY 4.0. Cambios: cifras redondeadas a un decimal; los seis meses publicados solo en PDF (julio de 2014 y cinco de 2025), transcritos a mano; noviembre de 2026, sin resultados abiertos del CIS, calculado con sus microdatos armonizados por Barómetro a barómetro (gastiaso.github.io/barometros, CC BY 4.0). El CIS no participa en este atlas ni lo patrocina.",
     "cis_fecha": "Barómetros publicados hasta el {fecha}.",
     "cis_mas": "Más, con los microdatos de los barómetros desde 2006:",
     "cis_mas_historia": "«Cómo la vivienda se convirtió en el primer problema de España» (por edad, ideología y sexo)",

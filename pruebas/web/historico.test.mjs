@@ -404,6 +404,7 @@ test('CIS: bloque con su ancla, entrada del índice y textos cis_* en los dos id
       'entrevistas_col', 'aviso', 'fuente', 'fecha', 'sin_datos', 'metodo', 'mas', 'mas_historia', 'mas_barometros']) assert.ok(t(`historico.cis_${k}`), `${k} (${idioma})`);
     assert.match(t('historico.cis_fuente'), /CIS/);
     assert.match(t('historico.cis_fuente'), /CC BY 4\.0/);
+    assert.match(t('historico.cis_fuente'), /Barómetro a barómetro/);   // noviembre de 2026, desde sus microdatos
     assert.match(t('historico.cis_fecha', { fecha: '2026-10-20' }), /2026-10-20/);
   }
   // Enlaces a la historia de la vivienda y a Barómetro a barómetro, dentro del bloque del CIS

@@ -1076,7 +1076,7 @@
     "cis_estudio_col": "Study",
     "cis_entrevistas_col": "Interviews",
     "cis_aviso": "Opinion, not a register: the series measures how many people name housing as a problem, not its price or what it costs to pay for it.",
-    "cis_fuente": "Source: own elaboration with data from the Centro de Investigaciones Sociológicas (CIS, www.cis.es), monthly barometers, under a CC BY 4.0 licence. Changes: figures rounded to one decimal; the six months published only as PDF (July 2014 and five in 2025), transcribed by hand. The CIS neither takes part in nor sponsors this atlas.",
+    "cis_fuente": "Source: own elaboration with data from the Centro de Investigaciones Sociológicas (CIS, www.cis.es), monthly barometers, under a CC BY 4.0 licence. Changes: figures rounded to one decimal; the six months published only as PDF (July 2014 and five in 2025), transcribed by hand; November 2026, with no open results from the CIS, computed from its microdata harmonised by Barómetro a barómetro (gastiaso.github.io/barometros, CC BY 4.0). The CIS neither takes part in nor sponsors this atlas.",
     "cis_fecha": "Barometers published up to {fecha}.",
     "cis_mas": "More, from the barometer microdata since 2006 (in Spanish):",
     "cis_mas_historia": "“How housing became Spain’s top problem” (by age, ideology and sex)",
